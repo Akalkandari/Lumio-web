@@ -1182,7 +1182,7 @@ function posterCard(x, i = 0, prog, cont, from = '') {
   const t = x.media_type || 'movie', e = libEntry(t, x.id);
   return `<a class="poster fly" style="animation-delay:${Math.min(i, 12) * 28}ms" href="#/details/${t}/${x.id}" data-k="${t}-${x.id}" data-type="${t}" data-id="${x.id}" ${cont ? 'data-cont="1"' : ''} ${from ? `data-from="${from}"` : ''} data-title="${esc(titleOf(x))}" data-poster="${esc(x.poster_path || '')}" data-year="${yearOf(x)}">
     <div class="art">${img(x.poster_path && IMG + 'w342' + x.poster_path, titleOf(x))}
-      <span class="rates">${x.vote_average ? `<span class="rate"><b>★</b> ${x.vote_average.toFixed(1)}</span>` : ''}${scoreSlot(t, x.id)}</span>
+      ${scoreSlot(t, x.id, 'rates')}
       <span class="badges">${badgesHTML(e)}</span>
       ${prog && cont && e && !e.newEp ? (l => l ? `<span class="cont-label">${esc(l)}</span>` : '')(contLabel(t, e.season, e.episode, e.pos, e.dur)) : ''}
       ${cont && e && e.next && !e.newEp && !resuming(e) ? `<span class="cont-label">${esc(T('Next episode'))} · S${e.season} E${e.episode}</span>` : ''}
