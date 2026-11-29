@@ -1182,13 +1182,81 @@ function posterCard(x, i = 0, prog, cont, from = '') {
   const t = x.media_type || 'movie', e = libEntry(t, x.id);
   return `<a class="poster fly" style="animation-delay:${Math.min(i, 12) * 28}ms" href="#/details/${t}/${x.id}" data-k="${t}-${x.id}" data-type="${t}" data-id="${x.id}" ${cont ? 'data-cont="1"' : ''} ${from ? `data-from="${from}"` : ''} data-title="${esc(titleOf(x))}" data-poster="${esc(x.poster_path || '')}" data-year="${yearOf(x)}">
     <div class="art">${img(x.poster_path && IMG + 'w342' + x.poster_path, titleOf(x))}
-      ${x.vote_average ? `<span class="rate"><b>★</b> ${x.vote_average.toFixed(1)}</span>` : ''}
+      <span class="rates">${x.vote_average ? `<span class="rate"><b>★</b> ${x.vote_average.toFixed(1)}</span>` : ''}${scoreSlot(t, x.id)}</span>
       <span class="badges">${badgesHTML(e)}</span>
       ${prog && cont && e && !e.newEp ? (l => l ? `<span class="cont-label">${esc(l)}</span>` : '')(contLabel(t, e.season, e.episode, e.pos, e.dur)) : ''}
       ${cont && e && e.next && !e.newEp && !resuming(e) ? `<span class="cont-label">${esc(T('Next episode'))} · S${e.season} E${e.episode}</span>` : ''}
       ${prog ? `<span class="prog"><i style="width:${prog * 100}%"></i></span>` : ''}</div>
     <div class="t">${esc(titleOf(x))}</div>${yearOf(x) ? `<div class="y">${yearOf(x)}</div>` : ''}</a>`;
 }
+/* scores helpers: begin */
+const scoreKey = (type, id) => `${type === 'tv' ? 'tv' : 'movie'}:${id}`;
+/** The IMDb and Rotten Tomatoes pills for a title's score (from title-scores); '' when there's none. Same as the apps. */
+function scorePills(s) {
+  if (!s) return '';
+  const imdb = typeof s.imdb === 'number' && s.imdb > 0 ? `<span class="rate imdb" aria-label="IMDb ${s.imdb.toFixed(1)}"><i>IMDb</i>${s.imdb.toFixed(1)}</span>` : '';
+  const pct = typeof s.rt === 'number' ? Math.round(Math.min(100, Math.max(0, s.rt))) : null;
+  const rt = pct == null ? '' : `<span class="rate rt ${pct >= 60 ? 'fresh' : 'rotten'}" aria-label="Rotten Tomatoes ${pct}%"><i></i>${pct}%</span>`;
+  return imdb + rt;
+}
+/**
+ * The server's answer to an ask about `asked`: the scores it had, and which titles to ask about again shortly (it looks
+ * up a dozen new ones per ask). An empty answer (no network, no scores to give) means wait a while instead.
+ */
+function scoresAnswer(asked, json) {
+  const sc = json && json.scores && typeof json.scores === 'object' ? json.scores : {}, got = {};
+  for (const k of asked) { const v = sc[k]; if (v && (typeof v.imdb === 'number' || typeof v.rt === 'number')) got[k] = v; }
+  const quiet = !Object.keys(got).length;
+  return { got, quiet, again: quiet ? [] : asked.filter(k => !got[k]) };
+}
+/* scores helpers: end */
+
+/**
+ * IMDb and Rotten Tomatoes beside the TMDB ★ (posters and title pages). Any element with data-sc="movie:603" that
+ * appears on the page is filled in; the titles that appear together are asked about in one go (up to 60), and the
+ * answers are kept for 3 days. Nothing shows until Lumio's server has scores (Supabase → MDBLIST_KEY).
+ */
+const SCORES = { known: {}, at: {}, pending: new Set(), tries: {}, rest: {}, timer: 0 };
+try {
+  const o = JSON.parse(localStorage.getItem('lumio.scores') || '{}'), t = Date.now();
+  for (const [k, v] of Object.entries(o)) if (v && t - v.at < 3 * 864e5) { SCORES.known[k] = v.s; SCORES.at[k] = v.at; }
+} catch (e) {}
+const scoreSlot = (type, id, cls = '') => { const k = scoreKey(type, id), s = SCORES.known[k];
+  return `<span class="sc ${cls}" data-sc="${k}"${s ? ' data-done="1"' : ''}>${scorePills(s)}</span>`; };
+function scoresWant(el) {
+  const k = el.dataset.sc;
+  if (SCORES.known[k]) { el.innerHTML = scorePills(SCORES.known[k]); el.dataset.done = '1'; return; }
+  if ((SCORES.rest[k] || 0) > Date.now()) return;
+  SCORES.pending.add(k);
+  if (!SCORES.timer) SCORES.timer = setTimeout(scoresFlush, 250);
+}
+async function scoresFlush() {
+  SCORES.timer = 0;
+  const batch = [...SCORES.pending].slice(0, 60);
+  batch.forEach(k => SCORES.pending.delete(k));
+  if (!batch.length) return;
+  const json = await fetch(`${SB_URL}/functions/v1/title-scores`, { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ items: batch.map(k => { const [type, id] = k.split(':'); return { type, id: +id }; }) }) })
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+  const { got, quiet, again } = scoresAnswer(batch, json), now = Date.now();
+  for (const k in got) { SCORES.known[k] = got[k]; SCORES.at[k] = now; delete SCORES.tries[k]; }
+  if (!quiet) {
+    document.querySelectorAll('[data-sc]').forEach(el => { const s = got[el.dataset.sc]; if (s) { el.innerHTML = scorePills(s); el.dataset.done = '1'; } });
+    try { localStorage.setItem('lumio.scores', JSON.stringify(Object.fromEntries(Object.entries(SCORES.known).slice(-3000).map(([k, s]) => [k, { at: SCORES.at[k] || now, s }])))); } catch (e) {}
+  }
+  for (const k of batch) if (!got[k]) {
+    const n = (SCORES.tries[k] || 0) + 1;
+    if (again.includes(k) && n < 8) { SCORES.tries[k] = n; SCORES.pending.add(k); } else { delete SCORES.tries[k]; SCORES.rest[k] = now + 30 * 6e4; }
+  }
+  if (SCORES.pending.size) SCORES.timer = setTimeout(scoresFlush, again.length ? 4000 : 250);
+}
+new MutationObserver(ms => {
+  for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) {
+    if (n.matches('[data-sc]:not([data-done])')) scoresWant(n);
+    if (n.firstElementChild) n.querySelectorAll('[data-sc]:not([data-done])').forEach(scoresWant);
+  }
+}).observe(document.body, { childList: true, subtree: true });
+
 const rail = (title, items, progress, cont) => items && items.length ? `<div class="rail-title gutter">${esc(T(title))}</div><div class="rail gutter">${items.map((x, i) => posterCard(x, i, progress && progress(x), cont)).join('')}</div>` : '';
 const sectionH = (t, sub) => `<div class="section-h gutter"><div><h2>${esc(T(t))}</h2><div class="bar"></div>${sub ? `<p>${esc(T(sub))}</p>` : ''}</div></div>`;
 const skeletonRows = () => Array.from({ length: 3 }, () => `<div class="gutter" style="padding-top:22px"><div class="sk" style="width:140px;height:18px;margin-bottom:10px"></div><div style="display:flex;gap:12px;overflow:hidden">${Array.from({ length: 6 }, () => '<div class="sk" style="flex:0 0 var(--poster);aspect-ratio:2/3"></div>').join('')}</div></div>`).join('');
@@ -2161,7 +2229,7 @@ async function detailsView(type, id, token) {
     <div class="tp-hero ${hero.portrait ? 'portrait' : ''}" id="d-top">
       <div class="tp-pic">${img(heroSrc, '', true)}</div><div class="trailer-box" id="d-trailer"></div><div class="tp-shade"></div>
       <div class="tp-head">${titleArt(logo, name, 'tp-logo')}
-        <div class="tp-meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}${d.vote_average ? `<span class="tp-star">★ ${d.vote_average.toFixed(1)}</span>` : ''}<span id="d-age"></span></div></div>
+        <div class="tp-meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}${d.vote_average ? `<span class="tp-star">★ ${d.vote_average.toFixed(1)}</span>` : ''}${scoreSlot(type, d.id)}<span id="d-age"></span></div></div>
       <button class="icon-btn mute-btn" id="d-mute" hidden aria-label="${esc(T('Sound'))}">${ic('volOff')}</button>
     </div>
     <div class="tp-story">${(d.genres || []).length ? `<div class="tp-genres">${esc(d.genres.map(g => g.name).join('  ·  '))}</div>` : ''}
