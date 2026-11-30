@@ -2192,6 +2192,8 @@ function episodeMatches(q, number, name) {
   const plain = x => String(x || '').normalize('NFD').replace(/\p{Mn}+/gu, '').toLowerCase();
   return plain(name).includes(plain(q));
 }
+/** TMDB's rating for an episode, "8.4"; '' until a few people have rated it (as in the apps). */
+const epRating = ep => ep && ep.vote_average > 0 && (ep.vote_count || 0) >= 5 ? ep.vote_average.toFixed(1) : '';
 /* title-page helpers: end */
 
 /**
@@ -2314,7 +2316,7 @@ async function detailsView(type, id, token) {
         const sub = [prettyDate(ep.air_date), ep.runtime ? ep.runtime + 'm' : ''].filter(Boolean).join('  ·  ');
         return `<a class="tp-ep fly ${cur ? 'cur' : ''} ${seen ? 'seen' : ''}" style="animation-delay:${Math.min(i, 12) * 30}ms" href="#/streams/tv/${id}/${ep.season_number}/${ep.episode_number}">
           <div class="still">${hide ? `<span class="spoiler">${ic('eyeoff')}</span>` : img(ep.still_path && IMG + 'w300' + ep.still_path)}${seen ? `<span class="ep-tick">${ic('check')}</span>` : ''}${p && !seen ? `<span class="prog" style="width:${Math.max(4, p * 100)}%"></span>` : ''}</div>
-          <div><b>${ep.episode_number}. ${esc(ep.name || `${T('Episode')} ${ep.episode_number}`)}</b>${sub ? `<small class="dim">${esc(sub)}</small>` : ''}${mins ? `<small class="tp-left">${mins} ${esc(T('min left'))}</small>` : ''}${hide ? `<small class="dim"><i>${T("Hidden until you've watched it")}</i></small>` : ''}</div></a>`;
+          <div><b>${ep.episode_number}. ${esc(ep.name || `${T('Episode')} ${ep.episode_number}`)}</b>${sub || epRating(ep) ? `<small class="dim">${esc(sub)}${epRating(ep) ? `${sub ? '  ·  ' : ''}<span class="ep-star">★ ${epRating(ep)}</span>` : ''}</small>` : ''}${mins ? `<small class="tp-left">${mins} ${esc(T('min left'))}</small>` : ''}${hide ? `<small class="dim"><i>${T("Hidden until you've watched it")}</i></small>` : ''}</div></a>`;
       }).join('');
       box.querySelectorAll('.tp-ep').forEach(a => { const [, , , , sn, en] = a.getAttribute('href').split('/'); tapOrHold(a, () => quickPlay('tv', id, +sn, +en), () => { location.hash = a.getAttribute('href'); }); });
     };
