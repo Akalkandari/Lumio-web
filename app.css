@@ -592,7 +592,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   .welcome.profiles { padding: 0; place-items: stretch; }
   .welcome.profiles .pbox { width: 100%; min-height: 100%; display: flex; flex-direction: column; gap: 0; padding: 0; animation: none; }
   .welcome.profiles .ptop { flex: 1; min-height: 200px; display: grid; place-items: center; padding-top: var(--safe-t);
-    background: radial-gradient(closest-side, rgba(225, 29, 46, .25), transparent) center / 700px 700px no-repeat; }
+    background: radial-gradient(circle min(46vw, 250px), rgba(225, 29, 46, .25), rgba(112, 14, 23, .125) 50%, rgba(0, 0, 0, 0)); }   /* same glow as the app */
   .welcome.profiles .ppanel { display: grid; justify-items: center; gap: 22px; padding: 30px max(20px, var(--safe-r)) calc(22px + var(--safe-b)) max(20px, var(--safe-l));
     background: var(--s1); border-radius: 28px 28px 0 0; animation: pRise .6s cubic-bezier(.2, .9, .3, 1.06) both; }
   .welcome.profiles.again .ppanel { animation: none; }
