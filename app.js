@@ -692,7 +692,7 @@ const onToNext = (e, n) => n && n.released ? Object.assign(e, { season: n.season
 const progressOf = e => e && e.dur > 0 ? Math.min(1, e.pos / e.dur) : 0;
 
 /** The Lumio icon (gradient square + play mark) in one of the Appearance colours, as a PNG data URL. */
-/** The app icon in any colour: a soft pool of light on the icon colour + the wand writing the L (icons/mark.png). */
+/** The app icon in any colour: a soft pool of light on the icon colour + the Nuqta mark (icons/mark.png). */
 const MARK_IMG = new Image();
 MARK_IMG.onload = () => { applyTheme(); if (document.querySelector('.ap-icons')) appearanceView(); document.querySelectorAll('.lmark').forEach(i => { i.src = iconURL((typeof S !== 'undefined' && S && S.iconColor) || 'midnight', 128); }); };
 MARK_IMG.src = 'icons/mark.png';
@@ -3850,7 +3850,7 @@ const profilePinHash = async (id, pin) => {
 };
 let PROFILE_CHOSEN = false;
 /** Lumio's mark, the same as the apps: the icon (in your icon colour) and the name in the startup animation's serif, side by side. */
-function lumioLogo() { return `<div class="logo-row"><img class="lmark" src="${iconURL((typeof S !== 'undefined' && S && S.iconColor) || 'midnight', 128)}" alt=""><b class="lword">Lumio</b></div>`; }
+function lumioLogo() { return `<div class="logo-row"><img class="lmark" src="${iconURL((typeof S !== 'undefined' && S && S.iconColor) || 'midnight', 128)}" alt=""><b class="lword">LUMIO</b></div>`; }
 
 // ---- sign in / create account (same account as the apps): artwork, the logo, and the ways in at the bottom
 /* sign-in helpers: begin */
@@ -4289,7 +4289,7 @@ function profilesView(managing = false) {
   const list = profiles();
   const w = document.createElement('div'); w.className = 'welcome profiles';
   w.innerHTML = `<div class="pbox">${lumioLogo()}
-    <h1 class="who">${T(managing ? 'Manage Profiles' : "Who's watching?")}</h1>
+    <h1 class="who">${T(managing ? 'Manage Profiles' : "Who's watching? 👀")}</h1>
     <div class="pgrid">${list.map((p, i) => `<button class="ptile ${managing ? 'managing' : ''}" data-id="${esc(p.id)}" style="animation-delay:${i * 70}ms">
         <span class="pav">${avatarHTML(p.avatar, p.avatarUrl, 96)}${p.pinHash && !managing ? `<span class="plock">${ic('lock')}</span>` : ''}${managing ? '<span class="pen">✏️</span>' : ''}</span>
         <span class="pname">${esc(p.name || T('Profile'))}</span></button>`).join('')}
@@ -4562,7 +4562,7 @@ function appearanceView() {
     <div class="card"><div class="set-row" style="display:block"><b>${T("Navigation bar")}</b><small class="dim">${T("Either size grows to show what's going on (casting, a film on your TV, downloads), like the iPhone's island. Tap it for the controls.")}</small>
       <div class="chips" style="padding-top:12px">${[['standard', 'Standard'], ['compact', 'Compact']].map(([k, n]) => `<button class="chip ${(S.navStyle || 'standard') === k ? 'on' : ''}" data-nav="${k}">${T(n)}</button>`).join('')}</div></div></div>
     <div class="card"><div class="set-row"><div><b>${T("AMOLED black")}</b><small>${T("Use pure black backgrounds for OLED screens")}</small></div>${sw('amoled', S.amoled)}</div></div>
-    <div class="card"><div class="set-row"><div><b>${T("Startup animation")}</b><small>${T("The wand writes the L when Lumio opens (any key or tap skips it)")}</small></div>${sw('apintro', S.intro !== false)}</div>
+    <div class="card"><div class="set-row"><div><b>${T("Startup animation")}</b><small>${T("Lumio's dots appear one by one when it opens (any key or tap skips it)")}</small></div>${sw('apintro', S.intro !== false)}</div>
       ${S.intro !== false ? `<div class="set-row"><div><b>${T("Startup sound")}</b><small>${T("Soft and short; plays at your media volume and never over your music")}</small></div>${sw('apintros', S.introSound !== false)}</div>` : ''}</div>
     <div class="card"><div class="set-row" style="display:block"><b>${T("Trailers")}</b><small class="dim">${T("Trailers play by themselves at the top of a title's page")}</small>
       <div class="chips" style="padding-top:12px">${[['sound', 'With sound'], ['muted', 'Muted'], ['off', 'Off']].map(([k, n]) => `<button class="chip ${S.trailers === k ? 'on' : ''}" data-trl="${k}">${T(n)}</button>`).join('')}</div></div>
@@ -4918,7 +4918,7 @@ else {
 }
 if (DOC) docSheet(DOC);
 /**
- * Startup animation: the wand writes the L and the light blooms (same video as the apps, portrait or landscape to
+ * Startup animation: Nuqta's dots appear one by one and the white one switches on (same video as the apps, portrait or landscape to
  * fit the screen). Once per visit, only when opening the site normally; any key, click or tap skips it.
  * Browsers don't allow sound before you've touched the page, so it plays muted when they say no.
  */
@@ -4930,7 +4930,7 @@ function playIntro() {
     sessionStorage.setItem('lumio.intro', '1');
   } catch { return; }
   let wide = innerWidth > innerHeight;
-  const src = () => `intro-${wide ? 'landscape' : 'portrait'}.mp4?v=midnight`;
+  const src = () => `intro-${wide ? 'landscape' : 'portrait'}.mp4?v=nuqta`;
   const box = document.createElement('div'); box.className = 'intro';
   box.innerHTML = `<video playsinline preload="auto" src="${src()}"></video>`;
   document.body.appendChild(box);
