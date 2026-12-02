@@ -33,6 +33,25 @@
   probe.style.cssText = 'position:fixed;left:0;top:0;bottom:0;width:0;visibility:hidden;pointer-events:none';
   const screenH = () => { if (!probe.isConnected) document.body.appendChild(probe); return probe.getBoundingClientRect().height || innerHeight; };
 
+  // The theme colour a little calmer than on a phone: a TV panel shows web colours brighter than the apps' own
+  const calm = hex => {
+    const m = /^#([0-9a-f]{6})$/i.exec(String(hex).trim()); if (!m) return null;
+    let [r, g, b] = [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16) / 255);
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    if (!d) return null;
+    let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
+    const s0 = d / (1 - Math.abs(2 * l - 1)), s1 = s0 * 0.8, c = (1 - Math.abs(2 * l - 1)) * s1, x = c * (1 - Math.abs((h / 60) % 2 - 1)), o = l - c / 2;
+    [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return '#' + [r, g, b].map(v => Math.round((v + o) * 255).toString(16).padStart(2, '0')).join('');
+  };
+  let calmed = '';
+  new MutationObserver(() => {
+    const root = document.documentElement, now = root.style.getPropertyValue('--accent').trim();
+    if (!now || now === calmed) return;
+    const c = calm(now); if (!c) return;
+    calmed = c; root.style.setProperty('--accent', c);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+
   // ---------------------------------------------------------------------------------------------- remote keys
   const KEYS = ['MediaPlayPause', 'MediaPlay', 'MediaPause', 'MediaStop', 'MediaFastForward', 'MediaRewind',
     'ChannelUp', 'ChannelDown', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -62,32 +81,46 @@
   const FOCUSABLE = 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
   const candidates = root => [...root.querySelectorAll(FOCUSABLE)].filter(el => visible(el) && !el.closest('[inert], [aria-hidden="true"]'));
 
-  /** Moves the highlight to the nearest thing in that direction (rows scroll to keep it in view). */
+  /**
+   * Moves the highlight to the nearest thing in that direction (rows scroll to keep it in view). Quick on a big page:
+   * positions are read once per press, and only things within a couple of screens are looked at first; whether one is
+   * really shown is checked only for one that would win.
+   */
+  const shown = el => visible(el) && !el.closest('[inert], [aria-hidden="true"]');
   function move(dir) {
     const root = scope(), cur = document.activeElement && root.contains(document.activeElement) && document.activeElement !== document.body ? document.activeElement : null;
-    const all = candidates(root);
-    if (!all.length) return false;
-    if (!cur) { focus(all.find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < screenH(); }) || all[0]); return true; }
+    if (!cur) {
+      const all = candidates(root);
+      if (!all.length) return false;
+      focus(all.find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < screenH(); }) || all[0]); return true;
+    }
+    const els = root.querySelectorAll(FOCUSABLE), H = screenH();
     const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
     let best = null, bestScore = Infinity;
-    for (const el of all) {
-      if (el === cur || cur.contains(el) || el.contains(cur)) continue;
-      const b = el.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2;
-      let main, cross;
-      if (dir === 'ArrowRight') { if (b.left < a.right - 4 && bx <= ax + 2) continue; main = Math.max(0, b.left - a.right); cross = Math.abs(by - ay); }
-      else if (dir === 'ArrowLeft') { if (b.right > a.left + 4 && bx >= ax - 2) continue; main = Math.max(0, a.left - b.right); cross = Math.abs(by - ay); }
-      else if (dir === 'ArrowDown') { if (b.top < a.bottom - 4 && by <= ay + 2) continue; main = Math.max(0, b.top - a.bottom); cross = Math.abs(bx - ax); }
-      else { if (b.bottom > a.top + 4 && by >= ay - 2) continue; main = Math.max(0, a.top - b.bottom); cross = Math.abs(bx - ax); }
-      // same row / column first; the overlap with the current one counts for a lot
-      const overlap = dir === 'ArrowLeft' || dir === 'ArrowRight' ? Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) : Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
-      // the menu at the top only when nothing else is that way (so ↑ scrolls back up the page first)
-      const menu = el.closest('#nav') && !cur.closest('#nav') ? 100000 : 0;
-      const score = main + cross * (overlap ? 0.3 : 2) - overlap * 0.5 + menu;
-      if (score < bestScore) { bestScore = score; best = el; }
-    }
-    if (best && best.closest('#nav') && !cur.closest('#nav') && scrollY > 4 && !player()) { scrollTo({ top: 0, behavior: 'smooth' }); return true; }
+    const pass = near => {
+      for (const el of els) {
+        if (el === cur || cur.contains(el) || el.contains(cur)) continue;
+        const b = el.getBoundingClientRect();
+        if (!b.width || !b.height) continue;
+        if (near && (b.bottom < a.top - 2 * H || b.top > a.bottom + 2 * H)) continue;
+        const bx = b.left + b.width / 2, by = b.top + b.height / 2;
+        let main, cross;
+        if (dir === 'ArrowRight') { if (b.left < a.right - 4 && bx <= ax + 2) continue; main = Math.max(0, b.left - a.right); cross = Math.abs(by - ay); }
+        else if (dir === 'ArrowLeft') { if (b.right > a.left + 4 && bx >= ax - 2) continue; main = Math.max(0, a.left - b.right); cross = Math.abs(by - ay); }
+        else if (dir === 'ArrowDown') { if (b.top < a.bottom - 4 && by <= ay + 2) continue; main = Math.max(0, b.top - a.bottom); cross = Math.abs(bx - ax); }
+        else { if (b.bottom > a.top + 4 && by >= ay - 2) continue; main = Math.max(0, a.top - b.bottom); cross = Math.abs(bx - ax); }
+        // same row / column first; the overlap with the current one counts for a lot
+        const overlap = dir === 'ArrowLeft' || dir === 'ArrowRight' ? Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) : Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+        // the menu at the top only when nothing else is that way (so ↑ scrolls back up the page first)
+        const menu = el.closest('#nav') && !cur.closest('#nav') ? 100000 : 0;
+        const score = main + cross * (overlap ? 0.3 : 2) - overlap * 0.5 + menu;
+        if (score < bestScore && shown(el)) { bestScore = score; best = el; }
+      }
+    };
+    pass(true); if (!best) pass(false);
+    if (best && best.closest('#nav') && !cur.closest('#nav') && scrollY > 4 && !player()) { scrollTo(0, 0); return true; }
     if (best) { focus(best); tabFollow(best); return true; }
-    if (dir === 'ArrowUp' && !player()) { scrollTo({ top: 0, behavior: 'smooth' }); return true; }   // nothing above: show the top of the page
+    if (dir === 'ArrowUp' && !player()) { scrollTo(0, 0); return true; }   // nothing above: show the top of the page
     return false;
   }
   // The menu: moving onto a tab with the arrows opens it (no need to press OK), once the highlight rests there a moment
@@ -97,16 +130,21 @@
     if (!el.matches('#nav .nav-item') || el.classList.contains('on')) return;
     tabTimer = setTimeout(() => { if (document.activeElement === el && !el.classList.contains('on')) location.hash = el.getAttribute('href'); }, 320);
   }
-  function focus(el) {
+  /**
+   * Puts the highlight on [el] and keeps it in view with one scroll: sideways in its row, and the page brought to put
+   * it near the middle when it's near the top or bottom edge. Quick presses (or holding an arrow) jump without the
+   * glide, so the page never lags behind the remote.
+   */
+  let lastMoveAt = 0;
+  function focus(el, instant) {
     try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
-    // keep it in view: rows scroll sideways, the page scrolls to put it near the middle
-    try { el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (e) { /* old engine */ }
-    if (el.closest('.tvd-info')) { scrollTo({ top: 0, behavior: 'smooth' }); return; }   // the title page's Play area: the picture stays whole
+    const now = Date.now(), quick = instant || now - lastMoveAt < 220; lastMoveAt = now;
+    const behavior = quick ? 'auto' : 'smooth';
+    if (el.closest('.tvd-info')) { scrollTo({ top: 0, behavior }); return; }   // the title page's Play area: the picture stays whole
     const r = el.getBoundingClientRect(), h = screenH();
-    if (!player() && scope() === document.body && !el.closest('#nav') && (r.top < h * 0.18 || r.bottom > h * 0.88)) {
-      const row = el.closest('.rail, .tvrow') || el;   // a row: the whole row (its title too) comes into view
-      try { row.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { row.scrollIntoView(); }
-    }
+    const page = !player() && scope() === document.body && !el.closest('#nav');
+    const centre = page && (r.top < h * 0.18 || r.bottom > h * 0.88);
+    try { el.scrollIntoView({ block: centre ? 'center' : 'nearest', inline: 'nearest', behavior }); } catch (e) { el.scrollIntoView(false); }
   }
   /** Back at the start of the app leaves it (Samsung's rule for the top level). */
   function exitApp() { try { tizen.application.getCurrentApplication().exit(); } catch (e) { /* not on a TV */ } }
@@ -211,17 +249,20 @@
   function restore(sig) {
     const k0 = keys, until = Date.now() + 2500;
     const tick = () => {
-      if (keys !== k0 || Date.now() > until || player() || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#nav'))) return;
+      if (keys !== k0 || player() || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#nav'))) return;
+      if (Date.now() > until) return settle();   // it isn't there any more: the screen's usual first place
       const all = candidates(document.body);
-      const el = (sig.href && all.find(x => x.getAttribute('href') === sig.href)) || (sig.id && all.find(x => x.id === sig.id)) || (sig.data && all.find(x => sigOf(x).data === sig.data));
-      if (el) { if (document.activeElement !== el) focus(el); } else setTimeout(tick, 150);
+      const el = byRail(sig) || (sig.href && all.find(x => x.getAttribute('href') === sig.href)) || (sig.id && all.find(x => x.id === sig.id)) || (sig.data && all.find(x => sigOf(x).data === sig.data));
+      if (el) { if (document.activeElement !== el) focus(el, true); } else setTimeout(tick, 120);
     };
-    setTimeout(tick, 200);
+    setTimeout(tick, 120);
   }
   addEventListener('hashchange', () => {
     if (location.hash === lastHash) return;
-    lastHash = location.hash; settle();
-    if (memo[location.hash]) restore(memo[location.hash]);
+    lastHash = location.hash;
+    // back on a screen you were on: straight to where you were (no stop at the top on the way)
+    if (memo[location.hash] && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#nav'))) restore(memo[location.hash]);
+    else settle();
   });
   new MutationObserver(muts => {
     const added = muts.flatMap(m => [...m.addedNodes]).filter(n => n.nodeType === 1 && n.matches);
@@ -256,8 +297,13 @@
   const sigOf = el => {
     const box = el.parentElement && el.parentElement.closest('[id]');
     const data = [...el.attributes].filter(a => a.name.startsWith('data-') && !/^data-(i|ok)$/.test(a.name)).map(a => a.name + '=' + a.value).join('&');
-    return { id: el.id, data, href: el.getAttribute('href'), box: box && box.id, i: box ? candidates(box).indexOf(el) : -1 };
+    // the same title can be in several rows: which row, and where in it
+    const rail = el.closest('.rail'), rails = rail ? [...document.querySelectorAll('.rail')] : [];
+    return { id: el.id, data, href: el.getAttribute('href'), box: box && box.id, i: box ? candidates(box).indexOf(el) : -1,
+      rail: rail ? [rails.indexOf(rail), [...rail.children].indexOf(el)] : null };
   };
+  const byRail = sig => { if (!sig.rail) return null; const r = document.querySelectorAll('.rail')[sig.rail[0]], el = r && r.children[sig.rail[1]];
+    return el && (!sig.href || el.getAttribute('href') === sig.href) ? el : null; };
   addEventListener('focusin', e => {
     const el = e.target; if (!el || el === document.body || el.closest('#nav')) return;
     last = { el, hash: location.hash, sig: sigOf(el) };
@@ -282,6 +328,14 @@
     nav.classList.toggle('tv-away', scrollY > 40 && !nav.contains(document.activeElement));
   }
   addEventListener('scroll', menuAway, { passive: true }); addEventListener('focusin', menuAway);
+  // the menu's lamp (its light on the open tab) follows the highlight while you're in the menu, as in the apps: that
+  // light is the highlight there, no ring
+  addEventListener('focusin', e => {
+    const nav = document.getElementById('nav'), lamp = nav && nav.querySelector('.nav-lamp'), it = e.target.closest && e.target.closest('#nav .nav-item');
+    if (!lamp) return;
+    if (it) { lamp.style.opacity = 1; lamp.style.transform = `translateX(${it.offsetLeft + it.offsetWidth / 2}px)`; }
+    else if (typeof placeLamp === 'function') placeLamp(nav);
+  });
 
   // ---------------------------------------------------------------------------------------------- the banner
   // ← on its first button shows the previous title, → on its last the next one (it stays put while you're on it)
@@ -419,7 +473,7 @@
       const old = host.querySelector('video'); if (old) old.replaceWith(obj); else host.prepend(obj);
       this.sub = document.createElement('div'); this.sub.className = 'tv-sub'; host.appendChild(this.sub);
       this._src = ''; this._paused = true; this._t = 0; this._dur = NaN; this._rate = 1; this._want = false; this._state = 'NONE';
-      this.readyState = 0; this.seeking = false; this.ended = false; this.volume = 1; this.muted = false; this.style = obj.style;
+      this.readyState = 0; this.videoWidth = 0; this.videoHeight = 0; this.seeking = false; this.ended = false; this.volume = 1; this.muted = false; this.style = obj.style;
       this._tracks = []; this._audio = []; this._audioOn = -1; this._textOn = -2; this._ext = new Map(); this._subTimer = null; this._lastTu = 0;
       this.buffered = { length: 1, start: () => 0, end: () => this._t / 1000 };
       new MutationObserver(() => this._fit()).observe(host, { attributes: true, attributeFilter: ['class'] });
@@ -513,6 +567,8 @@
       let info = [];
       try { info = avplay.getTotalTrackInfo() || []; } catch (e) { /* none */ }
       const self = this;
+      // the picture's size (for the 4K / 1080p tag)
+      try { const vid = info.find(x => x.type === 'VIDEO'), j = JSON.parse((vid && vid.extra_info) || '{}'); this.videoWidth = +j.Width || 0; this.videoHeight = +j.Height || 0; } catch (e) { /* not said */ }
       this._audio = info.filter(x => x.type === 'AUDIO').map((x, i) => ({ index: x.index, lang: langOf(x), label: (langName(langOf(x)) || `Track ${i + 1}`) }));
       try { const cur = avplay.getCurrentStreamInfo().find(x => x.type === 'AUDIO'); this._audioOn = Math.max(0, this._audio.findIndex(a => a.index === (cur && cur.index))); } catch (e) { this._audioOn = 0; }
       const own = info.filter(x => x.type === 'TEXT').map((x, i) => {

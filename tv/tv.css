@@ -51,7 +51,7 @@ html.tv #pair, html.tv #ppip, html.tv #bfull, html.tv #bopen { display: none; }
 .tvsi-txt small { color: rgba(255, 255, 255, .6); font-size: 16px; min-height: 1.2em; }
 
 /* ── The menu: the highlight stays inside the bar (the bar clips anything outside it) ── */
-html.tv .glass-nav .nav-item:focus { outline: none; background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 3px #fff; }
+html.tv .glass-nav .nav-item:focus { outline: none; background: none; box-shadow: none; }
 
 /* ── Cards in rows (services, discover, franchises, posters, cast, episodes): the highlight is drawn inside the card,
    so the row's edges never cut it off ── */
@@ -211,7 +211,8 @@ html.tv .p-btns button svg { width: 24px; height: 24px; }
 html.tv .p-btns button:focus { background: #fff; color: #000; outline: none; }
 html.tv .p-clock { font-size: 18px; }
 html.tv .p-ic.big { width: 64px; height: 64px; }
-html.tv .p-play { width: 88px; height: 88px; }
+html.tv .p-pwrap, html.tv .p-play { width: 88px; height: 88px; }
+html.tv .p-play { border: 0; box-shadow: none; background: rgba(0, 0, 0, .45); }
 html.tv .p-play svg { width: 48px !important; height: 48px !important; }
 html.tv .p-ic:focus, html.tv .p-play:focus { outline: none; background: #fff; color: #000; transform: scale(1.08); }
 html.tv .p-ui :focus { outline: none; }
@@ -224,3 +225,59 @@ html.tv .chip:focus { box-shadow: none; background: #fff; color: #000; }
 /* Sources page: nothing to type or pick from a file on a TV, and the Safari notes don't apply */
 html.tv #purl, html.tv label:has(#pfile), html.tv .source .warn { display: none; }
 html.tv .source:focus { outline: none; box-shadow: 0 0 0 3px #fff; }
+
+/* ════════════════════════════════════════ Round 4 ════════════════════════════════════════ */
+
+/* ── The menu: the lamp's light is the highlight (it follows the remote, tv.js), as in Lumio's apps; the icon you're on
+   is white and a little bigger ── */
+html.tv .glass-nav .nav-item svg { transition: transform .15s, color .15s; }
+html.tv .glass-nav:focus-within .nav-item { color: rgba(255, 255, 255, .45); }
+html.tv .glass-nav .nav-item:focus { color: #fff; }
+html.tv .glass-nav .nav-item:focus svg { transform: scale(1.18); }
+html.tv .glass-nav .nav-item:focus .av { box-shadow: 0 0 0 2px #fff; }
+
+/* ── Where the remote is, unmistakable: cards and posters get a white frame drawn over everything in them (their
+   pictures and moving scenes included), and grow a little ── */
+html.tv .tile:focus { outline: none; transform: scale(1.06); z-index: 2; box-shadow: 0 14px 34px rgba(0, 0, 0, .7); }
+html.tv .tile:focus::after { z-index: 9; border-radius: inherit; box-shadow: inset 0 0 0 4px #fff; background: none; }
+html.tv .poster:focus .art { transform: scale(1.06); box-shadow: 0 14px 34px rgba(0, 0, 0, .7); }
+html.tv .poster:focus .art::after { content: ""; position: absolute; inset: 0; z-index: 9; border-radius: inherit; box-shadow: inset 0 0 0 4px #fff; pointer-events: none; }
+html.tv .poster:focus .t { color: #fff; font-weight: 700; }
+html.tv .rail { padding-top: 18px; padding-bottom: 18px; }
+html.tv .cast:focus, html.tv .ep:focus, html.tv .card:focus, html.tv .hub-card:focus, html.tv .ptile:focus { outline: 4px solid #fff; outline-offset: 2px; }
+
+/* ── Smooth on the TV: nothing frosted (blur is the most expensive thing a TV draws), no background repainted on every
+   scroll, no entrance animations, and only the card you're on moves ── */
+html.tv *, html.tv *::before, html.tv *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.tv .glass-nav { background: rgba(18, 18, 24, .92); }
+html.tv .sheet, html.tv .sheet.party { background: #141419; }
+html.tv .sheet-bg { background: rgba(0, 0, 0, .55); }
+html.tv body { background-attachment: scroll; transition: none; }
+html.tv .view-enter, html.tv .fly, html.tv .tile { animation: none !important; }
+html.tv .tile:not(:focus)::before, html.tv .tile:not(:focus) img.kb, html.tv .tile:not(:focus) .slogo, html.tv .tile:not(:focus) .slogo i,
+html.tv .tile:not(:focus) .emoji, html.tv .section-h .bar { animation: none !important; }
+html.tv .p-play, html.tv .p-ic, html.tv .p-btns button { transition: none; }
+
+/* ── Colour: a little calmer than the phone, the way TV panels show it (the icons' colours, the theme colour) ── */
+html.tv .hub-ic, html.tv .tvset-row .hub-ic, html.tv .chip.on, html.tv .btn.acc { filter: saturate(.78); }
+
+/* ── Settings: a bigger list (two fifths of the screen) and bigger pages ── */
+html.tv .tvset { grid-template-columns: 500px 1fr; gap: 48px; padding-top: 8px; }
+html.tv .tvset-nav { gap: 4px; top: 92px; }
+html.tv .tvset-row { gap: 18px; padding: 10px 18px; border-radius: 18px; min-height: 70px; }
+html.tv .tvset-row b { font-size: 21px; }
+html.tv .tvset-row small { font-size: 15px; }
+html.tv .tvset-row .hub-ic { width: 50px; height: 50px; border-radius: 14px; }
+html.tv .tvset-row .hub-ic svg { width: 26px; height: 26px; }
+html.tv .tvset-av .av { width: 50px !important; height: 50px !important; }
+html.tv .tvset-h { font-size: 34px; }
+html.tv .tvset-pane .set-row { padding: 18px 22px; min-height: 72px; }
+html.tv .tvset-pane .set-row b { font-size: 19px; }
+html.tv .tvset-pane .set-row small, html.tv .tvset-pane .ad-desc, html.tv .tvset-pane p { font-size: 15px; }
+html.tv .tvset-pane .chip { font-size: 16px; padding: 8px 16px; }
+html.tv .tvset-pane .set-h { font-size: 17px; }
+html.tv .tvset-go .btn { margin-top: 8px; }
+
+/* ── The player's tags: a size bigger ── */
+html.tv .p-tag { font-size: 15px; padding: 6px 9px; border-radius: 7px; }
+html.tv .p-tags { gap: 8px; margin-inline-end: 12px; }

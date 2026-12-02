@@ -7,6 +7,7 @@
   const visible = new WeakSet();
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? visible.add(e.target) : visible.delete(e.target))) : null;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tvStill = document.documentElement.classList.contains('tv');
 
   function seeds(key) { let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) | 0; return Array.from({ length: 28 }, (_, i) => (((h * 31 + i * 7919) & 0xffff) / 65535)); }
   const sin = Math.sin, cos = Math.cos, abs = Math.abs;
@@ -281,9 +282,12 @@
     for (const it of items) {
       if (!it.canvas.isConnected) { items.delete(it); continue; }
       if (io && !visible.has(it.canvas)) continue;
+      // Samsung TV app: only the tile the remote is on moves; the others keep the frame they were drawn with
+      if (tvStill && it.drawn && !(document.activeElement && document.activeElement.contains(it.canvas))) continue;
       const { canvas: cv } = it, dpr = Math.min(devicePixelRatio || 1, 2);
       const w = cv.clientWidth, h = cv.clientHeight;
       if (!w || !h) continue;
+      it.drawn = true;
       if (cv.width !== Math.round(w * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
       const c = it.ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
       const v = reduce ? .3 : (((now + it.offset) % it.period) / it.period);

@@ -779,6 +779,8 @@ window.LUMIO_AR = {
 "Version": "الإصدار",
 "This browser": "هذا المتصفح",
 "This TV": "هذا التلفزيون",
+"Dolby Vision only: shows purple on Samsung TVs": "دولبي فيجن فقط: تظهر بلون بنفسجي على تلفزيونات سامسونج",
+"DTS / TrueHD sound: silent on Samsung TVs": "صوت DTS / TrueHD: بلا صوت على تلفزيونات سامسونج",
 "This copy won't play on this TV. Pick another one from Sources.": "لا تعمل هذه النسخة على هذا التلفزيون. اختر نسخة أخرى من المصادر.",
 "Works best in Safari on iPhone. HDR & Dolby Vision play natively on supported iPhones for HLS/MP4 streams.": "يعمل بأفضل شكل في Safari على iPhone. يُعرض HDR وDolby Vision مباشرةً على أجهزة iPhone المدعومة لبث HLS/MP4.",
 "Install the app": "تثبيت التطبيق",
