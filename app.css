@@ -95,6 +95,9 @@ h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--display); }
 .hero-logo .tlogo { max-height: 84px; max-width: min(300px, 80vw); object-position: center bottom; }
 .hero-meta { font-size: 14px; color: rgba(255,255,255,.88); font-weight: 600; }
 .hero-meta .star { color: #FFC94D; }
+/* the TMDB ★ as a drawn icon, centred on the number (the text ★ sat low in most fonts) */
+.hero-meta .star, .tp-star, .ep-star { display: inline-flex; align-items: center; gap: .22em; vertical-align: middle; }
+.hero-meta .star svg, .tp-star svg, .ep-star svg { width: 1.05em; height: 1.05em; flex: none; }
 @media (min-width: 700px) {
   .hero-logo { min-height: 104px; justify-content: flex-start; }
   .hero-logo .tlogo { max-height: 104px; max-width: 400px; object-position: left bottom; }

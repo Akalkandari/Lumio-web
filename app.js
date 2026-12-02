@@ -1490,7 +1490,7 @@ async function homeView(token) {
   let idx = -1;
   let show = i => {
     if (i === idx || !hero[i]) return; idx = i; const x = hero[i];
-    info.innerHTML = `<div class="hero-logo" id="hero-logo"></div><div class="meta hero-meta"><span>${esc(metaLine(x))}</span>${x.vote_average ? `<span class="star">★ ${x.vote_average.toFixed(1)}</span>` : ''}</div>
+    info.innerHTML = `<div class="hero-logo" id="hero-logo"></div><div class="meta hero-meta"><span>${esc(metaLine(x))}</span>${x.vote_average ? `<span class="star">${ic('star')}${x.vote_average.toFixed(1)}</span>` : ''}</div>
       ${wide ? `<p class="dim" style="margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(x.overview)}</p>` : ''}
       <div class="row-btns" style="justify-content:${wide ? 'flex-start' : 'center'}"><a class="btn white" href="#/details/${x.media_type}/${x.id}">${ic('play')}${T("Play")}</a><a class="btn tonal" href="#/details/${x.media_type}/${x.id}">${ic('info')}${T("Details")}</a></div>
       <div class="dots">${hero.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`;
@@ -2231,7 +2231,7 @@ async function detailsView(type, id, token) {
     <div class="tp-hero ${hero.portrait ? 'portrait' : ''}" id="d-top">
       <div class="tp-pic">${img(heroSrc, '', true)}</div><div class="trailer-box" id="d-trailer"></div><div class="tp-shade"></div>
       <div class="tp-head">${titleArt(logo, name, 'tp-logo')}
-        <div class="tp-meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}${d.vote_average ? `<span class="tp-star">★ ${d.vote_average.toFixed(1)}</span>` : ''}${scoreSlot(type, d.id)}<span id="d-age"></span></div></div>
+        <div class="tp-meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}${d.vote_average ? `<span class="tp-star">${ic('star')}${d.vote_average.toFixed(1)}</span>` : ''}${scoreSlot(type, d.id)}<span id="d-age"></span></div></div>
       <button class="icon-btn mute-btn" id="d-mute" hidden aria-label="${esc(T('Sound'))}">${ic('volOff')}</button>
     </div>
     <div class="tp-story">${(d.genres || []).length ? `<div class="tp-genres">${esc(d.genres.map(g => g.name).join('  ·  '))}</div>` : ''}
@@ -2316,7 +2316,7 @@ async function detailsView(type, id, token) {
         const sub = [prettyDate(ep.air_date), ep.runtime ? ep.runtime + 'm' : ''].filter(Boolean).join('  ·  ');
         return `<a class="tp-ep fly ${cur ? 'cur' : ''} ${seen ? 'seen' : ''}" style="animation-delay:${Math.min(i, 12) * 30}ms" href="#/streams/tv/${id}/${ep.season_number}/${ep.episode_number}">
           <div class="still">${hide ? `<span class="spoiler">${ic('eyeoff')}</span>` : img(ep.still_path && IMG + 'w300' + ep.still_path)}${seen ? `<span class="ep-tick">${ic('check')}</span>` : ''}${p && !seen ? `<span class="prog" style="width:${Math.max(4, p * 100)}%"></span>` : ''}</div>
-          <div><b>${ep.episode_number}. ${esc(ep.name || `${T('Episode')} ${ep.episode_number}`)}</b>${sub || epRating(ep) ? `<small class="dim">${esc(sub)}${epRating(ep) ? `${sub ? '  ·  ' : ''}<span class="ep-star">★ ${epRating(ep)}</span>` : ''}</small>` : ''}${mins ? `<small class="tp-left">${mins} ${esc(T('min left'))}</small>` : ''}${hide ? `<small class="dim"><i>${T("Hidden until you've watched it")}</i></small>` : ''}</div></a>`;
+          <div><b>${ep.episode_number}. ${esc(ep.name || `${T('Episode')} ${ep.episode_number}`)}</b>${sub || epRating(ep) ? `<small class="dim">${esc(sub)}${epRating(ep) ? `${sub ? '  ·  ' : ''}<span class="ep-star">${ic('star')}${epRating(ep)}</span>` : ''}</small>` : ''}${mins ? `<small class="tp-left">${mins} ${esc(T('min left'))}</small>` : ''}${hide ? `<small class="dim"><i>${T("Hidden until you've watched it")}</i></small>` : ''}</div></a>`;
       }).join('');
       box.querySelectorAll('.tp-ep').forEach(a => { const [, , , , sn, en] = a.getAttribute('href').split('/'); tapOrHold(a, () => quickPlay('tv', id, +sn, +en), () => { location.hash = a.getAttribute('href'); }); });
     };
