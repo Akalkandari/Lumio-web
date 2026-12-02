@@ -12,6 +12,9 @@
 (function () {
   'use strict';
   const tizen = window.tizen, avplay = window.webapis && window.webapis.avplay;
+  // where this Lumio came from (the website the app loads it from), for the trailer page
+  const me = document.currentScript && document.currentScript.src || '';
+  const SITE = /^https:/.test(me) ? me.replace(/tv\/tv\.js.*$/, '') : 'https://akalkandari.github.io/Lumio-web/';
   document.documentElement.classList.add('tv');
   // Lay the app out 1440 wide, shown on the whole screen (a TV-sized layout, like Lumio on Android TV). A TV that
   // ignores that keeps the full 1920: then the page is shown a third bigger instead (tv-zoom in tv.css).
@@ -423,7 +426,7 @@
   window.LumioTV = {
     signIn,
     /** A YouTube trailer, shown through Lumio's page on the website (YouTube won't play inside the app's own pages). */
-    trailer: url => 'https://lumiotv.github.io/tv/yt.html#' + encodeURIComponent(url),
+    trailer: url => SITE + 'tv/yt.html#' + encodeURIComponent(url),
     /** The player's video: Samsung's player on a Samsung TV; the page's own <video> anywhere else (a test browser). */
     video(el) { return avplay ? new AvVideo(el) : el.querySelector('video'); },
   };
