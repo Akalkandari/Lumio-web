@@ -96,10 +96,17 @@
     }
     const els = root.querySelectorAll(FOCUSABLE), H = screenH();
     const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
-    let best = null, bestScore = Infinity;
-    const pass = near => {
+    const vert = dir === 'ArrowUp' || dir === 'ArrowDown';
+    let best = null, bestKey = null;
+    // Row by row (and column by column): the nearest line that way wins, then the one closest across it, so ↓ from
+    // a chip on the left still reaches a switch on the right of the next line instead of skipping past it
+    const better = (k, b) => !b || k[0] < b[0] || (k[0] === b[0] && (k[1] < b[1] || (k[1] === b[1] && k[2] < b[2])));
+    // a column of its own (Settings' list, Settings' page): up and down stay inside it while there's more that way
+    const grp = vert && cur.closest('.tvset-nav, .tvset-pane');
+    const pass = (near, inGroup) => {
       for (const el of els) {
         if (el === cur || cur.contains(el) || el.contains(cur)) continue;
+        if (inGroup && !grp.contains(el)) continue;
         const b = el.getBoundingClientRect();
         if (!b.width || !b.height) continue;
         if (near && (b.bottom < a.top - 2 * H || b.top > a.bottom + 2 * H)) continue;
@@ -109,15 +116,22 @@
         else if (dir === 'ArrowLeft') { if (b.right > a.left + 4 && bx >= ax - 2) continue; main = Math.max(0, a.left - b.right); cross = Math.abs(by - ay); }
         else if (dir === 'ArrowDown') { if (b.top < a.bottom - 4 && by <= ay + 2) continue; main = Math.max(0, b.top - a.bottom); cross = Math.abs(bx - ax); }
         else { if (b.bottom > a.top + 4 && by >= ay - 2) continue; main = Math.max(0, a.top - b.bottom); cross = Math.abs(bx - ax); }
-        // same row / column first; the overlap with the current one counts for a lot
-        const overlap = dir === 'ArrowLeft' || dir === 'ArrowRight' ? Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) : Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+        const overlap = vert ? Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) : Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
         // the menu at the top only when nothing else is that way (so ↑ scrolls back up the page first)
-        const menu = el.closest('#nav') && !cur.closest('#nav') ? 100000 : 0;
-        const score = main + cross * (overlap ? 0.3 : 2) - overlap * 0.5 + menu;
-        if (score < bestScore && shown(el)) { bestScore = score; best = el; }
+        const menu = el.closest('#nav') && !cur.closest('#nav') ? 1 : 0;
+        // up / down: the next line (within 24px counts as the same line), then nearest across;
+        // left / right: the same row first (overlapping), then nearest, then nearest across
+        const key = vert ? [menu, Math.round(main / 24), cross] : [menu, overlap ? 0 : 1, main + cross * 2];
+        if (better(key, bestKey) && shown(el)) { bestKey = key; best = el; }
       }
     };
-    pass(true); if (!best) pass(false);
+    if (grp) {
+      pass(false, true);
+      if (!best && dir === 'ArrowDown') return false;
+      const tab = !best && document.querySelector('#nav .nav-item.on');   // ↑ from the top of a column: the menu
+      if (tab && !player()) { scrollTo(0, 0); focus(tab); return true; }
+    }
+    if (!best) pass(true); if (!best) pass(false);
     if (best && best.closest('#nav') && !cur.closest('#nav') && scrollY > 4 && !player()) { scrollTo(0, 0); return true; }
     if (best) { focus(best); tabFollow(best); return true; }
     if (dir === 'ArrowUp' && !player()) { scrollTo(0, 0); return true; }   // nothing above: show the top of the page
@@ -160,6 +174,9 @@
       e.preventDefault(); e.stopPropagation();
       if (typing) { act.blur(); return; }
       if (fire('Escape')) return;                // a window, a pop-up or the player closed
+      // Settings: Back from a page goes to the list first (as on Android TV)
+      const row = act && act.closest && act.closest('.tvset-pane') && document.querySelector('.tvset-row.on');
+      if (row) { focus(row, true); return; }
       if (document.querySelector('.welcome.signin, .welcome.profiles') || atTop()) return exitApp();
       history.back();
       return;
@@ -201,7 +218,13 @@
     }
     if (arrow) {
       if (typing && (k === 'ArrowLeft' || k === 'ArrowRight')) return;   // moving in the text
-      if (act && act.tagName === 'SELECT') return;
+      if (act && act.matches('input[type=range]') && (k === 'ArrowLeft' || k === 'ArrowRight')) return;   // a slider: its own arrows
+      // Settings: → from the list goes to the top of the open page
+      const rtl = document.dir === 'rtl', into = rtl ? 'ArrowLeft' : 'ArrowRight';
+      if (k === into && act && act.closest && act.closest('.tvset-nav')) {
+        const first = candidates(document.getElementById('tvset-pane') || document.body).find(x => x.closest('.tvset-pane'));
+        if (first) { e.preventDefault(); e.stopPropagation(); focus(first); return; }
+      }
       e.preventDefault(); e.stopPropagation();
       if ((k === 'ArrowLeft' || k === 'ArrowRight') && heroStep(k)) return;
       move(k);
@@ -215,6 +238,7 @@
       okTimer = setTimeout(() => { okHeld = true; act.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); }, 650);
       if (!act.matches('button, a[href], input, select, textarea')) e.preventDefault();
       if (act.matches('a[href], button')) e.preventDefault();   // the click comes on release (so holding doesn't also open it)
+      if (act.tagName === 'SELECT') e.preventDefault();   // its choices open as a TV panel on release (pickFrom)
     }
   }, true);
   addEventListener('keyup', e => {
@@ -222,8 +246,19 @@
     clearTimeout(okTimer); okDown = 0;
     const act = document.activeElement;
     if (okHeld || !act || act === document.body) return;
+    if (act.tagName === 'SELECT') return pickFrom(act);
     if (!act.matches('input, select, textarea')) act.click();
   }, true);
+  /** A drop-down list (subtitle language…): its choices as a TV panel, the arrows move through them, OK picks. */
+  function pickFrom(sel) {
+    if (typeof sheet !== 'function') return;
+    const label = sel.closest('.set-row, label, .card');
+    const title = (label && label.querySelector('b') && label.querySelector('b').textContent) || '';
+    sheet(title, [...sel.options].map(o => ({ t: o.textContent, on: o.selected, fn: () => {
+      sel.value = o.value; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true }));
+      setTimeout(() => { if (sel.isConnected) focus(sel, true); }, 60);
+    } })));
+  }
 
   // the pointer (Samsung's air mouse) still works: what's under it gets the highlight
   addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest(FOCUSABLE); if (el && visible(el)) try { el.focus({ preventScroll: true }); } catch (x) { /* ignore */ } }, { passive: true });
@@ -284,8 +319,32 @@
     ['.tp-head', '.tp-story', '.tp-watch', '.tp-acts'].forEach(sel => { const el = tp.querySelector(sel); if (el) info.appendChild(el); });
     hero.appendChild(info);
     ['#d-dl', '#d-share', '#d-tv'].forEach(sel => { const el = tp.querySelector(sel); if (el) el.remove(); });
+    // what Play will start (the next episode for a series) is looked up now, so Play starts at once
+    const hash = location.hash;
+    setTimeout(() => {
+      const play = document.getElementById('d-play'), m = play && location.hash === hash && /#\/streams\/(\w+)\/(\d+)\/([^/]+)\/([^/?]+)/.exec(play.getAttribute('href') || '');
+      if (m && typeof prewarm === 'function') prewarm(m[1], +m[2], m[3] === '-' ? undefined : +m[3], m[4] === '-' ? undefined : +m[4]);
+    }, 700);
   }
   addEventListener('load', settle);
+
+  // ---------------------------------------------------------------------------------------------- settings rows
+  /**
+   * A settings line with one switch (AMOLED black, Startup sound…) is one stop for the remote: the whole line lights
+   * up and OK flips its switch, as on Android TV, instead of a small switch at the far edge of the screen.
+   */
+  function switchRows() {
+    document.querySelectorAll('.set-row:not([data-tvrow]), .erow:not([data-tvrow])').forEach(row => {
+      const ctl = row.querySelectorAll(FOCUSABLE);
+      if (ctl.length !== 1 || !ctl[0].classList.contains('switch')) { row.dataset.tvrow = '0'; return; }
+      row.dataset.tvrow = '1'; row.tabIndex = 0; ctl[0].tabIndex = -1;
+    });
+  }
+  document.addEventListener('click', e => {
+    const row = e.target.closest && e.target.closest('[data-tvrow="1"]');
+    if (row && e.target === row) { const sw = row.querySelector('.switch'); sw && sw.click(); }
+  });
+  new MutationObserver(switchRows).observe(document.documentElement, { childList: true, subtree: true });
 
   // ---------------------------------------------------------------------------------------------- keeping your place
   /**
@@ -296,10 +355,10 @@
   const memo = {};   // per screen: where you were, so going back puts you on the same poster
   const sigOf = el => {
     const box = el.parentElement && el.parentElement.closest('[id]');
-    const data = [...el.attributes].filter(a => a.name.startsWith('data-') && !/^data-(i|ok)$/.test(a.name)).map(a => a.name + '=' + a.value).join('&');
+    const data = [...el.attributes].filter(a => a.name.startsWith('data-') && !/^data-(i|ok|tvrow)$/.test(a.name)).map(a => a.name + '=' + a.value).join('&');
     // the same title can be in several rows: which row, and where in it
     const rail = el.closest('.rail'), rails = rail ? [...document.querySelectorAll('.rail')] : [];
-    return { id: el.id, data, href: el.getAttribute('href'), box: box && box.id, i: box ? candidates(box).indexOf(el) : -1,
+    return { id: el.id, data, href: el.getAttribute('href'), box: box && box.id, i: box ? candidates(box).indexOf(el) : -1, txt: (el.textContent || '').trim().slice(0, 60),
       rail: rail ? [rails.indexOf(rail), [...rail.children].indexOf(el)] : null };
   };
   const byRail = sig => { if (!sig.rail) return null; const r = document.querySelectorAll('.rail')[sig.rail[0]], el = r && r.children[sig.rail[1]];
@@ -314,7 +373,7 @@
     const all = candidates(scope());
     const box = s.box && s.box !== 'view' && s.i >= 0 && document.getElementById(s.box);
     const el = (s.id && all.find(x => x.id === s.id)) || (s.data && all.find(x => sigOf(x).data === s.data)) || (box && candidates(box)[s.i])
-      || (s.href && all.find(x => x.getAttribute('href') === s.href));
+      || (s.href && all.find(x => x.getAttribute('href') === s.href)) || (s.txt && all.find(x => (x.textContent || '').trim().slice(0, 60) === s.txt));
     if (!el) return false;
     focus(el);
     return true;
@@ -385,12 +444,13 @@
       art.append(bd, info);
       p.classList.add('tvx');
       setTimeout(() => { if (live === me) try { p.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }); } catch (e) { /* old engine */ } }, 320);
+      if (type === 'movie' && typeof prewarm === 'function') prewarm(type, id, undefined, undefined, true);   // its copies, looked up ahead
       const key = bestTrailer(d.videos);
       if (key) me.t2 = setTimeout(() => {
         if (live !== me || player()) return;
         me.trailer = mountTrailer(art, key, { muted: mode === 'muted', onEnd: () => { if (live === me && me.trailer) { me.trailer.stop(); me.trailer = null; } } });
         me.trailer.el.classList.add('tvx-yt');
-      }, 1400);
+      }, 1800);
     }, 900);
   }
   addEventListener('focusin', e => { const p = e.target.closest && e.target.closest('.poster'); if (p) posterOn(p); else posterOff(); });

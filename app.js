@@ -1074,7 +1074,7 @@ function streamScore(s, orig) {
   // Digital / Digital+ / Atmos — elsewhere those play as a silent picture. AAC / Opus / MP3 play everywhere.
   const dts = /\bDTS\b|DTS-HD|DTS:X/.test(up) || s.a === 'DTS:X' || s.a === 'DTS-HD MA', truehd = s.a === 'Dolby TrueHD' || /TRUE-?HD/.test(up);
   const dolby = ['Dolby Atmos', 'Dolby Digital+', 'Dolby Digital'].includes(s.a);
-  if (dts || truehd) sc -= 700;
+  if (dts || truehd) sc -= window.LumioTV ? 0 : 700;             // Samsung TVs play these too
   else if (dolby) sc += SAFARI || window.LumioTV ? 10 : -700;   // Safari and Samsung TVs play Dolby sound
   if (/\bAAC\b|\bOPUS\b|\bMP3\b/.test(up)) sc += 60;
   sc += Math.min(s.gb || 0, 60) / 6;
@@ -2674,7 +2674,8 @@ async function quickPlay(type, id, season, episode) {
     $('#qp-t', card).textContent = titleOf(d) + (season != null ? `  ·  S${season} • E${episode}` : '');
     const imdb = d.imdb_id || d.external_ids?.imdb_id;
     if (!imdb || !S.addons.some(a => supports(a, 'stream'))) return manual();
-    const ranked = rankStreams(await getStreams(type, imdb, season, episode), d.original_language), best = ranked[0];
+    // the Samsung TV uses (or waits for) the look-up already made while you were on the title
+    const ranked = window.LumioTV ? (await streamsFor(type, id, season, episode)).ranked : rankStreams(await getStreams(type, imdb, season, episode), d.original_language), best = ranked[0];
     if (my !== QP) return;
     if (!best) return manual('No stream found — choose one yourself');
     done();
@@ -3068,16 +3069,41 @@ const segLabel = k => ({ intro: 'Skip Intro', recap: 'Skip Recap', credits: 'Ski
 
 /** What the player shows about a copy at the top: picture (4K, HDR…), IMAX and sound, read from its description. */
 const streamTags = x => ({ q: x.q || '', h: x.h || '', a: x.a || '', imax: !!x.imax });
-/** The player's Sources list: the title's streams from your addons, ranked as on the sources page (kept for 10 minutes). */
-const PSTREAMS = new Map();
-async function playerStreams(r) {
-  const key = [r.type, r.id, r.season, r.episode].join(':'), hit = PSTREAMS.get(key);
-  if (hit && Date.now() - hit.t < 10 * 6e4) return hit.v;
-  const d = await api.details(r.type, r.id), imdb = r.imdb || d.imdb_id || d.external_ids?.imdb_id;
-  if (!imdb || !S.addons.some(a => supports(a, 'stream'))) return [];
-  const v = rankStreams(await getStreams(r.type, imdb, r.season, r.episode), d.original_language);
-  if (v.length) PSTREAMS.set(key, { t: Date.now(), v });
-  return v;
+/**
+ * A title's (or episode's) copies from your addons, ranked as on the sources page, kept for 10 minutes and asked for
+ * once even when several parts of the app want them at the same time: the player's Sources list, and on the Samsung
+ * TV the Play button (looked up ahead while you're on a title, so Play starts at once).
+ */
+const STREAMS = new Map();
+function streamsFor(type, id, season, episode) {
+  const key = [type, id, season ?? '', episode ?? ''].join(':'), hit = STREAMS.get(key);
+  if (hit && Date.now() - hit.t < 10 * 6e4) return hit.p;
+  const p = (async () => {
+    const d = await api.details(type, id), imdb = d.imdb_id || d.external_ids?.imdb_id;
+    if (!imdb || !S.addons.some(a => supports(a, 'stream'))) return { d, imdb, ranked: [] };
+    return { d, imdb, ranked: rankStreams(await getStreams(type, imdb, season, episode), d.original_language) };
+  })();
+  STREAMS.set(key, { t: Date.now(), p });
+  p.then(v => { if (!v.ranked.length) STREAMS.delete(key); }, () => STREAMS.delete(key));
+  return p;
+}
+const playerStreams = r => streamsFor(r.type, r.id, r.season, r.episode).then(v => v.ranked);
+/**
+ * Samsung TV, like Netflix: while you're on a title its copies are looked up ahead (resting on a movie's poster, or on
+ * its page), and on its page the best one is asked for ahead too (its first megabyte), so the server has it ready
+ * and Play starts straight away.
+ */
+const WARMED = new Set();
+async function prewarm(type, id, season, episode, lookOnly) {
+  try {
+    const { ranked } = await streamsFor(type, id, season, episode), best = ranked[0];
+    // only a copy your debrid service already has (⚡): asking for any other would start a download there
+    if (lookOnly || !best || WARMED.has(best.url) || !srcInfo(best).instant) return;
+    WARMED.add(best.url);
+    const ac = new AbortController(); setTimeout(() => ac.abort(), 8000);
+    const res = await fetch(best.url, { mode: 'no-cors', headers: { Range: 'bytes=0-1048575' }, signal: ac.signal });
+    if (res.body) { const rd = res.body.getReader(); let n = 0; while (n < 1048576) { const c = await rd.read(); if (c.done) break; n += c.value.length; } ac.abort(); }
+  } catch (e) { /* only a head start */ }
 }
 function startPlayer(req) {
   const e = libEntry(req.type, req.id);
@@ -3314,8 +3340,7 @@ function openPlayer() {
     const kept = RES.concat('').flatMap(q => shown.filter(x => (RES.includes(x.q) ? x.q : '') === q).slice(0, 20));
     sheet('Sources', kept.map(x => {
       const n = srcInfo(x), up = (x.label + ' ' + x.details).toUpperCase();
-      const warn = window.LumioTV && (x.h === 'Dolby Vision' && !/HDR/.test(up) ? T('Dolby Vision only: shows purple on Samsung TVs')
-        : /\bDTS\b|DTS-HD|DTS:X|TRUE-?HD/.test(up) || ['DTS:X', 'DTS-HD MA', 'Dolby TrueHD'].includes(x.a) ? T('DTS / TrueHD sound: silent on Samsung TVs') : '');
+      const warn = window.LumioTV && x.h === 'Dolby Vision' && !/HDR/.test(up) ? T('Dolby Vision only: shows purple on Samsung TVs') : '';
       return { t: [x.q || 'SD', x.imax && 'IMAX', x.h, x.a, n.source].filter(Boolean).join(' · '),
         s: [warn ? '⚠ ' + warn : '', n.size, n.codec, n.multi && T('Multi audio'), x.addon, n.site].filter(Boolean).join('  ·  '),
         on: x.url === r.url, fn: () => { if (x.url !== r.url) startPlayer(Object.assign({}, r, { url: x.url, addon: x.addon, traits: playTraits(x), tags: streamTags(x), alts: [], resumeAt: v.currentTime || (r.start ? r.start / 1000 : undefined) })); } };
@@ -4496,7 +4521,7 @@ function tvSettings(page) {
   page = TV_SET.includes(page) ? page : 'me';
   const p = activeProfile();
   const label = k => k === 'me' ? p.name : k === 'appearance' ? T('Appearance') : T(SET_PAGES[k][0]);
-  const sub = k => k === 'me' ? T('Profile and sign out') : k === 'appearance' ? T('Theme, title colour, Arabic font and app icon') : settingsSummary(k);
+  const sub = k => k === 'me' ? T('Profile and sign out') : k === 'appearance' ? T('Theme, title colour, Arabic font and app icon') : k === 'about' ? T('Version and this TV') : settingsSummary(k);
   const icon = k => k === 'me' ? `<span class="tvset-av">${avatarHTML(p.avatar, p.avatarUrl, 40)}</span>`
     : k === 'appearance' ? `<span class="hub-ic" style="--t:#A855F7">${ic('palette')}</span>` : `<span class="hub-ic" style="--t:${SET_PAGES[k][2]}">${ic(SET_PAGES[k][1])}</span>`;
   view.innerHTML = `<div class="tvset"><div class="tvset-nav" id="tvset-nav">${TV_SET.map(k => `<button class="tvset-row ${k === page ? 'on' : ''}" data-set="${k}">${icon(k)}<div><b>${esc(label(k))}</b><small>${esc(sub(k))}</small></div></button>`).join('')}</div>

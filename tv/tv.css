@@ -244,18 +244,16 @@ html.tv .poster:focus .art { transform: scale(1.06); box-shadow: 0 14px 34px rgb
 html.tv .poster:focus .art::after { content: ""; position: absolute; inset: 0; z-index: 9; border-radius: inherit; box-shadow: inset 0 0 0 4px #fff; pointer-events: none; }
 html.tv .poster:focus .t { color: #fff; font-weight: 700; }
 html.tv .rail { padding-top: 18px; padding-bottom: 18px; }
-html.tv .cast:focus, html.tv .ep:focus, html.tv .card:focus, html.tv .hub-card:focus, html.tv .ptile:focus { outline: 4px solid #fff; outline-offset: 2px; }
+html.tv .cast:focus, html.tv .ep:focus, html.tv .card:focus, html.tv .hub-card:focus { outline: 4px solid #fff; outline-offset: 2px; }
 
 /* ── Smooth on the TV: nothing frosted (blur is the most expensive thing a TV draws), no background repainted on every
-   scroll, no entrance animations, and only the card you're on moves ── */
+   scroll, no entrance animations (the category cards keep all their motion) ── */
 html.tv *, html.tv *::before, html.tv *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.tv .glass-nav { background: rgba(18, 18, 24, .92); }
 html.tv .sheet, html.tv .sheet.party { background: #141419; }
 html.tv .sheet-bg { background: rgba(0, 0, 0, .55); }
 html.tv body { background-attachment: scroll; transition: none; }
-html.tv .view-enter, html.tv .fly, html.tv .tile { animation: none !important; }
-html.tv .tile:not(:focus)::before, html.tv .tile:not(:focus) img.kb, html.tv .tile:not(:focus) .slogo, html.tv .tile:not(:focus) .slogo i,
-html.tv .tile:not(:focus) .emoji, html.tv .section-h .bar { animation: none !important; }
+html.tv .view-enter, html.tv .fly { animation: none !important; }
 html.tv .p-play, html.tv .p-ic, html.tv .p-btns button { transition: none; }
 
 /* ── Colour: a little calmer than the phone, the way TV panels show it (the icons' colours, the theme colour) ── */
@@ -281,3 +279,44 @@ html.tv .tvset-go .btn { margin-top: 8px; }
 /* ── The player's tags: a size bigger ── */
 html.tv .p-tag { font-size: 15px; padding: 6px 9px; border-radius: 7px; }
 html.tv .p-tags { gap: 8px; margin-inline-end: 12px; }
+
+/* ════════════════════════════════════════ Round 5 ════════════════════════════════════════ */
+
+/* ── Easier to read from the sofa: brighter grey text, a size bigger, a little heavier ── */
+html.tv { --dim: #C4C4D2; --pad: 48px; --poster: 178px; }
+html.tv body { font-size: 17px; -webkit-font-smoothing: antialiased; }
+html.tv .dim, html.tv small { color: var(--dim); }
+html.tv .poster .t { font-size: 16px; font-weight: 600; }
+html.tv .poster .y { font-size: 14px; color: var(--dim); }
+html.tv .rail-title { font-size: 23px; }
+html.tv .section-h h2 { font-size: 26px; }
+html.tv .section-h p { font-size: 15px; color: var(--dim); }
+html.tv .hero-info p.dim { font-size: 17px; line-height: 26px; color: rgba(255, 255, 255, .88); }
+html.tv .hero-info { inset-inline-start: 0; max-width: 600px; }
+
+/* ── Who's watching: one frame, round the picture you're on (it grows); the name turns bold ── */
+html.tv .ptile { width: 150px; }
+html.tv .ptile .av { width: 150px !important; height: 150px !important; }
+html.tv .ptile:focus { outline: none; box-shadow: none; transform: none; }
+html.tv .ptile:focus .pav { transform: scale(1.08); box-shadow: none; }
+html.tv .ptile:focus .pav .av { box-shadow: 0 0 0 4px #fff, 0 12px 30px rgba(0, 0, 0, .6); }
+html.tv .ptile b, html.tv .ptile span { font-size: 19px; }
+html.tv .ptile:focus b, html.tv .ptile:focus span { color: #fff; font-weight: 700; }
+
+/* ── Sheets: the line you're on is white with black writing (its details dark grey), nothing pale on white ── */
+html.tv .sheet .opt:focus, html.tv .sheet .opt:focus > div { background: #fff; color: #000 !important; }
+html.tv .sheet .opt:focus small { color: #3A3A44 !important; }
+html.tv .sheet .opt:focus svg { color: #000; }
+html.tv .sheet .opt small { font-size: 14px; line-height: 1.4; }
+html.tv .sheet .opt { font-size: 18px; padding: 14px 16px; }
+
+/* ── Settings lines with one switch: the whole line is the stop (tv.js); white with black writing when you're on it ── */
+html.tv [data-tvrow="1"] { border-radius: 16px; cursor: default; }
+html.tv [data-tvrow="1"]:focus { outline: none; background: #fff; color: #000; }
+html.tv [data-tvrow="1"]:focus small, html.tv [data-tvrow="1"]:focus .dim { color: #3A3A44; }
+html.tv [data-tvrow="1"]:focus .switch:not(.on) { background: #9A9AA6; }
+html.tv .set-row .chip:focus, html.tv .erow .chip:focus { background: #fff; color: #000; }
+/* the Appearance page (and other pages opened from Settings) use the whole screen too */
+html.tv .set-page { max-width: none; padding-inline: 48px; }
+/* Settings' list stays on screen while its page scrolls (the menu steps away then) */
+html.tv .tvset-nav { top: 16px; }
