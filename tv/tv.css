@@ -1,15 +1,14 @@
 /* Lumio for Samsung TVs: on top of the website's app.css (see tv.js). */
 
-/* Sized for the sofa: the app is laid out 1440 wide (like Lumio on Android TV) and the TV shows that on the whole screen
-   (tv.js asks for it). A TV that won't lay out at that width gets the page a third bigger instead (tv-zoom); then the
-   screen-relative sizes are corrected by the same third, or they'd run past the screen's edges. Use calc(N * var(--vh))
-   and var(--vw) for those here. */
+/* Sized for the sofa: the app is laid out 1280 x 720 (what Lumio on Android TV draws at) and the TV shows that on the
+   whole screen (tv.js asks for it). A TV that won't lay out at that width gets the page zoomed by --z instead
+   (tv-zoom); then the screen-relative sizes are corrected by the same factor, or they'd run past the screen's edges.
+   Sizes here are px of that 1280 x 720 screen; use calc(N * var(--vh)) and var(--vw) for screen-relative ones. */
 html.tv { --vh: 1vh; --vw: 1vw; }
-html.tv.tv-zoom { zoom: 1.3333; --vh: calc(1vh / 1.3333); --vw: calc(1vw / 1.3333); }
+html.tv.tv-zoom { zoom: var(--z); --vh: calc(1vh / var(--z)); --vw: calc(1vw / var(--z)); }
 html.tv.tv-zoom body, html.tv.tv-zoom #view, html.tv.tv-zoom .src-page { min-height: calc(100 * var(--vh)); }
 html.tv.tv-zoom .src-head { min-height: calc(100 * var(--vh)); }
-html.tv.tv-zoom .sheet { max-height: calc(78 * var(--vh)); }
-html.tv.tv-zoom .sheet.party, html.tv.tv-zoom .docbox { max-height: calc(86 * var(--vh)); }
+html.tv.tv-zoom .docbox { max-height: calc(86 * var(--vh)); }
 html.tv.tv-zoom .cc-list { max-height: calc(40 * var(--vh)); }
 html.tv.tv-zoom .backdrop { height: min(560px, calc(72 * var(--vh))); }
 html.tv.tv-zoom .notyet { width: min(440px, calc(100 * var(--vw) - 40px)); }
@@ -24,7 +23,6 @@ html.tv :focus { outline: 4px solid #fff; outline-offset: 3px; }
 html.tv .poster:focus, html.tv .ptile:focus { outline: none; transform: scale(1.07); transition: transform .15s; }
 html.tv .poster:focus img, html.tv .ptile:focus .pav { box-shadow: 0 0 0 4px #fff, 0 10px 30px rgba(0, 0, 0, .6); }
 html.tv .btn:focus, html.tv .chip:focus, html.tv .sbtn:focus { outline-offset: 4px; }
-html.tv .p-ui :focus { outline: 3px solid #fff; outline-offset: 4px; }
 
 /* The player: Samsung's player draws the picture behind the page, so the player and the page around it are see-through,
    and everything but the player (and its menus and messages) steps aside while it plays */
@@ -92,4 +90,137 @@ html.tv .tvd-info .tp-act:focus { outline: none; background: #fff; color: #000; 
 html.tv .tvd-info .tp-act:focus span, html.tv .tvd-info .tp-act:focus svg { color: #000; }
 html.tv .tp-bar, html.tv .tp-hero .mute-btn { display: none; }
 html.tv .tp-h, html.tv .tp-seasons, html.tv .tp-search, html.tv .tp-eps, html.tv .tp-cast { max-width: none; padding-left: calc(5 * var(--vw)); padding-right: calc(5 * var(--vw)); }
-html.tv .tp { margin-top: -76px; }   /* the title page has no menu above it: its picture starts at the top of the screen */
+
+/* ════════════════════════════════════════ Round 3: a real TV layout (1280 x 720), like Lumio on Android TV ════════ */
+
+/* The type: Roboto (Android TV's own), for Latin letters; Arabic keeps the font chosen in Appearance */
+@font-face { font-family: "Lumio TV"; src: url("../fonts/Roboto-latin-tv.ttf") format("truetype"); font-weight: 400 800; font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-017F, U+2013-2026, U+20AC, U+2122, U+2190-2192, U+2212, U+2605; }
+html.tv body, html.tv button, html.tv input, html.tv select, html.tv textarea { font-family: "Lumio TV", var(--font); }
+html.tv :is(h1, h2, h3) { font-family: "Lumio TV", var(--display); }
+html.tv body { font-size: 16px; }
+html.tv { --pad: 64px; --poster: 164px; }
+/* the highlight on buttons: a white ring with a dark gap, seen on light and dark buttons alike */
+html.tv .btn:focus, html.tv .chip:focus, html.tv .sbtn:focus, html.tv .icon-btn:focus { outline: none; box-shadow: 0 0 0 3px rgba(0, 0, 0, .7), 0 0 0 6px #fff; }
+/* no on-screen Back button: the remote has one */
+html.tv #view .icon-btn.back { display: none; }
+
+/* ── The menu: floats over the picture at the top, steps out of the way once you're down in the page ── */
+html.tv .glass-nav { top: 20px; }
+html.tv .glass-nav.tv-away { transform: translate(-50%, -150%); opacity: 0; }
+html.tv .nav-item { width: 60px; height: 50px; }
+
+/* ── Home: the banner is the whole screen (its picture under the menu), the first row rises over its foot ── */
+html.tv #view > .hero:first-child { height: 720px; height: calc(100 * var(--vh)); margin-top: -76px; margin-bottom: -132px; }
+html.tv #view > .hero:first-child ~ * { position: relative; z-index: 1; }
+html.tv .hero::after { background: linear-gradient(to bottom, rgba(0, 0, 0, .45), transparent 20%, transparent 52%, color-mix(in srgb, var(--bg) 75%, transparent) 80%, var(--bg)); }
+html.tv .hero::before { background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent), color-mix(in srgb, var(--bg) 45%, transparent) 38%, transparent 62%); }
+[dir=rtl] html.tv .hero::before, html.tv[dir=rtl] .hero::before { background: linear-gradient(-90deg, color-mix(in srgb, var(--bg) 90%, transparent), color-mix(in srgb, var(--bg) 45%, transparent) 38%, transparent 62%); }
+html.tv .hero-slide img { object-position: center; }
+html.tv .hero-info { bottom: 168px; inset-inline-start: 0; max-width: 540px; gap: 12px; }
+html.tv .hero-logo { min-height: 120px; }
+html.tv .hero-logo .tlogo { max-height: 132px; max-width: 440px; }
+html.tv .hero-logo .tlogo-txt { font-size: 46px; }
+html.tv .hero-meta { font-size: 17px; }
+html.tv .hero-info p.dim { font-size: 16px; line-height: 24px; color: rgba(255, 255, 255, .8); }
+html.tv .hero-info .btn { height: 46px; padding: 0 24px; font-size: 17px; border-radius: 23px; }
+html.tv .hero-info .btn:focus { transform: scale(1.07); }
+html.tv .hero-info .btn.tonal:focus { background: #fff; color: #000; }
+html.tv .hero-info .dots { margin-top: 4px; }
+
+/* ── Rows ── */
+html.tv .section-h { padding-top: 30px; padding-bottom: 12px; }
+html.tv .section-h h2 { font-size: 24px; }
+html.tv .section-h p { font-size: 14px; }
+html.tv .rail-title { font-size: 21px; font-weight: 700; padding-top: 26px; padding-bottom: 6px; }
+html.tv .rail { gap: 16px; padding-top: 14px; padding-bottom: 14px; scroll-padding-inline: var(--pad); scroll-snap-type: none; }
+
+/* Posters: 2:3, a little over a seventh of the screen; the name under them */
+html.tv .poster { transition: width .3s cubic-bezier(.2, .8, .2, 1); }
+html.tv .poster .art { aspect-ratio: auto; height: calc(var(--poster) * 1.5); border-radius: 12px; }
+html.tv .poster .t { font-size: 15px; margin-top: 2px; }
+html.tv .poster .y { font-size: 13px; }
+html.tv .poster:focus { outline: none; transform: none; }
+html.tv .poster:focus .art { box-shadow: 0 0 0 4px #fff, 0 12px 30px rgba(0, 0, 0, .6); transform: scale(1.04); }
+html.tv .poster:focus img { box-shadow: none; }
+/* …and the one you rest on opens out to the title's wide picture, then its trailer (tv.js) */
+html.tv .poster.tvx { width: calc(var(--poster) * 2.667); }
+html.tv .poster.tvx .t, html.tv .poster.tvx .y, html.tv .poster.tvx .sc, html.tv .poster.tvx .badges { visibility: hidden; }
+html.tv .tvx-bd { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: tvxIn .35s ease-out; }
+html.tv .tvx-info { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: grid; gap: 4px; justify-items: start; padding: 48px 16px 14px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .85)); animation: tvxIn .45s ease-out; text-align: start; }
+html.tv .tvx-info .tlogo { max-height: 56px; max-width: 62%; object-position: left bottom; }
+html.tv[dir=rtl] .tvx-info .tlogo { object-position: right bottom; }
+html.tv .tvx-info b { font-size: 21px; line-height: 1.15; }
+html.tv .tvx-info span { font-size: 13px; color: rgba(255, 255, 255, .82); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+html.tv .poster .art .tvx-yt { position: absolute; z-index: 1; left: 50%; top: 50%; width: 100%; height: 100%; border: 0; transform: translate(-50%, -50%) scale(1.36);
+  opacity: 0; transition: opacity .8s; pointer-events: none; }
+html.tv .poster .art .tvx-yt.on { opacity: 1; }
+@keyframes tvxIn { from { opacity: 0; } }
+
+/* ── Settings: the list on the left, the open page on the right ── */
+html.tv .tvset { display: grid; grid-template-columns: 360px 1fr; gap: 44px; padding: 16px 64px 40px; min-height: calc(100 * var(--vh) - 76px); }
+html.tv .tvset-nav { display: grid; align-content: start; gap: 2px; position: sticky; top: 96px; }
+html.tv .tvset-row { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 16px; text-align: start; transition: background .15s; }
+html.tv .tvset-row > div { min-width: 0; flex: 1; }
+html.tv .tvset-row b { display: block; font-size: 17px; font-weight: 600; }
+html.tv .tvset-row small { display: block; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+html.tv .tvset-row.on { background: rgba(255, 255, 255, .08); }
+html.tv .tvset-row:focus { outline: none; background: #fff; color: #000; }
+html.tv .tvset-row:focus small { color: rgba(0, 0, 0, .6); }
+html.tv .tvset-av .av { border-radius: 12px; }
+html.tv .tvset-pane { min-width: 0; padding-top: 4px; }
+html.tv .tvset-h { font-size: 30px; margin: 4px 0 18px; }
+html.tv .tvset-pane .me-head { padding-top: 30px; }
+html.tv .tvset-pane .set-row { padding: 16px 20px; min-height: 64px; }
+html.tv .tvset-pane .set-row b { font-size: 17px; }
+html.tv .tvset-pane .set-row small, html.tv .tvset-pane .ad-desc, html.tv .tvset-pane p { font-size: 14px; }
+html.tv .tvset-go { display: grid; justify-items: start; gap: 10px; padding-top: 30px; }
+html.tv .tvset-go svg { width: 48px; height: 48px; color: #A855F7; }
+html.tv .tvset-pane .chip:focus, html.tv .tvset-pane .switch:focus, html.tv .tvset-pane .icon-btn:focus, html.tv .tvset-pane .field:focus { outline: 3px solid #fff; outline-offset: 3px; }
+html.tv .set-page, html.tv .hub-wrap { max-width: 1100px; }
+
+/* ── Sheets (Audio, Subtitles, Sources…): a panel on the right side of the screen, as on Android TV ── */
+html.tv .sheet, html.tv .sheet.party { left: auto; right: 0; top: 0; bottom: 0; width: 460px; max-width: none; max-height: none; height: calc(100 * var(--vh)); border-radius: 0; transform: none;
+  padding: 36px 22px 28px; overflow-y: auto; animation: tvSheet .28s cubic-bezier(.2, .8, .2, 1); }
+html.tv[dir=rtl] .sheet { right: auto; left: 0; }
+html.tv .sheet .grab { display: none; }
+html.tv .sheet h3 { font-size: 24px; margin: 0 6px 14px; }
+html.tv .sheet .opt { border-radius: 12px; padding: 12px 14px; font-size: 17px; }
+html.tv .sheet .opt small { font-size: 13px; }
+html.tv .sheet .opt:focus { outline: none; background: #fff; color: #000; }
+html.tv .sheet .opt:focus small, html.tv .sheet .opt:focus .chk { color: rgba(0, 0, 0, .65); }
+@keyframes tvSheet { from { transform: translateX(40px); opacity: 0; } }
+
+/* ── The player's controls, sized for the sofa (like Lumio on Android TV): the name big at the bottom left, a thicker
+   bar, and the buttons with their names (Sources first) ── */
+html.tv .p-top { padding: 28px 52px 10px; }
+html.tv #pclose { display: none; }
+html.tv .p-bot { padding: 6px 64px 36px; }
+html.tv .p-title b { font-size: 30px; font-weight: 700; }
+html.tv .p-meta { font-size: 17px; margin-top: 4px; }
+html.tv .p-next { font-size: 15px; }
+html.tv .p-seek { height: 30px; margin-top: 14px; }
+html.tv .p-seek .tr { height: 6px; border-radius: 3px; }
+html.tv .p-seek .th { width: 18px; height: 18px; margin-left: -9px; transform: scale(1); }
+html.tv .p-row { margin-top: 10px; gap: 16px; }
+html.tv .p-btns { gap: 10px; }
+html.tv .p-btns button { height: 46px; padding: 0 18px; gap: 8px; border-radius: 23px; font-size: 16px; background: rgba(255, 255, 255, .12); }
+html.tv .p-btns button span { max-width: none; }
+html.tv .p-btns button svg { width: 24px; height: 24px; }
+html.tv .p-btns button:focus { background: #fff; color: #000; outline: none; }
+html.tv .p-clock { font-size: 18px; }
+html.tv .p-ic.big { width: 64px; height: 64px; }
+html.tv .p-play { width: 88px; height: 88px; }
+html.tv .p-play svg { width: 48px !important; height: 48px !important; }
+html.tv .p-ic:focus, html.tv .p-play:focus { outline: none; background: #fff; color: #000; transform: scale(1.08); }
+html.tv .p-ui :focus { outline: none; }
+html.tv .skip-pill { right: 64px; bottom: 48px; height: 52px; font-size: 18px; }
+html.tv .page-title { padding-inline-start: var(--pad) !important; }
+/* pages without the menu (a title, a catalog, sources) start at the top of the screen */
+html.tv #view.no-nav { padding-top: 0; }
+/* chips (filters, seasons, library tabs): the highlight fills the chip, so a row's edge never cuts it */
+html.tv .chip:focus { box-shadow: none; background: #fff; color: #000; }
+/* Sources page: nothing to type or pick from a file on a TV, and the Safari notes don't apply */
+html.tv #purl, html.tv label:has(#pfile), html.tv .source .warn { display: none; }
+html.tv .source:focus { outline: none; box-shadow: 0 0 0 3px #fff; }

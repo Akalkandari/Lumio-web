@@ -778,6 +778,8 @@ window.LUMIO_AR = {
 "Version and this browser": "الإصدار وهذا المتصفح",
 "Version": "الإصدار",
 "This browser": "هذا المتصفح",
+"This TV": "هذا التلفزيون",
+"This copy won't play on this TV. Pick another one from Sources.": "لا تعمل هذه النسخة على هذا التلفزيون. اختر نسخة أخرى من المصادر.",
 "Works best in Safari on iPhone. HDR & Dolby Vision play natively on supported iPhones for HLS/MP4 streams.": "يعمل بأفضل شكل في Safari على iPhone. يُعرض HDR وDolby Vision مباشرةً على أجهزة iPhone المدعومة لبث HLS/MP4.",
 "Install the app": "تثبيت التطبيق",
 "One tap, then confirm in Settings": "ضغطة واحدة ثم التأكيد من الإعدادات",

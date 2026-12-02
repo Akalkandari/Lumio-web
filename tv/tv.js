@@ -16,13 +16,22 @@
   const me = document.currentScript && document.currentScript.src || '';
   const SITE = /^https:/.test(me) ? me.replace(/tv\/tv\.js.*$/, '') : 'https://akalkandari.github.io/Lumio-web/';
   document.documentElement.classList.add('tv');
-  // Lay the app out 1440 wide, shown on the whole screen (a TV-sized layout, like Lumio on Android TV). A TV that
-  // ignores that keeps the full 1920: then the page is shown a third bigger instead (tv-zoom in tv.css).
+  // Lay the app out 1280 x 720 and show that on the whole screen, one and a half times bigger on a 1080p TV (the size
+  // Lumio on Android TV draws at). A TV that won't lay out at 1280 keeps its own width: then the page is zoomed to
+  // fill it instead (tv-zoom in tv.css, by --z).
+  const W = 1280;
   let vp = document.querySelector('meta[name=viewport]');
   if (!vp) { vp = document.createElement('meta'); vp.name = 'viewport'; document.head.appendChild(vp); }
-  vp.content = 'width=1440, user-scalable=no';
-  const sized = () => document.documentElement.classList.toggle('tv-zoom', innerWidth > 1500);
+  vp.content = 'width=' + W + ', user-scalable=no';
+  const sized = () => {
+    const z = innerWidth > W + 20 ? innerWidth / W : 1, h = document.documentElement;
+    h.classList.toggle('tv-zoom', z > 1); h.style.setProperty('--z', z.toFixed(4));
+  };
   sized(); requestAnimationFrame(sized); addEventListener('resize', sized);
+  // The screen's height in the units the page measures things in (with zoom, browsers differ on that)
+  const probe = document.createElement('i');
+  probe.style.cssText = 'position:fixed;left:0;top:0;bottom:0;width:0;visibility:hidden;pointer-events:none';
+  const screenH = () => { if (!probe.isConnected) document.body.appendChild(probe); return probe.getBoundingClientRect().height || innerHeight; };
 
   // ---------------------------------------------------------------------------------------------- remote keys
   const KEYS = ['MediaPlayPause', 'MediaPlay', 'MediaPause', 'MediaStop', 'MediaFastForward', 'MediaRewind',
@@ -47,7 +56,8 @@
   function scope() {
     const sheets = [...document.querySelectorAll('.sheet, .pop-bg, .welcome, .trailer-full')].filter(visible);
     if (sheets.length) return sheets[sheets.length - 1];
-    return player() || document.body;
+    const p = player();
+    return (p && p.querySelector('.p-err')) || p || document.body;
   }
   const FOCUSABLE = 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
   const candidates = root => [...root.querySelectorAll(FOCUSABLE)].filter(el => visible(el) && !el.closest('[inert], [aria-hidden="true"]'));
@@ -57,7 +67,7 @@
     const root = scope(), cur = document.activeElement && root.contains(document.activeElement) && document.activeElement !== document.body ? document.activeElement : null;
     const all = candidates(root);
     if (!all.length) return false;
-    if (!cur) { focus(all.find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }) || all[0]); return true; }
+    if (!cur) { focus(all.find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < screenH(); }) || all[0]); return true; }
     const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
     let best = null, bestScore = Infinity;
     for (const el of all) {
@@ -76,17 +86,27 @@
       if (score < bestScore) { bestScore = score; best = el; }
     }
     if (best && best.closest('#nav') && !cur.closest('#nav') && scrollY > 4 && !player()) { scrollTo({ top: 0, behavior: 'smooth' }); return true; }
-    if (best) { focus(best); return true; }
-    if (dir === 'ArrowUp' && !player()) { scrollBy({ top: -innerHeight * 0.4, behavior: 'smooth' }); return true; }   // nothing above: show the top of the page
+    if (best) { focus(best); tabFollow(best); return true; }
+    if (dir === 'ArrowUp' && !player()) { scrollTo({ top: 0, behavior: 'smooth' }); return true; }   // nothing above: show the top of the page
     return false;
+  }
+  // The menu: moving onto a tab with the arrows opens it (no need to press OK), once the highlight rests there a moment
+  let tabTimer = null;
+  function tabFollow(el) {
+    clearTimeout(tabTimer);
+    if (!el.matches('#nav .nav-item') || el.classList.contains('on')) return;
+    tabTimer = setTimeout(() => { if (document.activeElement === el && !el.classList.contains('on')) location.hash = el.getAttribute('href'); }, 320);
   }
   function focus(el) {
     try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
     // keep it in view: rows scroll sideways, the page scrolls to put it near the middle
     try { el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (e) { /* old engine */ }
     if (el.closest('.tvd-info')) { scrollTo({ top: 0, behavior: 'smooth' }); return; }   // the title page's Play area: the picture stays whole
-    const r = el.getBoundingClientRect();
-    if (!player() && scope() === document.body && (r.top < innerHeight * 0.18 || r.bottom > innerHeight * 0.88)) scrollBy({ top: r.top + r.height / 2 - innerHeight * 0.5, behavior: 'smooth' });
+    const r = el.getBoundingClientRect(), h = screenH();
+    if (!player() && scope() === document.body && !el.closest('#nav') && (r.top < h * 0.18 || r.bottom > h * 0.88)) {
+      const row = el.closest('.rail, .tvrow') || el;   // a row: the whole row (its title too) comes into view
+      try { row.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { row.scrollIntoView(); }
+    }
   }
   /** Back at the start of the app leaves it (Samsung's rule for the top level). */
   function exitApp() { try { tizen.application.getCurrentApplication().exit(); } catch (e) { /* not on a TV */ } }
@@ -118,13 +138,19 @@
     if (k === 'ChannelUp' || k === 'ChannelDown') { if (p) { e.preventDefault(); e.stopPropagation(); fire(k, p); } return; }
 
     const arrow = k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown';
-    if (p && !document.querySelector('.sheet')) {
+    if (p && !document.querySelector('.sheet') && !p.querySelector('.p-err')) {
       // In the player: with the controls hidden ←/→ skip 10 s and ↑/↓/OK show the controls; with them showing,
       // the arrows move between the buttons
       const ui = p.querySelector('.p-ui'), showing = ui && !ui.classList.contains('off'), onButton = act && p.contains(act) && act !== document.body;
       if (arrow || k === 'Enter') {
         if (showing && onButton) {
-          if (arrow) { e.preventDefault(); e.stopPropagation(); move(k); p.dispatchEvent(new MouseEvent('mousemove', { bubbles: true })); }
+          if (arrow) {
+            e.preventDefault(); e.stopPropagation();
+            // ↓ from the middle buttons: the first of the bottom row (Sources), as on Android TV
+            const first = k === 'ArrowDown' && act.closest('.p-mid') && p.querySelector('.p-btns button');
+            if (first && visible(first)) focus(first); else move(k);
+            p.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+          }
           return;   // OK presses the button
         }
         if (k === 'ArrowLeft' || k === 'ArrowRight') return;   // the player skips (its own keys)
@@ -139,6 +165,7 @@
       if (typing && (k === 'ArrowLeft' || k === 'ArrowRight')) return;   // moving in the text
       if (act && act.tagName === 'SELECT') return;
       e.preventDefault(); e.stopPropagation();
+      if ((k === 'ArrowLeft' || k === 'ArrowRight') && heroStep(k)) return;
       move(k);
       return;
     }
@@ -168,19 +195,39 @@
   function settle() {
     setTimeout(() => {
       const act = document.activeElement, root = scope();
-      if (root === player()) return;   // a video just opened: ←/→ skip and ↓ / OK bring the controls (see the keys above)
+      if (player() && root.closest('.player')) return;   // a video just opened: ←/→ skip and ↓ / OK bring the controls (see the keys above)
       const tp = root.querySelector('.tp'), playBtn = tp && tp.querySelector('#d-play');
       if (playBtn && visible(playBtn) && !(act && tp.contains(act))) { focus(playBtn); scrollTo(0, 0); return; }   // a title page opened: Play
       if (act && act !== document.body && root.contains(act) && visible(act)) return;
-      const play = root.querySelector('#d-play');   // a title page: the highlight starts on Play / Resume
-      const first = (play && visible(play) && play) || candidates(root).find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && !el.closest('#nav'); }) || candidates(root)[0];
+      if (regain(memo[location.hash])) return;
+      const play = root.querySelector('#d-play, .tvset-row.on');   // a title page: Play / Resume; Settings: the open page
+      const first = (play && visible(play) && play) || candidates(root).find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < screenH() && !el.closest('#nav'); }) || candidates(root)[0];
       if (first) focus(first);
     }, 450);
   }
-  addEventListener('hashchange', () => { if (location.hash !== lastHash) { lastHash = location.hash; settle(); } });
+  // back on a screen you were on (Back from a title): the highlight returns to where you were, once it's drawn again
+  let keys = 0;
+  addEventListener('keydown', () => { keys++; }, true);
+  function restore(sig) {
+    const k0 = keys, until = Date.now() + 2500;
+    const tick = () => {
+      if (keys !== k0 || Date.now() > until || player() || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#nav'))) return;
+      const all = candidates(document.body);
+      const el = (sig.href && all.find(x => x.getAttribute('href') === sig.href)) || (sig.id && all.find(x => x.id === sig.id)) || (sig.data && all.find(x => sigOf(x).data === sig.data));
+      if (el) { if (document.activeElement !== el) focus(el); } else setTimeout(tick, 150);
+    };
+    setTimeout(tick, 200);
+  }
+  addEventListener('hashchange', () => {
+    if (location.hash === lastHash) return;
+    lastHash = location.hash; settle();
+    if (memo[location.hash]) restore(memo[location.hash]);
+  });
   new MutationObserver(muts => {
     const added = muts.flatMap(m => [...m.addedNodes]).filter(n => n.nodeType === 1 && n.matches);
     if (added.some(n => n.matches('.tp') || (n.querySelector && n.querySelector('.tp')))) titlePage();
+    const err = added.find(n => n.matches('.p-err'));   // a video that won't play: the highlight on its buttons (Sources first)
+    if (err) setTimeout(() => { const b = err.querySelector('button'); if (b) focus(b); }, 50);
     if (added.some(n => n.matches('.sheet, .pop-bg, .welcome, .player, .tp, #sheet-root > *') || (n.querySelector && n.querySelector('.tp')))) settle();
   }).observe(document.body, { childList: true, subtree: true });
 
@@ -198,6 +245,102 @@
     ['#d-dl', '#d-share', '#d-tv'].forEach(sel => { const el = tp.querySelector(sel); if (el) el.remove(); });
   }
   addEventListener('load', settle);
+
+  // ---------------------------------------------------------------------------------------------- keeping your place
+  /**
+   * Pages redraw parts of themselves (a switch flipped in Settings, the banner's next slide): the highlight goes back
+   * to the same control in the new drawing instead of falling to the top of the screen.
+   */
+  let last = null;
+  const memo = {};   // per screen: where you were, so going back puts you on the same poster
+  const sigOf = el => {
+    const box = el.parentElement && el.parentElement.closest('[id]');
+    const data = [...el.attributes].filter(a => a.name.startsWith('data-') && !/^data-(i|ok)$/.test(a.name)).map(a => a.name + '=' + a.value).join('&');
+    return { id: el.id, data, href: el.getAttribute('href'), box: box && box.id, i: box ? candidates(box).indexOf(el) : -1 };
+  };
+  addEventListener('focusin', e => {
+    const el = e.target; if (!el || el === document.body || el.closest('#nav')) return;
+    last = { el, hash: location.hash, sig: sigOf(el) };
+    if (!player() && scope() === document.body) memo[location.hash] = last.sig;
+  }, true);
+  function regain(s) {
+    if (!s || (document.activeElement && document.activeElement !== document.body && document.activeElement.isConnected && visible(document.activeElement))) return false;
+    const all = candidates(scope());
+    const box = s.box && s.box !== 'view' && s.i >= 0 && document.getElementById(s.box);
+    const el = (s.id && all.find(x => x.id === s.id)) || (s.data && all.find(x => sigOf(x).data === s.data)) || (box && candidates(box)[s.i])
+      || (s.href && all.find(x => x.getAttribute('href') === s.href));
+    if (!el) return false;
+    focus(el);
+    return true;
+  }
+  new MutationObserver(() => { if (last && !last.el.isConnected && last.hash === location.hash) requestAnimationFrame(() => regain(last.sig)); }).observe(document.body, { childList: true, subtree: true });
+
+  // ---------------------------------------------------------------------------------------------- the menu
+  // Out of the way while you're down in the page (as on Android TV); back when you're at the top or on it
+  function menuAway() {
+    const nav = document.getElementById('nav'); if (!nav) return;
+    nav.classList.toggle('tv-away', scrollY > 40 && !nav.contains(document.activeElement));
+  }
+  addEventListener('scroll', menuAway, { passive: true }); addEventListener('focusin', menuAway);
+
+  // ---------------------------------------------------------------------------------------------- the banner
+  // ← on its first button shows the previous title, → on its last the next one (it stays put while you're on it)
+  function heroStep(dir) {
+    const act = document.activeElement, info = act && act.closest('.hero-info'), track = document.getElementById('hero-track');
+    if (!info || !track) return false;
+    const btns = candidates(info), i = btns.indexOf(act), rtl = document.dir === 'rtl';
+    const back = (dir === 'ArrowLeft') !== rtl;
+    if (back ? i > 0 : i < btns.length - 1) return false;
+    const n = track.children.length, w = track.clientWidth, at = Math.round(Math.abs(track.scrollLeft) / w);
+    const to = back ? (at - 1 + n) % n : (at + 1) % n;
+    track.scrollTo({ left: (rtl ? -1 : 1) * to * w, behavior: 'smooth' });
+    return true;
+  }
+
+  // ---------------------------------------------------------------------------------------------- posters come alive
+  /**
+   * As on Lumio for Android TV: rest on a poster and it opens out into the title's wide picture (name and details on
+   * it), then its trailer plays inside (muted or with sound, as Settings → Playback → Trailer previews says).
+   */
+  let live = null;
+  function posterOff() {
+    if (!live) return;
+    clearTimeout(live.t1); clearTimeout(live.t2);
+    if (live.trailer) live.trailer.stop();
+    const p = live.p; p.classList.remove('tvx');
+    p.querySelectorAll('.tvx-bd, .tvx-info').forEach(x => x.remove());
+    live = null;
+  }
+  function posterOn(p) {
+    if (live && live.p === p) return;
+    posterOff();
+    const type = p.dataset.type, id = +p.dataset.id, mode = settings().trailers || 'sound';
+    if (!type || !id || mode === 'off' || !p.closest('.rail')) return;
+    const me = live = { p };
+    me.t1 = setTimeout(async () => {
+      if (live !== me || typeof api === 'undefined') return;
+      const d = await api.details(type, id).catch(() => null);
+      if (live !== me || !d || !d.backdrop_path) return;
+      const art = p.querySelector('.art');
+      const logo = await Promise.race([logoPath(type, id).catch(() => null), new Promise(r => setTimeout(r, 600))]);
+      if (live !== me) return;
+      const bd = document.createElement('img'); bd.className = 'tvx-bd'; bd.alt = ''; bd.src = IMG + 'w780' + d.backdrop_path;
+      const info = document.createElement('div'); info.className = 'tvx-info';
+      const meta = [typeof metaLine === 'function' ? metaLine(Object.assign({ media_type: type }, d)) : '', d.vote_average ? '★ ' + d.vote_average.toFixed(1) : ''].filter(Boolean).join('  •  ');
+      info.innerHTML = (logo ? `<img class="tlogo" src="${IMG}w500${logo}" alt="">` : `<b>${esc(titleOf(d))}</b>`) + `<span>${esc(meta)}</span>`;
+      art.append(bd, info);
+      p.classList.add('tvx');
+      setTimeout(() => { if (live === me) try { p.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }); } catch (e) { /* old engine */ } }, 320);
+      const key = bestTrailer(d.videos);
+      if (key) me.t2 = setTimeout(() => {
+        if (live !== me || player()) return;
+        me.trailer = mountTrailer(art, key, { muted: mode === 'muted', onEnd: () => { if (live === me && me.trailer) { me.trailer.stop(); me.trailer = null; } } });
+        me.trailer.el.classList.add('tvx-yt');
+      }, 1400);
+    }, 900);
+  }
+  addEventListener('focusin', e => { const p = e.target.closest && e.target.closest('.poster'); if (p) posterOn(p); else posterOff(); });
+  addEventListener('hashchange', posterOff);
 
   // ---------------------------------------------------------------------------------------------- QR sign-in
   const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
