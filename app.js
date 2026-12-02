@@ -951,7 +951,7 @@ function mountTrailer(box, key, { muted = true, loop = false, controls = false, 
   f.className = 'yt'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
   // Always starts muted: every browser lets a muted video play by itself, while Safari (iPhone and Mac) freezes a
   // trailer that tries to start with sound. The sound is turned on right after it starts moving, if the browser allows.
-  f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?autoplay=1&mute=1&controls=${controls ? 1 : 0}&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&disablekb=${controls ? 0 : 1}&fs=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${loop ? '&loop=1&playlist=' + encodeURIComponent(key) : ''}`;
+  f.src = (window.LumioTV ? LumioTV.trailer : u => u)(`https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?autoplay=1&mute=1&controls=${controls ? 1 : 0}&rel=0&playsinline=1&modestbranding=1&iv_load_policy=3&disablekb=${controls ? 0 : 1}&fs=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${loop ? '&loop=1&playlist=' + encodeURIComponent(key) : ''}`);
   let played = false, wantSound = !muted, soundAt = 0;
   const cmd = (func, args = []) => f.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
   const trySound = () => { soundAt = performance.now(); cmd('unMute'); cmd('setVolume', [100]); cmd('playVideo'); onSound && onSound(true); };
@@ -1062,7 +1062,9 @@ function streamScore(s, orig) {
   if (/\[(RD|TB|AD|PM|DL|ED|OC|PK)\+]/.test(s.label) || s.label.includes('⚡')) sc += 400;
   sc += { '4K': 260, '1080p': 200, '720p': 110 }[s.q] ?? 70;
   if (/\b(CAM|HDCAM|TS|TELESYNC|HDTS|TC)\b/.test(up)) sc -= 900;
-  if (s.h === 'Dolby Vision') sc += /HDR/.test(up) ? 25 : 0; else if (s.h) sc += 20;
+  // Samsung TVs don't play Dolby Vision: a Dolby Vision-only copy shows purple and green there (one that also carries
+  // HDR10 plays as HDR10)
+  if (s.h === 'Dolby Vision') sc += /HDR/.test(up) ? 25 : window.LumioTV ? -1500 : 0; else if (s.h) sc += 20;
   if (s.imax) sc += squareScreen() ? 40 : 15;                     // more picture; never outranks a sharper resolution
   sc += containerScore(s, isIOS() || SAFARI);                      // Safari / iPhone can't play MKV: a copy they can play first
   // Sound the browser can actually play: no browser decodes DTS or TrueHD, and only Safari (Apple) decodes Dolby
@@ -1070,7 +1072,7 @@ function streamScore(s, orig) {
   const dts = /\bDTS\b|DTS-HD|DTS:X/.test(up) || s.a === 'DTS:X' || s.a === 'DTS-HD MA', truehd = s.a === 'Dolby TrueHD' || /TRUE-?HD/.test(up);
   const dolby = ['Dolby Atmos', 'Dolby Digital+', 'Dolby Digital'].includes(s.a);
   if (dts || truehd) sc -= 700;
-  else if (dolby) sc += SAFARI ? 10 : -700;
+  else if (dolby) sc += SAFARI || window.LumioTV ? 10 : -700;   // Safari and Samsung TVs play Dolby sound
   if (/\bAAC\b|\bOPUS\b|\bMP3\b/.test(up)) sc += 60;
   sc += Math.min(s.gb || 0, 60) / 6;
   const seeds = +((text.match(/👤\s*(\d+)/) || [])[1] ?? NaN);
@@ -1465,7 +1467,8 @@ document.addEventListener('click', e => {
 });
 
 // ============================================================================ home
-const heroSrc = (x, wide) => wide ? IMG + 'w1280' + x.backdrop_path : IMG + 'w780' + (x.poster_path || x.backdrop_path);
+// (the Samsung TV app: the full-size picture, sharp on a big screen)
+const heroSrc = (x, wide) => wide ? IMG + (window.LumioTV ? 'original' : 'w1280') + x.backdrop_path : IMG + 'w780' + (x.poster_path || x.backdrop_path);
 async function homeView(token) {
   view.innerHTML = `<div class="sk" style="height:min(560px,78vh);border-radius:0"></div>${skeletonRows()}`;
   const [trend, popM, popT, now, air, topM, topT] = await Promise.all([

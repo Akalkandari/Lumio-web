@@ -13,6 +13,13 @@
   'use strict';
   const tizen = window.tizen, avplay = window.webapis && window.webapis.avplay;
   document.documentElement.classList.add('tv');
+  // Lay the app out 1440 wide, shown on the whole screen (a TV-sized layout, like Lumio on Android TV). A TV that
+  // ignores that keeps the full 1920: then the page is shown a third bigger instead (tv-zoom in tv.css).
+  let vp = document.querySelector('meta[name=viewport]');
+  if (!vp) { vp = document.createElement('meta'); vp.name = 'viewport'; document.head.appendChild(vp); }
+  vp.content = 'width=1440, user-scalable=no';
+  const sized = () => document.documentElement.classList.toggle('tv-zoom', innerWidth > 1500);
+  sized(); requestAnimationFrame(sized); addEventListener('resize', sized);
 
   // ---------------------------------------------------------------------------------------------- remote keys
   const KEYS = ['MediaPlayPause', 'MediaPlay', 'MediaPause', 'MediaStop', 'MediaFastForward', 'MediaRewind',
@@ -74,6 +81,7 @@
     try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
     // keep it in view: rows scroll sideways, the page scrolls to put it near the middle
     try { el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (e) { /* old engine */ }
+    if (el.closest('.tvd-info')) { scrollTo({ top: 0, behavior: 'smooth' }); return; }   // the title page's Play area: the picture stays whole
     const r = el.getBoundingClientRect();
     if (!player() && scope() === document.body && (r.top < innerHeight * 0.18 || r.bottom > innerHeight * 0.88)) scrollBy({ top: r.top + r.height / 2 - innerHeight * 0.5, behavior: 'smooth' });
   }
@@ -158,14 +166,34 @@
     setTimeout(() => {
       const act = document.activeElement, root = scope();
       if (root === player()) return;   // a video just opened: ←/→ skip and ↓ / OK bring the controls (see the keys above)
+      const tp = root.querySelector('.tp'), playBtn = tp && tp.querySelector('#d-play');
+      if (playBtn && visible(playBtn) && !(act && tp.contains(act))) { focus(playBtn); scrollTo(0, 0); return; }   // a title page opened: Play
       if (act && act !== document.body && root.contains(act) && visible(act)) return;
-      const first = candidates(root).find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && !el.closest('#nav'); }) || candidates(root)[0];
+      const play = root.querySelector('#d-play');   // a title page: the highlight starts on Play / Resume
+      const first = (play && visible(play) && play) || candidates(root).find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && !el.closest('#nav'); }) || candidates(root)[0];
       if (first) focus(first);
     }, 450);
   }
   addEventListener('hashchange', () => { if (location.hash !== lastHash) { lastHash = location.hash; settle(); } });
-  new MutationObserver(muts => { if (muts.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && n.matches && n.matches('.sheet, .pop-bg, .welcome, .player, #sheet-root > *')))) settle(); })
-    .observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(muts => {
+    const added = muts.flatMap(m => [...m.addedNodes]).filter(n => n.nodeType === 1 && n.matches);
+    if (added.some(n => n.matches('.tp') || (n.querySelector && n.querySelector('.tp')))) titlePage();
+    if (added.some(n => n.matches('.sheet, .pop-bg, .welcome, .player, .tp, #sheet-root > *') || (n.querySelector && n.querySelector('.tp')))) settle();
+  }).observe(document.body, { childList: true, subtree: true });
+
+  /**
+   * The title page, the way Lumio on Android TV lays it out: the picture fills the screen, and the logo, the details,
+   * the story, Play and the buttons sit together on its left (the episodes and the cast below). Download, Share and
+   * Cast are for phones: not here.
+   */
+  function titlePage() {
+    const tp = document.querySelector('.tp'), hero = tp && tp.querySelector('.tp-hero');
+    if (!hero || hero.querySelector('.tvd-info')) return;
+    const info = document.createElement('div'); info.className = 'tvd-info';
+    ['.tp-head', '.tp-story', '.tp-watch', '.tp-acts'].forEach(sel => { const el = tp.querySelector(sel); if (el) info.appendChild(el); });
+    hero.appendChild(info);
+    ['#d-dl', '#d-share', '#d-tv'].forEach(sel => { const el = tp.querySelector(sel); if (el) el.remove(); });
+  }
   addEventListener('load', settle);
 
   // ---------------------------------------------------------------------------------------------- QR sign-in
@@ -310,6 +338,8 @@
       try {
         avplay.open(url); this._state = 'IDLE';
         avplay.setDisplayRect(0, 0, 1920, 1080);
+        // start once a few seconds are ready (and carry on after a stall with a little more), not the TV's larger default
+        try { avplay.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', 3); avplay.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', 6); } catch (e) { /* older TVs */ }
         this._fit();
         avplay.setListener({
           onbufferingstart() { self._emit('waiting'); self.host.classList.add('loading'); },
@@ -392,6 +422,8 @@
 
   window.LumioTV = {
     signIn,
+    /** A YouTube trailer, shown through Lumio's page on the website (YouTube won't play inside the app's own pages). */
+    trailer: url => 'https://lumiotv.github.io/tv/yt.html#' + encodeURIComponent(url),
     /** The player's video: Samsung's player on a Samsung TV; the page's own <video> anywhere else (a test browser). */
     video(el) { return avplay ? new AvVideo(el) : el.querySelector('video'); },
   };

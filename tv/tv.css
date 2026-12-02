@@ -1,7 +1,18 @@
 /* Lumio for Samsung TVs: on top of the website's app.css (see tv.js). */
 
-/* Sized for the sofa: the website's computer layout, a third bigger */
-html.tv { zoom: 1.33; }
+/* Sized for the sofa: the app is laid out 1440 wide (like Lumio on Android TV) and the TV shows that on the whole screen
+   (tv.js asks for it). A TV that won't lay out at that width gets the page a third bigger instead (tv-zoom); then the
+   screen-relative sizes are corrected by the same third, or they'd run past the screen's edges. Use calc(N * var(--vh))
+   and var(--vw) for those here. */
+html.tv { --vh: 1vh; --vw: 1vw; }
+html.tv.tv-zoom { zoom: 1.3333; --vh: calc(1vh / 1.3333); --vw: calc(1vw / 1.3333); }
+html.tv.tv-zoom body, html.tv.tv-zoom #view, html.tv.tv-zoom .src-page { min-height: calc(100 * var(--vh)); }
+html.tv.tv-zoom .src-head { min-height: calc(100 * var(--vh)); }
+html.tv.tv-zoom .sheet { max-height: calc(78 * var(--vh)); }
+html.tv.tv-zoom .sheet.party, html.tv.tv-zoom .docbox { max-height: calc(86 * var(--vh)); }
+html.tv.tv-zoom .cc-list { max-height: calc(40 * var(--vh)); }
+html.tv.tv-zoom .backdrop { height: min(560px, calc(72 * var(--vh))); }
+html.tv.tv-zoom .notyet { width: min(440px, calc(100 * var(--vw) - 40px)); }
 html.tv body { cursor: default; }
 /* The menu at the top, as on TVs (↑ from the first row reaches it); the page starts below it */
 html.tv .glass-nav { top: 18px; bottom: auto; }
@@ -40,3 +51,45 @@ html.tv #pair, html.tv #ppip, html.tv #bfull, html.tv #bopen { display: none; }
 .tvsi-txt i { font-style: normal; color: #fff; }
 .tvsi-code { font-size: 46px; font-weight: 700; letter-spacing: .14em; margin-top: 6px; }
 .tvsi-txt small { color: rgba(255, 255, 255, .6); font-size: 16px; min-height: 1.2em; }
+
+/* ── The menu: the highlight stays inside the bar (the bar clips anything outside it) ── */
+html.tv .glass-nav .nav-item:focus { outline: none; background: rgba(255, 255, 255, .16); box-shadow: inset 0 0 0 3px #fff; }
+
+/* ── Cards in rows (services, discover, franchises, posters, cast, episodes): the highlight is drawn inside the card,
+   so the row's edges never cut it off ── */
+html.tv .tile:focus, html.tv .cast:focus, html.tv .ep:focus, html.tv .card:focus, html.tv .hub-card:focus { outline: 4px solid #fff; outline-offset: -4px; }
+html.tv .tile:focus { transform: scale(1.03); transition: transform .15s; }
+
+/* ── Home: the banner fills most of the screen, the picture sharp and the whole width ── */
+html.tv .hero { height: calc(74 * var(--vh)); }
+html.tv .hero-slide img { object-position: center 25%; }
+
+/* ── Settings and the account pages: the whole screen, centred ── */
+html.tv .set-page, html.tv .hub-wrap { max-width: 1100px; margin-left: auto; margin-right: auto; }
+
+/* ── The title page, as on Lumio for Android TV: the picture fills the screen; logo, details, story, Play and the
+   buttons together on its left; the episodes and the cast below ── */
+html.tv .tp { --tp-h: calc(100 * var(--vh)); }
+html.tv .tp-hero { height: calc(100 * var(--vh)); }
+html.tv .tp-shade { background: linear-gradient(to right, rgba(0, 0, 0, .88), rgba(0, 0, 0, .55) 38%, transparent 66%),
+  linear-gradient(to bottom, transparent 55%, var(--bg)); }
+html.tv .tvd-info { position: absolute; z-index: 3; left: calc(5 * var(--vw)); bottom: calc(9 * var(--vh)); width: min(calc(46 * var(--vw)), 640px); display: grid; gap: 14px; }
+html.tv .tvd-info .tp-head { position: static; align-items: flex-start; text-align: start; padding: 0; }
+html.tv .tvd-info .tp-logo.tlogo { max-width: 480px; max-height: 150px; object-position: left bottom; }
+html.tv .tvd-info .tp-logo.tlogo-txt { font-size: 48px; }
+html.tv .tvd-info .tp-meta { justify-content: flex-start; font-size: 17px; }
+html.tv .tvd-info .tp-story { text-align: start; padding: 0; margin: 0; max-width: none; }
+html.tv .tvd-info .tp-genres { font-size: 15px; }
+html.tv .tvd-info .tp-ov { font-size: 17px; line-height: 25px; }
+html.tv .tvd-info .tp-more { display: none; }
+html.tv .tvd-info .tp-watch { justify-content: flex-start; padding: 4px 0 0; }
+html.tv .tvd-info .tp-play { width: auto; min-width: 280px; max-width: none; height: 56px; padding: 0 30px; }
+html.tv .tvd-info .tp-play:focus { outline: none; box-shadow: 0 0 0 4px #fff; transform: scale(1.04); }
+html.tv .tvd-info .tp-acts { justify-content: flex-start; gap: 10px; margin: 0; padding: 0; max-width: none; }
+html.tv .tvd-info .tp-act { flex: none; flex-direction: row; gap: 8px; padding: 10px 18px; border-radius: 24px; background: rgba(255, 255, 255, .1); }
+html.tv .tvd-info .tp-act span { font-size: 15px; }
+html.tv .tvd-info .tp-act:focus { outline: none; background: #fff; color: #000; }
+html.tv .tvd-info .tp-act:focus span, html.tv .tvd-info .tp-act:focus svg { color: #000; }
+html.tv .tp-bar, html.tv .tp-hero .mute-btn { display: none; }
+html.tv .tp-h, html.tv .tp-seasons, html.tv .tp-search, html.tv .tp-eps, html.tv .tp-cast { max-width: none; padding-left: calc(5 * var(--vw)); padding-right: calc(5 * var(--vw)); }
+html.tv .tp { margin-top: -76px; }   /* the title page has no menu above it: its picture starts at the top of the screen */

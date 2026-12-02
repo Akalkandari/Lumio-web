@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Lumio trailer</title>
+<style>html, body { margin: 0; height: 100%; background: #000; overflow: hidden; } iframe { border: 0; width: 100%; height: 100%; }</style>
+</head>
+<body>
+<script>
+/*
+ * Lumio for Samsung TVs: plays a YouTube trailer for the app. YouTube's player refuses pages that aren't on a web
+ * address (the app's own pages aren't), so the app shows this page instead, from lumiotv.github.io, and it shows the
+ * trailer; the app's play / pause / sound commands and YouTube's replies pass through unchanged.
+ * Only YouTube's privacy-friendly embed address is accepted: lumiotv.github.io/tv/yt.html#<embed address>.
+ */
+(function () {
+  var src = decodeURIComponent(location.hash.slice(1));
+  if (!/^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+\?/.test(src)) return;
+  src = src.replace(/([?&]origin=)[^&]*/, '$1' + encodeURIComponent(location.origin));
+  var f = document.createElement('iframe'), listening = null;
+  f.allow = 'autoplay; encrypted-media; fullscreen';
+  f.src = src;
+  // YouTube answers once it has been told someone is listening: say it again when its player has loaded
+  f.onload = function () { if (listening && f.contentWindow) f.contentWindow.postMessage(listening, '*'); };
+  document.body.appendChild(f);
+  addEventListener('message', function (e) {
+    if (e.source === f.contentWindow) { parent.postMessage(e.data, '*'); return; }
+    if (e.source !== parent) return;
+    if (typeof e.data === 'string' && e.data.indexOf('"listening"') >= 0) listening = e.data;
+    if (f.contentWindow) f.contentWindow.postMessage(e.data, '*');
+  });
+})();
+</script>
+</body>
+</html>
