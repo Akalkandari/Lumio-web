@@ -165,8 +165,10 @@
   const atTop = () => !location.hash || /^#\/?(home)?$/.test(location.hash);
 
   let okDown = 0, okTimer = null, okHeld = false;
+  const fastFront = () => window.LumioFast && window.LumioFast.active && !document.querySelector('.player, .sheet, .qp, .pop-bg, .welcome, .docbox');
   addEventListener('keydown', e => {
     if (e.lumioTv) return;                       // our own copy of a key, for the page
+    if (fastFront()) return;                     // the fast home (Lightning) has the keys
     const k = keyOf(e), p = player(), act = document.activeElement;
     const typing = act && act.matches && act.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea');
 
@@ -242,6 +244,7 @@
     }
   }, true);
   addEventListener('keyup', e => {
+    if (fastFront()) return;
     if (keyOf(e) !== 'Enter' || !okDown) return;
     clearTimeout(okTimer); okDown = 0;
     const act = document.activeElement;
@@ -682,8 +685,62 @@
     }
   }
 
+  // ---------------------------------------------------------------------------------------------- fast home (test)
+  /**
+   * Settings → About → Fast home: Home drawn with Lightning (tv/fast/fast.js), straight on the TV's graphics chip
+   * instead of as a web page. The rest of the app (title pages, the player, panels) stays as it is.
+   */
+  const FAST = { failed: false, loading: null };
+  const fastWanted = () => { try { return localStorage.getItem('lumio.fasthome') === '1'; } catch (e) { return false; } };
+  const appTag = () => ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('v=')[1] || '';
+  function fastHome() {
+    if (!fastWanted() || FAST.failed) return false;
+    const act = document.activeElement, fromMenu = !!(act && act.closest && act.closest('#nav'));
+    if (act && act.blur) act.blur();
+    if (window.LumioFast) { window.LumioFast.show(fromMenu); return true; }
+    if (!FAST.loading) FAST.loading = import(SITE + 'tv/fast/fast.js?v=' + appTag()).then(() => {
+      if (atTop() && window.LumioFast) window.LumioFast.show(fromMenu);
+    }).catch(() => { FAST.failed = true; if (atTop() && typeof route === 'function') route(); });   // the regular home instead
+    return true;
+  }
+  addEventListener('hashchange', () => { if (window.LumioFast && window.LumioFast.active && !atTop()) window.LumioFast.hide(); });
+  /** Back in the regular app on a menu tab (from the fast home's menu): its tab highlighted, as if you'd moved there. */
+  function focusTab(k) { const it = document.querySelector('#nav .nav-item[data-k="' + k + '"]'); if (it) focus(it, true); }
+
+  // ---------------------------------------------------------------------------------------------- speed meter
+  /**
+   * Settings → About → Speed meter: how smooth the screen is (frames a second, and how many came late) and how long a
+   * remote press takes to show on screen, in the top corner. For comparing the regular home with the fast one.
+   */
+  (function meter() {
+    let on = false; try { on = localStorage.getItem('lumio.speedmeter') === '1'; } catch (e) { /* off */ }
+    if (!on) return;
+    const box = document.createElement('div'); box.id = 'tvmeter';
+    const put = () => { if (!box.isConnected) document.body.appendChild(box); };
+    if (document.body) put(); else addEventListener('DOMContentLoaded', put);
+    let frames = 0, late = 0, last = 0, since = performance.now(); const presses = [];
+    addEventListener('keydown', () => {
+      const t0 = performance.now();
+      requestAnimationFrame(() => requestAnimationFrame(() => { presses.push(performance.now() - t0); if (presses.length > 12) presses.shift(); }));
+    }, true);
+    const tick = now => {
+      if (last) { frames++; if (now - last > 25) late++; }
+      last = now;
+      if (now - since >= 1000) {
+        const fps = Math.round(frames * 1000 / (now - since)), avg = presses.length ? Math.round(presses.reduce((a, b) => a + b, 0) / presses.length) : 0;
+        box.textContent = `${window.LumioFast && window.LumioFast.active ? 'Fast' : 'Regular'} · ${fps} fps · ${frames ? Math.round(late * 100 / frames) : 0}% late · press ${avg} ms`;
+        frames = 0; late = 0; since = now;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  })();
+
   window.LumioTV = {
     signIn,
+    fastHome,
+    focusTab,
+    exit: exitApp,
     /** A YouTube trailer, shown through Lumio's page on the website (YouTube won't play inside the app's own pages). */
     trailer: url => SITE + 'tv/yt.html#' + encodeURIComponent(url),
     /** The player's video: Samsung's player on a Samsung TV; the page's own <video> anywhere else (a test browser). */

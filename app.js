@@ -1473,6 +1473,7 @@ document.addEventListener('click', e => {
 // (the Samsung TV app: the full-size picture, sharp on a big screen)
 const heroSrc = (x, wide) => wide ? IMG + (window.LumioTV ? 'original' : 'w1280') + x.backdrop_path : IMG + 'w780' + (x.poster_path || x.backdrop_path);
 async function homeView(token) {
+  if (window.LumioTV && LumioTV.fastHome && LumioTV.fastHome()) { view.innerHTML = ''; return; }   // Samsung TV: the fast home (test)
   view.innerHTML = `<div class="sk" style="height:min(560px,78vh);border-radius:0"></div>${skeletonRows()}`;
   const [trend, popM, popT, now, air, topM, topT] = await Promise.all([
     api.trending(), api.list('movie', 'popular'), api.list('tv', 'popular'), api.list('movie', 'now_playing'),
@@ -4516,6 +4517,13 @@ function settingsView(page) {
  * Settings on the Samsung TV app, the way TV apps lay them out: the list on the left, the open page on the right. Moving
  * through the list shows each page by itself; OK (or →) goes into it. Appearance opens as its own page.
  */
+/** Settings → About on the TV: tests for speed (the fast home drawn with Lightning, and a meter to compare). */
+function tvTests() {
+  const sw2 = (key, title, sub) => `<div class="set-row"><div><b>${T(title)}</b><small>${T(sub)}</small></div><button class="switch ${localStorage.getItem(key) === '1' ? 'on' : ''}" data-tvtest="${key}" role="switch" aria-checked="${localStorage.getItem(key) === '1'}"></button></div>`;
+  return `<div class="set-h">${T('Speed tests')}</div><div class="card">
+    ${sw2('lumio.fasthome', 'Fast home (test)', 'Home drawn straight on the TV’s graphics chip (Lightning) instead of as a web page')}
+    ${sw2('lumio.speedmeter', 'Speed meter', 'Frames a second and how long a remote press takes, in the top corner')}</div>`;
+}
 const TV_SET = ['me', 'party', 'appearance', 'language', 'content', 'addons', 'playback', 'about'];
 function tvSettings(page) {
   page = TV_SET.includes(page) ? page : 'me';
@@ -4539,8 +4547,13 @@ function tvSettings(page) {
       $('#me-out') && ($('#me-out').onclick = async () => { if (await askSure('Sign out?', 'Your library and settings stay saved in your account.', 'Sign out')) signOut(); });
       return;
     }
-    pane.innerHTML = `<h1 class="tvset-h">${esc(label(k))}</h1>${settingsPage(k, false)}`;
+    pane.innerHTML = `<h1 class="tvset-h">${esc(label(k))}</h1>${settingsPage(k, false)}${k === 'about' ? tvTests() : ''}`;
     bindSettings(k);
+    if (k === 'about') pane.querySelectorAll('[data-tvtest]').forEach(b => b.onclick = () => {
+      const key = b.dataset.tvtest, on = localStorage.getItem(key) === '1';
+      try { localStorage.setItem(key, on ? '0' : '1'); } catch (e) { /* storage full */ }
+      if (key === 'lumio.speedmeter') location.reload(); else show('about');
+    });
   };
   show(page);
   let t;

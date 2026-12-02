@@ -320,3 +320,13 @@ html.tv .set-row .chip:focus, html.tv .erow .chip:focus { background: #fff; colo
 html.tv .set-page { max-width: none; padding-inline: 48px; }
 /* Settings' list stays on screen while its page scrolls (the menu steps away then) */
 html.tv .tvset-nav { top: 16px; }
+
+/* ════════════════════════════════════════ Fast home (test) and the speed meter ════════════════════════════════════ */
+/* the fast home (Lightning, tv/fast/fast.js) covers the screen while it's in front; pages, panels and the player
+   open over it */
+#fasthome { position: fixed; inset: 0; z-index: 60; display: none; }
+#fasthome.on { display: block; }
+#fasthome canvas { display: block; }
+html.fast-on #nav, html.fast-on #view { visibility: hidden; }
+#tvmeter { position: fixed; top: 8px; right: 8px; z-index: 900; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, .75);
+  color: #7CFC9A; font: 600 13px/1.2 system-ui, sans-serif; pointer-events: none; }
