@@ -2408,7 +2408,8 @@ function needLib(k) {
     document.head.appendChild(sc);
   }));
 }
-const needsHls = url => /\.m3u8(\?|$)/i.test(url) && !document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
+// (the Samsung TV app's player plays HLS itself)
+const needsHls = url => !window.LumioTV && /\.m3u8(\?|$)/i.test(url) && !document.createElement('video').canPlayType('application/vnd.apple.mpegurl');
 
 // ============================================================================ little moments (same as the apps)
 /** A star / heart flies from the middle of the screen (where menus open) — or out of the card — to the card. */
@@ -3105,6 +3106,7 @@ const stripTimes = (t, d) => {
 const stripJump = (t, cur) => { const d = t - cur; return Math.abs(d) < 1000 ? '' : (d > 0 ? '+' : '−') + fmt(Math.abs(d)); };
 /** Seek previews in the website player: a muted copy of the video jumps to the spot and its picture is kept. */
 function seekPictures(url) {
+  if (window.LumioTV) return null;   // the Samsung TV app: one copy of the video at a time
   // plain video files only (like the apps): streamed playlists (.m3u8 / .mpd) have no cheap way to jump around
   if (!/^https?:|^blob:/i.test(url || '') || /\.(m3u8|mpd)(\?|$)/i.test(url)) return null;
   // on the page (invisible): browsers only paint frames for a video that is part of the page and allowed to load
@@ -3176,7 +3178,8 @@ function openPlayer() {
           <span class="p-clock" id="ptime">${live ? '' : '0:00 / 0:00'}</span></div></div>
     </div>`;
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
-  const v = $('video', el); PLAYER.el = el; PLAYER.v = v;
+  // the Samsung TV app plays through Samsung's own player (web/tv/tv.js), which stands in for the video element
+  const v = window.LumioTV ? LumioTV.video(el) : $('video', el); PLAYER.el = el; PLAYER.v = v;
   const ui = $('#pui', el), spin = $('#spin', el);
   const st = { segs: [], filters: store.get('filters', {})[titleKey(r)] || [], handled: new Set(), markStart: null, size: 0, subs: [] };
   PLAYER.st = st;
@@ -3985,6 +3988,7 @@ async function emailSession(mode, email, pw) {
 }
 
 async function loginView() {
+  if (window.LumioTV) return LumioTV.signIn();   // the Samsung TV app: QR code sign-in, like Lumio on Android TV
   const w = signInShell();
   w.querySelector('.slang').onclick = () => { const l = S.lang === 'ar' ? 'en' : 'ar'; raw.set('lumio.deviceLang', l); S.lang = l; applyLang(); loginView(); };
   const signedIn = async (j, method) => { saveSession(j); rememberSignIn(method); await afterSignIn(); w.remove(); };

@@ -1,0 +1,398 @@
+/*
+ * Lumio for Samsung TVs (Tizen). The app is the website (app.js and friends) plus this file, which adds what a TV
+ * needs: the remote (arrows move the highlight, OK presses, Back goes back, play / pause and the other media keys),
+ * a QR code sign-in like Lumio on Android TV, and Samsung's own player (AVPlay) standing in for the video element,
+ * so MKV / HEVC files, the video's own audio and subtitle tracks and 4K play the way the TV can.
+ *
+ * Only the Samsung app loads this (the website doesn't); each time the app opens it takes this file and the website's
+ * from the live site, so they update without installing again (tools/tizen/build.py).
+ * Loaded before app.js; app.js asks `window.LumioTV` at four places (sign-in, the player's video, HLS, seek pictures).
+ * Everything else reads the website's globals (S, PLAYER, SB_URL, saveSession…) when it runs, after app.js loaded.
+ */
+(function () {
+  'use strict';
+  const tizen = window.tizen, avplay = window.webapis && window.webapis.avplay;
+  document.documentElement.classList.add('tv');
+
+  // ---------------------------------------------------------------------------------------------- remote keys
+  const KEYS = ['MediaPlayPause', 'MediaPlay', 'MediaPause', 'MediaStop', 'MediaFastForward', 'MediaRewind',
+    'ChannelUp', 'ChannelDown', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  try { tizen.tvinputdevice.registerKeyBatch(KEYS); } catch (e) { try { KEYS.forEach(k => { try { tizen.tvinputdevice.registerKey(k); } catch (x) { /* not on this remote */ } }); } catch (x) { /* not a TV */ } }
+  const CODE = { 10009: 'Back', 10252: 'MediaPlayPause', 415: 'MediaPlay', 19: 'MediaPause', 413: 'MediaStop', 417: 'MediaFastForward',
+    412: 'MediaRewind', 427: 'ChannelUp', 428: 'ChannelDown', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 13: 'Enter' };
+  const keyOf = e => CODE[e.keyCode] || (e.key === 'XF86Back' ? 'Back' : e.key);
+
+  /** Sends a key to the page as if the keyboard pressed it; true when something used it. */
+  function fire(key, target) {
+    const ev = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    ev.lumioTv = true;
+    (target || document.activeElement || document.body).dispatchEvent(ev);
+    return ev.defaultPrevented;
+  }
+  // the website's shared variables (declared with const / let, so not on window)
+  const player = () => (typeof PLAYER !== 'undefined' && PLAYER.el) || null;
+  const settings = () => (typeof S !== 'undefined' && S) || {};
+  const visible = el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity !== 0; };
+  /** Where the highlight may go now: the open window (menu, pop-up) when there is one, else the player, else the page. */
+  function scope() {
+    const sheets = [...document.querySelectorAll('.sheet, .pop-bg, .welcome, .trailer-full')].filter(visible);
+    if (sheets.length) return sheets[sheets.length - 1];
+    return player() || document.body;
+  }
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([type=hidden]):not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+  const candidates = root => [...root.querySelectorAll(FOCUSABLE)].filter(el => visible(el) && !el.closest('[inert], [aria-hidden="true"]'));
+
+  /** Moves the highlight to the nearest thing in that direction (rows scroll to keep it in view). */
+  function move(dir) {
+    const root = scope(), cur = document.activeElement && root.contains(document.activeElement) && document.activeElement !== document.body ? document.activeElement : null;
+    const all = candidates(root);
+    if (!all.length) return false;
+    if (!cur) { focus(all.find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }) || all[0]); return true; }
+    const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2;
+    let best = null, bestScore = Infinity;
+    for (const el of all) {
+      if (el === cur || cur.contains(el) || el.contains(cur)) continue;
+      const b = el.getBoundingClientRect(), bx = b.left + b.width / 2, by = b.top + b.height / 2;
+      let main, cross;
+      if (dir === 'ArrowRight') { if (b.left < a.right - 4 && bx <= ax + 2) continue; main = Math.max(0, b.left - a.right); cross = Math.abs(by - ay); }
+      else if (dir === 'ArrowLeft') { if (b.right > a.left + 4 && bx >= ax - 2) continue; main = Math.max(0, a.left - b.right); cross = Math.abs(by - ay); }
+      else if (dir === 'ArrowDown') { if (b.top < a.bottom - 4 && by <= ay + 2) continue; main = Math.max(0, b.top - a.bottom); cross = Math.abs(bx - ax); }
+      else { if (b.bottom > a.top + 4 && by >= ay - 2) continue; main = Math.max(0, a.top - b.bottom); cross = Math.abs(bx - ax); }
+      // same row / column first; the overlap with the current one counts for a lot
+      const overlap = dir === 'ArrowLeft' || dir === 'ArrowRight' ? Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) : Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+      // the menu at the top only when nothing else is that way (so ↑ scrolls back up the page first)
+      const menu = el.closest('#nav') && !cur.closest('#nav') ? 100000 : 0;
+      const score = main + cross * (overlap ? 0.3 : 2) - overlap * 0.5 + menu;
+      if (score < bestScore) { bestScore = score; best = el; }
+    }
+    if (best && best.closest('#nav') && !cur.closest('#nav') && scrollY > 4 && !player()) { scrollTo({ top: 0, behavior: 'smooth' }); return true; }
+    if (best) { focus(best); return true; }
+    if (dir === 'ArrowUp' && !player()) { scrollBy({ top: -innerHeight * 0.4, behavior: 'smooth' }); return true; }   // nothing above: show the top of the page
+    return false;
+  }
+  function focus(el) {
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    // keep it in view: rows scroll sideways, the page scrolls to put it near the middle
+    try { el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (e) { /* old engine */ }
+    const r = el.getBoundingClientRect();
+    if (!player() && scope() === document.body && (r.top < innerHeight * 0.18 || r.bottom > innerHeight * 0.88)) scrollBy({ top: r.top + r.height / 2 - innerHeight * 0.5, behavior: 'smooth' });
+  }
+  /** Back at the start of the app leaves it (Samsung's rule for the top level). */
+  function exitApp() { try { tizen.application.getCurrentApplication().exit(); } catch (e) { /* not on a TV */ } }
+  const atTop = () => !location.hash || /^#\/?(home)?$/.test(location.hash);
+
+  let okDown = 0, okTimer = null, okHeld = false;
+  addEventListener('keydown', e => {
+    if (e.lumioTv) return;                       // our own copy of a key, for the page
+    const k = keyOf(e), p = player(), act = document.activeElement;
+    const typing = act && act.matches && act.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea');
+
+    if (k === 'Back') {
+      e.preventDefault(); e.stopPropagation();
+      if (typing) { act.blur(); return; }
+      if (fire('Escape')) return;                // a window, a pop-up or the player closed
+      if (document.querySelector('.welcome.signin, .welcome.profiles') || atTop()) return exitApp();
+      history.back();
+      return;
+    }
+    if (k === 'MediaPlayPause' || k === 'MediaPlay' || k === 'MediaPause') {
+      if (!p) return;
+      e.preventDefault(); e.stopPropagation();
+      const v = PLAYER.v; if (!v) return;
+      if (k === 'MediaPlay' && v.paused || k === 'MediaPause' && !v.paused || k === 'MediaPlayPause') fire('MediaPlayPause', p);
+      return;
+    }
+    if (k === 'MediaFastForward' || k === 'MediaRewind') { if (p) { e.preventDefault(); e.stopPropagation(); fire(k === 'MediaFastForward' ? 'ArrowRight' : 'ArrowLeft', p); } return; }
+    if (k === 'MediaStop') { if (p) { e.preventDefault(); e.stopPropagation(); fire('Escape', p); } return; }
+    if (k === 'ChannelUp' || k === 'ChannelDown') { if (p) { e.preventDefault(); e.stopPropagation(); fire(k, p); } return; }
+
+    const arrow = k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown';
+    if (p && !document.querySelector('.sheet')) {
+      // In the player: with the controls hidden ←/→ skip 10 s and ↑/↓/OK show the controls; with them showing,
+      // the arrows move between the buttons
+      const ui = p.querySelector('.p-ui'), showing = ui && !ui.classList.contains('off'), onButton = act && p.contains(act) && act !== document.body;
+      if (arrow || k === 'Enter') {
+        if (showing && onButton) {
+          if (arrow) { e.preventDefault(); e.stopPropagation(); move(k); p.dispatchEvent(new MouseEvent('mousemove', { bubbles: true })); }
+          return;   // OK presses the button
+        }
+        if (k === 'ArrowLeft' || k === 'ArrowRight') return;   // the player skips (its own keys)
+        e.preventDefault(); e.stopPropagation();
+        p.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+        const pp = p.querySelector('#ppp'); if (pp) focus(pp);
+        return;
+      }
+      return;
+    }
+    if (arrow) {
+      if (typing && (k === 'ArrowLeft' || k === 'ArrowRight')) return;   // moving in the text
+      if (act && act.tagName === 'SELECT') return;
+      e.preventDefault(); e.stopPropagation();
+      move(k);
+      return;
+    }
+    if (k === 'Enter' && act && act !== document.body) {
+      // hold OK for the long-press menu (posters, profiles); a short press clicks
+      if (e.repeat) { e.preventDefault(); return; }
+      okDown = Date.now(); okHeld = false;
+      clearTimeout(okTimer);
+      okTimer = setTimeout(() => { okHeld = true; act.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); }, 650);
+      if (!act.matches('button, a[href], input, select, textarea')) e.preventDefault();
+      if (act.matches('a[href], button')) e.preventDefault();   // the click comes on release (so holding doesn't also open it)
+    }
+  }, true);
+  addEventListener('keyup', e => {
+    if (keyOf(e) !== 'Enter' || !okDown) return;
+    clearTimeout(okTimer); okDown = 0;
+    const act = document.activeElement;
+    if (okHeld || !act || act === document.body) return;
+    if (!act.matches('input, select, textarea')) act.click();
+  }, true);
+
+  // the pointer (Samsung's air mouse) still works: what's under it gets the highlight
+  addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest(FOCUSABLE); if (el && visible(el)) try { el.focus({ preventScroll: true }); } catch (x) { /* ignore */ } }, { passive: true });
+
+  // a new screen: put the highlight on its first thing (once it's drawn)
+  let lastHash = location.hash;
+  function settle() {
+    setTimeout(() => {
+      const act = document.activeElement, root = scope();
+      if (root === player()) return;   // a video just opened: ←/→ skip and ↓ / OK bring the controls (see the keys above)
+      if (act && act !== document.body && root.contains(act) && visible(act)) return;
+      const first = candidates(root).find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && !el.closest('#nav'); }) || candidates(root)[0];
+      if (first) focus(first);
+    }, 450);
+  }
+  addEventListener('hashchange', () => { if (location.hash !== lastHash) { lastHash = location.hash; settle(); } });
+  new MutationObserver(muts => { if (muts.some(m => [...m.addedNodes].some(n => n.nodeType === 1 && n.matches && n.matches('.sheet, .pop-bg, .welcome, .player, #sheet-root > *')))) settle(); })
+    .observe(document.body, { childList: true, subtree: true });
+  addEventListener('load', settle);
+
+  // ---------------------------------------------------------------------------------------------- QR sign-in
+  const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const newCode = () => { const a = new Uint32Array(8); crypto.getRandomValues(a); return [...a].map(x => ABC[x % ABC.length]).join(''); };
+  async function rpc(name, body) {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const t = await r.text();
+    if (r.status === 404 || /PGRST202/.test(t)) throw new Error("QR sign-in isn't set up on the server yet");
+    if (!r.ok) throw new Error('Network error');
+    try { return JSON.parse(t); } catch (e) { return null; }
+  }
+  let signInRun = 0;
+  /** The sign-in screen on the TV: the artwork, the logo, a QR code to scan with your phone and the code to type instead. */
+  async function signIn() {
+    const run = ++signInRun;
+    const w = signInShell();
+    w.classList.add('tv-signin');
+    w.querySelector('.slang').onclick = () => { const s = settings(), l = s.lang === 'ar' ? 'en' : 'ar'; raw.set('lumio.deviceLang', l); s.lang = l; applyLang(); signIn(); };
+    const body = w.querySelector('.sbody');
+    let code = newCode(), started = Date.now(), registered = false;
+    const draw = () => {
+      const url = `https://lumiotv.github.io/#/tv?c=${code}`;
+      const qr = window.qrcode ? (() => { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); })() : '';
+      body.innerHTML = `<div class="tvsi"><div class="tvsi-qr">${qr}</div><div class="tvsi-txt">
+        <b>${T('Scan with your phone to sign in')}</b>
+        <span>${T('Or open')} <i>lumiotv.github.io/#/tv</i> ${T('and enter')}</span>
+        <div class="tvsi-code">${code.slice(0, 4)}-${code.slice(4)}</div><small id="tvsi-msg"></small></div></div>`;
+    };
+    draw();
+    if (!window.qrcode) needLib('qr').then(ok => { if (ok && run === signInRun) draw(); });
+    const msg = t => { const m = document.getElementById('tvsi-msg'); if (m) m.textContent = t ? T(t) : ''; };
+    while (run === signInRun && document.body.contains(w)) {
+      try {
+        if (Date.now() - started > 14 * 60000) { code = newCode(); started = Date.now(); registered = false; draw(); }   // codes last 15 minutes
+        if (!registered) { await rpc('start_tv_link', { p_code: code }); registered = true; msg(''); }
+        const refresh = await rpc('claim_tv_link', { p_code: code });
+        if (typeof refresh === 'string' && refresh) {
+          msg('Signing in…');
+          saveSession(await authCall('token?grant_type=refresh_token', { refresh_token: refresh }));
+          location.hash = '#/home'; location.reload();
+          return;
+        }
+      } catch (e) { msg(e.message || 'Network error'); }
+      await new Promise(r => setTimeout(r, 2000));
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------------- the player
+  const toTimes = s => { const m = /(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})/.exec(s); return m ? ((+m[1] || 0) * 3600 + +m[2] * 60 + +m[3]) * 1000 + +m[4].padEnd(3, '0') : 0; };
+  /** WebVTT text → [{ from, to, text }] (ms). */
+  function parseVtt(text) {
+    const cues = [];
+    for (const block of String(text).replace(/\r/g, '').split(/\n{2,}/)) {
+      const lines = block.split('\n'), i = lines.findIndex(l => l.includes('-->'));
+      if (i < 0) continue;
+      const [a, b] = lines[i].split('-->');
+      const t = lines.slice(i + 1).join('\n').trim();
+      if (t) cues.push({ from: toTimes(a), to: toTimes(b), text: t });
+    }
+    return cues.sort((x, y) => x.from - y.from);
+  }
+  const subHtml = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/&lt;(\/?)(i|b|u)&gt;/gi, '<$1$2>').replace(/\{\\[^}]*\}/g, '').replace(/&lt;[^&]*&gt;/g, '').replace(/\\N|\n/g, '<br>');
+  const langOf = x => { try { const j = JSON.parse(x.extra_info || '{}'); return (j.track_lang || j.language || '').trim(); } catch (e) { return ''; } };
+
+  /**
+   * Stands in for the player's <video> element, played by Samsung's AVPlay: the same properties, methods and events the
+   * website's player uses. The picture is drawn by the TV behind the page; subtitles are drawn by Lumio on top (in
+   * your subtitle size and background), from the video's own tracks (AVPlay hands us the text) or from added files.
+   */
+  class AvVideo extends EventTarget {
+    constructor(host) {
+      super();
+      this.host = host;
+      const obj = document.createElement('object'); obj.type = 'application/avplayer'; obj.className = 'tv-av';
+      const old = host.querySelector('video'); if (old) old.replaceWith(obj); else host.prepend(obj);
+      this.sub = document.createElement('div'); this.sub.className = 'tv-sub'; host.appendChild(this.sub);
+      this._src = ''; this._paused = true; this._t = 0; this._dur = NaN; this._rate = 1; this._want = false; this._state = 'NONE';
+      this.readyState = 0; this.seeking = false; this.ended = false; this.volume = 1; this.muted = false; this.style = obj.style;
+      this._tracks = []; this._audio = []; this._audioOn = -1; this._textOn = -2; this._ext = new Map(); this._subTimer = null; this._lastTu = 0;
+      this.buffered = { length: 1, start: () => 0, end: () => this._t / 1000 };
+      new MutationObserver(() => this._fit()).observe(host, { attributes: true, attributeFilter: ['class'] });
+      this._vis = () => { try { if (document.hidden) { if (this._state !== 'NONE') avplay.suspend(); } else if (this._state !== 'NONE') avplay.restore(); } catch (e) { /* ignore */ } };
+      document.addEventListener('visibilitychange', this._vis);
+      document.documentElement.classList.add('tv-playing');
+      this._tick = setInterval(() => { if (this.host.isConnected) this._drawExt(); else clearInterval(this._tick); }, 250);
+    }
+    _emit(type) { this.dispatchEvent(new Event(type)); }
+    get src() { return this._src; } set src(url) { this._open(url); }
+    get currentSrc() { return this._src; }
+    get paused() { return this._paused; }
+    get duration() { return this._dur; }
+    get currentTime() { return this._t / 1000; }
+    set currentTime(s) {
+      const ms = Math.max(0, Math.round(s * 1000));
+      this._t = ms; this.seeking = true; this._emit('seeking');
+      if (this._state === 'NONE' || this._state === 'IDLE') { this._startAt = ms; return; }
+      try { avplay.seekTo(ms, () => { this.seeking = false; this._emit('seeked'); this._emit('timeupdate'); }, () => { this.seeking = false; this._emit('seeked'); }); } catch (e) { this.seeking = false; }
+    }
+    get playbackRate() { return this._rate; }
+    set playbackRate(x) {
+      // AVPlay plays at whole speeds only (1×, 2×…): the nearest one it has
+      const r = x >= 1.75 ? 2 : 1;
+      try { if (this._state === 'PLAYING') avplay.setSpeed(r); this._rate = r; } catch (e) { this._rate = 1; }
+      if (r !== x && window.toast) toast(r === 1 ? 'This TV plays at normal speed or 2×' : '2×');
+    }
+    get audioTracks() {
+      if (!this._audio.length) return null;
+      const self = this, list = this._audio.map((a, i) => ({ label: a.label, language: a.lang, get enabled() { return self._audioOn === i; },
+        set enabled(on) { if (on && self._audioOn !== i) { try { avplay.setSelectTrack('AUDIO', a.index); self._audioOn = i; } catch (e) { /* ignore */ } } } }));
+      return list;
+    }
+    get textTracks() { return this._tracks; }
+    setAttribute() {} getAttribute() { return null; }
+    removeAttribute(n) { if (n === 'src') this._close(); }
+    load() { this._close(); }
+    canPlayType() { return 'probably'; }
+    appendChild(tr) {
+      const t = tr.track || { kind: tr.kind, label: tr.label, language: tr.srclang, mode: 'disabled' };
+      this._tracks.push(t);
+      fetch(tr.src).then(r => r.text()).then(x => { this._ext.set(t, parseVtt(x)); }).catch(() => {});
+      return tr;
+    }
+    play() {
+      this._want = true;
+      if (this._state === 'READY' || this._state === 'PAUSED') {
+        try { avplay.play(); if (this._rate !== 1) avplay.setSpeed(this._rate); this._state = 'PLAYING'; } catch (e) { return Promise.reject(e); }
+        if (this._paused) { this._paused = false; this._emit('play'); this._emit('playing'); }
+      }
+      return Promise.resolve();
+    }
+    pause() {
+      this._want = false;
+      if (this._state === 'PLAYING') { try { avplay.pause(); this._state = 'PAUSED'; } catch (e) { /* ignore */ } }
+      if (!this._paused) { this._paused = true; this._emit('pause'); }
+    }
+    _open(url) {
+      this._close(true);
+      this._src = url; if (!url) return;
+      const self = this;
+      try {
+        avplay.open(url); this._state = 'IDLE';
+        avplay.setDisplayRect(0, 0, 1920, 1080);
+        this._fit();
+        avplay.setListener({
+          onbufferingstart() { self._emit('waiting'); self.host.classList.add('loading'); },
+          onbufferingprogress() {},
+          onbufferingcomplete() { self.host.classList.remove('loading'); self._emit('canplay'); if (!self._paused) self._emit('playing'); },
+          oncurrentplaytime(ms) { self._t = ms; const now = Date.now(); if (now - self._lastTu > 240) { self._lastTu = now; self._emit('timeupdate'); } },
+          onstreamcompleted() { self.ended = true; self._paused = true; self._state = 'PAUSED'; self._emit('pause'); self._emit('ended'); },
+          onevent() {},
+          onerror() { self._emit('error'); },
+          onsubtitlechange(duration, text) { self._showInternal(text, +duration || 3000); },
+        });
+      } catch (e) { setTimeout(() => this._emit('error'), 0); return; }
+      this._emit('loadstart');
+      avplay.prepareAsync(() => {
+        if (this._src !== url) return;
+        this._state = 'READY'; this.readyState = 4;
+        try { this._dur = avplay.getDuration() / 1000 || NaN; } catch (e) { this._dur = NaN; }
+        this._readTracks();
+        if (this._startAt) { const at = this._startAt; this._startAt = 0; try { avplay.seekTo(at); } catch (e) { /* ignore */ } }
+        this._emit('loadedmetadata'); this._emit('loadeddata'); this._emit('canplay');
+        if (this._want || this.autoplay !== false) this.play();
+      }, () => { if (this._src === url) this._emit('error'); });
+    }
+    _readTracks() {
+      let info = [];
+      try { info = avplay.getTotalTrackInfo() || []; } catch (e) { /* none */ }
+      const self = this;
+      this._audio = info.filter(x => x.type === 'AUDIO').map((x, i) => ({ index: x.index, lang: langOf(x), label: (langName(langOf(x)) || `Track ${i + 1}`) }));
+      try { const cur = avplay.getCurrentStreamInfo().find(x => x.type === 'AUDIO'); this._audioOn = Math.max(0, this._audio.findIndex(a => a.index === (cur && cur.index))); } catch (e) { this._audioOn = 0; }
+      const own = info.filter(x => x.type === 'TEXT').map((x, i) => {
+        const t = { kind: 'subtitles', label: `${langName(langOf(x)) || T('Subtitles') + ' ' + (i + 1)} · ${T('In video')}`, language: langOf(x), _av: x.index, _mode: 'disabled' };
+        Object.defineProperty(t, 'mode', { get() { return t._mode; }, set(m) { t._mode = m; self._syncText(); }, enumerable: true });
+        return t;
+      });
+      this._tracks.unshift(...own);
+      try { avplay.setSilentSubtitle(true); } catch (e) { /* ignore */ }
+      this._emit('addtrack');
+    }
+    /** The video's own subtitles: AVPlay sends the text only for the track we picked (and none when turned off). */
+    _syncText() {
+      const on = this._tracks.find(t => t.mode === 'showing' && t._av != null);
+      const idx = on ? on._av : -1;
+      if (idx === this._textOn) return;
+      this._textOn = idx; this._showInternal('', 0);
+      try { if (idx >= 0) { avplay.setSelectTrack('TEXT', idx); avplay.setSilentSubtitle(false); } else avplay.setSilentSubtitle(true); } catch (e) { /* ignore */ }
+    }
+    _showInternal(text, ms) {
+      clearTimeout(this._subTimer);
+      if (this._textOn < 0 || !text) { if (!this._extOn) this.sub.innerHTML = ''; return; }
+      this._paint(text);
+      this._subTimer = setTimeout(() => { if (this._textOn >= 0) this.sub.innerHTML = ''; }, ms);
+    }
+    /** Added subtitles (online, imported): the line for now, drawn a few times a second. */
+    _drawExt() {
+      this._syncText();
+      const on = this._tracks.find(t => t.mode === 'showing' && t._av == null);
+      this._extOn = !!on;
+      if (!on) { if (this._textOn < 0 && this.sub.innerHTML) this.sub.innerHTML = ''; return; }
+      const cues = this._ext.get(on) || [], t = this._t;
+      const c = cues.filter(x => x.from <= t && x.to > t).map(x => x.text).join('\n');
+      if (c !== this._lastExt) { this._lastExt = c; if (c) this._paint(c); else this.sub.innerHTML = ''; }
+    }
+    _paint(text) {
+      const st = settings();
+      this.sub.style.fontSize = `${Math.round(44 * (st.subScale || 1))}px`;
+      this.sub.classList.toggle('box', st.subBg !== false);
+      this.sub.innerHTML = `<span>${subHtml(text)}</span>`;
+    }
+    _fit() {
+      try { avplay.setDisplayMethod(this.host.classList.contains('zoom') || this.host.classList.contains('fill') ? 'PLAYER_DISPLAY_MODE_FULL_SCREEN' : 'PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (e) { /* not ready */ }
+    }
+    _close(reopening) {
+      try { if (this._state !== 'NONE') { avplay.stop(); avplay.close(); } } catch (e) { /* ignore */ }
+      this._state = 'NONE'; this._paused = true; this.readyState = 0; this._t = 0; this._dur = NaN; this._audio = []; this._textOn = -2;
+      this._tracks = this._tracks.filter(t => t._av == null);
+      this.sub.innerHTML = '';
+      if (!reopening) { clearInterval(this._tick); document.removeEventListener('visibilitychange', this._vis); document.documentElement.classList.remove('tv-playing'); }
+    }
+  }
+
+  window.LumioTV = {
+    signIn,
+    /** The player's video: Samsung's player on a Samsung TV; the page's own <video> anywhere else (a test browser). */
+    video(el) { return avplay ? new AvVideo(el) : el.querySelector('video'); },
+  };
+})();

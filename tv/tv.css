@@ -1,0 +1,42 @@
+/* Lumio for Samsung TVs: on top of the website's app.css (see tv.js). */
+
+/* Sized for the sofa: the website's computer layout, a third bigger */
+html.tv { zoom: 1.33; }
+html.tv body { cursor: default; }
+/* The menu at the top, as on TVs (↑ from the first row reaches it); the page starts below it */
+html.tv .glass-nav { top: 18px; bottom: auto; }
+html.tv .glass-nav.hidden { transform: translate(-50%, -160%); }
+html.tv #view { padding-top: 76px; }
+
+/* The highlight: a clear white ring on whatever the remote is on; posters and profiles grow a little */
+html.tv :focus { outline: 4px solid #fff; outline-offset: 3px; }
+html.tv .poster:focus, html.tv .ptile:focus { outline: none; transform: scale(1.07); transition: transform .15s; }
+html.tv .poster:focus img, html.tv .ptile:focus .pav { box-shadow: 0 0 0 4px #fff, 0 10px 30px rgba(0, 0, 0, .6); }
+html.tv .btn:focus, html.tv .chip:focus, html.tv .sbtn:focus { outline-offset: 4px; }
+html.tv .p-ui :focus { outline: 3px solid #fff; outline-offset: 4px; }
+
+/* The player: Samsung's player draws the picture behind the page, so the player and the page around it are see-through,
+   and everything but the player (and its menus and messages) steps aside while it plays */
+html.tv-playing, html.tv-playing body { background: transparent !important; }
+html.tv .player { background: transparent; }
+html.tv-playing body > :not(.player):not(#sheet-root):not(#toast) { visibility: hidden; }
+html.tv .tv-av { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* nothing for these on a TV: AirPlay, picture in picture, full screen, other players */
+html.tv #pair, html.tv #ppip, html.tv #bfull, html.tv #bopen { display: none; }
+
+/* Subtitles, drawn by Lumio over the picture (size and background box from Settings → Subtitles) */
+.tv-sub { position: absolute; left: 6%; right: 6%; bottom: 8%; z-index: 2; text-align: center; pointer-events: none; font-size: 36px; }
+.tv-sub span { color: #fff; font-weight: 600; line-height: 1.35; padding: .08em .35em; text-shadow: 0 2px 6px rgba(0, 0, 0, .9);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.tv-sub.box span { background: rgba(0, 0, 0, .6); text-shadow: none; }
+.player:has(.p-ui:not(.off)) .tv-sub { bottom: 26%; }
+
+/* Sign-in: the QR code to scan with your phone and the code to type instead */
+.tvsi { display: flex; align-items: center; gap: 36px; }
+.tvsi-qr svg { display: block; width: 230px; height: 230px; padding: 12px; background: #fff; border-radius: 18px; }
+.tvsi-txt { display: grid; gap: 8px; text-align: start; }
+.tvsi-txt b { font-size: 26px; }
+.tvsi-txt span { color: rgba(255, 255, 255, .7); font-size: 18px; }
+.tvsi-txt i { font-style: normal; color: #fff; }
+.tvsi-code { font-size: 46px; font-weight: 700; letter-spacing: .14em; margin-top: 6px; }
+.tvsi-txt small { color: rgba(255, 255, 255, .6); font-size: 16px; min-height: 1.2em; }
