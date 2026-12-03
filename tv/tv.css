@@ -170,6 +170,7 @@ html.tv .tvset-row:focus { outline: none; background: #fff; color: #000; }
 html.tv .tvset-row:focus small { color: rgba(0, 0, 0, .6); }
 html.tv .tvset-av .av { border-radius: 12px; }
 html.tv .tvset-pane { min-width: 0; padding-top: 4px; }
+html.tv .tvset-solo { grid-template-columns: minmax(0, 860px); padding-top: 40px; }
 html.tv .tvset-h { font-size: 30px; margin: 4px 0 18px; }
 html.tv .tvset-pane .me-head { padding-top: 30px; }
 html.tv .tvset-pane .set-row { padding: 16px 20px; min-height: 64px; }

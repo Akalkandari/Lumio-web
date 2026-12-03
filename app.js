@@ -4644,6 +4644,9 @@ function tvTests() {
 }
 const TV_SET = ['me', 'party', 'appearance', 'language', 'content', 'addons', 'playback', 'about'];
 function tvSettings(page) {
+  // drawn with Lightning: the hub (and its Language, Playback and About pages) there; a page that needs typing here, alone
+  if (!page && window.LumioTV.fastSettings && window.LumioTV.fastSettings()) { view.innerHTML = ''; return; }
+  if (page && window.LumioFast && (TV_SET.includes(page) || page === 'account')) return tvSettingsPage(page);
   page = TV_SET.includes(page) ? page : 'me';
   const p = activeProfile();
   const label = k => k === 'me' ? p.name : k === 'appearance' ? T('Appearance') : T(SET_PAGES[k][0]);
@@ -4682,6 +4685,12 @@ function tvSettings(page) {
     const first = [...pane.querySelectorAll('button, a[href], input, select, textarea')].find(x => x.offsetParent !== null);
     first && first.focus();
   });
+}
+/** One settings page by itself (opened from the Lightning hub; Back goes to the hub). */
+function tvSettingsPage(page) {
+  const title = page === 'me' ? activeProfile().name : T((SET_PAGES[page] || [page])[0]);
+  view.innerHTML = `<div class="tvset tvset-solo"><div class="tvset-pane"><h1 class="tvset-h">${esc(title)}</h1>${settingsPage(page, false)}${page === 'about' ? tvTests() : ''}</div></div>`;
+  bindSettings(page);
 }
 function settingsSummary(k) {
   switch (k) {

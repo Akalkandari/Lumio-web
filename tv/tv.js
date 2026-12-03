@@ -323,7 +323,7 @@
       if (act && act !== document.body && root.contains(act) && visible(act)) return;
       if (regain(memo[location.hash])) return;
       const play = root.querySelector('#d-play, .tvset-row.on');   // a title page: Play / Resume; Settings: the open page
-      const first = (play && visible(play) && play) || candidates(root).find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < screenH() && !el.closest('#nav'); }) || candidates(root)[0];
+      const first = (play && visible(play) && play) || candidates(root).find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < screenH() && !el.closest('#nav, .tv-corner'); }) || candidates(root)[0];
       if (first) focus(first);
     }, 450);
   }
@@ -791,6 +791,8 @@
   function fastLive() { return fastTab(/^#\/livetv/, (m) => window.LumioFast.showLive(m)); }
   /** Soccer, drawn with Lightning too. */
   function fastSoccer() { return fastTab(/^#\/soccer/, (m) => window.LumioFast.showSoccer(m)); }
+  /** Settings' hub (and its Language, Playback and About pages), drawn with Lightning too. */
+  function fastSettings() { return fastTab(/^#\/settings\/?$/, (m) => window.LumioFast.showSettings(m)); }
   /** Search and Library, drawn with Lightning too. */
   function fastSearch() { return fastTab(/^#\/search/, (m) => window.LumioFast.showSearch(m)); }
   function fastLibrary(tab) { return fastTab(/^#\/library/, (m) => window.LumioFast.showLibrary(tab, m)); }
@@ -801,7 +803,7 @@
     if (!fromMenu && act && act.blur) act.blur();
     return fastLoad(() => { if (at.test(location.hash)) show(fromMenu); });
   }
-  const fastPage = () => atTop() || /^#\/(catalog\/|livetv|soccer|search|library)/.test(location.hash);
+  const fastPage = () => atTop() || /^#\/(catalog\/|livetv|soccer|search|library|settings\/?$)/.test(location.hash);
   addEventListener('hashchange', () => { if (window.LumioFast && window.LumioFast.active && !fastPage()) window.LumioFast.hide(); });
   /** Back in the regular app on a menu tab (from the fast home's menu): its tab highlighted, as if you'd moved there. */
   function focusTab(k) { const it = document.querySelector('#nav .nav-item[data-k="' + k + '"]'); if (it) focus(it, true); }
@@ -841,6 +843,7 @@
     fastCatalog,
     fastLive,
     fastSoccer,
+    fastSettings,
     fastSearch,
     fastLibrary,
     focusTab,
