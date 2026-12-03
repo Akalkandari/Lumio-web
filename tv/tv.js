@@ -165,7 +165,17 @@
   const atTop = () => !location.hash || /^#\/?(home)?$/.test(location.hash);
 
   let okDown = 0, okTimer = null, okHeld = false;
-  const SEEK = { at: 0, run: 0 };   // the seek bar: when ←/→ were last pressed, and how many in a row
+  const SEEK = { at: 0, run: 0, to: null, go: 0 };   // the seek bar: last press, presses in a row, where you're scrubbing to
+  /** The scrub bubble over the seek bar: the time you're going to and the knob there ([to] null: gone). */
+  function scrubShow(seek, to, d) {
+    let b = seek.querySelector('.tv-scrub');
+    if (to == null) { if (b) b.remove(); seek.classList.remove('scrubbing'); return; }
+    if (!b) { b = document.createElement('div'); b.className = 'tv-scrub'; b.innerHTML = '<i></i><b></b>'; seek.appendChild(b); }
+    const pct = d ? Math.max(0, Math.min(100, to / d * 100)) : 0, s = Math.floor(to);
+    const t = s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    b.style.left = pct + '%'; b.querySelector('b').textContent = t;
+    seek.classList.add('scrubbing');
+  }
   const fastOn = () => window.LumioFast && window.LumioFast.active && !document.querySelector('.player, .sheet, .qp, .pop-bg, .welcome, .docbox');
   const fastFront = () => fastOn() && !window.LumioFast.menu;
   addEventListener('keydown', e => {
@@ -224,7 +234,12 @@
         e.preventDefault(); e.stopPropagation();
         const now = Date.now(); SEEK.run = now - SEEK.at < 700 ? SEEK.run + 1 : 0; SEEK.at = now;
         const v = PLAYER.v, step = SEEK.run > 20 ? 60 : SEEK.run > 8 ? 30 : 10, d = v.duration || 0;
-        v.currentTime = Math.max(0, Math.min(d ? d - 2 : 1e9, v.currentTime + (k === 'ArrowRight' ? step : -step)));
+        // scrubbing: the knob and a time bubble move to where you're going; the film jumps there once you stop pressing
+        const from = SEEK.to != null ? SEEK.to : v.currentTime;
+        SEEK.to = Math.max(0, Math.min(d ? d - 2 : 1e9, from + (k === 'ArrowRight' ? step : -step)));
+        scrubShow(seek, SEEK.to, d);
+        clearTimeout(SEEK.go);
+        SEEK.go = setTimeout(() => { const to = SEEK.to; SEEK.to = null; scrubShow(seek, null); if (to != null && PLAYER.v === v) v.currentTime = to; }, 650);
         p.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
         if (act !== seek) focus(seek);
         return;

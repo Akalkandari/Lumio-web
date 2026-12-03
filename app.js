@@ -298,6 +298,7 @@ const P = {
   rew: 'M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z',
   fwd: 'M12 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z',
   download: 'M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z',
+  gear: 'M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z',
   cast: 'M21 3H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11z',
   stop: 'M6 6h12v12H6z',
   close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
@@ -1403,14 +1404,30 @@ function renderNav(active) {
   if (fresh) {
     nav.dataset.sig = sig;
     // the island (what's playing on your TV / Chromecast) opens above the tabs, like the apps' bar
-    nav.innerHTML = `<div class="nav-island" id="nav-island"><div></div></div><div class="nav-row"><i class="nav-lamp" aria-hidden="true"></i>` + TABS.map(([k, l, i]) => `<a class="nav-item ${i === 'avatar' ? 'nav-me' : ''}" data-k="${k}" href="#/${k}" aria-label="${T(l)}" title="${T(l)}">${i === 'avatar' ? avatarHTML(me.avatar, me.avatarUrl, 26) : ic(i)}</a>`).join('') + '</div>';
+    // Samsung TV: the bar of Lumio for Android TV — Settings as a gear in the bar, your picture on its own at the top left
+    const tvBar = !!window.LumioTV;
+    nav.innerHTML = `<div class="nav-island" id="nav-island"><div></div></div><div class="nav-row"><i class="nav-lamp" aria-hidden="true"></i>` + TABS.map(([k, l, i]) => `<a class="nav-item ${i === 'avatar' && !tvBar ? 'nav-me' : ''}" data-k="${k}" href="#/${k}" aria-label="${T(i === 'avatar' && tvBar ? 'Settings' : l)}" title="${T(i === 'avatar' && tvBar ? 'Settings' : l)}">${i === 'avatar' ? (tvBar ? ic('gear') : avatarHTML(me.avatar, me.avatarUrl, 26)) : ic(i)}</a>`).join('') + '</div>';
+    if (tvBar) tvCorners(me);
     navIsland(true);
   }
   nav.classList.toggle('compact', S.navStyle === 'compact');   // Settings → Appearance → Navigation bar
   nav.querySelectorAll('.nav-item').forEach(a => { const on = a.dataset.k === active; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   nav.classList.toggle('hidden', !active);
+  document.documentElement.classList.toggle('nav-off', !active);
   view.classList.toggle('no-nav', !active);
   placeLamp(nav, fresh || !nav.dataset.lit);
+}
+/** Samsung TV: your profile picture at the top left (switch profile) and the time at the top right, as on Android TV. */
+function tvCorners(me) {
+  let a = $('#tvme'), c = $('#tvclock');
+  if (!a) { a = document.createElement('button'); a.id = 'tvme'; a.className = 'tv-corner'; a.onclick = () => profilesView(); document.body.appendChild(a); }
+  a.setAttribute('aria-label', T('Switch profile'));
+  a.innerHTML = avatarHTML(me.avatar, me.avatarUrl, 46);
+  if (!c) {
+    c = document.createElement('div'); c.id = 'tvclock'; c.className = 'tv-corner'; document.body.appendChild(c);
+    const tick = () => { try { c.textContent = new Date().toLocaleTimeString(S.lang === 'ar' ? 'ar' : 'en-US', { hour: 'numeric', minute: '2-digit' }); } catch (e) { c.textContent = ''; } };
+    tick(); setInterval(tick, 20000);
+  }
 }
 function placeLamp(nav, instant) {
   const lamp = $('.nav-lamp', nav), on = $('.nav-item.on', nav);

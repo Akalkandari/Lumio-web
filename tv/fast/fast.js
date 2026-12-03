@@ -12425,6 +12425,16 @@ var Od = 490, kd = 330, Ad = 190, jd = 900, Md = {
 			let t = Math.min(640 / e.w, 170 / e.h);
 			this.logoW = Math.round(e.w * t), this.logoH = Math.round(e.h * t);
 		},
+		hold() {
+			let e = this.zone === "rows" ? this.current() : this.zone === "hero" ? this.hero[this.hi] : null;
+			e && !e.kind && window.LumioFast && window.LumioFast.holdMenu(e);
+		},
+		async refresh() {
+			let { rows: e } = await $u(), t = this.rows.filter((e) => e.tiles), n = this.rows[this.r] && this.rows[this.r].title, r = e.slice(), i = r[0] && r[0].cont ? 1 : 0;
+			r.splice(i, 0, ...t), this.lay(r);
+			let a = this.rows.findIndex((e) => e.title === n);
+			this.r = a >= 0 ? a : Math.min(this.r, this.rows.length - 1);
+		},
 		current() {
 			let e = this.rows[this.r];
 			return e && e.items[this.cols[this.r] || 0];
@@ -13622,6 +13632,10 @@ var Od = 490, kd = 330, Ad = 190, jd = 900, Md = {
 		go(e) {
 			/^#\/catalog\//.test(e) || window.LumioFast.hide(), location.hash = e;
 		},
+		hold() {
+			let e = this.zone === "grid" || this.zone === "rows" ? this.current() : null;
+			e && !e.kind && window.LumioFast && window.LumioFast.holdMenu(e);
+		},
 		current() {
 			if (this.zone === "rows") {
 				let e = this.rows[this.r];
@@ -14214,6 +14228,9 @@ var Od = 490, kd = 330, Ad = 190, jd = 900, Md = {
 			let e = this.data;
 			e && e.list[this.ci] && X.playChannel && X.playChannel(e.list.map((t) => e.raw[t.i]), this.ci);
 		},
+		hold() {
+			this.zone === "list" && this.favourite();
+		},
 		goIn() {
 			let e = this.lists[this.si];
 			e && (e.k === "add" ? X.addPlaylistSheet && X.addPlaylistSheet() : !this.data || this.data.k !== e.k ? this.preview(0) : this.data.list.length && (this.zone = "list", this.open = !0, this.ci = 0, this.drawSide(), this.drawRows()));
@@ -14406,6 +14423,30 @@ var cf = null, lf = 0, uf = null, df = /* @__PURE__ */ new Map(), ff = (e) => {
 	sleep(e) {
 		$.asleep = !!e, e && ($.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat")), af.style.visibility = e ? "hidden" : "", !e && $.active && $.page === "home" && $.home && $.home.fx();
 	},
+	holdMenu(e) {
+		let t = ((e) => {
+			try {
+				return (0, eval)(e);
+			} catch {
+				return;
+			}
+		})("openPosterMenu");
+		if (!t || !e || !e.id) return;
+		let n = document.getElementById("fasthold");
+		n || (n = document.createElement("div"), n.id = "fasthold", n.className = "poster", n.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px", document.body.appendChild(n)), Object.assign(n.dataset, {
+			type: e.type,
+			id: String(e.id),
+			title: e.title || "",
+			poster: e.raw && e.raw.poster_path || "",
+			year: e.year || "",
+			cont: e.progress > 0 ? "1" : "",
+			from: "",
+			k: e.type + "-" + e.id
+		}), t(n);
+		let r = setInterval(() => {
+			document.querySelector(".pop-bg") || (clearInterval(r), $.page === "home" && $.home && $.home.refresh && $.home.refresh());
+		}, 400);
+	},
 	nav(e) {
 		document.documentElement.classList.toggle("fast-nav", !!e);
 	},
@@ -14498,7 +14539,27 @@ try {
 	let e = new FontFace("lumio", "url(" + pf + ")");
 	document.fonts.add(e), await e.load();
 } catch {}
-Fu.Launch(rf, af, {
+var mf = 0, hf = !1, gf = 0, _f = () => $.active && !$.menu && !$.asleep && !document.querySelector(".player, .sheet, .qp, .pop-bg, .welcome, .docbox");
+addEventListener("keydown", (e) => {
+	e.keyCode === 13 && !e.fastOk && _f() && (e.stopImmediatePropagation(), e.preventDefault(), mf || (mf = Date.now(), hf = !1, gf = setTimeout(() => {
+		hf = !0;
+		let e = $.app && $.app.$select($.page);
+		e && e.hold && e.hold();
+	}, 650)));
+}, !0), addEventListener("keyup", (e) => {
+	if (e.keyCode !== 13 || !mf) return;
+	clearTimeout(gf);
+	let t = hf;
+	if (mf = 0, hf = !1, t || !_f()) return;
+	let n = new KeyboardEvent("keydown", {
+		key: "Enter",
+		code: "Enter",
+		keyCode: 13,
+		which: 13,
+		bubbles: !0
+	});
+	Object.defineProperty(n, "keyCode", { get: () => 13 }), Object.defineProperty(n, "which", { get: () => 13 }), n.fastOk = !0, document.dispatchEvent(n);
+}, !0), Fu.Launch(rf, af, {
 	w: 1920,
 	h: 1080,
 	pixelRatio: Q,

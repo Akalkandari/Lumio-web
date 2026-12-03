@@ -346,18 +346,36 @@ html.tv .banner .ttl h1 { font-size: 52px; }
 html.tv .banner .ttl p { font-size: 20px; }
 html.tv .banner ~ .gutter, html.tv .banner ~ .svc-row { position: relative; z-index: 2; }
 
-/* ── The menu bar as on Lumio for Android TV: taller, with bigger icons, in frosted glass (a deep see-through fill, a soft
-   light from the top edge and a hairline rim; no blur, which the TV draws slowly) ── */
-html.tv .glass-nav { padding: 8px 10px; gap: 2px; border-radius: 42px;
-  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 42%, rgba(255,255,255,.02)), rgba(22, 20, 30, .74);
-  border: 1px solid rgba(255,255,255,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.30), inset 0 -1px 0 rgba(0,0,0,.35), 0 16px 44px rgba(0,0,0,.5); }
-html.tv .nav-item { width: 58px; height: 64px; border-radius: 32px; }   /* narrower bar, same icons */
-html.tv .nav-item svg { width: 33px; height: 33px; }
-html.tv .nav-me .av { width: 40px !important; height: 40px !important; border-radius: 12px !important; }
-html.tv .nav-lamp { width: 80px; margin-left: -40px; }
-html.tv .nav-lamp::before { width: 38px; margin-left: -19px; }
+/* ── The menu bar copied from Lumio for Android TV (its shape, size, length and icons): a slim glass pill at the top in
+   the middle with six icons (Settings is the gear), the open tab on a filled circle in your colour; your picture on its
+   own at the top left and the time at the top right ── */
+html.tv .glass-nav { top: 18px; padding: 6px 8px; border-radius: 36px;
+  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.06)), rgba(60, 56, 72, .42);
+  border: 1px solid rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 10px 30px rgba(0,0,0,.35); }
+html.tv .glass-nav .nav-row { gap: 6px; }
+html.tv .nav-item { width: 62px; height: 54px; border-radius: 27px; color: rgba(255,255,255,.88); }
+html.tv .nav-item svg { width: 30px; height: 30px; }
+html.tv .nav-lamp { display: none; }
+html.tv .glass-nav .nav-item.on { color: #fff; background: radial-gradient(circle at 50% 50%, var(--accent) 0 24px, transparent 25px); }
+html.tv .glass-nav .nav-item:focus { color: #fff; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.22) 0 24px, transparent 25px); }
+html.tv .glass-nav .nav-item.on:focus { background: radial-gradient(circle at 50% 50%, #fff 0 26px, transparent 27px), var(--accent); background: radial-gradient(circle at 50% 50%, var(--accent) 0 23px, #fff 23.5px 26px, transparent 27px); }
+html.tv .glass-nav:focus-within .nav-item { color: rgba(255,255,255,.7); }
+html.tv .glass-nav:focus-within .nav-item.on, html.tv .glass-nav .nav-item:focus { color: #fff; }
+html:not(.tv) .tv-corner { display: none; }
+html.tv .tv-corner { position: fixed; z-index: 71; top: 16px; transition: opacity .25s, visibility .25s, transform .15s; }
+html.tv #tvme { left: 64px; width: 54px; height: 54px; padding: 0; border-radius: 14px; overflow: hidden; border: 2px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); }
+html.tv #tvme .av { width: 100% !important; height: 100% !important; border-radius: 12px !important; }
+html.tv #tvme:focus { outline: none; border-color: #fff; transform: scale(1.08); box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
+html.tv #tvclock { right: 64px; top: 26px; font-size: 28px; font-weight: 500; color: rgba(255,255,255,.72); letter-spacing: .01em; text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+html.tv.nav-off .tv-corner, html.tv.tv-playing .tv-corner, html.fast-on:not(.fast-nav) .tv-corner { opacity: 0; visibility: hidden; }
 
 /* the player's seek bar takes the remote (←/→ go back / forward): its knob grows and rings when it's chosen */
 html.tv .p-seek:focus { outline: none; }
 html.tv .p-seek:focus .th { transform: scale(1.5); box-shadow: 0 0 0 4px rgba(255,255,255,.95), 0 0 18px rgba(255,255,255,.5); }
 html.tv .p-seek:focus .tr { height: 8px; }
+html.tv .glass-nav.tv-away ~ .tv-corner, html.tv .glass-nav.hidden ~ .tv-corner { opacity: 0; visibility: hidden; }
+/* scrubbing with ←/→: a knob and the time you're going to, over the seek bar; the film jumps there when you stop */
+html.tv .p-seek .tv-scrub { position: absolute; top: 50%; pointer-events: none; z-index: 3; }
+html.tv .p-seek .tv-scrub i { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px #fff; }
+html.tv .p-seek .tv-scrub b { position: absolute; left: 0; bottom: 22px; transform: translateX(-50%); padding: 6px 12px; border-radius: 10px; background: rgba(10,10,14,.88); border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: 20px; font-weight: 600; white-space: nowrap; }
+html.tv .p-seek.scrubbing .th { opacity: .35; }
