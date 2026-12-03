@@ -54,7 +54,7 @@
 
   // ---------------------------------------------------------------------------------------------- remote keys
   const KEYS = ['MediaPlayPause', 'MediaPlay', 'MediaPause', 'MediaStop', 'MediaFastForward', 'MediaRewind',
-    'ChannelUp', 'ChannelDown', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    'ChannelUp', 'ChannelDown', 'ColorF0Red', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
   try { tizen.tvinputdevice.registerKeyBatch(KEYS); } catch (e) { try { KEYS.forEach(k => { try { tizen.tvinputdevice.registerKey(k); } catch (x) { /* not on this remote */ } }); } catch (x) { /* not a TV */ } }
   const CODE = { 10009: 'Back', 10252: 'MediaPlayPause', 415: 'MediaPlay', 19: 'MediaPause', 413: 'MediaStop', 417: 'MediaFastForward',
     412: 'MediaRewind', 427: 'ChannelUp', 428: 'ChannelDown', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 13: 'Enter' };
@@ -730,7 +730,13 @@
     const at = location.hash;
     return fastLoad(() => { if (location.hash === at) window.LumioFast.showCatalog(kind, key); });
   }
-  const fastPage = () => atTop() || /^#\/catalog\//.test(location.hash);
+  /** Live TV, drawn with Lightning too. */
+  function fastLive() {
+    if (!fastWanted() || FAST.failed) return false;
+    const act = document.activeElement; if (act && act.blur) act.blur();
+    return fastLoad(() => { if (/^#\/livetv/.test(location.hash)) window.LumioFast.showLive(); });
+  }
+  const fastPage = () => atTop() || /^#\/(catalog\/|livetv)/.test(location.hash);
   addEventListener('hashchange', () => { if (window.LumioFast && window.LumioFast.active && !fastPage()) window.LumioFast.hide(); });
   /** Back in the regular app on a menu tab (from the fast home's menu): its tab highlighted, as if you'd moved there. */
   function focusTab(k) { const it = document.querySelector('#nav .nav-item[data-k="' + k + '"]'); if (it) focus(it, true); }
@@ -768,6 +774,7 @@
     signIn,
     fastHome,
     fastCatalog,
+    fastLive,
     focusTab,
     exit: exitApp,
     /** A YouTube trailer, shown through Lumio's page on the website (YouTube won't play inside the app's own pages). */

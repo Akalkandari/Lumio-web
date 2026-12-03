@@ -1949,6 +1949,7 @@ function soccerView() {
  * playlist", then the free channels by country and by type. Each row: its picture on its colours, name and count.
  */
 async function liveTvView(token) {
+  if (window.LumioTV && LumioTV.fastLive && LumioTV.fastLive()) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
   if (needsHls('x.m3u8')) setTimeout(() => needLib('hls'), 1500);   // channels are HLS: have the player library ready before one is picked
   const favs = S.favs || [], recents = S.recents || [];
   const cols = [['#2563EB', '#0B1E45'], ['#9333EA', '#2A0B45'], ['#0D9488', '#052A26'], ['#EA580C', '#3A1505']];
