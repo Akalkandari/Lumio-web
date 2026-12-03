@@ -332,3 +332,13 @@ html.tv .tvset-nav { top: 16px; }
 html.fast-on #nav, html.fast-on #view { visibility: hidden; }
 #tvmeter { position: fixed; top: 8px; right: 8px; z-index: 900; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, .75);
   color: #7CFC9A; font: 600 13px/1.2 system-ui, sans-serif; pointer-events: none; }
+
+/* ── Catalogs (genres, franchises, studios, decades, services): the picture whole, as it is (16:9, not zoomed or cut),
+   behind the top of the page; the name above the choices and the titles, which rise over its foot ── */
+html.tv .banner { height: calc(100 * var(--vh)); margin-bottom: calc(-46 * var(--vh)); border-radius: 0; animation: none; }
+html.tv .banner img.kb { animation: none; transform: none; object-fit: cover; object-position: center top; }
+html.tv .banner::after { background: linear-gradient(to bottom, transparent 30%, var(--bg) 92%); }
+html.tv .banner .ttl { left: 64px; bottom: calc(50 * var(--vh)); animation: none; }
+html.tv .banner .ttl h1 { font-size: 52px; }
+html.tv .banner .ttl p { font-size: 20px; }
+html.tv .banner ~ .gutter, html.tv .banner ~ .svc-row { position: relative; z-index: 2; }

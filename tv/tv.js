@@ -714,13 +714,24 @@
     if (!fastWanted() || FAST.failed) return false;
     const act = document.activeElement, fromMenu = !!(act && act.closest && act.closest('#nav'));
     if (act && act.blur) act.blur();
-    if (window.LumioFast) { window.LumioFast.show(fromMenu); return true; }
-    if (!FAST.loading) FAST.loading = import(SITE + 'tv/fast/fast.js?v=' + appTag()).then(() => {
-      if (atTop() && window.LumioFast) window.LumioFast.show(fromMenu);
-    }).catch(() => { FAST.failed = true; if (atTop() && typeof route === 'function') route(); });   // the regular home instead
+    return fastLoad(() => { if (atTop()) window.LumioFast.show(fromMenu); });
+  }
+  /** Loads the Lightning pages once, then [then]; if they can't load, the regular pages are shown instead. */
+  function fastLoad(then) {
+    if (window.LumioFast) { then(); return true; }
+    if (!FAST.loading) FAST.loading = import(SITE + 'tv/fast/fast.js?v=' + appTag());
+    FAST.loading.then(() => { if (window.LumioFast) then(); }).catch(() => { FAST.failed = true; if (typeof route === 'function') route(); });
     return true;
   }
-  addEventListener('hashchange', () => { if (window.LumioFast && window.LumioFast.active && !atTop()) window.LumioFast.hide(); });
+  /** A catalog's page (genre, franchise, studio, decade, list, streaming service), drawn with Lightning too. */
+  function fastCatalog(kind, key) {
+    if (!fastWanted() || FAST.failed) return false;
+    const act = document.activeElement; if (act && act.blur) act.blur();
+    const at = location.hash;
+    return fastLoad(() => { if (location.hash === at) window.LumioFast.showCatalog(kind, key); });
+  }
+  const fastPage = () => atTop() || /^#\/catalog\//.test(location.hash);
+  addEventListener('hashchange', () => { if (window.LumioFast && window.LumioFast.active && !fastPage()) window.LumioFast.hide(); });
   /** Back in the regular app on a menu tab (from the fast home's menu): its tab highlighted, as if you'd moved there. */
   function focusTab(k) { const it = document.querySelector('#nav .nav-item[data-k="' + k + '"]'); if (it) focus(it, true); }
 
@@ -756,6 +767,7 @@
   window.LumioTV = {
     signIn,
     fastHome,
+    fastCatalog,
     focusTab,
     exit: exitApp,
     /** A YouTube trailer, shown through Lumio's page on the website (YouTube won't play inside the app's own pages). */

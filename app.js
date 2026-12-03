@@ -1233,6 +1233,12 @@ try {
 } catch (e) {}
 const scoreSlot = (type, id, cls = '') => { const k = scoreKey(type, id), s = SCORES.known[k];
   return `<span class="sc ${cls}" data-sc="${k}"${s ? ' data-done="1"' : ''}>${scorePills(s)}</span>`; };
+/** Scores for titles drawn outside the page (the TV's Lightning pages): the known ones, after asking for the rest. */
+async function scoresFor(keys) {
+  const now = Date.now(), want = keys.filter(k => !SCORES.known[k] && !((SCORES.rest[k] || 0) > now));
+  if (want.length) { want.forEach(k => SCORES.pending.add(k)); clearTimeout(SCORES.timer); SCORES.timer = 0; await scoresFlush(); }
+  return Object.fromEntries(keys.filter(k => SCORES.known[k]).map(k => [k, SCORES.known[k]]));
+}
 function scoresWant(el) {
   const k = el.dataset.sc;
   if (SCORES.known[k]) { el.innerHTML = scorePills(SCORES.known[k]); el.dataset.done = '1'; return; }
@@ -2066,7 +2072,28 @@ function addPlaylistSheet() {
   bg.onclick = e => { if (e.target === bg) bg.remove(); };
 }
 
+/** One page of a catalog's titles (a category, franchise, studio, decade, curated list), for its type and sort. */
+async function catalogPage(kind, key, info, sorts, myType, mySort, page) {
+  let res = [];
+  try {
+    const sort = sorts.find(s => s[0] === mySort);
+    if (info.franchise && info.franchise.cols.length) {
+      if (page === 1) {
+        const all = await api.parts(info.franchise.cols), by = {
+          order: (a, b) => a.release_date.localeCompare(b.release_date), new: (a, b) => b.release_date.localeCompare(a.release_date),
+          top: (a, b) => (b.vote_average || 0) - (a.vote_average || 0), popular: (a, b) => (b.popularity || 0) - (a.popularity || 0) };
+        res = all.sort(by[mySort] || by.order);
+      }
+    } else if (kind === 'discover') {
+      if (key === 'foryou') res = await forYou();
+      else if (key === 'trending') res = await api.trending(myType, 'week', page);
+      else res = await api.list(myType, key, page);
+    } else res = await api.discover(myType, (myType === 'movie' ? info.mq : info.tq) || '', myType === 'movie' ? sort[2] : sort[3], page);
+  } catch (e) { res = []; }
+  return res;
+}
 async function catalogView(kind, key, token) {
+  if (window.LumioTV && LumioTV.fastCatalog && LumioTV.fastCatalog(kind, key)) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
   const info = catalogInfo(kind, key);
   if (!info) { location.replace('#/home'); return; }
   if (info.service) {
@@ -2098,22 +2125,7 @@ async function catalogView(kind, key, token) {
     if (st.loading || st.end) return; st.loading = true;
     const page = st.page + 1, myType = st.type, mySort = st.sort;
     if (!st.items.length) grid.innerHTML = Array.from({ length: 12 }, () => '<div class="sk" style="aspect-ratio:2/3"></div>').join('');
-    let res = [];
-    try {
-      const sort = sorts.find(s => s[0] === mySort);
-      if (info.franchise && info.franchise.cols.length) {
-        if (page === 1) {
-          const all = await api.parts(info.franchise.cols), by = {
-            order: (a, b) => a.release_date.localeCompare(b.release_date), new: (a, b) => b.release_date.localeCompare(a.release_date),
-            top: (a, b) => (b.vote_average || 0) - (a.vote_average || 0), popular: (a, b) => (b.popularity || 0) - (a.popularity || 0) };
-          res = all.sort(by[mySort] || by.order);
-        }
-      } else if (kind === 'discover') {
-        if (key === 'foryou') res = await forYou();
-        else if (key === 'trending') res = await api.trending(myType, 'week', page);
-        else res = await api.list(myType, key, page);
-      } else res = await api.discover(myType, (myType === 'movie' ? info.mq : info.tq) || '', myType === 'movie' ? sort[2] : sort[3], page);
-    } catch (e) { res = []; }
+    const res = await catalogPage(kind, key, info, sorts, myType, mySort, page);
     if (myType !== st.type || mySort !== st.sort || !grid.isConnected) return;
     st.loading = false; st.page = page;
     const seen = new Set(st.items.map(x => x.media_type + x.id));
