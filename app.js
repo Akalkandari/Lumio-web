@@ -1484,6 +1484,7 @@ document.addEventListener('click', e => {
 // (the Samsung TV app: the full-size picture, sharp on a big screen)
 const heroSrc = (x, wide) => wide ? IMG + (window.LumioTV ? 'original' : 'w1280') + x.backdrop_path : IMG + 'w780' + (x.poster_path || x.backdrop_path);
 async function homeView(token) {
+  setTimeout(handoffOffer, 1600);   // "Continue from 42:13 — from another device", once
   if (window.LumioTV && LumioTV.fastHome && LumioTV.fastHome()) { view.innerHTML = ''; return; }   // Samsung TV: the fast home (test)
   view.innerHTML = `<div class="sk" style="height:min(560px,78vh);border-radius:0"></div>${skeletonRows()}`;
   const [trend, popM, popT, now, air, topM, topT] = await Promise.all([
@@ -3157,6 +3158,62 @@ function saveProgress() {
     // finished an episode: Continue Watching moves on to the next one (when it's out), from its start
     return onToNext(e, done && r.type === 'tv' ? PLAYER.upNext : null);
   });
+  savedHere(r.type, r.id, r.season, r.episode, v.currentTime * 1000);
+}
+
+// ---- Handoff: pause on one device, and the next one you open offers "Continue from 42:13". Same rules as the apps
+// (data/Handoff.kt): a Continue Watching place that changed on another device in the last 6 hours, offered once.
+const HO_KEY = 'lumio.handoff1', hoShown = new Set();
+const hoGet = () => { try { return JSON.parse(localStorage.getItem(HO_KEY)) || {}; } catch (e) { return {}; } };
+const hoPut = h => { try { localStorage.setItem(HO_KEY, JSON.stringify(h)); } catch (e) { /* full */ } };
+const hoKey = e => `${e.type}-${e.id}@${e.updatedAt}`;
+/** Only moments after this browser / TV started keeping track (your own older plays never show up as handoffs). */
+function hoSince() { const h = hoGet(); if (!h.since) { h.since = Date.now(); hoPut(h); } return h.since; }
+/** This device saved its place in a title. */
+function savedHere(type, id, season, episode, pos) {
+  const h = hoGet(); h.since = h.since || Date.now(); h.mine = h.mine || {};
+  h.mine[type + '-' + id] = { season, episode, pos, at: Date.now() };
+  const ks = Object.keys(h.mine);
+  if (ks.length > 300) ks.sort((a, b) => h.mine[a].at - h.mine[b].at).slice(0, ks.length - 300).forEach(k => delete h.mine[k]);
+  hoPut(h);
+}
+/** The most recent place you reached on another device, still to offer here (or null). */
+function handoffCandidate(now = Date.now()) {
+  const h = hoGet(), since = hoSince(), gone = new Set(h.dismissed || []), mine = h.mine || {};
+  return LIB.filter(e => isContinue(e) && e.pos > 60000 && (e.updatedAt || 0) > since && now - e.updatedAt < 6 * 3600000)
+    .filter(e => {
+      const m = mine[e.type + '-' + e.id];
+      const ours = m && (m.at >= e.updatedAt - 5000 || (m.season == e.season && m.episode == e.episode && Math.abs(m.pos - e.pos) < 15000));
+      return !ours && !gone.has(hoKey(e)) && !hoShown.has(hoKey(e));
+    })
+    .sort((a, b) => b.updatedAt - a.updatedAt)[0] || null;
+}
+function handoffDone(e) { const h = hoGet(); h.dismissed = [...(h.dismissed || []), hoKey(e)].slice(-100); hoPut(h); }
+/** On Home: "Continue from 42:13 — from another device" with Resume (the remote starts on it) and Not now. */
+function handoffOffer() {
+  if (!/^(#\/?(home)?)?$/.test(location.hash) || PLAYER.v || document.querySelector('.pop-bg, .sheet, .welcome, .player, .profiles')) return;
+  const e = handoffCandidate(); if (!e) return;
+  hoShown.add(hoKey(e));
+  const clock = ms => { const s = Math.floor(ms / 1000); return s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  const pic = e.backdrop || e.poster, ep = e.season != null && e.episode != null ? `S${e.season} • E${e.episode}  ·  ` : '';
+  const bg = document.createElement('div'); bg.className = 'pop-bg';
+  bg.innerHTML = `<div class="pop handoff" role="dialog"><div class="ho-pic">${pic ? `<img src="${IMG}w780${esc(pic)}" alt="">` : ''}<span class="ho-chip">${ic('cast')}${T('From another device')}</span></div>
+    <div class="ho-body"><b>${esc(e.title || '')}</b><small>${ep}${T('Continue from')} ${clock(e.pos)}</small><div class="ho-bar"><i style="width:${Math.round(progressOf(e) * 100)}%"></i></div>
+    <div class="ho-btns"><button class="btn tonal" id="ho-x">${T('Not now')}</button><button class="btn acc" id="ho-go">${ic('play')}${T('Resume')}</button></div></div></div>`;
+  bg.onclick = x => { if (x.target === bg) { handoffDone(e); closePop(); } };
+  $('#ho-x', bg).onclick = () => { handoffDone(e); closePop(); };
+  $('#ho-go', bg).onclick = () => { handoffDone(e); closePop(); quickPlay(e.type, e.id, e.season, e.episode); };
+  document.body.appendChild(bg);
+  setTimeout(() => { try { $('#ho-go', bg).focus({ preventScroll: true }); } catch (x) { /* gone */ } }, 150);
+}
+/** Samsung TV: a skip / next-episode prompt has the remote while the controls are hidden (OK presses it), as on Android TV. */
+function tvPrompt(el) {
+  if (!window.LumioTV) return;
+  const ui = el.querySelector('.p-ui'), pr = el.querySelector('.skip-pill, .upnext .un-play, .notyet #ny-r');
+  if (!pr || (ui && !ui.classList.contains('off'))) return;
+  const a = document.activeElement;
+  if (a && a.closest && a.closest('.skip-pill, .upnext, .notyet')) return;
+  try { pr.focus({ preventScroll: true }); } catch (x) { /* gone */ }
 }
 /** Trailers stop when a video starts: the title page's own trailer, the hover card's and a full-screen one. */
 function stopPageTrailers() {
@@ -3537,6 +3594,7 @@ function openPlayer() {
     if (!seg || mode === 'off' || (up.shown && (seg.kind === 'credits' || seg.kind === 'preview'))) return showPill(null);
     if (mode === 'auto' && !st.handled.has(seg)) { skipSeg(seg); toast(segLabel(seg.kind).replace('Skip', 'Skipped')); return; }
     showPill(seg);
+    tvPrompt(el);
   });
 
   // ---- next episode: "Up next" glass card near the end (or "not out yet" in the middle), like the apps
@@ -3587,6 +3645,7 @@ function openPlayer() {
     const credits = st.segs.find(x => x.kind === 'credits' || x.kind === 'preview');
     const at = credits && credits.start / 1000 > d / 2 ? credits.start / 1000 : d - 40;
     if (v.currentTime >= at) showUpNext();
+    tvPrompt(el);
   });
   async function onEnded() {
     saveProgress();
@@ -5145,6 +5204,7 @@ async function refreshFromCloud() {
   if (JSON.stringify(CD) !== before) applyCloudChanges();
 }
 function applyCloudChanges() {
+  setTimeout(handoffOffer, 400);   // a place reached on another device just came in
   if (!profiles().some(p => p.id === PROFILE_ID)) { PROFILE_ID = MAIN; if (PROFILE_CHOSEN) PROFILE_CHOSEN = false; }
   loadProfileData(); applyTheme(); applyLang();
   if (!PROFILE_CHOSEN) { if (document.querySelector('.welcome.profiles')) profilesView(); }

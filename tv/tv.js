@@ -204,6 +204,17 @@
       // In the player: with the controls hidden ←/→ skip 10 s and ↑/↓/OK show the controls; with them showing,
       // the arrows move between the buttons
       const ui = p.querySelector('.p-ui'), showing = ui && !ui.classList.contains('off'), onButton = act && p.contains(act) && act !== document.body;
+      // a Skip Intro / Next Episode prompt with the remote on it: OK presses it, ←/→ move between its buttons (as on Android TV)
+      const prompt = act && act.closest && act.closest('.skip-pill, .upnext, .notyet');
+      if (prompt && p.contains(prompt) && !showing) {
+        if (k === 'Enter') { e.preventDefault(); e.stopPropagation(); act.click(); return; }
+        const bs = [...prompt.querySelectorAll('button')];
+        if ((k === 'ArrowLeft' || k === 'ArrowRight') && bs.length > 1) {
+          e.preventDefault(); e.stopPropagation();
+          const i = bs.indexOf(act); focus(bs[Math.max(0, Math.min(bs.length - 1, i + (k === 'ArrowRight' ? 1 : -1)))]);
+          return;
+        }
+      }
       if (arrow || k === 'Enter') {
         if (showing && onButton) {
           if (arrow) {
