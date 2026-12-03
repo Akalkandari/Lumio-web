@@ -329,7 +329,10 @@ html.tv .tvset-nav { top: 16px; }
 #fasthome { position: fixed; inset: 0; z-index: 60; display: none; }
 #fasthome.on { display: block; }
 #fasthome canvas { display: block; }
-html.fast-on #nav, html.fast-on #view { visibility: hidden; }
+html.fast-on #view { visibility: hidden; }
+/* the menu bar is the regular app's own, over the Lightning pages too (the same bar on every tab); a page scrolled down hides it */
+html.fast-on #nav { z-index: 70; transition: opacity .25s, visibility .25s; }
+html.fast-on:not(.fast-nav) #nav { visibility: hidden; opacity: 0; }
 #tvmeter { position: fixed; top: 8px; right: 8px; z-index: 900; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, .75);
   color: #7CFC9A; font: 600 13px/1.2 system-ui, sans-serif; pointer-events: none; }
 

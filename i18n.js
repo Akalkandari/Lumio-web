@@ -784,6 +784,7 @@ window.LUMIO_AR = {
 "Fast home (test)": "الرئيسية السريعة (تجربة)",
 "Fast home": "الرئيسية السريعة",
 "Subtitles sooner": "الترجمة أبكر",
+"Space": "مسافة",
 "Subtitles later": "الترجمة متأخرة",
 "In sync": "متزامنة",
 "Home drawn straight on the TV’s graphics chip (Lightning) instead of as a web page": "الرئيسية تُرسم مباشرة على معالج الرسوميات في التلفزيون (Lightning) بدل صفحة ويب",

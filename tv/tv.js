@@ -165,10 +165,15 @@
   const atTop = () => !location.hash || /^#\/?(home)?$/.test(location.hash);
 
   let okDown = 0, okTimer = null, okHeld = false;
-  const fastFront = () => window.LumioFast && window.LumioFast.active && !document.querySelector('.player, .sheet, .qp, .pop-bg, .welcome, .docbox');
+  const fastOn = () => window.LumioFast && window.LumioFast.active && !document.querySelector('.player, .sheet, .qp, .pop-bg, .welcome, .docbox');
+  const fastFront = () => fastOn() && !window.LumioFast.menu;
   addEventListener('keydown', e => {
     if (e.lumioTv) return;                       // our own copy of a key, for the page
-    if (fastFront()) return;                     // the fast home (Lightning) has the keys
+    if (fastFront()) return;                     // the Lightning page has the keys
+    if (fastOn() && window.LumioFast.menu && (e.keyCode === 40 || keyOf(e) === 'Back')) {
+      // on the menu bar over a Lightning page: Down (or Back) goes back down to the page
+      e.preventDefault(); e.stopPropagation(); window.LumioFast.fromMenu(); return;
+    }
     const k = keyOf(e), p = player(), act = document.activeElement;
     const typing = act && act.matches && act.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea');
 
@@ -713,7 +718,7 @@
   function fastHome() {
     if (!fastWanted() || FAST.failed) return false;
     const act = document.activeElement, fromMenu = !!(act && act.closest && act.closest('#nav'));
-    if (act && act.blur) act.blur();
+    if (!fromMenu && act && act.blur) act.blur();   // came along the menu bar: it keeps the remote
     return fastLoad(() => { if (atTop()) window.LumioFast.show(fromMenu); });
   }
   /** Loads the Lightning pages once, then [then]; if they can't load, the regular pages are shown instead. */
@@ -731,12 +736,18 @@
     return fastLoad(() => { if (location.hash === at) window.LumioFast.showCatalog(kind, key); });
   }
   /** Live TV, drawn with Lightning too. */
-  function fastLive() {
+  function fastLive() { return fastTab(/^#\/livetv/, (m) => window.LumioFast.showLive(m)); }
+  /** Search and Library, drawn with Lightning too. */
+  function fastSearch() { return fastTab(/^#\/search/, (m) => window.LumioFast.showSearch(m)); }
+  function fastLibrary(tab) { return fastTab(/^#\/library/, (m) => window.LumioFast.showLibrary(tab, m)); }
+  /** A tab drawn with Lightning: shown once loaded, if you're still on it; the menu bar keeps the remote if you came along it. */
+  function fastTab(at, show) {
     if (!fastWanted() || FAST.failed) return false;
-    const act = document.activeElement; if (act && act.blur) act.blur();
-    return fastLoad(() => { if (/^#\/livetv/.test(location.hash)) window.LumioFast.showLive(); });
+    const act = document.activeElement, fromMenu = !!(act && act.closest && act.closest('#nav'));
+    if (!fromMenu && act && act.blur) act.blur();
+    return fastLoad(() => { if (at.test(location.hash)) show(fromMenu); });
   }
-  const fastPage = () => atTop() || /^#\/(catalog\/|livetv)/.test(location.hash);
+  const fastPage = () => atTop() || /^#\/(catalog\/|livetv|search|library)/.test(location.hash);
   addEventListener('hashchange', () => { if (window.LumioFast && window.LumioFast.active && !fastPage()) window.LumioFast.hide(); });
   /** Back in the regular app on a menu tab (from the fast home's menu): its tab highlighted, as if you'd moved there. */
   function focusTab(k) { const it = document.querySelector('#nav .nav-item[data-k="' + k + '"]'); if (it) focus(it, true); }
@@ -775,6 +786,8 @@
     fastHome,
     fastCatalog,
     fastLive,
+    fastSearch,
+    fastLibrary,
     focusTab,
     exit: exitApp,
     /** A YouTube trailer, shown through Lumio's page on the website (YouTube won't play inside the app's own pages). */

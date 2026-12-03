@@ -1541,6 +1541,7 @@ async function homeView(token) {
 
 // ============================================================================ search
 function searchView() {
+  if (window.LumioTV && LumioTV.fastSearch && LumioTV.fastSearch()) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
   view.innerHTML = `<div class="search gutter"><label>${ic('search')}<input id="q" type="search" placeholder="${T('Search movies & shows')}" autocomplete="off" enterkeyhint="search"></label></div><div id="results"></div>`;
   const input = $('#q'), out = $('#results');
   const empty = () => { out.innerHTML = discoverSections(); mountDiscover(out); };
@@ -1565,6 +1566,7 @@ const LIB_TABS = [['watchlist', 'Watchlist'], ['continue', 'Continue Watching'],
 const libraryHead = tab => `<h1 class="page-title gutter">${T("Library")}</h1>
     <div class="chips gutter">${LIB_TABS.map(([k, l]) => `<a class="chip ${k === tab ? 'on' : ''}" style="display:grid;place-items:center" href="#/library/${k}">${T(l)}</a>`).join('')}</div>`;
 function libraryView(tab = 'watchlist', token) {
+  if (window.LumioTV && LumioTV.fastLibrary && LumioTV.fastLibrary(tab)) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
   if (tab === 'upcoming') return upcomingView(token);
   const list = tab === 'continue' ? LIB.filter(isContinue) : tab === 'history' ? LIB.filter(e => e.pos > 0) : LIB.filter(e => e.watch);
   view.innerHTML = `${libraryHead(tab)}
