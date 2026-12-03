@@ -348,11 +348,16 @@ html.tv .banner ~ .gutter, html.tv .banner ~ .svc-row { position: relative; z-in
 
 /* ── The menu bar as on Lumio for Android TV: taller, with bigger icons, in frosted glass (a deep see-through fill, a soft
    light from the top edge and a hairline rim; no blur, which the TV draws slowly) ── */
-html.tv .glass-nav { padding: 8px 12px; border-radius: 42px;
+html.tv .glass-nav { padding: 8px 10px; gap: 2px; border-radius: 42px;
   background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05) 42%, rgba(255,255,255,.02)), rgba(22, 20, 30, .74);
   border: 1px solid rgba(255,255,255,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.30), inset 0 -1px 0 rgba(0,0,0,.35), 0 16px 44px rgba(0,0,0,.5); }
-html.tv .nav-item { width: 70px; height: 64px; border-radius: 32px; }
+html.tv .nav-item { width: 58px; height: 64px; border-radius: 32px; }   /* narrower bar, same icons */
 html.tv .nav-item svg { width: 33px; height: 33px; }
 html.tv .nav-me .av { width: 40px !important; height: 40px !important; border-radius: 12px !important; }
-html.tv .nav-lamp { width: 92px; margin-left: -46px; }
+html.tv .nav-lamp { width: 80px; margin-left: -40px; }
 html.tv .nav-lamp::before { width: 38px; margin-left: -19px; }
+
+/* the player's seek bar takes the remote (←/→ go back / forward): its knob grows and rings when it's chosen */
+html.tv .p-seek:focus { outline: none; }
+html.tv .p-seek:focus .th { transform: scale(1.5); box-shadow: 0 0 0 4px rgba(255,255,255,.95), 0 0 18px rgba(255,255,255,.5); }
+html.tv .p-seek:focus .tr { height: 8px; }

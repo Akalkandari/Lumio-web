@@ -165,6 +165,7 @@
   const atTop = () => !location.hash || /^#\/?(home)?$/.test(location.hash);
 
   let okDown = 0, okTimer = null, okHeld = false;
+  const SEEK = { at: 0, run: 0 };   // the seek bar: when ←/→ were last pressed, and how many in a row
   const fastOn = () => window.LumioFast && window.LumioFast.active && !document.querySelector('.player, .sheet, .qp, .pop-bg, .welcome, .docbox');
   const fastFront = () => fastOn() && !window.LumioFast.menu;
   addEventListener('keydown', e => {
@@ -215,12 +216,26 @@
           return;
         }
       }
+      // the seek bar, as on Android TV: ←/→ go back / forward (10 s, then 30 s and a minute as you hold), from the
+      // hidden controls too; OK on it plays / pauses
+      const seek = p.querySelector('#seek');
+      if (seek && !seek.hasAttribute('tabindex')) seek.tabIndex = 0;
+      if (seek && (k === 'ArrowLeft' || k === 'ArrowRight') && (!showing || act === seek) && !prompt && typeof PLAYER !== 'undefined' && PLAYER.v) {
+        e.preventDefault(); e.stopPropagation();
+        const now = Date.now(); SEEK.run = now - SEEK.at < 700 ? SEEK.run + 1 : 0; SEEK.at = now;
+        const v = PLAYER.v, step = SEEK.run > 20 ? 60 : SEEK.run > 8 ? 30 : 10, d = v.duration || 0;
+        v.currentTime = Math.max(0, Math.min(d ? d - 2 : 1e9, v.currentTime + (k === 'ArrowRight' ? step : -step)));
+        p.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+        if (act !== seek) focus(seek);
+        return;
+      }
+      if (seek && act === seek && k === 'Enter') { e.preventDefault(); e.stopPropagation(); const pp = p.querySelector('#ppp'); if (pp) pp.click(); return; }
       if (arrow || k === 'Enter') {
         if (showing && onButton) {
           if (arrow) {
             e.preventDefault(); e.stopPropagation();
-            // ↓ from the middle buttons: the first of the bottom row (Sources), as on Android TV
-            const first = k === 'ArrowDown' && act.closest('.p-mid') && p.querySelector('.p-btns button');
+            // ↓ from the middle buttons: the seek bar (then the bottom row: Sources…), as on Android TV
+            const first = k === 'ArrowDown' && act.closest('.p-mid') && (seek || p.querySelector('.p-btns button'));
             if (first && visible(first)) focus(first); else move(k);
             p.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
           }
@@ -559,6 +574,7 @@
       this._vis = () => { try { if (document.hidden) { if (this._state !== 'NONE') avplay.suspend(); } else if (this._state !== 'NONE') avplay.restore(); } catch (e) { /* ignore */ } };
       document.addEventListener('visibilitychange', this._vis);
       document.documentElement.classList.add('tv-playing');
+      if (window.LumioFast && window.LumioFast.sleep) window.LumioFast.sleep(true);   // Lightning steps aside while a film plays
       // added subtitles are checked ten times a second against the smooth clock below, so each line comes and goes on time
       this._tick = setInterval(() => { if (this.host.isConnected) this._drawExt(); else clearInterval(this._tick); }, 100);
     }
@@ -581,7 +597,14 @@
       const ms = Math.max(0, Math.round(s * 1000));
       this._t = ms; this.seeking = true; this._emit('seeking');
       if (this._state === 'NONE' || this._state === 'IDLE') { this._startAt = ms; return; }
-      try { avplay.seekTo(ms, () => { this.seeking = false; this._mark(this._t); this._emit('seeked'); this._emit('timeupdate'); }, () => { this.seeking = false; this._emit('seeked'); }); } catch (e) { this.seeking = false; }
+      if (this._seekBusy) { this._seekNext = ms; return; }   // one seek at a time: quick presses go to the last place asked for
+      this._seekBusy = true;
+      const done = () => {
+        this._seekBusy = false;
+        if (this._seekNext != null) { const n = this._seekNext; this._seekNext = null; this.currentTime = n / 1000; return; }
+        this.seeking = false; this._mark(this._t); this._emit('seeked'); this._emit('timeupdate');
+      };
+      try { avplay.seekTo(ms, done, done); } catch (e) { this._seekBusy = false; this.seeking = false; }
     }
     /** Subtitle timing in ms: more than 0 shows them later, less than 0 sooner (for the film's own ones too). */
     get subDelay() { return this._delay; }
@@ -714,7 +737,10 @@
       this._state = 'NONE'; this._paused = true; this.readyState = 0; this._t = 0; this._tAt = 0; this._buf = false; this._dur = NaN; this._audio = []; this._textOn = -2;
       this._tracks = this._tracks.filter(t => t._av == null);
       this.sub.innerHTML = '';
-      if (!reopening) { clearInterval(this._tick); document.removeEventListener('visibilitychange', this._vis); document.documentElement.classList.remove('tv-playing'); }
+      if (!reopening) {
+        clearInterval(this._tick); document.removeEventListener('visibilitychange', this._vis); document.documentElement.classList.remove('tv-playing');
+        if (window.LumioFast && window.LumioFast.sleep) window.LumioFast.sleep(false);
+      }
     }
   }
 

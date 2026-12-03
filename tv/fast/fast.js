@@ -10270,7 +10270,7 @@ var wu = null, Tu = null, Eu = null, Du = !1, Ou = null, ku = null, Au = null, j
 			} }, s[2].populate(c[2]), e = s[1], c[3] = {}, s[3] = this.element({ parent: e || "root" }, t), c[3].show = !!t.open, c[3].w = 587, c[3].h = 330, c[3].src = t.wide, c[3].rounded = 16, c[3].alpha = { transition: {
 				value: t.open && t.wide ? 1 : 0,
 				duration: 320
-			} }, s[3].populate(c[3]), e = s[1], c[4] = {}, s[4] = this.element({ parent: e || "root" }, t), c[4].show = !!t.open, c[4].w = 587, c[4].h = 150, c[4].y = 180, c[4].rounded = 16, c[4].color = "{top: '0x00000000', bottom: '0x000000c0'}", s[4].populate(c[4]), e = s[1], c[5] = {}, s[5] = this.element({ parent: e || "root" }, t), c[5].show = !!(t.open && t.logo), c[5].x = 20, c[5].y = 310 - t.logoH, c[5].w = t.logoW, c[5].h = t.logoH, c[5].src = t.logo, c[5]["@loaded"] = t.logoLoaded && t.logoLoaded.bind(t), s[5].populate(c[5]), e = s[1], c[6] = {}, s[6] = this.element({ parent: e || "root" }, t), c[6].show = !(!t.open || t.logo), c[6].content = t.item.title, c[6].size = 36, c[6].x = 20, c[6].y = 262, c[6].maxwidth = 540, c[6].maxlines = 1, c[6].font = "lumio", c[6].color = "0xffffffff", c[6].__textnode = !0, s[6].populate(c[6]), e = s[1], c[7] = {}, s[7] = this.element({ parent: e || "root" }, t), c[7].show = t.item.progress > 0, c[7].x = 14, c[7].y = 314, c[7].w = 192, c[7].h = 6, c[7].rounded = 3, c[7].color = "0xffffff55", c[7].alpha = +!t.open, s[7].populate(c[7]), e = s[1], c[8] = {}, s[8] = this.element({ parent: e || "root" }, t), c[8].show = t.item.progress > 0, c[8].x = 14, c[8].y = 314, c[8].w = Math.round(192 * t.item.progress), c[8].h = 6, c[8].rounded = 3, c[8].color = "0xffffffff", c[8].alpha = +!t.open, s[8].populate(c[8]), e = s[1], c[9] = {}, s[9] = this.element({ parent: e || "root" }, t), c[9].show = !(!t.item.imdb && !t.item.rt || t.open), c[9].x = 10, c[9].y = 10, c[9].w = t.item.imdb && t.item.rt ? 162 : 84, c[9].h = 30, c[9].rounded = 9, c[9].color = "0x000000b8", s[9].populate(c[9]), e = s[9], c[10] = {}, s[10] = this.element({ parent: e || "root" }, t), c[10].show = !!t.item.imdb, c[10].x = 5, c[10].y = 5, c[10].w = 40, c[10].h = 20, c[10].rounded = 5, c[10].color = "0xf5c518ff", s[10].populate(c[10]), e = s[9], c[11] = {}, s[11] = this.element({ parent: e || "root" }, t), c[11].show = !!t.item.imdb, c[11].content = "IMDb", c[11].x = 9, c[11].y = 7, c[11].size = 13, c[11].font = "lumio", c[11].color = "0x000000ff", c[11].__textnode = !0, s[11].populate(c[11]), e = s[9], c[12] = {}, s[12] = this.element({ parent: e || "root" }, t), c[12].show = !!t.item.imdb, c[12].content = t.item.imdb, c[12].x = 50, c[12].y = 4, c[12].size = 19, c[12].font = "lumio", c[12].color = "0xffffffff", c[12].__textnode = !0, s[12].populate(c[12]), e = s[9], c[13] = {}, s[13] = this.element({ parent: e || "root" }, t), c[13].show = !!t.item.rt, c[13].x = t.item.imdb ? 92 : 8, c[13].y = 8, c[13].w = 14, c[13].h = 14, c[13].rounded = 7, c[13].color = t.item.rtFresh ? "0xfa320aff" : "0x3bb54aff", s[13].populate(c[13]), e = s[9], c[14] = {}, s[14] = this.element({ parent: e || "root" }, t), c[14].show = !!t.item.rt, c[14].content = t.item.rt, c[14].x = t.item.imdb ? 110 : 26, c[14].y = 4, c[14].size = 19, c[14].font = "lumio", c[14].color = "0xffffffff", c[14].__textnode = !0, s[14].populate(c[14]), e = s[1], c[15] = {}, s[15] = this.element({ parent: e || "root" }, t), c[15].show = !!t.focused, c[15].w = t.open ? 587 : 220, c[15].h = 330, c[15].rounded = 16, c[15].color = "0x00000001", c[15].border = "{w: 5, color: '0xffffffff'}", s[15].populate(c[15]), e = s[0], c[16] = {}, s[16] = this.element({ parent: e || "root" }, t), c[16].show = !!t.item.rank, c[16].content = t.item.rank, c[16].x = (t.item.rank || "").length > 1 ? -140 : -118, c[16].y = 130, c[16].size = (t.item.rank || "").length > 1 ? 150 : 210, c[16].font = "lumio", c[16].color = t.item.rankColor || "0xe50914ff", c[16].alpha = .55, c[16].__textnode = !0, s[16].populate(c[16]), e = s[0], c[17] = {}, s[17] = this.element({ parent: e || "root" }, t), c[17].show = !!t.item.rank, c[17].content = t.item.rank, c[17].x = (t.item.rank || "").length > 1 ? -146 : -124, c[17].y = 124, c[17].size = (t.item.rank || "").length > 1 ? 150 : 210, c[17].font = "lumio", c[17].color = "0xffffffd0", c[17].__textnode = !0, s[17].populate(c[17]), e = s[0], c[18] = {}, s[18] = this.element({ parent: e || "root" }, t), c[18].show = !!(t.open && t.info && !t.bare), c[18].content = t.info, c[18].y = 388, c[18].size = 22, c[18].maxwidth = 587, c[18].maxlines = 1, c[18].font = "lumio", c[18].color = "0xd8d8e2ff", c[18].__textnode = !0, s[18].populate(c[18]), e = s[0], c[19] = {}, s[19] = this.element({ parent: e || "root" }, t), c[19].show = !!(t.open && t.item.overview && !t.bare), c[19].content = t.item.overview, c[19].y = 422, c[19].size = 21, c[19].maxwidth = 587, c[19].maxlines = 2, c[19].font = "lumio", c[19].color = "0xb4b4c4ff", c[19].__textnode = !0, s[19].populate(c[19]), e = s[0], c[20] = {}, s[20] = this.element({ parent: e || "root" }, t), c[20].alpha = t.open && t.bare ? 0 : 1, c[20].content = t.item.title, c[20].size = t.open && !t.bare ? 30 : 25, c[20].y = 346, c[20].maxwidth = t.open ? 560 : 220, c[20].maxlines = 1, c[20].color = t.focused ? "0xffffffff" : "0xdcdce6ff", c[20].font = "lumio", c[20].__textnode = !0, s[20].populate(c[20]), e = s[0], c[21] = {}, s[21] = this.element({ parent: e || "root" }, t), c[21].alpha = +!t.open, c[21].content = t.item.year, c[21].size = 21, c[21].y = 380, c[21].color = "0xb4b4c4ff", c[21].font = "lumio", c[21].__textnode = !0, s[21].populate(c[21]), {
+			} }, s[3].populate(c[3]), e = s[1], c[4] = {}, s[4] = this.element({ parent: e || "root" }, t), c[4].show = !!t.open, c[4].w = 587, c[4].h = 150, c[4].y = 180, c[4].rounded = 16, c[4].color = "{top: '0x00000000', bottom: '0x000000c0'}", s[4].populate(c[4]), e = s[1], c[5] = {}, s[5] = this.element({ parent: e || "root" }, t), c[5].show = !!(t.open && t.logo), c[5].x = 20, c[5].y = 310 - t.logoH, c[5].w = t.logoW, c[5].h = t.logoH, c[5].src = t.logo, c[5]["@loaded"] = t.logoLoaded && t.logoLoaded.bind(t), s[5].populate(c[5]), e = s[1], c[6] = {}, s[6] = this.element({ parent: e || "root" }, t), c[6].show = !(!t.open || t.logo), c[6].content = t.item.title, c[6].size = 36, c[6].x = 20, c[6].y = 262, c[6].maxwidth = 540, c[6].maxlines = 1, c[6].font = "lumio", c[6].color = "0xffffffff", c[6].__textnode = !0, s[6].populate(c[6]), e = s[1], c[7] = {}, s[7] = this.element({ parent: e || "root" }, t), c[7].show = t.item.progress > 0, c[7].x = 14, c[7].y = 314, c[7].w = 192, c[7].h = 6, c[7].rounded = 3, c[7].color = "0xffffff55", c[7].alpha = +!t.open, s[7].populate(c[7]), e = s[1], c[8] = {}, s[8] = this.element({ parent: e || "root" }, t), c[8].show = t.item.progress > 0, c[8].x = 14, c[8].y = 314, c[8].w = Math.round(192 * t.item.progress), c[8].h = 6, c[8].rounded = 3, c[8].color = "0xffffffff", c[8].alpha = +!t.open, s[8].populate(c[8]), e = s[1], c[9] = {}, s[9] = this.element({ parent: e || "root" }, t), c[9].show = !(!t.item.imdb && !t.item.rt || t.open), c[9].x = 10, c[9].y = 10, c[9].w = t.item.imdb && t.item.rt ? 162 : 84, c[9].h = 30, c[9].rounded = 9, c[9].color = "0x000000b8", s[9].populate(c[9]), e = s[9], c[10] = {}, s[10] = this.element({ parent: e || "root" }, t), c[10].show = !!t.item.imdb, c[10].x = 5, c[10].y = 5, c[10].w = 40, c[10].h = 20, c[10].rounded = 5, c[10].color = "0xf5c518ff", s[10].populate(c[10]), e = s[9], c[11] = {}, s[11] = this.element({ parent: e || "root" }, t), c[11].show = !!t.item.imdb, c[11].content = "IMDb", c[11].x = 9, c[11].y = 7, c[11].size = 13, c[11].font = "lumio", c[11].color = "0x000000ff", c[11].__textnode = !0, s[11].populate(c[11]), e = s[9], c[12] = {}, s[12] = this.element({ parent: e || "root" }, t), c[12].show = !!t.item.imdb, c[12].content = t.item.imdb, c[12].x = 50, c[12].y = 4, c[12].size = 19, c[12].font = "lumio", c[12].color = "0xffffffff", c[12].__textnode = !0, s[12].populate(c[12]), e = s[9], c[13] = {}, s[13] = this.element({ parent: e || "root" }, t), c[13].show = !!t.item.rt, c[13].x = t.item.imdb ? 92 : 8, c[13].y = 8, c[13].w = 14, c[13].h = 14, c[13].rounded = 7, c[13].color = t.item.rtFresh ? "0xfa320aff" : "0x3bb54aff", s[13].populate(c[13]), e = s[9], c[14] = {}, s[14] = this.element({ parent: e || "root" }, t), c[14].show = !!t.item.rt, c[14].content = t.item.rt, c[14].x = t.item.imdb ? 110 : 26, c[14].y = 4, c[14].size = 19, c[14].font = "lumio", c[14].color = "0xffffffff", c[14].__textnode = !0, s[14].populate(c[14]), e = s[1], c[15] = {}, s[15] = this.element({ parent: e || "root" }, t), c[15].show = !!t.focused, c[15].w = t.open ? 587 : 220, c[15].h = 330, c[15].rounded = 16, c[15].color = "0x00000001", c[15].border = "{w: 5, color: '0xffffffff'}", s[15].populate(c[15]), e = s[0], c[16] = {}, s[16] = this.element({ parent: e || "root" }, t), c[16].show = !!t.item.rank, c[16].content = t.item.rank, c[16].x = (t.item.rank || "").length > 1 ? -140 : -118, c[16].y = 130, c[16].size = (t.item.rank || "").length > 1 ? 150 : 210, c[16].font = "lumio", c[16].color = t.item.rankColor || "0xe50914ff", c[16].alpha = .55, c[16].__textnode = !0, s[16].populate(c[16]), e = s[0], c[17] = {}, s[17] = this.element({ parent: e || "root" }, t), c[17].show = !!t.item.rank, c[17].content = t.item.rank, c[17].x = (t.item.rank || "").length > 1 ? -146 : -124, c[17].y = 124, c[17].size = (t.item.rank || "").length > 1 ? 150 : 210, c[17].font = "lumio", c[17].color = "0xffffffd0", c[17].__textnode = !0, s[17].populate(c[17]), e = s[0], c[18] = {}, s[18] = this.element({ parent: e || "root" }, t), c[18].alpha = t.open && t.bare ? 0 : 1, c[18].content = t.item.title, c[18].size = t.open && !t.bare ? 30 : 25, c[18].y = 346, c[18].maxwidth = t.open ? 560 : 220, c[18].maxlines = 1, c[18].color = t.focused ? "0xffffffff" : "0xdcdce6ff", c[18].font = "lumio", c[18].__textnode = !0, s[18].populate(c[18]), e = s[0], c[19] = {}, s[19] = this.element({ parent: e || "root" }, t), c[19].alpha = +!t.open, c[19].content = t.item.year, c[19].size = 21, c[19].y = 380, c[19].color = "0xb4b4c4ff", c[19].font = "lumio", c[19].__textnode = !0, s[19].populate(c[19]), {
 				elms: s,
 				cleanup: () => {
 					e = null, t = null, f.length = 0, s.length = 0, r.length = 0, c.length = 0, l.length = 0, u.length = 0, d.length = 0;
@@ -10423,37 +10423,25 @@ var wu = null, Tu = null, Eu = null, Du = !1, Ou = null, ku = null, Au = null, j
 				t[17].set("size", (e.item.rank || "").length > 1 ? 150 : 210);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18].set("show", !!(e.open && e.info && !e.bare));
+				t[18].set("alpha", e.open && e.bare ? 0 : 1);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18].set("content", e.info);
+				t[18].set("content", e.item.title);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[19].set("show", !!(e.open && e.item.overview && !e.bare));
+				t[18].set("size", e.open && !e.bare ? 30 : 25);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[19].set("content", e.item.overview);
+				t[18].set("maxwidth", e.open ? 560 : 220);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[20].set("alpha", e.open && e.bare ? 0 : 1);
+				t[18].set("color", e.focused ? "0xffffffff" : "0xdcdce6ff");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[20].set("content", e.item.title);
+				t[19].set("alpha", +!e.open);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[20].set("size", e.open && !e.bare ? 30 : 25);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[20].set("maxwidth", e.open ? 560 : 220);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[20].set("color", e.focused ? "0xffffffff" : "0xdcdce6ff");
-			},
-			function(e, t, n, r, i, a, o) {
-				t[21].set("alpha", +!e.open);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[21].set("content", e.item.year);
+				t[19].set("content", e.item.year);
 			}
 		],
 		context: {},
@@ -10912,7 +10900,7 @@ var wu = null, Tu = null, Eu = null, Du = !1, Ou = null, ku = null, Au = null, j
 			}, 40);
 		};
 		e.length < 2 || (n(), this.$setInterval(() => {
-			t = (t + 1) % e.length, this.showA ? this.picB = e[t].pic : this.picA = e[t].pic, this.showA = !this.showA, this.now = e[t].title, n();
+			window.LumioFast && window.LumioFast.asleep || (t = (t + 1) % e.length, this.showA ? this.picB = e[t].pic : this.picA = e[t].pic, this.showA = !this.showA, this.now = e[t].title, n());
 		}, 4200));
 	} },
 	methods: {
@@ -11227,17 +11215,19 @@ async function od(e) {
 	};
 }
 function sd(e, t, n, r) {
-	let i = (i) => {
-		i && t() && (n({
+	let i = Promise.race([ed(e).catch(() => ""), new Promise((e) => setTimeout(() => e(""), 1500))]), a = async (a) => {
+		if (!a || !t()) return;
+		let o = await i;
+		t() && (n({
 			open: !0,
-			wide: i.replace("/w1280/", "/w780/")
-		}), ed(e).then((e) => {
-			t() && n({ logo: e || "" });
+			wide: a.replace("/w1280/", "/w780/"),
+			logo: o || "",
+			about: e.overview || ""
 		}), ad(e).then((e) => {
 			t() && e && n({ info: e });
 		}), window.LumioFast && window.LumioFast.trailerFor(e, t, r));
 	};
-	e.backdrop ? i(e.backdrop) : td(e).then((e) => i(e ? Ju(e) : "")).catch(() => {});
+	e.backdrop ? a(e.backdrop) : td(e).then((e) => a(e ? Ju(e) : "")).catch(() => {});
 }
 var cd = {
 	d_1960: {
@@ -12112,7 +12102,10 @@ var Od = 490, kd = 330, Ad = 190, jd = 900, Md = {
 					n.index = e, n.row = t.cardRows[e], n.key = n.row.key, s[26][n.key][Symbol.for("props")].col = t.cols[n.row.i] || 0;
 				}
 			};
-			return t[Symbol.for("effects")].push(U), i(U), {
+			return t[Symbol.for("effects")].push(U), i(U), e = s[0], l[27] = {}, s[27] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[27].x = 96, l[27].y = 638, l[27].alpha = { transition: {
+				value: t.open && t.zone === "rows" ? 1 : 0,
+				duration: 250
+			} }, s[27].populate(l[27]), v === !0 && --y, e = s[27], l[28] = {}, s[28] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[28].content = t.cardInfo, l[28].size = 22, l[28].maxwidth = 600, l[28].maxlines = 1, l[28].font = "lumio", l[28].color = "0xd8d8e2ff", l[28].__textnode = !0, s[28].populate(l[28]), v === !0 && --y, e = s[27], l[29] = {}, s[29] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[29].content = t.cardAbout, l[29].y = 34, l[29].size = 21, l[29].maxwidth = 600, l[29].maxlines = 2, l[29].font = "lumio", l[29].color = "0xb4b4c4ff", l[29].__textnode = !0, s[29].populate(l[29]), v === !0 && --y, {
 				elms: s,
 				cleanup: () => {
 					g = null, _ = null, e = null, f[21].length = 0, C = null, u[21]([], s, f[21]), u[21] = null, w = null, T = null, E = null, f[23].length = 0, b[23] = null, d[24] = null, r[24] = null, k = null, u[23]([], s, f[23]), u[23] = null, A = null, j = null, M = null, N = null, P = null, F = null, I = null, L = null, ee = null, te = null, R = null, z = null, ne = null, re = null, f[25].length = 0, b[25] = null, d[26] = null, r[26] = null, B = null, u[25]([], s, f[25]), u[25] = null, oe = null, se = null, ce = null, V = null, H = null, U = null, t = null, b.length = 0, s.length = 0, r.length = 0, l.length = 0, u.length = 0, d.length = 0, m.length = 0;
@@ -12248,6 +12241,18 @@ var Od = 490, kd = 330, Ad = 190, jd = 900, Md = {
 					duration: 320,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
+			},
+			function(e, t, n, r, i, a, o) {
+				t[27].set("alpha", { transition: {
+					value: e.open && e.zone === "rows" ? 1 : 0,
+					duration: 250
+				} });
+			},
+			function(e, t, n, r, i, a, o) {
+				t[28].set("content", e.cardInfo);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[29].set("content", e.cardAbout);
 			}
 		],
 		context: {},
@@ -12296,6 +12301,7 @@ var Od = 490, kd = 330, Ad = 190, jd = 900, Md = {
 			wide: "",
 			cardLogo: "",
 			cardInfo: "",
+			cardAbout: "",
 			icPlayDark: "",
 			icInfo: "",
 			icInfoDark: "",
@@ -12358,7 +12364,7 @@ var Od = 490, kd = 330, Ad = 190, jd = 900, Md = {
 				this.lay(this.rows.map((n) => n.title === e.title ? Object.assign({}, n, { items: t }) : n));
 			}));
 		}), this.slide(0), this.$setInterval(() => {
-			this.zone === "menu" && window.LumioFast && window.LumioFast.active && window.LumioFast.page === "home" && this.slide((this.hi + 1) % this.hero.length);
+			this.zone === "menu" && window.LumioFast && window.LumioFast.active && window.LumioFast.page === "home" && !window.LumioFast.asleep && this.slide((this.hi + 1) % this.hero.length);
 		}, 7e3);
 	} },
 	methods: {
@@ -12424,7 +12430,7 @@ var Od = 490, kd = 330, Ad = 190, jd = 900, Md = {
 			return e && e.items[this.cols[this.r] || 0];
 		},
 		rested() {
-			this.open = !1, this.wide = "", this.cardLogo = "", this.cardInfo = "", window.LumioFast && window.LumioFast.trailerOff(), clearTimeout(Md.restT), clearTimeout(Md.openT);
+			this.open = !1, this.wide = "", this.cardLogo = "", this.cardInfo = "", this.cardAbout = "", window.LumioFast && window.LumioFast.trailerOff(), clearTimeout(Md.restT), clearTimeout(Md.openT);
 			let e = this.current();
 			e && (e.kind ? (Md.shown = e, this.logo = "", this.title = e.name, this.meta = e.sub || "", this.vote = "", this.story = "", Md.restT = setTimeout(() => {
 				this.current() === e && e.pic && this.show(e, e.pic.replace("/w780/", "/w1280/"), !0);
@@ -12434,7 +12440,7 @@ var Od = 490, kd = 330, Ad = 190, jd = 900, Md = {
 				}));
 			}, 220), Md.openT = setTimeout(() => {
 				sd(e, () => this.current() === e && this.zone === "rows", (e) => {
-					"open" in e && (this.wide = e.wide, this.open = !0), "logo" in e && (this.cardLogo = e.logo), "info" in e && (this.cardInfo = e.info);
+					"open" in e && (this.wide = e.wide, this.cardLogo = e.logo, this.cardAbout = e.about, this.open = !0), "info" in e && (this.cardInfo = e.info);
 				}, {
 					x: 96,
 					y: 250
@@ -13095,7 +13101,10 @@ var Od = 490, kd = 330, Ad = 190, jd = 900, Md = {
 					n.index = e, n.row = t.posterRows[e], n.key = n.row.key, s[29][n.key][Symbol.for("props")].info = t.cardInfo;
 				}
 			};
-			return t[Symbol.for("effects")].push(be), i(be), {
+			return t[Symbol.for("effects")].push(be), i(be), e = s[0], l[30] = {}, s[30] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[30].x = t.infoX, l[30].y = t.infoY, l[30].alpha = { transition: {
+				value: t.cardOpen && t.zone === "rows" ? 1 : 0,
+				duration: 250
+			} }, s[30].populate(l[30]), v === !0 && --y, e = s[30], l[31] = {}, s[31] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[31].content = t.cardInfo, l[31].size = 22, l[31].maxwidth = 600, l[31].maxlines = 1, l[31].font = "lumio", l[31].color = "0xd8d8e2ff", l[31].__textnode = !0, s[31].populate(l[31]), v === !0 && --y, e = s[30], l[32] = {}, s[32] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[32].content = t.cardAbout, l[32].y = 34, l[32].size = 21, l[32].maxwidth = 600, l[32].maxlines = 2, l[32].font = "lumio", l[32].color = "0xb4b4c4ff", l[32].__textnode = !0, s[32].populate(l[32]), v === !0 && --y, {
 				elms: s,
 				cleanup: () => {
 					g = null, _ = null, e = null, f[18].length = 0, C = null, u[18]([], s, f[18]), u[18] = null, w = null, f[21].length = 0, b[22] = null, d[23] = null, r[23] = null, D = null, u[21]([], s, f[21]), u[21] = null, O = null, k = null, A = null, j = null, M = null, N = null, P = null, F = null, I = null, L = null, ee = null, te = null, R = null, f[26].length = 0, b[26] = null, d[27] = null, r[27] = null, re = null, u[26]([], s, f[26]), u[26] = null, ie = null, ae = null, B = null, oe = null, se = null, ce = null, f[28].length = 0, b[28] = null, d[29] = null, r[29] = null, U = null, u[28]([], s, f[28]), u[28] = null, le = null, ue = null, de = null, fe = null, pe = null, W = null, me = null, he = null, G = null, ge = null, _e = null, ve = null, ye = null, be = null, t = null, b.length = 0, s.length = 0, r.length = 0, l.length = 0, u.length = 0, d.length = 0, m.length = 0;
@@ -13258,6 +13267,24 @@ var Od = 490, kd = 330, Ad = 190, jd = 900, Md = {
 			},
 			function(e, t, n, r, i, a, o) {
 				t[25].set("y", e.gridAt);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[30].set("x", e.infoX);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[30].set("y", e.infoY);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[30].set("alpha", { transition: {
+					value: e.cardOpen && e.zone === "rows" ? 1 : 0,
+					duration: 250
+				} });
+			},
+			function(e, t, n, r, i, a, o) {
+				t[31].set("content", e.cardInfo);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[32].set("content", e.cardAbout);
 			}
 		],
 		context: {},
@@ -13314,6 +13341,9 @@ var Od = 490, kd = 330, Ad = 190, jd = 900, Md = {
 			wide: "",
 			cardLogo: "",
 			cardInfo: "",
+			cardAbout: "",
+			infoX: 96,
+			infoY: 0,
 			openT: 0,
 			type: "movie",
 			sort: "",
@@ -13492,7 +13522,7 @@ var Od = 490, kd = 330, Ad = 190, jd = 900, Md = {
 			this.logoW = Math.round(e.w * t), this.logoH = Math.round(e.h * t);
 		},
 		rest() {
-			if (this.cardOpen = !1, this.wide = "", this.cardLogo = "", this.cardInfo = "", window.LumioFast && window.LumioFast.trailerOff(), clearTimeout(this.openT), this.zone !== "grid" && this.zone !== "rows") return;
+			if (this.cardOpen = !1, this.wide = "", this.cardLogo = "", this.cardInfo = "", this.cardAbout = "", window.LumioFast && window.LumioFast.trailerOff(), clearTimeout(this.openT), this.zone !== "grid" && this.zone !== "rows") return;
 			let e = this.current();
 			if (!e || e.kind) return;
 			let t = Ud, n = this.gi, r = this.r;
@@ -13514,7 +13544,7 @@ var Od = 490, kd = 330, Ad = 190, jd = 900, Md = {
 					};
 				}
 				sd(e, i, (e) => {
-					"open" in e && (this.wide = e.wide, this.cardOpen = !0), "logo" in e && (this.cardLogo = e.logo), "info" in e && (this.cardInfo = e.info);
+					"open" in e && (this.wide = e.wide, this.cardLogo = e.logo, this.cardAbout = e.about, this.infoX = a.x, this.infoY = a.y + 388, this.cardOpen = !0), "info" in e && (this.cardInfo = e.info);
 				}, a);
 			}, 900);
 		},
@@ -14372,6 +14402,10 @@ var cf = null, lf = 0, uf = null, df = /* @__PURE__ */ new Map(), ff = (e) => {
 	showLibrary(e, t) {
 		$.front("catalog", t, (n) => n.openLibrary(e, t));
 	},
+	asleep: !1,
+	sleep(e) {
+		$.asleep = !!e, e && ($.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat")), af.style.visibility = e ? "hidden" : "", !e && $.active && $.page === "home" && $.home && $.home.fx();
+	},
 	nav(e) {
 		document.documentElement.classList.toggle("fast-nav", !!e);
 	},
@@ -14486,6 +14520,12 @@ Fu.Launch(rf, af, {
 		10252: "play"
 	},
 	viewportMargin: 400,
+	gpuMemory: {
+		max: 140,
+		target: .7,
+		cleanupInterval: 3e3,
+		baseline: 25
+	},
 	debugLevel: 0,
 	announcer: !1,
 	enableMouse: !1,
