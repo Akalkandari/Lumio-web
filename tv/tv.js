@@ -73,7 +73,7 @@
   const visible = el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity !== 0; };
   /** Where the highlight may go now: the open window (menu, pop-up) when there is one, else the player, else the page. */
   function scope() {
-    const sheets = [...document.querySelectorAll('.sheet, .pop-bg, .welcome, .trailer-full')].filter(visible);
+    const sheets = [...document.querySelectorAll('.sheet, .pop-bg, .lift-bg, .welcome, .trailer-full')].filter(visible);
     if (sheets.length) return sheets[sheets.length - 1];
     const p = player();
     return (p && p.querySelector('.p-err')) || p || document.body;
@@ -176,7 +176,7 @@
     b.style.left = pct + '%'; b.querySelector('b').textContent = t;
     seek.classList.add('scrubbing');
   }
-  const fastOn = () => window.LumioFast && window.LumioFast.active && !document.querySelector('.player, .sheet, .qp, .pop-bg, .welcome, .docbox');
+  const fastOn = () => window.LumioFast && window.LumioFast.active && !document.querySelector('.player, .sheet, .qp, .pop-bg, .lift-bg, .welcome, .docbox');
   const fastFront = () => fastOn() && !window.LumioFast.menu;
   addEventListener('keydown', e => {
     if (e.lumioTv) return;                       // our own copy of a key, for the page
@@ -353,7 +353,7 @@
     if (added.some(n => n.matches('.tp') || (n.querySelector && n.querySelector('.tp')))) titlePage();
     const err = added.find(n => n.matches('.p-err'));   // a video that won't play: the highlight on its buttons (Sources first)
     if (err) setTimeout(() => { const b = err.querySelector('button'); if (b) focus(b); }, 50);
-    if (added.some(n => n.matches('.sheet, .pop-bg, .welcome, .player, .tp, #sheet-root > *') || (n.querySelector && n.querySelector('.tp')))) settle();
+    if (added.some(n => n.matches('.sheet, .pop-bg, .lift-bg, .welcome, .player, .tp, #sheet-root > *') || (n.querySelector && n.querySelector('.tp')))) settle();
   }).observe(document.body, { childList: true, subtree: true });
 
   /**
@@ -789,6 +789,8 @@
   }
   /** Live TV, drawn with Lightning too. */
   function fastLive() { return fastTab(/^#\/livetv/, (m) => window.LumioFast.showLive(m)); }
+  /** Soccer, drawn with Lightning too. */
+  function fastSoccer() { return fastTab(/^#\/soccer/, (m) => window.LumioFast.showSoccer(m)); }
   /** Search and Library, drawn with Lightning too. */
   function fastSearch() { return fastTab(/^#\/search/, (m) => window.LumioFast.showSearch(m)); }
   function fastLibrary(tab) { return fastTab(/^#\/library/, (m) => window.LumioFast.showLibrary(tab, m)); }
@@ -799,7 +801,7 @@
     if (!fromMenu && act && act.blur) act.blur();
     return fastLoad(() => { if (at.test(location.hash)) show(fromMenu); });
   }
-  const fastPage = () => atTop() || /^#\/(catalog\/|livetv|search|library)/.test(location.hash);
+  const fastPage = () => atTop() || /^#\/(catalog\/|livetv|soccer|search|library)/.test(location.hash);
   addEventListener('hashchange', () => { if (window.LumioFast && window.LumioFast.active && !fastPage()) window.LumioFast.hide(); });
   /** Back in the regular app on a menu tab (from the fast home's menu): its tab highlighted, as if you'd moved there. */
   function focusTab(k) { const it = document.querySelector('#nav .nav-item[data-k="' + k + '"]'); if (it) focus(it, true); }
@@ -838,6 +840,7 @@
     fastHome,
     fastCatalog,
     fastLive,
+    fastSoccer,
     fastSearch,
     fastLibrary,
     focusTab,

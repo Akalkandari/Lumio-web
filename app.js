@@ -1960,6 +1960,7 @@ function followSheet(redraw) {
 
 /** Soccer tab (as in the phone app): competitions, then Live now, Today, My teams, Tomorrow, Coming up and Results. */
 function soccerView() {
+  if (window.LumioTV && LumioTV.fastSoccer && LumioTV.fastSoccer()) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
   view.innerHTML = `<div class="sc"><h1 class="sc-title gutter">${ic('soccer')}<span>${T('Soccer')}</span><span id="sc-live"></span></h1><div id="soc-matches"></div></div>`;
   mountSoccer($('#soc-matches', view));
 }
@@ -2588,7 +2589,7 @@ function liftMenu(p, e, opts) {
     <div class="lift-opts">${opts.map((o, i) => `<button class="lift-opt${o.danger ? ' danger' : ''}" data-i="${i}" style="animation-delay:${60 + i * 35}ms"><span>${esc(T(o.t))}${o.s ? `<small>${esc(T(o.s))}</small>` : ''}</span>${ic(o.icon)}</button>`).join('')}</div></div>`;
   let busy = false;
   const close = () => { if (busy) return; document.removeEventListener('keydown', key); bg.classList.add('out'); setTimeout(() => bg.remove(), 320); };
-  const key = ev => { if (ev.key === 'Escape') close(); };
+  const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(); } };   // handled: a TV remote's Back stops here
   document.addEventListener('keydown', key);
   bg.onclick = ev => { if (!ev.target.closest('.lift-opt') && !busy) close(); };
   bg.querySelectorAll('.lift-opt').forEach(b => b.onclick = () => {
