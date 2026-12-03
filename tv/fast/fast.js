@@ -10261,16 +10261,16 @@ var wu = null, Tu = null, Eu = null, Du = !1, Ou = null, ku = null, Au = null, j
 				duration: 260,
 				easing: "cubic-bezier(.2,.8,.2,1)"
 			} }, c[0].y = 0, s[0].populate(c[0]), e = s[0], c[1] = {}, s[1] = this.element({ parent: e || "root" }, t), c[1].w = { transition: {
-				value: t.open ? 587 : 220,
+				value: t.big ? 587 : 220,
 				duration: 320,
 				easing: "cubic-bezier(.2,.8,.2,1)"
 			} }, c[1].h = 330, c[1].rounded = 16, c[1].color = "0x1c1c24ff", s[1].populate(c[1]), e = s[1], c[2] = {}, s[2] = this.element({ parent: e || "root" }, t), c[2].w = 220, c[2].h = 330, c[2].src = t.item.poster, c[2].rounded = 16, c[2].alpha = { transition: {
-				value: +!t.open,
+				value: +!t.big,
 				duration: 220
-			} }, s[2].populate(c[2]), e = s[1], c[3] = {}, s[3] = this.element({ parent: e || "root" }, t), c[3].show = !!t.open, c[3].w = 587, c[3].h = 330, c[3].src = t.wide, c[3].rounded = 16, c[3].alpha = { transition: {
-				value: t.open && t.wide ? 1 : 0,
+			} }, s[2].populate(c[2]), e = s[1], c[3] = {}, s[3] = this.element({ parent: e || "root" }, t), c[3].show = !!(t.big && t.under), c[3].w = 587, c[3].h = 330, c[3].src = t.under, c[3].rounded = 16, s[3].populate(c[3]), e = s[1], c[4] = {}, s[4] = this.element({ parent: e || "root" }, t), c[4].show = !!t.big, c[4].w = 587, c[4].h = 330, c[4].src = t.pic, c[4].rounded = 16, c[4].alpha = { transition: {
+				value: +!!t.pic,
 				duration: 320
-			} }, s[3].populate(c[3]), e = s[1], c[4] = {}, s[4] = this.element({ parent: e || "root" }, t), c[4].show = !!t.open, c[4].w = 587, c[4].h = 150, c[4].y = 180, c[4].rounded = 16, c[4].color = "{top: '0x00000000', bottom: '0x000000c0'}", s[4].populate(c[4]), e = s[1], c[5] = {}, s[5] = this.element({ parent: e || "root" }, t), c[5].show = !!(t.open && t.logo), c[5].x = 20, c[5].y = 310 - t.logoH, c[5].w = t.logoW, c[5].h = t.logoH, c[5].src = t.logo, c[5]["@loaded"] = t.logoLoaded && t.logoLoaded.bind(t), s[5].populate(c[5]), e = s[1], c[6] = {}, s[6] = this.element({ parent: e || "root" }, t), c[6].show = !(!t.open || t.logo), c[6].content = t.item.title, c[6].size = 36, c[6].x = 20, c[6].y = 262, c[6].maxwidth = 540, c[6].maxlines = 1, c[6].font = "lumio", c[6].color = "0xffffffff", c[6].__textnode = !0, s[6].populate(c[6]), e = s[1], c[7] = {}, s[7] = this.element({ parent: e || "root" }, t), c[7].show = t.item.progress > 0, c[7].x = 14, c[7].y = 314, c[7].w = 192, c[7].h = 6, c[7].rounded = 3, c[7].color = "0xffffff55", c[7].alpha = +!t.open, s[7].populate(c[7]), e = s[1], c[8] = {}, s[8] = this.element({ parent: e || "root" }, t), c[8].show = t.item.progress > 0, c[8].x = 14, c[8].y = 314, c[8].w = Math.round(192 * t.item.progress), c[8].h = 6, c[8].rounded = 3, c[8].color = "0xffffffff", c[8].alpha = +!t.open, s[8].populate(c[8]), e = s[1], c[9] = {}, s[9] = this.element({ parent: e || "root" }, t), c[9].show = !(!t.item.imdb && !t.item.rt || t.open), c[9].x = 10, c[9].y = 10, c[9].w = t.item.imdb && t.item.rt ? 162 : 84, c[9].h = 30, c[9].rounded = 9, c[9].color = "0x000000b8", s[9].populate(c[9]), e = s[9], c[10] = {}, s[10] = this.element({ parent: e || "root" }, t), c[10].show = !!t.item.imdb, c[10].x = 5, c[10].y = 5, c[10].w = 40, c[10].h = 20, c[10].rounded = 5, c[10].color = "0xf5c518ff", s[10].populate(c[10]), e = s[9], c[11] = {}, s[11] = this.element({ parent: e || "root" }, t), c[11].show = !!t.item.imdb, c[11].content = "IMDb", c[11].x = 9, c[11].y = 7, c[11].size = 13, c[11].font = "lumio", c[11].color = "0x000000ff", c[11].__textnode = !0, s[11].populate(c[11]), e = s[9], c[12] = {}, s[12] = this.element({ parent: e || "root" }, t), c[12].show = !!t.item.imdb, c[12].content = t.item.imdb, c[12].x = 50, c[12].y = 4, c[12].size = 19, c[12].font = "lumio", c[12].color = "0xffffffff", c[12].__textnode = !0, s[12].populate(c[12]), e = s[9], c[13] = {}, s[13] = this.element({ parent: e || "root" }, t), c[13].show = !!t.item.rt, c[13].x = t.item.imdb ? 92 : 8, c[13].y = 8, c[13].w = 14, c[13].h = 14, c[13].rounded = 7, c[13].color = t.item.rtFresh ? "0xfa320aff" : "0x3bb54aff", s[13].populate(c[13]), e = s[9], c[14] = {}, s[14] = this.element({ parent: e || "root" }, t), c[14].show = !!t.item.rt, c[14].content = t.item.rt, c[14].x = t.item.imdb ? 110 : 26, c[14].y = 4, c[14].size = 19, c[14].font = "lumio", c[14].color = "0xffffffff", c[14].__textnode = !0, s[14].populate(c[14]), e = s[1], c[15] = {}, s[15] = this.element({ parent: e || "root" }, t), c[15].show = !!t.focused, c[15].w = t.open ? 587 : 220, c[15].h = 330, c[15].rounded = 16, c[15].color = "0x00000001", c[15].border = "{w: 5, color: '0xffffffff'}", s[15].populate(c[15]), e = s[0], c[16] = {}, s[16] = this.element({ parent: e || "root" }, t), c[16].show = !!t.item.rank, c[16].content = t.item.rank, c[16].x = (t.item.rank || "").length > 1 ? -140 : -118, c[16].y = 130, c[16].size = (t.item.rank || "").length > 1 ? 150 : 210, c[16].font = "lumio", c[16].color = t.item.rankColor || "0xe50914ff", c[16].alpha = .55, c[16].__textnode = !0, s[16].populate(c[16]), e = s[0], c[17] = {}, s[17] = this.element({ parent: e || "root" }, t), c[17].show = !!t.item.rank, c[17].content = t.item.rank, c[17].x = (t.item.rank || "").length > 1 ? -146 : -124, c[17].y = 124, c[17].size = (t.item.rank || "").length > 1 ? 150 : 210, c[17].font = "lumio", c[17].color = "0xffffffd0", c[17].__textnode = !0, s[17].populate(c[17]), e = s[0], c[18] = {}, s[18] = this.element({ parent: e || "root" }, t), c[18].alpha = t.open && t.bare ? 0 : 1, c[18].content = t.item.title, c[18].size = t.open && !t.bare ? 30 : 25, c[18].y = 346, c[18].maxwidth = t.open ? 560 : 220, c[18].maxlines = 1, c[18].color = t.focused ? "0xffffffff" : "0xdcdce6ff", c[18].font = "lumio", c[18].__textnode = !0, s[18].populate(c[18]), e = s[0], c[19] = {}, s[19] = this.element({ parent: e || "root" }, t), c[19].alpha = +!t.open, c[19].content = t.item.year, c[19].size = 21, c[19].y = 380, c[19].color = "0xb4b4c4ff", c[19].font = "lumio", c[19].__textnode = !0, s[19].populate(c[19]), {
+			} }, c[4]["@loaded"] = t.picLoaded && t.picLoaded.bind(t), s[4].populate(c[4]), e = s[1], c[5] = {}, s[5] = this.element({ parent: e || "root" }, t), c[5].show = !!t.big, c[5].w = 587, c[5].h = 150, c[5].y = 180, c[5].rounded = 16, c[5].color = "{top: '0x00000000', bottom: '0x000000c0'}", s[5].populate(c[5]), e = s[1], c[6] = {}, s[6] = this.element({ parent: e || "root" }, t), c[6].show = !!(t.open && t.logo), c[6].x = 20, c[6].y = 310 - t.logoH, c[6].w = t.logoW, c[6].h = t.logoH, c[6].src = t.logo, c[6]["@loaded"] = t.logoLoaded && t.logoLoaded.bind(t), s[6].populate(c[6]), e = s[1], c[7] = {}, s[7] = this.element({ parent: e || "root" }, t), c[7].show = !(!t.big || t.open && t.logo), c[7].content = t.item.title, c[7].size = 36, c[7].x = 20, c[7].y = 262, c[7].maxwidth = 540, c[7].maxlines = 1, c[7].font = "lumio", c[7].color = "0xffffffff", c[7].__textnode = !0, s[7].populate(c[7]), e = s[1], c[8] = {}, s[8] = this.element({ parent: e || "root" }, t), c[8].show = t.item.progress > 0, c[8].x = 14, c[8].y = 314, c[8].w = 192, c[8].h = 6, c[8].rounded = 3, c[8].color = "0xffffff55", c[8].alpha = +!t.big, s[8].populate(c[8]), e = s[1], c[9] = {}, s[9] = this.element({ parent: e || "root" }, t), c[9].show = t.item.progress > 0, c[9].x = 14, c[9].y = 314, c[9].w = Math.round(192 * t.item.progress), c[9].h = 6, c[9].rounded = 3, c[9].color = "0xffffffff", c[9].alpha = +!t.big, s[9].populate(c[9]), e = s[1], c[10] = {}, s[10] = this.element({ parent: e || "root" }, t), c[10].show = !(!t.item.imdb && !t.item.rt || t.big), c[10].x = 10, c[10].y = 10, c[10].w = t.item.imdb && t.item.rt ? 162 : 84, c[10].h = 30, c[10].rounded = 9, c[10].color = "0x000000b8", s[10].populate(c[10]), e = s[10], c[11] = {}, s[11] = this.element({ parent: e || "root" }, t), c[11].show = !!t.item.imdb, c[11].x = 5, c[11].y = 5, c[11].w = 40, c[11].h = 20, c[11].rounded = 5, c[11].color = "0xf5c518ff", s[11].populate(c[11]), e = s[10], c[12] = {}, s[12] = this.element({ parent: e || "root" }, t), c[12].show = !!t.item.imdb, c[12].content = "IMDb", c[12].x = 9, c[12].y = 7, c[12].size = 13, c[12].font = "lumio", c[12].color = "0x000000ff", c[12].__textnode = !0, s[12].populate(c[12]), e = s[10], c[13] = {}, s[13] = this.element({ parent: e || "root" }, t), c[13].show = !!t.item.imdb, c[13].content = t.item.imdb, c[13].x = 50, c[13].y = 4, c[13].size = 19, c[13].font = "lumio", c[13].color = "0xffffffff", c[13].__textnode = !0, s[13].populate(c[13]), e = s[10], c[14] = {}, s[14] = this.element({ parent: e || "root" }, t), c[14].show = !!t.item.rt, c[14].x = t.item.imdb ? 92 : 8, c[14].y = 8, c[14].w = 14, c[14].h = 14, c[14].rounded = 7, c[14].color = t.item.rtFresh ? "0xfa320aff" : "0x3bb54aff", s[14].populate(c[14]), e = s[10], c[15] = {}, s[15] = this.element({ parent: e || "root" }, t), c[15].show = !!t.item.rt, c[15].content = t.item.rt, c[15].x = t.item.imdb ? 110 : 26, c[15].y = 4, c[15].size = 19, c[15].font = "lumio", c[15].color = "0xffffffff", c[15].__textnode = !0, s[15].populate(c[15]), e = s[1], c[16] = {}, s[16] = this.element({ parent: e || "root" }, t), c[16].show = !!t.focused, c[16].w = t.big ? 587 : 220, c[16].h = 330, c[16].rounded = 16, c[16].color = "0x00000001", c[16].border = "{w: 5, color: '0xffffffff'}", s[16].populate(c[16]), e = s[0], c[17] = {}, s[17] = this.element({ parent: e || "root" }, t), c[17].show = !!t.item.rank, c[17].content = t.item.rank, c[17].x = (t.item.rank || "").length > 1 ? -140 : -118, c[17].y = 130, c[17].size = (t.item.rank || "").length > 1 ? 150 : 210, c[17].font = "lumio", c[17].color = t.item.rankColor || "0xe50914ff", c[17].alpha = .55, c[17].__textnode = !0, s[17].populate(c[17]), e = s[0], c[18] = {}, s[18] = this.element({ parent: e || "root" }, t), c[18].show = !!t.item.rank, c[18].content = t.item.rank, c[18].x = (t.item.rank || "").length > 1 ? -146 : -124, c[18].y = 124, c[18].size = (t.item.rank || "").length > 1 ? 150 : 210, c[18].font = "lumio", c[18].color = "0xffffffd0", c[18].__textnode = !0, s[18].populate(c[18]), e = s[0], c[19] = {}, s[19] = this.element({ parent: e || "root" }, t), c[19].alpha = t.open && t.bare ? 0 : 1, c[19].content = t.item.title, c[19].size = t.big && !t.bare ? 30 : 25, c[19].y = 346, c[19].maxwidth = t.big ? 560 : 220, c[19].maxlines = 1, c[19].color = t.focused ? "0xffffffff" : "0xdcdce6ff", c[19].font = "lumio", c[19].__textnode = !0, s[19].populate(c[19]), e = s[0], c[20] = {}, s[20] = this.element({ parent: e || "root" }, t), c[20].alpha = +!t.big, c[20].content = t.item.year, c[20].size = 21, c[20].y = 380, c[20].color = "0xb4b4c4ff", c[20].font = "lumio", c[20].__textnode = !0, s[20].populate(c[20]), {
 				elms: s,
 				cleanup: () => {
 					e = null, t = null, f.length = 0, s.length = 0, r.length = 0, c.length = 0, l.length = 0, u.length = 0, d.length = 0;
@@ -10288,7 +10288,7 @@ var wu = null, Tu = null, Eu = null, Du = !1, Ou = null, ku = null, Au = null, j
 			},
 			function(e, t, n, r, i, a, o) {
 				t[1].set("w", { transition: {
-					value: e.open ? 587 : 220,
+					value: e.big ? 587 : 220,
 					duration: 320,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
@@ -10298,69 +10298,72 @@ var wu = null, Tu = null, Eu = null, Du = !1, Ou = null, ku = null, Au = null, j
 			},
 			function(e, t, n, r, i, a, o) {
 				t[2].set("alpha", { transition: {
-					value: +!e.open,
+					value: +!e.big,
 					duration: 220
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[3].set("show", !!e.open);
+				t[3].set("show", !!(e.big && e.under));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[3].set("src", e.wide);
+				t[3].set("src", e.under);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[3].set("alpha", { transition: {
-					value: e.open && e.wide ? 1 : 0,
+				t[4].set("show", !!e.big);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[4].set("src", e.pic);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[4].set("alpha", { transition: {
+					value: +!!e.pic,
 					duration: 320
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[4].set("show", !!e.open);
+				t[5].set("show", !!e.big);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[5].set("show", !!(e.open && e.logo));
+				t[6].set("show", !!(e.open && e.logo));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[5].set("y", 310 - e.logoH);
+				t[6].set("y", 310 - e.logoH);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[5].set("w", e.logoW);
+				t[6].set("w", e.logoW);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[5].set("h", e.logoH);
+				t[6].set("h", e.logoH);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[5].set("src", e.logo);
+				t[6].set("src", e.logo);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[6].set("show", !(!e.open || e.logo));
+				t[7].set("show", !(!e.big || e.open && e.logo));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[6].set("content", e.item.title);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[7].set("show", e.item.progress > 0);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[7].set("alpha", +!e.open);
+				t[7].set("content", e.item.title);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[8].set("show", e.item.progress > 0);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[8].set("w", Math.round(192 * e.item.progress));
+				t[8].set("alpha", +!e.big);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[8].set("alpha", +!e.open);
+				t[9].set("show", e.item.progress > 0);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("show", !(!e.item.imdb && !e.item.rt || e.open));
+				t[9].set("w", Math.round(192 * e.item.progress));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("w", e.item.imdb && e.item.rt ? 162 : 84);
+				t[9].set("alpha", +!e.big);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[10].set("show", !!e.item.imdb);
+				t[10].set("show", !(!e.item.imdb && !e.item.rt || e.big));
+			},
+			function(e, t, n, r, i, a, o) {
+				t[10].set("w", e.item.imdb && e.item.rt ? 162 : 84);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[11].set("show", !!e.item.imdb);
@@ -10369,46 +10372,34 @@ var wu = null, Tu = null, Eu = null, Du = !1, Ou = null, ku = null, Au = null, j
 				t[12].set("show", !!e.item.imdb);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[12].set("content", e.item.imdb);
+				t[13].set("show", !!e.item.imdb);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[13].set("show", !!e.item.rt);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[13].set("x", e.item.imdb ? 92 : 8);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[13].set("color", e.item.rtFresh ? "0xfa320aff" : "0x3bb54aff");
+				t[13].set("content", e.item.imdb);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[14].set("show", !!e.item.rt);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[14].set("content", e.item.rt);
+				t[14].set("x", e.item.imdb ? 92 : 8);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[14].set("x", e.item.imdb ? 110 : 26);
+				t[14].set("color", e.item.rtFresh ? "0xfa320aff" : "0x3bb54aff");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[15].set("show", !!e.focused);
+				t[15].set("show", !!e.item.rt);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[15].set("w", e.open ? 587 : 220);
+				t[15].set("content", e.item.rt);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[16].set("show", !!e.item.rank);
+				t[15].set("x", e.item.imdb ? 110 : 26);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[16].set("content", e.item.rank);
+				t[16].set("show", !!e.focused);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[16].set("x", (e.item.rank || "").length > 1 ? -140 : -118);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[16].set("size", (e.item.rank || "").length > 1 ? 150 : 210);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[16].set("color", e.item.rankColor || "0xe50914ff");
+				t[16].set("w", e.big ? 587 : 220);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[17].set("show", !!e.item.rank);
@@ -10417,31 +10408,46 @@ var wu = null, Tu = null, Eu = null, Du = !1, Ou = null, ku = null, Au = null, j
 				t[17].set("content", e.item.rank);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[17].set("x", (e.item.rank || "").length > 1 ? -146 : -124);
+				t[17].set("x", (e.item.rank || "").length > 1 ? -140 : -118);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[17].set("size", (e.item.rank || "").length > 1 ? 150 : 210);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18].set("alpha", e.open && e.bare ? 0 : 1);
+				t[17].set("color", e.item.rankColor || "0xe50914ff");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18].set("content", e.item.title);
+				t[18].set("show", !!e.item.rank);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18].set("size", e.open && !e.bare ? 30 : 25);
+				t[18].set("content", e.item.rank);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18].set("maxwidth", e.open ? 560 : 220);
+				t[18].set("x", (e.item.rank || "").length > 1 ? -146 : -124);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18].set("color", e.focused ? "0xffffffff" : "0xdcdce6ff");
+				t[18].set("size", (e.item.rank || "").length > 1 ? 150 : 210);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[19].set("alpha", +!e.open);
+				t[19].set("alpha", e.open && e.bare ? 0 : 1);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[19].set("content", e.item.year);
+				t[19].set("content", e.item.title);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[19].set("size", e.big && !e.bare ? 30 : 25);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[19].set("maxwidth", e.big ? 560 : 220);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[19].set("color", e.focused ? "0xffffffff" : "0xdcdce6ff");
+			},
+			function(e, t, n, r, i, a, o) {
+				t[20].set("alpha", +!e.big);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[20].set("content", e.item.year);
 			}
 		],
 		context: {},
@@ -10455,20 +10461,773 @@ var wu = null, Tu = null, Eu = null, Du = !1, Ou = null, ku = null, Au = null, j
 		"wide",
 		"logo",
 		"bare",
-		"info"
+		"info",
+		"frame"
 	],
 	state() {
 		return {
 			logoW: 320,
-			logoH: 90
+			logoH: 90,
+			under: ""
 		};
 	},
-	methods: { logoLoaded(e) {
-		if (!e || !e.w || !e.h) return;
-		let t = Math.min(350 / e.w, 90 / e.h);
-		this.logoW = Math.round(e.w * t), this.logoH = Math.round(e.h * t);
-	} }
-}), Lu = 244, Ru = Fu.Component("Row", {
+	computed: {
+		big() {
+			return this.open, this.frame, !!(this.open || this.frame);
+		},
+		pic() {
+			this.wide, this.item && this.item.still, this.frame, this.open;
+			let e = this.wide, t = this.item.still, n = this.frame;
+			return (this.open || n) && (e || n && t) || "";
+		}
+	},
+	methods: {
+		picLoaded() {
+			this.frame && (this.under = this.pic);
+		},
+		logoLoaded(e) {
+			if (!e || !e.w || !e.h) return;
+			let t = Math.min(350 / e.w, 90 / e.h);
+			this.logoW = Math.round(e.w * t), this.logoH = Math.round(e.h * t);
+		}
+	}
+}), Lu = (e) => {
+	try {
+		return (0, eval)(e);
+	} catch {
+		return;
+	}
+}, X = new Proxy({}, { get: (e, t) => Lu(String(t)) }), Ru = [
+	["home", "home"],
+	["livetv", "livetv"],
+	["soccer", "soccer"],
+	["search", "search"],
+	["library", "library"],
+	["settings", null]
+];
+function zu(e) {
+	e === "home" || e === "livetv" || (window.LumioFast && window.LumioFast.hide(), window.LumioTV && window.LumioTV.focusTab && window.LumioTV.focusTab(e)), location.hash = "#/" + e;
+}
+var Z = (e) => {
+	let t = X.T;
+	return typeof t == "function" ? t(e) : e;
+};
+function Bu() {
+	let e = getComputedStyle(document.documentElement);
+	return {
+		bg: (e.getPropertyValue("--bg") || "#0B0B10").trim() || "#0B0B10",
+		accent: (e.getPropertyValue("--accent") || "#E11D48").trim() || "#E11D48"
+	};
+}
+var Vu = () => X.IMG || "https://image.tmdb.org/t/p/", Hu = (e) => e.poster_path ? Vu() + "w342" + e.poster_path : "", Uu = (e, t = "w1280") => e.backdrop_path ? Vu() + t + e.backdrop_path : "", Wu = (e) => X.titleOf ? X.titleOf(e) : e.title || e.name || "", Gu = (e) => String(e.release_date || e.first_air_date || "").slice(0, 4), Ku = (e) => {
+	try {
+		return X.metaLine ? X.metaLine(e) : Gu(e);
+	} catch {
+		return Gu(e);
+	}
+}, qu = (e, t) => t ? (e % t + t) % t : 0;
+function Ju(e, t, n) {
+	let r = e.media_type || t;
+	return {
+		k: r + "-" + e.id,
+		type: r,
+		id: e.id,
+		title: Wu(e),
+		year: Gu(e),
+		meta: Ku(Object.assign({ media_type: r }, e)),
+		vote: e.vote_average ? e.vote_average.toFixed(1) : "",
+		overview: e.overview || "",
+		poster: Hu(e),
+		backdrop: Uu(e),
+		still: Uu(e, "w780"),
+		raw: e,
+		progress: n || 0
+	};
+}
+async function Yu() {
+	let e = X.api, [t, n, r, i, a, o, s] = await Promise.all([
+		e.trending(),
+		e.list("movie", "popular"),
+		e.list("tv", "popular"),
+		e.list("movie", "now_playing"),
+		e.list("tv", "on_the_air"),
+		e.list("movie", "top_rated"),
+		e.list("tv", "top_rated")
+	]);
+	return {
+		hero: t.filter((e) => e.backdrop_path).slice(0, 8).map((e) => {
+			let t = Ju(e);
+			return t.big = X.heroSrc ? X.heroSrc(e, !0) : Uu(e, "original"), t;
+		}),
+		rows: [
+			["Continue Watching", (X.LIB || []).filter(X.isContinue || (() => !1)).map((e) => Ju({
+				id: e.id,
+				media_type: e.type,
+				title: e.title,
+				poster_path: e.poster
+			}, e.type, X.progressOf ? X.progressOf(e) : 0))],
+			["Trending This Week", t.map((e) => Ju(e))],
+			["Popular Movies", n.map((e) => Ju(e, "movie"))],
+			["Popular Shows", r.map((e) => Ju(e, "tv"))],
+			["In Theaters", i.map((e) => Ju(e, "movie"))],
+			["Airing Now", a.map((e) => Ju(e, "tv"))],
+			["Top Rated Movies", o.map((e) => Ju(e, "movie"))],
+			["Top Rated Shows", s.map((e) => Ju(e, "tv"))]
+		].filter(([, e]) => e.length).map(([e, t]) => ({
+			title: Z(e),
+			items: t.slice(0, 20),
+			cont: e === "Continue Watching",
+			loop: e !== "Continue Watching"
+		}))
+	};
+}
+async function Xu(e) {
+	try {
+		let t = X.logoPath ? await X.logoPath(e.type, e.id) : null;
+		return t ? Vu() + "w500" + t : "";
+	} catch {
+		return "";
+	}
+}
+async function Zu(e) {
+	try {
+		return await X.api.details(e.type, e.id);
+	} catch {
+		return null;
+	}
+}
+var Qu = /* @__PURE__ */ new Map(), $u = (e) => {
+	try {
+		return Promise.resolve(e.toDataURL("image/png"));
+	} catch {
+		return Promise.resolve("");
+	}
+};
+function ed(e, t = 64, n = "#ffffff") {
+	let r = [
+		"i",
+		e,
+		t,
+		n
+	].join(":");
+	if (Qu.has(r)) return Qu.get(r);
+	let i = (X.P || {})[e], a = document.createElement("canvas");
+	a.width = a.height = t;
+	let o = a.getContext("2d");
+	i && (o.scale(t / 24, t / 24), o.fillStyle = n, o.fill(new Path2D(i)));
+	let s = $u(a);
+	return Qu.set(r, s), s;
+}
+async function td(e) {
+	let [t, n] = await Promise.all([md([e]).catch(() => [e]), X.ageRating ? X.ageRating(e.type, e.id).catch(() => null) : null]), r = t[0] || e;
+	return [
+		String(e.meta || "").replace(/\s*•\s*/g, " · "),
+		r.imdb ? "IMDb " + r.imdb : "",
+		r.rt ? "🍅 " + r.rt : "",
+		n && n.label ? n.label : ""
+	].filter(Boolean).join(" · ");
+}
+async function nd(e) {
+	let t = Vu() + "w300" + e, n = X.logoLook ? await X.logoLook(e).catch(() => "color") : "color";
+	if (n !== "white") return {
+		url: t,
+		plate: n === "plate"
+	};
+	let r = ["w", e].join(":");
+	return Qu.has(r) || Qu.set(r, new Promise((e) => {
+		let n = new Image();
+		n.crossOrigin = "anonymous", n.onload = () => {
+			try {
+				let t = document.createElement("canvas");
+				t.width = n.width, t.height = n.height;
+				let r = t.getContext("2d");
+				r.drawImage(n, 0, 0), r.globalCompositeOperation = "source-in", r.fillStyle = "#ffffff", r.fillRect(0, 0, t.width, t.height), e(t.toDataURL("image/png"));
+			} catch {
+				e(t);
+			}
+		}, n.onerror = () => e(t), n.src = t;
+	})), {
+		url: await Qu.get(r),
+		plate: !1
+	};
+}
+function rd(e, t, n, r) {
+	let i = Promise.race([Xu(e).catch(() => ""), new Promise((e) => setTimeout(() => e(""), 1500))]), a = async (a) => {
+		if (!a || !t()) return;
+		let o = await i;
+		t() && (n({
+			open: !0,
+			wide: a.replace("/w1280/", "/w780/"),
+			logo: o || "",
+			about: e.overview || ""
+		}), td(e).then((e) => {
+			t() && e && n({ info: e });
+		}), window.LumioFast && window.LumioFast.trailerFor(e, t, r));
+	};
+	e.backdrop ? a(e.backdrop) : Zu(e).then((e) => a(e ? Uu(e) : "")).catch(() => {});
+}
+var id = {
+	d_1960: {
+		font: "700 {s}px cursive",
+		fill: ["#FFF3B0"],
+		shadow: [
+			3,
+			3,
+			0,
+			"#FF2E93"
+		]
+	},
+	d_1970: {
+		font: "italic 900 {s}px Georgia, serif",
+		fill: [
+			"#FFE08A",
+			"#F4A261",
+			"#E76F51"
+		],
+		shadow: [
+			3,
+			3,
+			0,
+			"#3A1606"
+		]
+	},
+	d_1980: {
+		font: "italic 900 {s}px lumio, sans-serif",
+		fill: [
+			"#7DF9FF",
+			"#ffffff",
+			"#FF4FD8"
+		],
+		shadow: [
+			0,
+			0,
+			8,
+			"#FF2E93"
+		]
+	},
+	d_1990: {
+		font: "700 {s}px ui-monospace, monospace",
+		fill: ["#ffffff"],
+		shadow: [
+			4,
+			0,
+			0,
+			"#EE4266"
+		]
+	},
+	d_2000: {
+		font: "800 {s}px lumio, sans-serif",
+		fill: [
+			"#ffffff",
+			"#B8C4D6",
+			"#ffffff",
+			"#8A9BB5"
+		],
+		shadow: [
+			0,
+			3,
+			4,
+			"#0A2346"
+		]
+	},
+	d_2010: {
+		font: "300 {s}px lumio, sans-serif",
+		fill: ["#ffffff"],
+		shadow: [
+			0,
+			2,
+			8,
+			"rgba(0,0,0,.4)"
+		]
+	},
+	d_2020: {
+		font: "700 {s}px lumio, sans-serif",
+		fill: [
+			"#7DF9FF",
+			"#C084FC",
+			"#F9A8D4"
+		],
+		shadow: [
+			0,
+			2,
+			5,
+			"#07263A"
+		],
+		across: !0
+	}
+};
+function ad(e, t, n) {
+	let r = [
+		"d",
+		e,
+		t,
+		n
+	].join(":");
+	if (Qu.has(r)) return Qu.get(r);
+	let i = id[e] || id.d_2010, a = document.createElement("canvas"), o = a.getContext("2d"), s = i.font.replace("{s}", 62);
+	o.font = s;
+	let c = Math.ceil(o.measureText(t).width) + 24, l = 62 + (n ? 30 : 16);
+	a.width = c * 2, a.height = l * 2, o.scale(2, 2), o.font = s, o.textBaseline = "top";
+	let [u, d, f, p] = i.shadow;
+	o.shadowOffsetX = u, o.shadowOffsetY = d, o.shadowBlur = f, o.shadowColor = p;
+	let m = i.across ? o.createLinearGradient(4, 0, c - 8, 0) : o.createLinearGradient(0, 4, 0, 66);
+	i.fill.forEach((e, t) => m.addColorStop(i.fill.length > 1 ? t / (i.fill.length - 1) : 0, e)), o.fillStyle = m, o.fillText(t, 4, 4), n && (o.shadowColor = "rgba(0,0,0,.5)", o.shadowOffsetX = 0, o.shadowOffsetY = 1, o.shadowBlur = 3, o.font = "700 20px lumio, sans-serif", o.fillStyle = "rgba(255,255,255,.85)", o.fillText(n, 6, 68));
+	let h = $u(a);
+	return Qu.set(r, h), h;
+}
+function od(e, t = 96) {
+	let n = [
+		"e",
+		e,
+		t
+	].join(":");
+	if (Qu.has(n)) return Qu.get(n);
+	let r = document.createElement("canvas");
+	r.width = r.height = t;
+	let i = r.getContext("2d");
+	i.font = Math.round(t * .8) + "px sans-serif", i.textAlign = "center", i.textBaseline = "middle", i.fillText(e, t / 2, t / 2 + t * .05);
+	let a = $u(r);
+	return Qu.set(n, a), a;
+}
+var sd = (e, t, n) => Object.assign({
+	k: e + ":" + t.key,
+	kind: e,
+	key: t.key,
+	href: "#/catalog/" + e + "/" + t.key,
+	grad: {
+		top: t.c1 || "#333344",
+		bottom: t.c2 || "#111118"
+	},
+	pic: "",
+	logo: "",
+	emoji: "",
+	sub: "",
+	logoOnly: !1
+}, n);
+async function cd() {
+	let e = await Promise.resolve(X.loadServices ? X.loadServices() : []).catch(() => []), t = (X.S || {}).lang === "ar";
+	return [
+		["Streaming Services", (e || []).filter((e) => e.logo).map((e) => sd("service", e, {
+			name: e.name,
+			sub: Z("Streaming now"),
+			logo: Vu() + "w154" + e.logo,
+			svc: e
+		}))],
+		["Discover", (X.DISCOVER || []).map((e) => sd("discover", e, {
+			name: Z(e.name),
+			sub: Z(e.sub || ""),
+			art: ["discover", e.key],
+			em: e.emoji,
+			scene: "fx_" + ((X.DISCOVER_FX || {})[e.key] || "sheen")
+		}))],
+		["Franchises", (X.FRANCHISES || []).map((e) => sd("franchise", e, {
+			name: Z(e.name),
+			art: ["tile", e.key],
+			scene: "fx_" + e.fx
+		}))],
+		["Genres", (X.GENRES || []).map((e) => sd("genre", e, {
+			name: Z(e.name),
+			art: ["genres", e.key],
+			em: e.emoji,
+			scene: "fx_" + ((X.GENRE_FX || {})[e.key] || "sheen")
+		}))],
+		["Production Studios", (X.STUDIOS || []).map((e) => sd("studio", e, {
+			name: e.name,
+			logoOnly: !0,
+			art: ["logo", e.key],
+			scene: "fx_" + e.fx
+		}))],
+		["Decades", (X.DECADES || []).map((e) => sd("decade", e, {
+			name: e.label,
+			sub: t ? Z(e.label) : "",
+			art: ["decades", e.key],
+			scene: "dec_" + e.key,
+			dec: !0
+		}))]
+	].filter(([, e]) => e.length).map(([e, t]) => ({
+		title: Z(e),
+		items: t,
+		tiles: !0
+	}));
+}
+async function ld(e, t) {
+	let n = {};
+	t(await Promise.all(e.items.map(async (e) => {
+		let t = Object.assign({}, e, { k: e.k + "+" });
+		try {
+			if (e.em && (t.emoji = await od(e.em)), e.dec && (t.label = await ad(e.key, e.name, e.sub)), e.svc) {
+				let n = e.svc, r = X.SHOWCASE || {}, i = n.key + "|" + X.serviceQuery(n);
+				t.shows = (await (r[i] || (r[i] = X.serviceTop10(n).then((e) => X.showcaseMix(e.tv.items, e.movie.items)))).catch(() => []) || []).map((e) => ({
+					pic: Vu() + "w780" + e.backdrop_path,
+					title: Z("Now") + ": " + Wu(e)
+				}));
+			}
+			if (e.art) {
+				let [r, i] = e.art;
+				if (r === "tile" || r === "logo") {
+					let e = X.tileArt ? await X.tileArt(i) : null;
+					if (e) {
+						if (r === "logo") {
+							let n = await nd(e);
+							t.logo = n.url, t.plate = n.plate;
+						} else t.pic = Vu() + "w780" + e;
+					}
+				} else {
+					n[r] = n[r] || (X.rowArt ? X.rowArt(r) : Promise.resolve({}));
+					let e = (await n[r])[i];
+					e && (t.pic = Vu() + "w780" + e);
+				}
+			}
+		} catch {}
+		return t;
+	})));
+}
+var ud = (e, t) => Object.assign(Ju(e, t), {
+	imdb: "",
+	rt: "",
+	rtFresh: !0
+});
+async function dd(e, t) {
+	let n = X.catalogInfo ? X.catalogInfo(e, t) : null;
+	if (!n) return null;
+	let r = Z, i = (X.S || {}).lang === "ar";
+	if (n.service) {
+		let e = (await Promise.resolve(X.loadServices()).catch(() => []) || []).find((e) => e.key === t) || n.service, r = X.serviceQuery(e);
+		Object.assign(n, {
+			service: e,
+			mq: r,
+			tq: r
+		});
+	}
+	let a = n.service || n.studio ? n.title : r(n.title), o = n.studio ? `${r("Films from")} ${n.title}` : n.decade ? i ? `${r("The best films of the")} ${r(n.title)}` : `The best films of the ${n.title}` : n.service ? `${r("Streaming now on")} ${n.title}` : n.genre ? i ? `أفضل عناوين ${r(n.title)}` : n.sub : r(n.sub || ""), s = (n.sorts || X.SORTS || []).map((e) => ({
+		k: e[0],
+		label: r(e[1]),
+		raw: e
+	})), c = n.mq != null && n.tq != null ? [{
+		k: "movie",
+		label: r("Movies")
+	}, {
+		k: "tv",
+		label: r("Shows")
+	}] : [], l = Promise.resolve("");
+	n.row && X.rowArt && e !== "discover" ? l = X.rowArt(n.row).then((e) => e && e[t] ? Vu() + "w1280" + e[t] : "").catch(() => "") : n.franchise && X.tileArt && (l = X.tileArt(n.franchise.key).then((e) => e ? Vu() + "w1280" + e : "").catch(() => ""));
+	let u = Promise.resolve("");
+	return n.service && n.service.logo ? u = Promise.resolve(Vu() + "w300" + n.service.logo) : n.studio && X.tileArt && (u = X.tileArt(n.studio.key).then((e) => e ? nd(e).then((e) => e.url) : "").catch(() => "")), {
+		kind: e,
+		key: t,
+		info: n,
+		title: a,
+		sub: o,
+		types: c,
+		sorts: n.sortable ? s : [],
+		allSorts: n.sorts || X.SORTS,
+		type: n.mq == null ? "tv" : "movie",
+		pic: l,
+		logo: u,
+		grad: {
+			top: n.c1 || "#333344",
+			bottom: n.c2 || "#0b0b10"
+		},
+		emoji: !n.genre && !n.service && n.emoji ? n.emoji : "",
+		scene: n.genre || n.scene ? n.scene || n.genre : ""
+	};
+}
+async function fd(e, t, n, r) {
+	return (await X.catalogPage(e.kind, e.key, e.info, e.allSorts, t, n, r) || []).filter((e) => e.poster_path).map((e) => ud(e, e.media_type || t));
+}
+function pd(e, t) {
+	let n = e.info.service, r = X.serviceQuery(n), i = X.SORTS || [], a = [
+		"top-movie",
+		"top-tv",
+		"new-movie",
+		"new-tv",
+		"pop-movie",
+		"pop-tv"
+	], o = {
+		new: {
+			movie: "Newest movies on",
+			tv: "Newest series on"
+		},
+		pop: {
+			movie: "Popular movies on",
+			tv: "Popular series on"
+		}
+	}, s = (e, r, i, o) => t(a.indexOf(e), {
+		title: Z(r) + " " + n.name,
+		loop: !o,
+		items: i.filter((e) => e.poster_path).slice(0, o ? 10 : 20).map((t, r) => Object.assign(ud(t, t.media_type || e.split("-")[1]), o ? {
+			rank: String(r + 1),
+			rankColor: n.c1
+		} : {}))
+	});
+	X.serviceTop10 && X.serviceTop10(n).then((e) => ["movie", "tv"].forEach((t) => s("top-" + t, X.top10Label(t, e[t].source), e[t].items, !0))).catch(() => {});
+	let c = {
+		new: i.find((e) => e[0] === "new"),
+		pop: i.find((e) => e[0] === "popular")
+	};
+	for (let e of ["new", "pop"]) for (let t of ["movie", "tv"]) X.api.discover(t, r, t === "movie" ? c[e][2] : c[e][3], 1).catch(() => []).then((n) => s(e + "-" + t, o[e][t], n, !1));
+}
+async function md(e) {
+	if (!X.scoresFor || !e.length) return e;
+	let t = e.map((e) => X.scoreKey(e.type, e.id)), n = await X.scoresFor(t).catch(() => ({}));
+	return e.map((e, r) => {
+		let i = n[t[r]];
+		if (!i) return e;
+		let a = typeof i.rt == "number" ? Math.round(Math.min(100, Math.max(0, i.rt))) : null;
+		return Object.assign({}, e, {
+			imdb: typeof i.imdb == "number" && i.imdb > 0 ? i.imdb.toFixed(1) : "",
+			rt: a == null ? "" : a + "%",
+			rtFresh: a == null || a >= 60
+		});
+	});
+}
+function hd() {
+	let e = X.S || {}, t = [], n = [
+		["#2563EB", "#0B1E45"],
+		["#9333EA", "#2A0B45"],
+		["#0D9488", "#052A26"],
+		["#EA580C", "#3A1505"]
+	], r = e.favs || [], i = e.recents || [];
+	return r.length && t.push({
+		k: "my:fav",
+		scene: "tv_fav",
+		group: "",
+		label: Z("Favourites"),
+		em: "❤️",
+		c1: "#E11D48",
+		c2: "#3A0614",
+		count: String(r.length)
+	}), i.length && t.push({
+		k: "my:recent",
+		scene: "tv_recent",
+		group: "",
+		label: Z("Recently watched"),
+		em: "🕘",
+		c1: "#0E7490",
+		c2: "#071A2E",
+		count: String(i.length)
+	}), (e.iptv || []).forEach((e, r) => t.push({
+		k: "src:" + e.id,
+		scene: "tv_playlist",
+		group: Z("My playlists"),
+		label: e.name,
+		em: e.kind === "xtream" ? "🔐" : "📃",
+		c1: n[r % 4][0],
+		c2: n[r % 4][1],
+		count: ""
+	})), t.push({
+		k: "add",
+		group: Z("My playlists"),
+		label: Z("Add playlist"),
+		em: "➕",
+		c1: "#2A2A34",
+		c2: "#15151B",
+		count: "M3U · Xtream"
+	}), (X.TV_COUNTRIES || []).forEach((e) => t.push({
+		k: "free:" + e.key,
+		scene: "tv_" + e.key,
+		group: Z("Countries"),
+		label: Z(e.name),
+		em: e.emoji,
+		c1: e.c1,
+		c2: e.c2,
+		count: ""
+	})), (X.TV_CATS || []).forEach((e) => t.push({
+		k: "free:" + e.key,
+		scene: "tv_" + e.key,
+		group: Z("Categories"),
+		label: Z(e.name),
+		em: e.emoji,
+		c1: e.c1,
+		c2: e.c2,
+		count: ""
+	})), t;
+}
+async function gd(e) {
+	let t = X.S || {}, [n, r] = [e.slice(0, e.indexOf(":")), e.slice(e.indexOf(":") + 1)], i = [];
+	if (n === "my") i = ((r === "fav" ? t.favs : t.recents) || []).map(X.savedToCh);
+	else if (n === "free") {
+		let e = [...X.TV_COUNTRIES || [], ...X.TV_CATS || []].find((e) => e.key === r);
+		i = e ? await X.freeChannels(e) : [];
+	} else if (n === "src") {
+		let e = (t.iptv || []).find((e) => e.id === r);
+		i = e ? await X.sourceChannels(e) : [];
+	}
+	let a = X.cleanName || ((e) => e), o = i.map((e, t) => {
+		let n = a(e.name), r = X.chNote ? X.chNote(e.name) : "";
+		return {
+			k: t + ":" + e.url,
+			i: t,
+			name: n,
+			logo: e.logo || "",
+			groups: e.groups || [],
+			sub: [e.groups && e.groups[0], r].filter(Boolean).map((e) => Z(e)).join(" · "),
+			ini: n.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase()
+		};
+	}), s = {};
+	o.forEach((e) => e.groups.forEach((e) => {
+		s[e] = (s[e] || 0) + 1;
+	}));
+	let c = Object.entries(s).sort((e, t) => t[1] - e[1]).slice(0, 30).map((e) => e[0]);
+	return {
+		raw: i,
+		chans: o,
+		groups: c
+	};
+}
+async function _d(e) {
+	return (await X.api.search(e).catch(() => []) || []).filter((e) => e.poster_path && (e.media_type === "movie" || e.media_type === "tv")).map((e) => ud(e, e.media_type));
+}
+function vd(e) {
+	return [[...e ? "ابتثجحخدذرزسشصضطظعغفقكلمنهوي" : "abcdefghijklmnopqrstuvwxyz"].map((e) => ({
+		k: e,
+		label: e,
+		ch: e
+	})), [..."0123456789"].map((e) => ({
+		k: e,
+		label: e,
+		ch: e
+	})).concat([
+		{
+			k: "space",
+			label: Z("Space"),
+			ch: " "
+		},
+		{
+			k: "del",
+			label: "⌫",
+			del: !0
+		},
+		{
+			k: "clear",
+			label: Z("Clear"),
+			clear: !0
+		},
+		{
+			k: "abc",
+			label: e ? "ABC" : "عربي",
+			swap: !0
+		}
+	])];
+}
+var yd = [
+	["watchlist", "Watchlist"],
+	["continue", "Continue Watching"],
+	["upcoming", "Coming up"],
+	["history", "History"]
+], bd = () => yd.map(([e, t]) => ({
+	k: e,
+	label: Z(t)
+})), xd = (e, t) => Ju({
+	id: e.id,
+	media_type: e.type,
+	title: e.title,
+	name: e.title,
+	poster_path: e.poster,
+	backdrop_path: e.backdrop || null
+}, e.type, t);
+function Sd(e) {
+	let t = X.LIB || [];
+	return (e === "continue" ? t.filter(X.isContinue) : e === "history" ? t.filter((e) => e.pos > 0) : t.filter((e) => e.watch)).filter((e) => e.poster).map((t) => xd(t, e === "watchlist" ? 0 : X.progressOf(t)));
+}
+async function Cd() {
+	let e = /* @__PURE__ */ new Date(), t = `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`, n = X.upCandidates(X.LIB || []), r = [];
+	for (let e = 0; e < n.length; e += 5) {
+		let i = await Promise.all(n.slice(e, e + 5).map((e) => X.upNext(e.type, e.id).then((n) => X.upItem(e, n, t), () => null)));
+		r.push(...i.filter(Boolean));
+	}
+	return X.upGroups(r, t).map((e) => ({
+		title: Z(e.bucket),
+		items: e.items.filter((e) => e.poster).map((e) => Object.assign(xd(e, 0), { year: [e.season == null ? "" : `S${e.season} E${e.episode}`, e.date].filter(Boolean).join(" · ") }))
+	})).filter((e) => e.items.length);
+}
+function wd(e, t) {
+	let n = [
+		"m",
+		e,
+		t || ""
+	].join(":");
+	if (Qu.has(n)) return Qu.get(n);
+	let r = document.createElement("canvas"), i = r.getContext("2d");
+	r.width = 448, r.height = 252, i.fillStyle = t || e, i.fillRect(0, 0, 448, 252), t && (i.beginPath(), i.moveTo(0, 0), i.lineTo(448 * .56, 0), i.lineTo(197.12, 252), i.lineTo(0, 252), i.closePath(), i.fillStyle = e, i.fill());
+	let a = i.createLinearGradient(0, 0, 0, 252);
+	a.addColorStop(0, "rgba(255,255,255,.06)"), a.addColorStop(1, "rgba(0,0,0,.28)"), i.fillStyle = a, i.fillRect(0, 0, 448, 252);
+	let o = $u(r);
+	return Qu.set(n, o), o;
+}
+var Td = (e) => (X.S || {}).lang === "ar" ? e.ar : e.name, Ed = (e) => e.short || e.name, Dd = (e) => String(e.short || e.name || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase(), Od = () => X.soccerMatches().catch(() => []);
+function kd(e) {
+	let t = (X.LEAGUES || []).filter((t) => e.some((e) => e.league.key === t.key));
+	return t.length > 1 ? [{
+		key: "",
+		label: Z("All competitions")
+	}, ...t.map((e) => ({
+		key: e.key,
+		label: Td(e)
+	}))] : [];
+}
+async function Ad(e, t) {
+	let n = e.filter((e) => !t || e.league.key === t), r = (X.S || {}).teams || [], i = new Set(r.map((e) => String(e.id))), a = await od("⭐", 40), o = async (e) => {
+		let t = e.upcoming || e.home.score == null ? X.kickoff(e.start) : `${e.home.score} - ${e.away.score}`, n = e.live ? Z("Live now") : e.finished ? `${e.detail || "FT"} · ${X.dayLabel(e.start)}` : `${X.dayLabel(e.start)} ${X.kickoff(e.start)}`;
+		return {
+			k: "m" + e.id,
+			kind: "match",
+			m: e,
+			bg: await wd(X.teamColor(e.home.color, e.home.id), X.teamColor(e.away.color, e.away.id)),
+			crestA: e.home.logo || "",
+			crestB: e.away.logo || "",
+			iniA: Dd(e.home),
+			iniB: Dd(e.away),
+			mid: t,
+			live: e.live ? e.clock || e.detail || Z("LIVE") : "",
+			name: `${Ed(e.home)} ${Z("vs")} ${Ed(e.away)}`,
+			star: i.has(e.home.id) || i.has(e.away.id) ? a : "",
+			when: `${n} · ${Td(e.league)}`
+		};
+	}, s = async (t) => {
+		let n = String(t.id), r = e.filter((e) => (e.home.id === n || e.away.id === n) && !e.finished).sort((e, t) => e.start - t.start)[0], i = r && (r.home.id === n ? r.away : r.home), a = r ? r.live ? `${Z("Live now")} ${r.home.score}-${r.away.score}` : `${X.dayLabel(r.start)} ${X.kickoff(r.start)} · ${Z("vs")} ${Ed(i)}` : Z("No matches in the next few days");
+		return {
+			k: "t" + n,
+			kind: "team",
+			tm: t,
+			bg: await wd(X.teamColor(t.color, t.id)),
+			crest: t.logo || "",
+			iniA: Dd(t),
+			live: r && r.live ? r.clock || Z("LIVE") : "",
+			name: t.name,
+			when: a
+		};
+	}, c = {
+		k: "add",
+		kind: "add",
+		plus: await ed("plus", 88),
+		name: Z("Add"),
+		when: Z(r.length ? "Follow another team" : "Follow a team for reminders")
+	}, l = X.soccerRows(n).map(([e, t]) => ({
+		k: e,
+		title: Z(e),
+		list: t.slice(0, 40)
+	})), u = [
+		...l.slice(0, 2),
+		{
+			k: "My teams",
+			title: Z("My teams"),
+			teams: r
+		},
+		...l.slice(2)
+	];
+	return Promise.all(u.map(async (e) => ({
+		k: e.k,
+		title: e.title,
+		items: e.teams ? [...await Promise.all(e.teams.map(s)), c] : await Promise.all(e.list.map(o))
+	})));
+}
+// src/Row.js
+var jd = 244, Md = {
+	k: "",
+	title: "",
+	poster: ""
+}, Nd = Fu.Component("Row", {
 	components: { Poster: Iu },
 	code: {
 		render: function(e, t, n, r, i, a, o) {
@@ -10524,138 +11283,252 @@ var wu = null, Tu = null, Eu = null, Du = !1, Ou = null, ku = null, Au = null, j
 				return p;
 			};
 			let C = () => {
-				u[3](t.items, s, f[3]);
+				u[3](t.flat, s, f[3]);
 			};
-			t[Symbol.for("effects")].push(C), i(C, ["items"]);
+			t[Symbol.for("effects")].push(C), i(C, ["flat"]);
 			let w = () => {
 				t.item;
-				for (let e = 0; e < t.items.length; e++) {
+				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
-					n.index = e, n.item = t.items[e], n.key = n.item.k, (m === void 0 || m[3] === void 0 || m[3].indexOf("item") === -1) && s[3][n.key].set("item", n.item);
+					n.index = e, n.item = t.flat[e], n.key = n.item.k, (m === void 0 || m[3] === void 0 || m[3].indexOf("item") === -1) && s[3][n.key].set("item", n.item);
 				}
 			};
 			t[Symbol.for("effects")].push(w), i(w);
 			let T = () => {
 				t.col, t.active, t.open, t.step;
-				for (let e = 0; e < t.items.length; e++) {
+				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
-					n.index = e, n.item = t.items[e], n.key = n.item.k, (m === void 0 || m[3] === void 0 || m[3].indexOf("left") === -1) && s[3][n.key].set("left", n.index * t.step + (n.item.rank ? 120 : 0) + (t.open && t.active && n.index > t.col ? 400 : 0));
+					n.index = e, n.item = t.flat[e], n.key = n.item.k, (m === void 0 || m[3] === void 0 || m[3].indexOf("left") === -1) && s[3][n.key].set("left", n.index * t.step + (n.item.rank ? 120 : 0) + (t.open && t.active && n.index > t.col ? 400 : 0));
 				}
 			};
 			t[Symbol.for("effects")].push(T), i(T);
 			let E = () => {
 				t.col, t.active;
-				for (let e = 0; e < t.items.length; e++) {
+				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
-					n.index = e, n.item = t.items[e], n.key = n.item.k, (m === void 0 || m[3] === void 0 || m[3].indexOf("focused") === -1) && s[3][n.key].set("focused", t.active && n.index === t.col);
+					n.index = e, n.item = t.flat[e], n.key = n.item.k, (m === void 0 || m[3] === void 0 || m[3].indexOf("focused") === -1) && s[3][n.key].set("focused", t.active && n.index === t.col);
 				}
 			};
 			t[Symbol.for("effects")].push(E), i(E);
 			let D = () => {
 				t.col, t.active, t.open;
-				for (let e = 0; e < t.items.length; e++) {
+				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
-					n.index = e, n.item = t.items[e], n.key = n.item.k, (m === void 0 || m[3] === void 0 || m[3].indexOf("open") === -1) && s[3][n.key].set("open", t.open && t.active && n.index === t.col);
+					n.index = e, n.item = t.flat[e], n.key = n.item.k, (m === void 0 || m[3] === void 0 || m[3].indexOf("open") === -1) && s[3][n.key].set("open", t.open && t.active && n.index === t.col);
 				}
 			};
 			t[Symbol.for("effects")].push(D), i(D);
 			let O = () => {
 				t.wide, t.col, t.active;
-				for (let e = 0; e < t.items.length; e++) {
+				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
-					n.index = e, n.item = t.items[e], n.key = n.item.k, (m === void 0 || m[3] === void 0 || m[3].indexOf("wide") === -1) && s[3][n.key].set("wide", t.active && n.index === t.col ? t.wide : "");
+					n.index = e, n.item = t.flat[e], n.key = n.item.k, (m === void 0 || m[3] === void 0 || m[3].indexOf("wide") === -1) && s[3][n.key].set("wide", t.active && n.index === t.col ? t.wide : "");
 				}
 			};
 			t[Symbol.for("effects")].push(O), i(O);
 			let k = () => {
 				t.logo, t.col, t.active;
-				for (let e = 0; e < t.items.length; e++) {
+				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
-					n.index = e, n.item = t.items[e], n.key = n.item.k, (m === void 0 || m[3] === void 0 || m[3].indexOf("logo") === -1) && s[3][n.key].set("logo", t.active && n.index === t.col ? t.logo : "");
+					n.index = e, n.item = t.flat[e], n.key = n.item.k, (m === void 0 || m[3] === void 0 || m[3].indexOf("logo") === -1) && s[3][n.key].set("logo", t.active && n.index === t.col ? t.logo : "");
 				}
 			};
 			t[Symbol.for("effects")].push(k), i(k);
 			let A = () => {
 				t.info, t.col, t.active;
-				for (let e = 0; e < t.items.length; e++) {
+				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
-					n.index = e, n.item = t.items[e], n.key = n.item.k, (m === void 0 || m[3] === void 0 || m[3].indexOf("info") === -1) && s[3][n.key].set("info", t.active && n.index === t.col ? t.info : "");
+					n.index = e, n.item = t.flat[e], n.key = n.item.k, (m === void 0 || m[3] === void 0 || m[3].indexOf("info") === -1) && s[3][n.key].set("info", t.active && n.index === t.col ? t.info : "");
 				}
 			};
 			t[Symbol.for("effects")].push(A), i(A);
 			let j = () => {
 				t.item;
-				for (let e = 0; e < t.items.length; e++) {
+				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
-					n.index = e, n.item = t.items[e], n.key = n.item.k, s[4][n.key][Symbol.for("props")].item = n.item;
+					n.index = e, n.item = t.flat[e], n.key = n.item.k, s[4][n.key][Symbol.for("props")].item = n.item;
 				}
 			};
 			t[Symbol.for("effects")].push(j), i(j);
 			let M = () => {
 				t.col, t.active, t.open, t.step;
-				for (let e = 0; e < t.items.length; e++) {
+				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
-					n.index = e, n.item = t.items[e], n.key = n.item.k, s[4][n.key][Symbol.for("props")].left = n.index * t.step + (n.item.rank ? 120 : 0) + (t.open && t.active && n.index > t.col ? 400 : 0);
+					n.index = e, n.item = t.flat[e], n.key = n.item.k, s[4][n.key][Symbol.for("props")].left = n.index * t.step + (n.item.rank ? 120 : 0) + (t.open && t.active && n.index > t.col ? 400 : 0);
 				}
 			};
 			t[Symbol.for("effects")].push(M), i(M);
 			let N = () => {
 				t.col, t.active;
-				for (let e = 0; e < t.items.length; e++) {
+				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
-					n.index = e, n.item = t.items[e], n.key = n.item.k, s[4][n.key][Symbol.for("props")].focused = t.active && n.index === t.col;
+					n.index = e, n.item = t.flat[e], n.key = n.item.k, s[4][n.key][Symbol.for("props")].focused = t.active && n.index === t.col;
 				}
 			};
 			t[Symbol.for("effects")].push(N), i(N);
 			let P = () => {
 				t.col, t.active, t.open;
-				for (let e = 0; e < t.items.length; e++) {
+				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
-					n.index = e, n.item = t.items[e], n.key = n.item.k, s[4][n.key][Symbol.for("props")].open = t.open && t.active && n.index === t.col;
+					n.index = e, n.item = t.flat[e], n.key = n.item.k, s[4][n.key][Symbol.for("props")].open = t.open && t.active && n.index === t.col;
 				}
 			};
 			t[Symbol.for("effects")].push(P), i(P);
 			let F = () => {
 				t.wide, t.col, t.active;
-				for (let e = 0; e < t.items.length; e++) {
+				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
-					n.index = e, n.item = t.items[e], n.key = n.item.k, s[4][n.key][Symbol.for("props")].wide = t.active && n.index === t.col ? t.wide : "";
+					n.index = e, n.item = t.flat[e], n.key = n.item.k, s[4][n.key][Symbol.for("props")].wide = t.active && n.index === t.col ? t.wide : "";
 				}
 			};
 			t[Symbol.for("effects")].push(F), i(F);
 			let I = () => {
 				t.logo, t.col, t.active;
-				for (let e = 0; e < t.items.length; e++) {
+				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
-					n.index = e, n.item = t.items[e], n.key = n.item.k, s[4][n.key][Symbol.for("props")].logo = t.active && n.index === t.col ? t.logo : "";
+					n.index = e, n.item = t.flat[e], n.key = n.item.k, s[4][n.key][Symbol.for("props")].logo = t.active && n.index === t.col ? t.logo : "";
 				}
 			};
 			t[Symbol.for("effects")].push(I), i(I);
 			let L = () => {
 				t.info, t.col, t.active;
-				for (let e = 0; e < t.items.length; e++) {
+				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
-					n.index = e, n.item = t.items[e], n.key = n.item.k, s[4][n.key][Symbol.for("props")].info = t.active && n.index === t.col ? t.info : "";
+					n.index = e, n.item = t.flat[e], n.key = n.item.k, s[4][n.key][Symbol.for("props")].info = t.active && n.index === t.col ? t.info : "";
 				}
 			};
-			return t[Symbol.for("effects")].push(L), i(L), {
+			if (t[Symbol.for("effects")].push(L), i(L), e = s[0], l[5] = {}, s[5] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[5].show = !!t.loop, l[5].y = 60, l[5].x = 96, s[5].populate(l[5]), v === !0 && --y, e = s[5], l[6] = {}, s[6] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[6].x = { transition: {
+				value: t.slide + (t.active ? 611 : 244),
+				duration: t.slideMs,
+				easing: "cubic-bezier(.2,.8,.2,1)"
+			} }, s[6].populate(l[6]), v === !0 && --y, b[7] = n.components && n.components.Poster || r.Poster, b[7].prepare !== void 0 && b[7].prepare(), e = s[6], l[7] = {}, s[7] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[7].holder = !0, l[7].interactive = b[7].needsInteractive, l[7].show = !!t.s1, l[7].item = t.s1 || t.none, l[7].left = 0, l[7].focused = !1, m[7] = [], b[7] !== void 0 && b[7][Symbol.for("config")].props !== void 0) {
+				let e = b[7][Symbol.for("config")].props;
+				Array.isArray(e) === !1 && (e = Object.keys(b[7][Symbol.for("config")].props));
+				for (let t = 0; t < e.length; t++) {
+					let n = e[t];
+					c.indexOf(n) === -1 && (delete l[7][n], m[7].push(n));
+				}
+			}
+			if (s[7].populate(l[7]), v === !0 && --y, e = s[7], d[8] = {}, g = !!t.s1, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[8].show = g, g = t.s1 || t.none, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[8].item = g, d[8].left = 0, g = !1, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[8].focused = g, h = d[8].is || "Poster", r[8], typeof h == "string") {
+				if (r[8] = n.components && n.components[h] || r[h], !r[8]) throw Error("Component \"Poster\" not found");
+			} else typeof h == "function" && h[Symbol.for("isComponent")] === !0 && (r[8] = h);
+			if (s[8] = r[8].call(null, { props: d[8] }, s[7], t), s[8][Symbol.for("slots")][0] ? (e = s[8][Symbol.for("slots")][0], _ = s[8], v = !0) : e = s[8][Symbol.for("children")][0], v === !0 && y === 0 && (v = !1), b[9] = n.components && n.components.Poster || r.Poster, b[9].prepare !== void 0 && b[9].prepare(), e = s[6], l[9] = {}, s[9] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[9].holder = !0, l[9].interactive = b[9].needsInteractive, l[9].show = !!t.s2, l[9].item = t.s2 || t.none, l[9].left = 244, l[9].focused = !1, m[9] = [], b[9] !== void 0 && b[9][Symbol.for("config")].props !== void 0) {
+				let e = b[9][Symbol.for("config")].props;
+				Array.isArray(e) === !1 && (e = Object.keys(b[9][Symbol.for("config")].props));
+				for (let t = 0; t < e.length; t++) {
+					let n = e[t];
+					c.indexOf(n) === -1 && (delete l[9][n], m[9].push(n));
+				}
+			}
+			if (s[9].populate(l[9]), v === !0 && --y, e = s[9], d[10] = {}, g = !!t.s2, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[10].show = g, g = t.s2 || t.none, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[10].item = g, d[10].left = 244, g = !1, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[10].focused = g, h = d[10].is || "Poster", r[10], typeof h == "string") {
+				if (r[10] = n.components && n.components[h] || r[h], !r[10]) throw Error("Component \"Poster\" not found");
+			} else typeof h == "function" && h[Symbol.for("isComponent")] === !0 && (r[10] = h);
+			if (s[10] = r[10].call(null, { props: d[10] }, s[9], t), s[10][Symbol.for("slots")][0] ? (e = s[10][Symbol.for("slots")][0], _ = s[10], v = !0) : e = s[10][Symbol.for("children")][0], v === !0 && y === 0 && (v = !1), b[11] = n.components && n.components.Poster || r.Poster, b[11].prepare !== void 0 && b[11].prepare(), e = s[6], l[11] = {}, s[11] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[11].holder = !0, l[11].interactive = b[11].needsInteractive, l[11].show = !!t.s3, l[11].item = t.s3 || t.none, l[11].left = 488, l[11].focused = !1, m[11] = [], b[11] !== void 0 && b[11][Symbol.for("config")].props !== void 0) {
+				let e = b[11][Symbol.for("config")].props;
+				Array.isArray(e) === !1 && (e = Object.keys(b[11][Symbol.for("config")].props));
+				for (let t = 0; t < e.length; t++) {
+					let n = e[t];
+					c.indexOf(n) === -1 && (delete l[11][n], m[11].push(n));
+				}
+			}
+			if (s[11].populate(l[11]), v === !0 && --y, e = s[11], d[12] = {}, g = !!t.s3, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[12].show = g, g = t.s3 || t.none, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[12].item = g, d[12].left = 488, g = !1, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[12].focused = g, h = d[12].is || "Poster", r[12], typeof h == "string") {
+				if (r[12] = n.components && n.components[h] || r[h], !r[12]) throw Error("Component \"Poster\" not found");
+			} else typeof h == "function" && h[Symbol.for("isComponent")] === !0 && (r[12] = h);
+			if (s[12] = r[12].call(null, { props: d[12] }, s[11], t), s[12][Symbol.for("slots")][0] ? (e = s[12][Symbol.for("slots")][0], _ = s[12], v = !0) : e = s[12][Symbol.for("children")][0], v === !0 && y === 0 && (v = !1), b[13] = n.components && n.components.Poster || r.Poster, b[13].prepare !== void 0 && b[13].prepare(), e = s[6], l[13] = {}, s[13] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[13].holder = !0, l[13].interactive = b[13].needsInteractive, l[13].show = !!t.s4, l[13].item = t.s4 || t.none, l[13].left = 732, l[13].focused = !1, m[13] = [], b[13] !== void 0 && b[13][Symbol.for("config")].props !== void 0) {
+				let e = b[13][Symbol.for("config")].props;
+				Array.isArray(e) === !1 && (e = Object.keys(b[13][Symbol.for("config")].props));
+				for (let t = 0; t < e.length; t++) {
+					let n = e[t];
+					c.indexOf(n) === -1 && (delete l[13][n], m[13].push(n));
+				}
+			}
+			if (s[13].populate(l[13]), v === !0 && --y, e = s[13], d[14] = {}, g = !!t.s4, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[14].show = g, g = t.s4 || t.none, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[14].item = g, d[14].left = 732, g = !1, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[14].focused = g, h = d[14].is || "Poster", r[14], typeof h == "string") {
+				if (r[14] = n.components && n.components[h] || r[h], !r[14]) throw Error("Component \"Poster\" not found");
+			} else typeof h == "function" && h[Symbol.for("isComponent")] === !0 && (r[14] = h);
+			if (s[14] = r[14].call(null, { props: d[14] }, s[13], t), s[14][Symbol.for("slots")][0] ? (e = s[14][Symbol.for("slots")][0], _ = s[14], v = !0) : e = s[14][Symbol.for("children")][0], v === !0 && y === 0 && (v = !1), b[15] = n.components && n.components.Poster || r.Poster, b[15].prepare !== void 0 && b[15].prepare(), e = s[6], l[15] = {}, s[15] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[15].holder = !0, l[15].interactive = b[15].needsInteractive, l[15].show = !!t.s5, l[15].item = t.s5 || t.none, l[15].left = 976, l[15].focused = !1, m[15] = [], b[15] !== void 0 && b[15][Symbol.for("config")].props !== void 0) {
+				let e = b[15][Symbol.for("config")].props;
+				Array.isArray(e) === !1 && (e = Object.keys(b[15][Symbol.for("config")].props));
+				for (let t = 0; t < e.length; t++) {
+					let n = e[t];
+					c.indexOf(n) === -1 && (delete l[15][n], m[15].push(n));
+				}
+			}
+			if (s[15].populate(l[15]), v === !0 && --y, e = s[15], d[16] = {}, g = !!t.s5, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[16].show = g, g = t.s5 || t.none, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[16].item = g, d[16].left = 976, g = !1, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[16].focused = g, h = d[16].is || "Poster", r[16], typeof h == "string") {
+				if (r[16] = n.components && n.components[h] || r[h], !r[16]) throw Error("Component \"Poster\" not found");
+			} else typeof h == "function" && h[Symbol.for("isComponent")] === !0 && (r[16] = h);
+			if (s[16] = r[16].call(null, { props: d[16] }, s[15], t), s[16][Symbol.for("slots")][0] ? (e = s[16][Symbol.for("slots")][0], _ = s[16], v = !0) : e = s[16][Symbol.for("children")][0], v === !0 && y === 0 && (v = !1), b[17] = n.components && n.components.Poster || r.Poster, b[17].prepare !== void 0 && b[17].prepare(), e = s[6], l[17] = {}, s[17] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[17].holder = !0, l[17].interactive = b[17].needsInteractive, l[17].show = !!t.s6, l[17].item = t.s6 || t.none, l[17].left = 1220, l[17].focused = !1, m[17] = [], b[17] !== void 0 && b[17][Symbol.for("config")].props !== void 0) {
+				let e = b[17][Symbol.for("config")].props;
+				Array.isArray(e) === !1 && (e = Object.keys(b[17][Symbol.for("config")].props));
+				for (let t = 0; t < e.length; t++) {
+					let n = e[t];
+					c.indexOf(n) === -1 && (delete l[17][n], m[17].push(n));
+				}
+			}
+			if (s[17].populate(l[17]), v === !0 && --y, e = s[17], d[18] = {}, g = !!t.s6, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[18].show = g, g = t.s6 || t.none, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[18].item = g, d[18].left = 1220, g = !1, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[18].focused = g, h = d[18].is || "Poster", r[18], typeof h == "string") {
+				if (r[18] = n.components && n.components[h] || r[h], !r[18]) throw Error("Component \"Poster\" not found");
+			} else typeof h == "function" && h[Symbol.for("isComponent")] === !0 && (r[18] = h);
+			if (s[18] = r[18].call(null, { props: d[18] }, s[17], t), s[18][Symbol.for("slots")][0] ? (e = s[18][Symbol.for("slots")][0], _ = s[18], v = !0) : e = s[18][Symbol.for("children")][0], v === !0 && y === 0 && (v = !1), b[19] = n.components && n.components.Poster || r.Poster, b[19].prepare !== void 0 && b[19].prepare(), e = s[6], l[19] = {}, s[19] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[19].holder = !0, l[19].interactive = b[19].needsInteractive, l[19].show = !!t.s7, l[19].item = t.s7 || t.none, l[19].left = 1464, l[19].focused = !1, m[19] = [], b[19] !== void 0 && b[19][Symbol.for("config")].props !== void 0) {
+				let e = b[19][Symbol.for("config")].props;
+				Array.isArray(e) === !1 && (e = Object.keys(b[19][Symbol.for("config")].props));
+				for (let t = 0; t < e.length; t++) {
+					let n = e[t];
+					c.indexOf(n) === -1 && (delete l[19][n], m[19].push(n));
+				}
+			}
+			if (s[19].populate(l[19]), v === !0 && --y, e = s[19], d[20] = {}, g = !!t.s7, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[20].show = g, g = t.s7 || t.none, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[20].item = g, d[20].left = 1464, g = !1, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[20].focused = g, h = d[20].is || "Poster", r[20], typeof h == "string") {
+				if (r[20] = n.components && n.components[h] || r[h], !r[20]) throw Error("Component \"Poster\" not found");
+			} else typeof h == "function" && h[Symbol.for("isComponent")] === !0 && (r[20] = h);
+			if (s[20] = r[20].call(null, { props: d[20] }, s[19], t), s[20][Symbol.for("slots")][0] ? (e = s[20][Symbol.for("slots")][0], _ = s[20], v = !0) : e = s[20][Symbol.for("children")][0], v === !0 && y === 0 && (v = !1), b[21] = n.components && n.components.Poster || r.Poster, b[21].prepare !== void 0 && b[21].prepare(), e = s[6], l[21] = {}, s[21] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[21].holder = !0, l[21].interactive = b[21].needsInteractive, l[21].show = !!t.s8, l[21].item = t.s8 || t.none, l[21].left = 1708, l[21].focused = !1, m[21] = [], b[21] !== void 0 && b[21][Symbol.for("config")].props !== void 0) {
+				let e = b[21][Symbol.for("config")].props;
+				Array.isArray(e) === !1 && (e = Object.keys(b[21][Symbol.for("config")].props));
+				for (let t = 0; t < e.length; t++) {
+					let n = e[t];
+					c.indexOf(n) === -1 && (delete l[21][n], m[21].push(n));
+				}
+			}
+			if (s[21].populate(l[21]), v === !0 && --y, e = s[21], d[22] = {}, g = !!t.s8, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[22].show = g, g = t.s8 || t.none, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[22].item = g, d[22].left = 1708, g = !1, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[22].focused = g, h = d[22].is || "Poster", r[22], typeof h == "string") {
+				if (r[22] = n.components && n.components[h] || r[h], !r[22]) throw Error("Component \"Poster\" not found");
+			} else typeof h == "function" && h[Symbol.for("isComponent")] === !0 && (r[22] = h);
+			if (s[22] = r[22].call(null, { props: d[22] }, s[21], t), s[22][Symbol.for("slots")][0] ? (e = s[22][Symbol.for("slots")][0], _ = s[22], v = !0) : e = s[22][Symbol.for("children")][0], v === !0 && y === 0 && (v = !1), b[23] = n.components && n.components.Poster || r.Poster, b[23].prepare !== void 0 && b[23].prepare(), e = s[6], l[23] = {}, s[23] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[23].holder = !0, l[23].interactive = b[23].needsInteractive, l[23].show = !!t.s9, l[23].item = t.s9 || t.none, l[23].left = 1952, l[23].focused = !1, m[23] = [], b[23] !== void 0 && b[23][Symbol.for("config")].props !== void 0) {
+				let e = b[23][Symbol.for("config")].props;
+				Array.isArray(e) === !1 && (e = Object.keys(b[23][Symbol.for("config")].props));
+				for (let t = 0; t < e.length; t++) {
+					let n = e[t];
+					c.indexOf(n) === -1 && (delete l[23][n], m[23].push(n));
+				}
+			}
+			if (s[23].populate(l[23]), v === !0 && --y, e = s[23], d[24] = {}, g = !!t.s9, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].show = g, g = t.s9 || t.none, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].item = g, d[24].left = 1952, g = !1, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].focused = g, h = d[24].is || "Poster", r[24], typeof h == "string") {
+				if (r[24] = n.components && n.components[h] || r[h], !r[24]) throw Error("Component \"Poster\" not found");
+			} else typeof h == "function" && h[Symbol.for("isComponent")] === !0 && (r[24] = h);
+			if (s[24] = r[24].call(null, { props: d[24] }, s[23], t), s[24][Symbol.for("slots")][0] ? (e = s[24][Symbol.for("slots")][0], _ = s[24], v = !0) : e = s[24][Symbol.for("children")][0], v === !0 && y === 0 && (v = !1), b[25] = n.components && n.components.Poster || r.Poster, b[25].prepare !== void 0 && b[25].prepare(), e = s[5], l[25] = {}, s[25] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[25].holder = !0, l[25].interactive = b[25].needsInteractive, l[25].show = !!t.cur, l[25].item = t.cur || t.none, l[25].left = 0, l[25].focused = !!t.active, l[25].frame = !!t.active, l[25].open = !!(t.open && t.active), l[25].wide = t.active ? t.wide : "", l[25].logo = t.active ? t.logo : "", l[25].info = t.active ? t.info : "", m[25] = [], b[25] !== void 0 && b[25][Symbol.for("config")].props !== void 0) {
+				let e = b[25][Symbol.for("config")].props;
+				Array.isArray(e) === !1 && (e = Object.keys(b[25][Symbol.for("config")].props));
+				for (let t = 0; t < e.length; t++) {
+					let n = e[t];
+					c.indexOf(n) === -1 && (delete l[25][n], m[25].push(n));
+				}
+			}
+			if (s[25].populate(l[25]), v === !0 && --y, e = s[25], d[26] = {}, g = !!t.cur, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[26].show = g, g = t.cur || t.none, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[26].item = g, d[26].left = 0, g = !!t.active, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[26].focused = g, g = !!t.active, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[26].frame = g, g = !!(t.open && t.active), Array.isArray(g) === !0 && (g = a(g).slice(0)), d[26].open = g, g = t.active ? t.wide : "", Array.isArray(g) === !0 && (g = a(g).slice(0)), d[26].wide = g, g = t.active ? t.logo : "", Array.isArray(g) === !0 && (g = a(g).slice(0)), d[26].logo = g, g = t.active ? t.info : "", Array.isArray(g) === !0 && (g = a(g).slice(0)), d[26].info = g, h = d[26].is || "Poster", r[26], typeof h == "string") {
+				if (r[26] = n.components && n.components[h] || r[h], !r[26]) throw Error("Component \"Poster\" not found");
+			} else typeof h == "function" && h[Symbol.for("isComponent")] === !0 && (r[26] = h);
+			return s[26] = r[26].call(null, { props: d[26] }, s[25], t), s[26][Symbol.for("slots")][0] ? (e = s[26][Symbol.for("slots")][0], _ = s[26], v = !0) : e = s[26][Symbol.for("children")][0], v === !0 && y === 0 && (v = !1), {
 				elms: s,
 				cleanup: () => {
-					g = null, _ = null, e = null, f[3].length = 0, b[3] = null, d[4] = null, r[4] = null, C = null, u[3]([], s, f[3]), u[3] = null, w = null, T = null, E = null, D = null, O = null, k = null, A = null, j = null, M = null, N = null, P = null, F = null, I = null, L = null, t = null, b.length = 0, s.length = 0, r.length = 0, l.length = 0, u.length = 0, d.length = 0, m.length = 0;
+					g = null, _ = null, e = null, f[3].length = 0, b[3] = null, d[4] = null, r[4] = null, C = null, u[3]([], s, f[3]), u[3] = null, w = null, T = null, E = null, D = null, O = null, k = null, A = null, j = null, M = null, N = null, P = null, F = null, I = null, L = null, b[7] = null, d[8] = null, r[8] = null, b[9] = null, d[10] = null, r[10] = null, b[11] = null, d[12] = null, r[12] = null, b[13] = null, d[14] = null, r[14] = null, b[15] = null, d[16] = null, r[16] = null, b[17] = null, d[18] = null, r[18] = null, b[19] = null, d[20] = null, r[20] = null, b[21] = null, d[22] = null, r[22] = null, b[23] = null, d[24] = null, r[24] = null, b[25] = null, d[26] = null, r[26] = null, t = null, b.length = 0, s.length = 0, r.length = 0, l.length = 0, u.length = 0, d.length = 0, m.length = 0;
 				},
 				skips: m
 			};
@@ -10679,6 +11552,226 @@ var wu = null, Tu = null, Eu = null, Du = !1, Ou = null, ku = null, Au = null, j
 					duration: 260,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
+			},
+			function(e, t, n, r, i, a, o) {
+				t[5].set("show", !!e.loop);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[6].set("x", { transition: {
+					value: e.slide + (e.active ? 611 : 244),
+					duration: e.slideMs,
+					easing: "cubic-bezier(.2,.8,.2,1)"
+				} });
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[7] === void 0 || a[7].indexOf("show") === -1) && t[7].set("show", !!e.s1);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[7] === void 0 || a[7].indexOf("item") === -1) && t[7].set("item", e.s1 || e.none);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[7] === void 0 || a[7].indexOf("focused") === -1) && t[7].set("focused", !1);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[8][Symbol.for("props")].show = !!e.s1;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[8][Symbol.for("props")].item = e.s1 || e.none;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[8][Symbol.for("props")].focused = !1;
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[9] === void 0 || a[9].indexOf("show") === -1) && t[9].set("show", !!e.s2);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[9] === void 0 || a[9].indexOf("item") === -1) && t[9].set("item", e.s2 || e.none);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[9] === void 0 || a[9].indexOf("focused") === -1) && t[9].set("focused", !1);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[10][Symbol.for("props")].show = !!e.s2;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[10][Symbol.for("props")].item = e.s2 || e.none;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[10][Symbol.for("props")].focused = !1;
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[11] === void 0 || a[11].indexOf("show") === -1) && t[11].set("show", !!e.s3);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[11] === void 0 || a[11].indexOf("item") === -1) && t[11].set("item", e.s3 || e.none);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[11] === void 0 || a[11].indexOf("focused") === -1) && t[11].set("focused", !1);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[12][Symbol.for("props")].show = !!e.s3;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[12][Symbol.for("props")].item = e.s3 || e.none;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[12][Symbol.for("props")].focused = !1;
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[13] === void 0 || a[13].indexOf("show") === -1) && t[13].set("show", !!e.s4);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[13] === void 0 || a[13].indexOf("item") === -1) && t[13].set("item", e.s4 || e.none);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[13] === void 0 || a[13].indexOf("focused") === -1) && t[13].set("focused", !1);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[14][Symbol.for("props")].show = !!e.s4;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[14][Symbol.for("props")].item = e.s4 || e.none;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[14][Symbol.for("props")].focused = !1;
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[15] === void 0 || a[15].indexOf("show") === -1) && t[15].set("show", !!e.s5);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[15] === void 0 || a[15].indexOf("item") === -1) && t[15].set("item", e.s5 || e.none);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[15] === void 0 || a[15].indexOf("focused") === -1) && t[15].set("focused", !1);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[16][Symbol.for("props")].show = !!e.s5;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[16][Symbol.for("props")].item = e.s5 || e.none;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[16][Symbol.for("props")].focused = !1;
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[17] === void 0 || a[17].indexOf("show") === -1) && t[17].set("show", !!e.s6);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[17] === void 0 || a[17].indexOf("item") === -1) && t[17].set("item", e.s6 || e.none);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[17] === void 0 || a[17].indexOf("focused") === -1) && t[17].set("focused", !1);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[18][Symbol.for("props")].show = !!e.s6;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[18][Symbol.for("props")].item = e.s6 || e.none;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[18][Symbol.for("props")].focused = !1;
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[19] === void 0 || a[19].indexOf("show") === -1) && t[19].set("show", !!e.s7);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[19] === void 0 || a[19].indexOf("item") === -1) && t[19].set("item", e.s7 || e.none);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[19] === void 0 || a[19].indexOf("focused") === -1) && t[19].set("focused", !1);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[20][Symbol.for("props")].show = !!e.s7;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[20][Symbol.for("props")].item = e.s7 || e.none;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[20][Symbol.for("props")].focused = !1;
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[21] === void 0 || a[21].indexOf("show") === -1) && t[21].set("show", !!e.s8);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[21] === void 0 || a[21].indexOf("item") === -1) && t[21].set("item", e.s8 || e.none);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[21] === void 0 || a[21].indexOf("focused") === -1) && t[21].set("focused", !1);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[22][Symbol.for("props")].show = !!e.s8;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[22][Symbol.for("props")].item = e.s8 || e.none;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[22][Symbol.for("props")].focused = !1;
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[23] === void 0 || a[23].indexOf("show") === -1) && t[23].set("show", !!e.s9);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[23] === void 0 || a[23].indexOf("item") === -1) && t[23].set("item", e.s9 || e.none);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[23] === void 0 || a[23].indexOf("focused") === -1) && t[23].set("focused", !1);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[24][Symbol.for("props")].show = !!e.s9;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[24][Symbol.for("props")].item = e.s9 || e.none;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[24][Symbol.for("props")].focused = !1;
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[25] === void 0 || a[25].indexOf("show") === -1) && t[25].set("show", !!e.cur);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[25] === void 0 || a[25].indexOf("item") === -1) && t[25].set("item", e.cur || e.none);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[25] === void 0 || a[25].indexOf("focused") === -1) && t[25].set("focused", !!e.active);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[25] === void 0 || a[25].indexOf("frame") === -1) && t[25].set("frame", !!e.active);
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[25] === void 0 || a[25].indexOf("open") === -1) && t[25].set("open", !!(e.open && e.active));
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[25] === void 0 || a[25].indexOf("wide") === -1) && t[25].set("wide", e.active ? e.wide : "");
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[25] === void 0 || a[25].indexOf("logo") === -1) && t[25].set("logo", e.active ? e.logo : "");
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[25] === void 0 || a[25].indexOf("info") === -1) && t[25].set("info", e.active ? e.info : "");
+			},
+			function(e, t, n, r, i, a, o) {
+				t[26][Symbol.for("props")].show = !!e.cur;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[26][Symbol.for("props")].item = e.cur || e.none;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[26][Symbol.for("props")].focused = !!e.active;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[26][Symbol.for("props")].frame = !!e.active;
+			},
+			function(e, t, n, r, i, a, o) {
+				t[26][Symbol.for("props")].open = !!(e.open && e.active);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[26][Symbol.for("props")].wide = e.active ? e.wide : "";
+			},
+			function(e, t, n, r, i, a, o) {
+				t[26][Symbol.for("props")].logo = e.active ? e.logo : "";
+			},
+			function(e, t, n, r, i, a, o) {
+				t[26][Symbol.for("props")].info = e.active ? e.info : "";
 			}
 		],
 		context: {},
@@ -10694,17 +11787,68 @@ var wu = null, Tu = null, Eu = null, Du = !1, Ou = null, ku = null, Au = null, j
 		"open",
 		"wide",
 		"logo",
-		"info"
+		"info",
+		"loop"
 	],
+	state() {
+		return {
+			slide: 0,
+			slideMs: 0,
+			slideT: 0,
+			none: Md
+		};
+	},
+	watch: { col(e, t) {
+		this.loop && typeof t == "number" && e !== t && (this.slideMs = 0, this.slide = (e - t) * 244, clearTimeout(this.slideT), this.slideT = setTimeout(() => {
+			this.slideMs = 320, this.slide = 0;
+		}, 20));
+	} },
+	methods: { at(e) {
+		let t = this.items.length;
+		return this.loop && t ? Object.assign({}, this.items[qu(this.col + e, t)]) : null;
+	} },
 	computed: {
 		step() {
-			return this.items && this.items.length, this.items.length && this.items[0].rank ? 364 : Lu;
+			return this.items && this.items.length, this.items.length && this.items[0].rank ? 364 : jd;
 		},
 		offset() {
 			return this.col, this.items && this.items.length, this.step, 96 - Math.max(0, Math.min(this.col, this.items.length - 1)) * this.step;
+		},
+		flat() {
+			return this.loop, this.items, this.loop ? [] : this.items;
+		},
+		cur() {
+			return this.at(0);
+		},
+		s1() {
+			return this.at(1);
+		},
+		s2() {
+			return this.at(2);
+		},
+		s3() {
+			return this.at(3);
+		},
+		s4() {
+			return this.at(4);
+		},
+		s5() {
+			return this.at(5);
+		},
+		s6() {
+			return this.at(6);
+		},
+		s7() {
+			return this.at(7);
+		},
+		s8() {
+			return this.at(8);
+		},
+		s9() {
+			return this.at(9);
 		}
 	}
-}), zu = Fu.Component("Tile", {
+}), Pd = Fu.Component("Tile", {
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = [], l = [], u = [], d = [], f = [];
@@ -10915,8 +12059,8 @@ var wu = null, Tu = null, Eu = null, Du = !1, Ou = null, ku = null, Au = null, j
 			this.lw = Math.round(e.w * t), this.lh = Math.round(e.h * t);
 		}
 	}
-}), Bu = 424, Vu = Fu.Component("TileRow", {
-	components: { Tile: zu },
+}), Fd = 424, Id = Fu.Component("TileRow", {
+	components: { Tile: Pd },
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = /* @__PURE__ */ "parent.rotation.rich.w.h.x.y.z.zIndex.color.src.texture.image.map.frame.fit.rtt.mount.pivot.scale.show.alpha.rounded.border.shadow.shader.clipping.clipradius.overflow.font.size.maxwidth.maxheight.maxlines.textoverflow.letterspacing.lineheight.contain.align.content.placement.inspector-data.interactive".split("."), l = [], u = [], d = [], f = [], p = {}, m = [], h, g, _, v = !1, y = 0, b = [];
@@ -11054,746 +12198,17 @@ var wu = null, Tu = null, Eu = null, Du = !1, Ou = null, ku = null, Au = null, j
 		"col"
 	],
 	computed: { offset() {
-		return this.col, this.items && this.items.length, 96 - Math.max(0, Math.min(this.col, this.items.length - 1)) * Bu;
+		return this.col, this.items && this.items.length, 96 - Math.max(0, Math.min(this.col, this.items.length - 1)) * Fd;
 	} }
-}), Hu = (e) => {
-	try {
-		return (0, eval)(e);
-	} catch {
-		return;
-	}
-}, X = new Proxy({}, { get: (e, t) => Hu(String(t)) }), Uu = [
-	["home", "home"],
-	["livetv", "livetv"],
-	["soccer", "soccer"],
-	["search", "search"],
-	["library", "library"],
-	["settings", null]
-];
-function Wu(e) {
-	e === "home" || e === "livetv" || (window.LumioFast && window.LumioFast.hide(), window.LumioTV && window.LumioTV.focusTab && window.LumioTV.focusTab(e)), location.hash = "#/" + e;
-}
-var Z = (e) => {
-	let t = X.T;
-	return typeof t == "function" ? t(e) : e;
-};
-function Gu() {
-	let e = getComputedStyle(document.documentElement);
-	return {
-		bg: (e.getPropertyValue("--bg") || "#0B0B10").trim() || "#0B0B10",
-		accent: (e.getPropertyValue("--accent") || "#E11D48").trim() || "#E11D48"
-	};
-}
-var Ku = () => X.IMG || "https://image.tmdb.org/t/p/", qu = (e) => e.poster_path ? Ku() + "w342" + e.poster_path : "", Ju = (e, t = "w1280") => e.backdrop_path ? Ku() + t + e.backdrop_path : "", Yu = (e) => X.titleOf ? X.titleOf(e) : e.title || e.name || "", Xu = (e) => String(e.release_date || e.first_air_date || "").slice(0, 4), Zu = (e) => {
-	try {
-		return X.metaLine ? X.metaLine(e) : Xu(e);
-	} catch {
-		return Xu(e);
-	}
-};
-function Qu(e, t, n) {
-	let r = e.media_type || t;
-	return {
-		k: r + "-" + e.id,
-		type: r,
-		id: e.id,
-		title: Yu(e),
-		year: Xu(e),
-		meta: Zu(Object.assign({ media_type: r }, e)),
-		vote: e.vote_average ? e.vote_average.toFixed(1) : "",
-		overview: e.overview || "",
-		poster: qu(e),
-		backdrop: Ju(e),
-		raw: e,
-		progress: n || 0
-	};
-}
-async function $u() {
-	let e = X.api, [t, n, r, i, a, o, s] = await Promise.all([
-		e.trending(),
-		e.list("movie", "popular"),
-		e.list("tv", "popular"),
-		e.list("movie", "now_playing"),
-		e.list("tv", "on_the_air"),
-		e.list("movie", "top_rated"),
-		e.list("tv", "top_rated")
-	]);
-	return {
-		hero: t.filter((e) => e.backdrop_path).slice(0, 8).map((e) => {
-			let t = Qu(e);
-			return t.big = X.heroSrc ? X.heroSrc(e, !0) : Ju(e, "original"), t;
-		}),
-		rows: [
-			["Continue Watching", (X.LIB || []).filter(X.isContinue || (() => !1)).map((e) => Qu({
-				id: e.id,
-				media_type: e.type,
-				title: e.title,
-				poster_path: e.poster
-			}, e.type, X.progressOf ? X.progressOf(e) : 0))],
-			["Trending This Week", t.map((e) => Qu(e))],
-			["Popular Movies", n.map((e) => Qu(e, "movie"))],
-			["Popular Shows", r.map((e) => Qu(e, "tv"))],
-			["In Theaters", i.map((e) => Qu(e, "movie"))],
-			["Airing Now", a.map((e) => Qu(e, "tv"))],
-			["Top Rated Movies", o.map((e) => Qu(e, "movie"))],
-			["Top Rated Shows", s.map((e) => Qu(e, "tv"))]
-		].filter(([, e]) => e.length).map(([e, t]) => ({
-			title: Z(e),
-			items: t.slice(0, 20),
-			cont: e === "Continue Watching"
-		}))
-	};
-}
-async function ed(e) {
-	try {
-		let t = X.logoPath ? await X.logoPath(e.type, e.id) : null;
-		return t ? Ku() + "w500" + t : "";
-	} catch {
-		return "";
-	}
-}
-async function td(e) {
-	try {
-		return await X.api.details(e.type, e.id);
-	} catch {
-		return null;
-	}
-}
-var nd = /* @__PURE__ */ new Map(), rd = (e) => {
-	try {
-		return Promise.resolve(e.toDataURL("image/png"));
-	} catch {
-		return Promise.resolve("");
-	}
-};
-function id(e, t = 64, n = "#ffffff") {
-	let r = [
-		"i",
-		e,
-		t,
-		n
-	].join(":");
-	if (nd.has(r)) return nd.get(r);
-	let i = (X.P || {})[e], a = document.createElement("canvas");
-	a.width = a.height = t;
-	let o = a.getContext("2d");
-	i && (o.scale(t / 24, t / 24), o.fillStyle = n, o.fill(new Path2D(i)));
-	let s = rd(a);
-	return nd.set(r, s), s;
-}
-async function ad(e) {
-	let [t, n] = await Promise.all([vd([e]).catch(() => [e]), X.ageRating ? X.ageRating(e.type, e.id).catch(() => null) : null]), r = t[0] || e;
-	return [
-		String(e.meta || "").replace(/\s*•\s*/g, " · "),
-		r.imdb ? "IMDb " + r.imdb : "",
-		r.rt ? "🍅 " + r.rt : "",
-		n && n.label ? n.label : ""
-	].filter(Boolean).join(" · ");
-}
-async function od(e) {
-	let t = Ku() + "w300" + e, n = X.logoLook ? await X.logoLook(e).catch(() => "color") : "color";
-	if (n !== "white") return {
-		url: t,
-		plate: n === "plate"
-	};
-	let r = ["w", e].join(":");
-	return nd.has(r) || nd.set(r, new Promise((e) => {
-		let n = new Image();
-		n.crossOrigin = "anonymous", n.onload = () => {
-			try {
-				let t = document.createElement("canvas");
-				t.width = n.width, t.height = n.height;
-				let r = t.getContext("2d");
-				r.drawImage(n, 0, 0), r.globalCompositeOperation = "source-in", r.fillStyle = "#ffffff", r.fillRect(0, 0, t.width, t.height), e(t.toDataURL("image/png"));
-			} catch {
-				e(t);
-			}
-		}, n.onerror = () => e(t), n.src = t;
-	})), {
-		url: await nd.get(r),
-		plate: !1
-	};
-}
-function sd(e, t, n, r) {
-	let i = Promise.race([ed(e).catch(() => ""), new Promise((e) => setTimeout(() => e(""), 1500))]), a = async (a) => {
-		if (!a || !t()) return;
-		let o = await i;
-		t() && (n({
-			open: !0,
-			wide: a.replace("/w1280/", "/w780/"),
-			logo: o || "",
-			about: e.overview || ""
-		}), ad(e).then((e) => {
-			t() && e && n({ info: e });
-		}), window.LumioFast && window.LumioFast.trailerFor(e, t, r));
-	};
-	e.backdrop ? a(e.backdrop) : td(e).then((e) => a(e ? Ju(e) : "")).catch(() => {});
-}
-var cd = {
-	d_1960: {
-		font: "700 {s}px cursive",
-		fill: ["#FFF3B0"],
-		shadow: [
-			3,
-			3,
-			0,
-			"#FF2E93"
-		]
-	},
-	d_1970: {
-		font: "italic 900 {s}px Georgia, serif",
-		fill: [
-			"#FFE08A",
-			"#F4A261",
-			"#E76F51"
-		],
-		shadow: [
-			3,
-			3,
-			0,
-			"#3A1606"
-		]
-	},
-	d_1980: {
-		font: "italic 900 {s}px lumio, sans-serif",
-		fill: [
-			"#7DF9FF",
-			"#ffffff",
-			"#FF4FD8"
-		],
-		shadow: [
-			0,
-			0,
-			8,
-			"#FF2E93"
-		]
-	},
-	d_1990: {
-		font: "700 {s}px ui-monospace, monospace",
-		fill: ["#ffffff"],
-		shadow: [
-			4,
-			0,
-			0,
-			"#EE4266"
-		]
-	},
-	d_2000: {
-		font: "800 {s}px lumio, sans-serif",
-		fill: [
-			"#ffffff",
-			"#B8C4D6",
-			"#ffffff",
-			"#8A9BB5"
-		],
-		shadow: [
-			0,
-			3,
-			4,
-			"#0A2346"
-		]
-	},
-	d_2010: {
-		font: "300 {s}px lumio, sans-serif",
-		fill: ["#ffffff"],
-		shadow: [
-			0,
-			2,
-			8,
-			"rgba(0,0,0,.4)"
-		]
-	},
-	d_2020: {
-		font: "700 {s}px lumio, sans-serif",
-		fill: [
-			"#7DF9FF",
-			"#C084FC",
-			"#F9A8D4"
-		],
-		shadow: [
-			0,
-			2,
-			5,
-			"#07263A"
-		],
-		across: !0
-	}
-};
-function ld(e, t, n) {
-	let r = [
-		"d",
-		e,
-		t,
-		n
-	].join(":");
-	if (nd.has(r)) return nd.get(r);
-	let i = cd[e] || cd.d_2010, a = document.createElement("canvas"), o = a.getContext("2d"), s = i.font.replace("{s}", 62);
-	o.font = s;
-	let c = Math.ceil(o.measureText(t).width) + 24, l = 62 + (n ? 30 : 16);
-	a.width = c * 2, a.height = l * 2, o.scale(2, 2), o.font = s, o.textBaseline = "top";
-	let [u, d, f, p] = i.shadow;
-	o.shadowOffsetX = u, o.shadowOffsetY = d, o.shadowBlur = f, o.shadowColor = p;
-	let m = i.across ? o.createLinearGradient(4, 0, c - 8, 0) : o.createLinearGradient(0, 4, 0, 66);
-	i.fill.forEach((e, t) => m.addColorStop(i.fill.length > 1 ? t / (i.fill.length - 1) : 0, e)), o.fillStyle = m, o.fillText(t, 4, 4), n && (o.shadowColor = "rgba(0,0,0,.5)", o.shadowOffsetX = 0, o.shadowOffsetY = 1, o.shadowBlur = 3, o.font = "700 20px lumio, sans-serif", o.fillStyle = "rgba(255,255,255,.85)", o.fillText(n, 6, 68));
-	let h = rd(a);
-	return nd.set(r, h), h;
-}
-function ud(e, t = 96) {
-	let n = [
-		"e",
-		e,
-		t
-	].join(":");
-	if (nd.has(n)) return nd.get(n);
-	let r = document.createElement("canvas");
-	r.width = r.height = t;
-	let i = r.getContext("2d");
-	i.font = Math.round(t * .8) + "px sans-serif", i.textAlign = "center", i.textBaseline = "middle", i.fillText(e, t / 2, t / 2 + t * .05);
-	let a = rd(r);
-	return nd.set(n, a), a;
-}
-var dd = (e, t, n) => Object.assign({
-	k: e + ":" + t.key,
-	kind: e,
-	key: t.key,
-	href: "#/catalog/" + e + "/" + t.key,
-	grad: {
-		top: t.c1 || "#333344",
-		bottom: t.c2 || "#111118"
-	},
-	pic: "",
-	logo: "",
-	emoji: "",
-	sub: "",
-	logoOnly: !1
-}, n);
-async function fd() {
-	let e = await Promise.resolve(X.loadServices ? X.loadServices() : []).catch(() => []), t = (X.S || {}).lang === "ar";
-	return [
-		["Streaming Services", (e || []).filter((e) => e.logo).map((e) => dd("service", e, {
-			name: e.name,
-			sub: Z("Streaming now"),
-			logo: Ku() + "w154" + e.logo,
-			svc: e
-		}))],
-		["Discover", (X.DISCOVER || []).map((e) => dd("discover", e, {
-			name: Z(e.name),
-			sub: Z(e.sub || ""),
-			art: ["discover", e.key],
-			em: e.emoji,
-			scene: "fx_" + ((X.DISCOVER_FX || {})[e.key] || "sheen")
-		}))],
-		["Franchises", (X.FRANCHISES || []).map((e) => dd("franchise", e, {
-			name: Z(e.name),
-			art: ["tile", e.key],
-			scene: "fx_" + e.fx
-		}))],
-		["Genres", (X.GENRES || []).map((e) => dd("genre", e, {
-			name: Z(e.name),
-			art: ["genres", e.key],
-			em: e.emoji,
-			scene: "fx_" + ((X.GENRE_FX || {})[e.key] || "sheen")
-		}))],
-		["Production Studios", (X.STUDIOS || []).map((e) => dd("studio", e, {
-			name: e.name,
-			logoOnly: !0,
-			art: ["logo", e.key],
-			scene: "fx_" + e.fx
-		}))],
-		["Decades", (X.DECADES || []).map((e) => dd("decade", e, {
-			name: e.label,
-			sub: t ? Z(e.label) : "",
-			art: ["decades", e.key],
-			scene: "dec_" + e.key,
-			dec: !0
-		}))]
-	].filter(([, e]) => e.length).map(([e, t]) => ({
-		title: Z(e),
-		items: t,
-		tiles: !0
-	}));
-}
-async function pd(e, t) {
-	let n = {};
-	t(await Promise.all(e.items.map(async (e) => {
-		let t = Object.assign({}, e, { k: e.k + "+" });
-		try {
-			if (e.em && (t.emoji = await ud(e.em)), e.dec && (t.label = await ld(e.key, e.name, e.sub)), e.svc) {
-				let n = e.svc, r = X.SHOWCASE || {}, i = n.key + "|" + X.serviceQuery(n);
-				t.shows = (await (r[i] || (r[i] = X.serviceTop10(n).then((e) => X.showcaseMix(e.tv.items, e.movie.items)))).catch(() => []) || []).map((e) => ({
-					pic: Ku() + "w780" + e.backdrop_path,
-					title: Z("Now") + ": " + Yu(e)
-				}));
-			}
-			if (e.art) {
-				let [r, i] = e.art;
-				if (r === "tile" || r === "logo") {
-					let e = X.tileArt ? await X.tileArt(i) : null;
-					if (e) {
-						if (r === "logo") {
-							let n = await od(e);
-							t.logo = n.url, t.plate = n.plate;
-						} else t.pic = Ku() + "w780" + e;
-					}
-				} else {
-					n[r] = n[r] || (X.rowArt ? X.rowArt(r) : Promise.resolve({}));
-					let e = (await n[r])[i];
-					e && (t.pic = Ku() + "w780" + e);
-				}
-			}
-		} catch {}
-		return t;
-	})));
-}
-var md = (e, t) => Object.assign(Qu(e, t), {
-	imdb: "",
-	rt: "",
-	rtFresh: !0
-});
-async function hd(e, t) {
-	let n = X.catalogInfo ? X.catalogInfo(e, t) : null;
-	if (!n) return null;
-	let r = Z, i = (X.S || {}).lang === "ar";
-	if (n.service) {
-		let e = (await Promise.resolve(X.loadServices()).catch(() => []) || []).find((e) => e.key === t) || n.service, r = X.serviceQuery(e);
-		Object.assign(n, {
-			service: e,
-			mq: r,
-			tq: r
-		});
-	}
-	let a = n.service || n.studio ? n.title : r(n.title), o = n.studio ? `${r("Films from")} ${n.title}` : n.decade ? i ? `${r("The best films of the")} ${r(n.title)}` : `The best films of the ${n.title}` : n.service ? `${r("Streaming now on")} ${n.title}` : n.genre ? i ? `أفضل عناوين ${r(n.title)}` : n.sub : r(n.sub || ""), s = (n.sorts || X.SORTS || []).map((e) => ({
-		k: e[0],
-		label: r(e[1]),
-		raw: e
-	})), c = n.mq != null && n.tq != null ? [{
-		k: "movie",
-		label: r("Movies")
-	}, {
-		k: "tv",
-		label: r("Shows")
-	}] : [], l = Promise.resolve("");
-	n.row && X.rowArt && e !== "discover" ? l = X.rowArt(n.row).then((e) => e && e[t] ? Ku() + "w1280" + e[t] : "").catch(() => "") : n.franchise && X.tileArt && (l = X.tileArt(n.franchise.key).then((e) => e ? Ku() + "w1280" + e : "").catch(() => ""));
-	let u = Promise.resolve("");
-	return n.service && n.service.logo ? u = Promise.resolve(Ku() + "w300" + n.service.logo) : n.studio && X.tileArt && (u = X.tileArt(n.studio.key).then((e) => e ? od(e).then((e) => e.url) : "").catch(() => "")), {
-		kind: e,
-		key: t,
-		info: n,
-		title: a,
-		sub: o,
-		types: c,
-		sorts: n.sortable ? s : [],
-		allSorts: n.sorts || X.SORTS,
-		type: n.mq == null ? "tv" : "movie",
-		pic: l,
-		logo: u,
-		grad: {
-			top: n.c1 || "#333344",
-			bottom: n.c2 || "#0b0b10"
-		},
-		emoji: !n.genre && !n.service && n.emoji ? n.emoji : "",
-		scene: n.genre || n.scene ? n.scene || n.genre : ""
-	};
-}
-async function gd(e, t, n, r) {
-	return (await X.catalogPage(e.kind, e.key, e.info, e.allSorts, t, n, r) || []).filter((e) => e.poster_path).map((e) => md(e, e.media_type || t));
-}
-function _d(e, t) {
-	let n = e.info.service, r = X.serviceQuery(n), i = X.SORTS || [], a = [
-		"top-movie",
-		"top-tv",
-		"new-movie",
-		"new-tv",
-		"pop-movie",
-		"pop-tv"
-	], o = {
-		new: {
-			movie: "Newest movies on",
-			tv: "Newest series on"
-		},
-		pop: {
-			movie: "Popular movies on",
-			tv: "Popular series on"
-		}
-	}, s = (e, r, i, o) => t(a.indexOf(e), {
-		title: Z(r) + " " + n.name,
-		items: i.filter((e) => e.poster_path).slice(0, o ? 10 : 20).map((t, r) => Object.assign(md(t, t.media_type || e.split("-")[1]), o ? {
-			rank: String(r + 1),
-			rankColor: n.c1
-		} : {}))
-	});
-	X.serviceTop10 && X.serviceTop10(n).then((e) => ["movie", "tv"].forEach((t) => s("top-" + t, X.top10Label(t, e[t].source), e[t].items, !0))).catch(() => {});
-	let c = {
-		new: i.find((e) => e[0] === "new"),
-		pop: i.find((e) => e[0] === "popular")
-	};
-	for (let e of ["new", "pop"]) for (let t of ["movie", "tv"]) X.api.discover(t, r, t === "movie" ? c[e][2] : c[e][3], 1).catch(() => []).then((n) => s(e + "-" + t, o[e][t], n, !1));
-}
-async function vd(e) {
-	if (!X.scoresFor || !e.length) return e;
-	let t = e.map((e) => X.scoreKey(e.type, e.id)), n = await X.scoresFor(t).catch(() => ({}));
-	return e.map((e, r) => {
-		let i = n[t[r]];
-		if (!i) return e;
-		let a = typeof i.rt == "number" ? Math.round(Math.min(100, Math.max(0, i.rt))) : null;
-		return Object.assign({}, e, {
-			imdb: typeof i.imdb == "number" && i.imdb > 0 ? i.imdb.toFixed(1) : "",
-			rt: a == null ? "" : a + "%",
-			rtFresh: a == null || a >= 60
-		});
-	});
-}
-function yd() {
-	let e = X.S || {}, t = [], n = [
-		["#2563EB", "#0B1E45"],
-		["#9333EA", "#2A0B45"],
-		["#0D9488", "#052A26"],
-		["#EA580C", "#3A1505"]
-	], r = e.favs || [], i = e.recents || [];
-	return r.length && t.push({
-		k: "my:fav",
-		scene: "tv_fav",
-		group: "",
-		label: Z("Favourites"),
-		em: "❤️",
-		c1: "#E11D48",
-		c2: "#3A0614",
-		count: String(r.length)
-	}), i.length && t.push({
-		k: "my:recent",
-		scene: "tv_recent",
-		group: "",
-		label: Z("Recently watched"),
-		em: "🕘",
-		c1: "#0E7490",
-		c2: "#071A2E",
-		count: String(i.length)
-	}), (e.iptv || []).forEach((e, r) => t.push({
-		k: "src:" + e.id,
-		scene: "tv_playlist",
-		group: Z("My playlists"),
-		label: e.name,
-		em: e.kind === "xtream" ? "🔐" : "📃",
-		c1: n[r % 4][0],
-		c2: n[r % 4][1],
-		count: ""
-	})), t.push({
-		k: "add",
-		group: Z("My playlists"),
-		label: Z("Add playlist"),
-		em: "➕",
-		c1: "#2A2A34",
-		c2: "#15151B",
-		count: "M3U · Xtream"
-	}), (X.TV_COUNTRIES || []).forEach((e) => t.push({
-		k: "free:" + e.key,
-		scene: "tv_" + e.key,
-		group: Z("Countries"),
-		label: Z(e.name),
-		em: e.emoji,
-		c1: e.c1,
-		c2: e.c2,
-		count: ""
-	})), (X.TV_CATS || []).forEach((e) => t.push({
-		k: "free:" + e.key,
-		scene: "tv_" + e.key,
-		group: Z("Categories"),
-		label: Z(e.name),
-		em: e.emoji,
-		c1: e.c1,
-		c2: e.c2,
-		count: ""
-	})), t;
-}
-async function bd(e) {
-	let t = X.S || {}, [n, r] = [e.slice(0, e.indexOf(":")), e.slice(e.indexOf(":") + 1)], i = [];
-	if (n === "my") i = ((r === "fav" ? t.favs : t.recents) || []).map(X.savedToCh);
-	else if (n === "free") {
-		let e = [...X.TV_COUNTRIES || [], ...X.TV_CATS || []].find((e) => e.key === r);
-		i = e ? await X.freeChannels(e) : [];
-	} else if (n === "src") {
-		let e = (t.iptv || []).find((e) => e.id === r);
-		i = e ? await X.sourceChannels(e) : [];
-	}
-	let a = X.cleanName || ((e) => e), o = i.map((e, t) => {
-		let n = a(e.name), r = X.chNote ? X.chNote(e.name) : "";
-		return {
-			k: t + ":" + e.url,
-			i: t,
-			name: n,
-			logo: e.logo || "",
-			groups: e.groups || [],
-			sub: [e.groups && e.groups[0], r].filter(Boolean).map((e) => Z(e)).join(" · "),
-			ini: n.replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase()
-		};
-	}), s = {};
-	o.forEach((e) => e.groups.forEach((e) => {
-		s[e] = (s[e] || 0) + 1;
-	}));
-	let c = Object.entries(s).sort((e, t) => t[1] - e[1]).slice(0, 30).map((e) => e[0]);
-	return {
-		raw: i,
-		chans: o,
-		groups: c
-	};
-}
-async function xd(e) {
-	return (await X.api.search(e).catch(() => []) || []).filter((e) => e.poster_path && (e.media_type === "movie" || e.media_type === "tv")).map((e) => md(e, e.media_type));
-}
-function Sd(e) {
-	return [[...e ? "ابتثجحخدذرزسشصضطظعغفقكلمنهوي" : "abcdefghijklmnopqrstuvwxyz"].map((e) => ({
-		k: e,
-		label: e,
-		ch: e
-	})), [..."0123456789"].map((e) => ({
-		k: e,
-		label: e,
-		ch: e
-	})).concat([
-		{
-			k: "space",
-			label: Z("Space"),
-			ch: " "
-		},
-		{
-			k: "del",
-			label: "⌫",
-			del: !0
-		},
-		{
-			k: "clear",
-			label: Z("Clear"),
-			clear: !0
-		},
-		{
-			k: "abc",
-			label: e ? "ABC" : "عربي",
-			swap: !0
-		}
-	])];
-}
-var Cd = [
-	["watchlist", "Watchlist"],
-	["continue", "Continue Watching"],
-	["upcoming", "Coming up"],
-	["history", "History"]
-], wd = () => Cd.map(([e, t]) => ({
-	k: e,
-	label: Z(t)
-})), Td = (e, t) => Qu({
-	id: e.id,
-	media_type: e.type,
-	title: e.title,
-	name: e.title,
-	poster_path: e.poster,
-	backdrop_path: e.backdrop || null
-}, e.type, t);
-function Ed(e) {
-	let t = X.LIB || [];
-	return (e === "continue" ? t.filter(X.isContinue) : e === "history" ? t.filter((e) => e.pos > 0) : t.filter((e) => e.watch)).filter((e) => e.poster).map((t) => Td(t, e === "watchlist" ? 0 : X.progressOf(t)));
-}
-async function Dd() {
-	let e = /* @__PURE__ */ new Date(), t = `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`, n = X.upCandidates(X.LIB || []), r = [];
-	for (let e = 0; e < n.length; e += 5) {
-		let i = await Promise.all(n.slice(e, e + 5).map((e) => X.upNext(e.type, e.id).then((n) => X.upItem(e, n, t), () => null)));
-		r.push(...i.filter(Boolean));
-	}
-	return X.upGroups(r, t).map((e) => ({
-		title: Z(e.bucket),
-		items: e.items.filter((e) => e.poster).map((e) => Object.assign(Td(e, 0), { year: [e.season == null ? "" : `S${e.season} E${e.episode}`, e.date].filter(Boolean).join(" · ") }))
-	})).filter((e) => e.items.length);
-}
-function Od(e, t) {
-	let n = [
-		"m",
-		e,
-		t || ""
-	].join(":");
-	if (nd.has(n)) return nd.get(n);
-	let r = document.createElement("canvas"), i = r.getContext("2d");
-	r.width = 448, r.height = 252, i.fillStyle = t || e, i.fillRect(0, 0, 448, 252), t && (i.beginPath(), i.moveTo(0, 0), i.lineTo(448 * .56, 0), i.lineTo(197.12, 252), i.lineTo(0, 252), i.closePath(), i.fillStyle = e, i.fill());
-	let a = i.createLinearGradient(0, 0, 0, 252);
-	a.addColorStop(0, "rgba(255,255,255,.06)"), a.addColorStop(1, "rgba(0,0,0,.28)"), i.fillStyle = a, i.fillRect(0, 0, 448, 252);
-	let o = rd(r);
-	return nd.set(n, o), o;
-}
-var kd = (e) => (X.S || {}).lang === "ar" ? e.ar : e.name, Ad = (e) => e.short || e.name, jd = (e) => String(e.short || e.name || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase(), Md = () => X.soccerMatches().catch(() => []);
-function Nd(e) {
-	let t = (X.LEAGUES || []).filter((t) => e.some((e) => e.league.key === t.key));
-	return t.length > 1 ? [{
-		key: "",
-		label: Z("All competitions")
-	}, ...t.map((e) => ({
-		key: e.key,
-		label: kd(e)
-	}))] : [];
-}
-async function Pd(e, t) {
-	let n = e.filter((e) => !t || e.league.key === t), r = (X.S || {}).teams || [], i = new Set(r.map((e) => String(e.id))), a = await ud("⭐", 40), o = async (e) => {
-		let t = e.upcoming || e.home.score == null ? X.kickoff(e.start) : `${e.home.score} - ${e.away.score}`, n = e.live ? Z("Live now") : e.finished ? `${e.detail || "FT"} · ${X.dayLabel(e.start)}` : `${X.dayLabel(e.start)} ${X.kickoff(e.start)}`;
-		return {
-			k: "m" + e.id,
-			kind: "match",
-			m: e,
-			bg: await Od(X.teamColor(e.home.color, e.home.id), X.teamColor(e.away.color, e.away.id)),
-			crestA: e.home.logo || "",
-			crestB: e.away.logo || "",
-			iniA: jd(e.home),
-			iniB: jd(e.away),
-			mid: t,
-			live: e.live ? e.clock || e.detail || Z("LIVE") : "",
-			name: `${Ad(e.home)} ${Z("vs")} ${Ad(e.away)}`,
-			star: i.has(e.home.id) || i.has(e.away.id) ? a : "",
-			when: `${n} · ${kd(e.league)}`
-		};
-	}, s = async (t) => {
-		let n = String(t.id), r = e.filter((e) => (e.home.id === n || e.away.id === n) && !e.finished).sort((e, t) => e.start - t.start)[0], i = r && (r.home.id === n ? r.away : r.home), a = r ? r.live ? `${Z("Live now")} ${r.home.score}-${r.away.score}` : `${X.dayLabel(r.start)} ${X.kickoff(r.start)} · ${Z("vs")} ${Ad(i)}` : Z("No matches in the next few days");
-		return {
-			k: "t" + n,
-			kind: "team",
-			tm: t,
-			bg: await Od(X.teamColor(t.color, t.id)),
-			crest: t.logo || "",
-			iniA: jd(t),
-			live: r && r.live ? r.clock || Z("LIVE") : "",
-			name: t.name,
-			when: a
-		};
-	}, c = {
-		k: "add",
-		kind: "add",
-		plus: await id("plus", 88),
-		name: Z("Add"),
-		when: Z(r.length ? "Follow another team" : "Follow a team for reminders")
-	}, l = X.soccerRows(n).map(([e, t]) => ({
-		k: e,
-		title: Z(e),
-		list: t.slice(0, 40)
-	})), u = [
-		...l.slice(0, 2),
-		{
-			k: "My teams",
-			title: Z("My teams"),
-			teams: r
-		},
-		...l.slice(2)
-	];
-	return Promise.all(u.map(async (e) => ({
-		k: e.k,
-		title: e.title,
-		items: e.teams ? [...await Promise.all(e.teams.map(s)), c] : await Promise.all(e.list.map(o))
-	})));
-}
-// src/Home.js
-var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
+}), Ld = 490, Rd = 330, zd = 190, Bd = 900, Vd = {
 	shown: null,
 	restT: 0,
 	openT: 0,
 	tabT: 0
-}, Bd = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, Vd = Fu.Component("Home", {
+}, Hd = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, Ud = Fu.Component("Home", {
 	components: {
-		Row: Ru,
-		TileRow: Vu
+		Row: Nd,
+		TileRow: Id
 	},
 	code: {
 		render: function(e, t, n, r, i, a, o) {
@@ -11913,7 +12328,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 				for (let o = 0; o < T; o++) {
 					if (o < D || o >= O) continue;
 					let x = Object.create(t);
-					if (e = s[22], x.row = f[o], x.index = o, x.key = "" + x.row.key, u.push(x.key), b[23] = n.components && n.components.Row || r.Row, b[23].prepare !== void 0 && b[23].prepare(), s[23] === void 0 && (s[23] = {}), l[23] = {}, s[23][x.key] === void 0 && (s[23][x.key] = this.element({ parent: e || "root" }, v === !0 ? _ : t)), l[23].holder = !0, l[23].interactive = b[23].needsInteractive, l[23].title = x.row.title, l[23].items = x.row.items, l[23].top = x.row.top + (x.open && x.zone === "rows" && x.row.i > x.r ? 130 : 0), l[23].above = !1, l[23].active = x.zone === "rows" && x.row.i === x.r, l[23].col = x.cols[x.row.i] || 0, l[23].open = x.open, l[23].wide = x.wide, l[23].logo = x.cardLogo, l[23].info = x.cardInfo, m[23] = [], b[23] !== void 0 && b[23][Symbol.for("config")].props !== void 0) {
+					if (e = s[22], x.row = f[o], x.index = o, x.key = "" + x.row.key, u.push(x.key), b[23] = n.components && n.components.Row || r.Row, b[23].prepare !== void 0 && b[23].prepare(), s[23] === void 0 && (s[23] = {}), l[23] = {}, s[23][x.key] === void 0 && (s[23][x.key] = this.element({ parent: e || "root" }, v === !0 ? _ : t)), l[23].holder = !0, l[23].interactive = b[23].needsInteractive, l[23].title = x.row.title, l[23].items = x.row.items, l[23].top = x.row.top + (x.open && x.zone === "rows" && x.row.i > x.r ? 130 : 0), l[23].above = !1, l[23].active = x.zone === "rows" && x.row.i === x.r, l[23].col = x.cols[x.row.i] || 0, l[23].open = x.open, l[23].wide = x.wide, l[23].logo = x.cardLogo, l[23].info = x.cardInfo, l[23].loop = !!x.row.loop, m[23] = [], b[23] !== void 0 && b[23][Symbol.for("config")].props !== void 0) {
 						let e = b[23][Symbol.for("config")].props;
 						Array.isArray(e) === !1 && (e = Object.keys(b[23][Symbol.for("config")].props));
 						for (let t = 0; t < e.length; t++) {
@@ -11922,7 +12337,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 						}
 					}
 					if (s[23][x.key].nodeId === void 0 && (s[23][x.key].populate(l[23]), v === !0 && --y), s[24] === void 0 && (s[24] = {}), e = s[23][x.key], d[24] = {}, s[24][x.key] === void 0) {
-						if (g = x.row.title, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].title = g, g = x.row.items, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].items = g, g = x.row.top + (x.open && x.zone === "rows" && x.row.i > x.r ? 130 : 0), Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].top = g, g = !1, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].above = g, g = x.zone === "rows" && x.row.i === x.r, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].active = g, g = x.cols[x.row.i] || 0, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].col = g, g = x.open, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].open = g, g = x.wide, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].wide = g, g = x.cardLogo, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].logo = g, g = x.cardInfo, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].info = g, h = d[24].is || "Row", r[24], typeof h == "string") {
+						if (g = x.row.title, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].title = g, g = x.row.items, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].items = g, g = x.row.top + (x.open && x.zone === "rows" && x.row.i > x.r ? 130 : 0), Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].top = g, g = !1, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].above = g, g = x.zone === "rows" && x.row.i === x.r, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].active = g, g = x.cols[x.row.i] || 0, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].col = g, g = x.open, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].open = g, g = x.wide, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].wide = g, g = x.cardLogo, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].logo = g, g = x.cardInfo, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].info = g, g = !!x.row.loop, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[24].loop = g, h = d[24].is || "Row", r[24], typeof h == "string") {
 							if (r[24] = n.components && n.components[h] || r[h], !r[24]) throw Error("Component \"Row\" not found");
 						} else typeof h == "function" && h[Symbol.for("isComponent")] === !0 && (r[24] = h);
 						s[24][x.key] = r[24].call(null, { props: d[24] }, s[23][x.key], t), s[24][x.key][Symbol.for("slots")][0] ? (e = s[24][x.key][Symbol.for("slots")][0], _ = s[24][x.key], v = !0) : e = s[24][x.key][Symbol.for("children")][0];
@@ -11938,7 +12353,11 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 					let w = () => {
 						(m === void 0 || m[23] === void 0 || m[23].indexOf("above") === -1) && s[23][x.key].set("above", !1);
 					};
-					i(w, null), p[23].push(w), t[Symbol.for("effects")].push(w), s[24][x.key][Symbol.for("props")].title = x.row.title, s[24][x.key][Symbol.for("props")].items = x.row.items, s[24][x.key][Symbol.for("props")].above = !1;
+					i(w, null), p[23].push(w), t[Symbol.for("effects")].push(w);
+					let T = () => {
+						(m === void 0 || m[23] === void 0 || m[23].indexOf("loop") === -1) && s[23][x.key].set("loop", !!x.row.loop);
+					};
+					i(T, null), p[23].push(T), t[Symbol.for("effects")].push(T), s[24][x.key][Symbol.for("props")].title = x.row.title, s[24][x.key][Symbol.for("props")].items = x.row.items, s[24][x.key][Symbol.for("props")].above = !1, s[24][x.key][Symbol.for("props")].loop = !!x.row.loop;
 				}
 				return p;
 			};
@@ -12340,19 +12759,19 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 		usesHoverState: !1
 	},
 	state() {
-		let { bg: e, accent: t } = Gu();
+		let { bg: e, accent: t } = Bu();
 		return {
 			bg: e,
 			accent: t,
 			shadeLeft: {
-				left: Bd(e, "f0"),
-				right: Bd(e, "00")
+				left: Hd(e, "f0"),
+				right: Hd(e, "00")
 			},
 			shadeBottom: {
-				top: Bd(e, "00"),
-				bottom: Bd(e, "ff")
+				top: Hd(e, "00"),
+				bottom: Hd(e, "ff")
 			},
-			lampTop: Bd(t, "80"),
+			lampTop: Hd(t, "80"),
 			zone: "hero",
 			mi: 0,
 			hb: 0,
@@ -12395,7 +12814,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 		rowsY() {
 			this.rows, this.r, this.zone;
 			let e = this.rows[this.r];
-			return this.zone === "rows" ? Ld - (e ? e.top : 0) : Rd;
+			return this.zone === "rows" ? zd - (e ? e.top : 0) : Bd;
 		},
 		playBorder() {
 			return this.zone, this.hb, this.accent, this.zone === "hero" && this.hb === 0 ? {
@@ -12434,14 +12853,14 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 		}
 	},
 	hooks: { async init() {
-		window.LumioFast && (window.LumioFast.home = this), id("play", 64, "#000000").then((e) => this.icPlayDark = e), id("info", 64, "#ffffff").then((e) => this.icInfo = e), id("info", 64, "#000000").then((e) => this.icInfoDark = e), id("star", 64, "#F5C518").then((e) => this.icStar = e);
-		let { hero: e, rows: t } = await $u();
-		this.hero = e, this.dots = e.map((e) => e.k), this.lay(t), fd().then((e) => {
+		window.LumioFast && (window.LumioFast.home = this), ed("play", 64, "#000000").then((e) => this.icPlayDark = e), ed("info", 64, "#ffffff").then((e) => this.icInfo = e), ed("info", 64, "#000000").then((e) => this.icInfoDark = e), ed("star", 64, "#F5C518").then((e) => this.icStar = e);
+		let { hero: e, rows: t } = await Yu();
+		this.hero = e, this.dots = e.map((e) => e.k), this.lay(t), cd().then((e) => {
 			if (!e.length) return;
 			let t = this.rows[0] && this.rows[0].cont ? 1 : 0, n = this.rows.slice();
 			n.splice(t, 0, ...e);
 			let r = this.zone === "rows" && this.rows[this.r] ? this.rows[this.r].title : null;
-			this.lay(n), r && (this.r = Math.max(0, this.rows.findIndex((e) => e.title === r))), e.forEach((e) => pd(e, (t) => {
+			this.lay(n), r && (this.r = Math.max(0, this.rows.findIndex((e) => e.title === r))), e.forEach((e) => ld(e, (t) => {
 				this.lay(this.rows.map((n) => n.title === e.title ? Object.assign({}, n, { items: t }) : n));
 			}));
 		}), this.slide(0), this.$setInterval(() => {
@@ -12479,7 +12898,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 					top: t,
 					key: e.title + "|" + ((e.items[0] || {}).k || "")
 				});
-				return t += e.tiles ? Id : Fd, r;
+				return t += e.tiles ? Rd : Ld, r;
 			}), i = r.map((e) => n.includes(e.title) && this.cols[n.indexOf(e.title)] || 0);
 			this.rows = r, this.cols = i, this.posterRows = r.filter((e) => !e.tiles), this.cardRows = r.filter((e) => e.tiles);
 		},
@@ -12494,8 +12913,8 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			}
 		},
 		show(e, t, n) {
-			zd.shown = e, t && (this.showA ? this.bgB = t : this.bgA = t, this.showA = !this.showA), n || (this.title = e.title, this.meta = e.meta, this.vote = e.vote, this.story = e.overview, this.logo = "", ed(e).then((t) => {
-				zd.shown === e && (this.logo = t);
+			Vd.shown = e, t && (this.showA ? this.bgB = t : this.bgA = t, this.showA = !this.showA), n || (this.title = e.title, this.meta = e.meta, this.vote = e.vote, this.story = e.overview, this.logo = "", Xu(e).then((t) => {
+				Vd.shown === e && (this.logo = t);
 			}));
 		},
 		metaLoaded(e) {
@@ -12511,26 +12930,26 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			e && !e.kind && window.LumioFast && window.LumioFast.holdMenu(e);
 		},
 		async refresh() {
-			let { rows: e } = await $u(), t = this.rows.filter((e) => e.tiles), n = this.rows[this.r] && this.rows[this.r].title, r = e.slice(), i = r[0] && r[0].cont ? 1 : 0;
+			let { rows: e } = await Yu(), t = this.rows.filter((e) => e.tiles), n = this.rows[this.r] && this.rows[this.r].title, r = e.slice(), i = r[0] && r[0].cont ? 1 : 0;
 			r.splice(i, 0, ...t), this.lay(r);
 			let a = this.rows.findIndex((e) => e.title === n);
 			this.r = a >= 0 ? a : Math.min(this.r, this.rows.length - 1);
 		},
 		current() {
-			let e = this.rows[this.r];
-			return e && e.items[this.cols[this.r] || 0];
+			let e = this.rows[this.r], t = this.cols[this.r] || 0;
+			return e && e.items[e.loop ? qu(t, e.items.length) : t];
 		},
 		rested() {
-			this.open = !1, this.wide = "", this.cardLogo = "", this.cardInfo = "", this.cardAbout = "", window.LumioFast && window.LumioFast.trailerOff(), clearTimeout(zd.restT), clearTimeout(zd.openT);
+			this.open = !1, this.wide = "", this.cardLogo = "", this.cardInfo = "", this.cardAbout = "", window.LumioFast && window.LumioFast.trailerOff(), clearTimeout(Vd.restT), clearTimeout(Vd.openT);
 			let e = this.current();
-			e && (e.kind ? (zd.shown = e, this.logo = "", this.title = e.name, this.meta = e.sub || "", this.vote = "", this.story = "", zd.restT = setTimeout(() => {
+			e && (e.kind ? (Vd.shown = e, this.logo = "", this.title = e.name, this.meta = e.sub || "", this.vote = "", this.story = "", Vd.restT = setTimeout(() => {
 				this.current() === e && e.pic && this.show(e, e.pic.replace("/w780/", "/w1280/"), !0);
-			}, 220)) : (this.title = e.title, this.meta = e.meta, this.vote = e.vote, this.story = e.overview, zd.restT = setTimeout(() => {
-				this.current() === e && (e.backdrop ? this.show(e, e.backdrop) : td(e).then((t) => {
-					t && this.current() === e && (e.overview = e.overview || t.overview || "", this.show(e, Ju(t)));
+			}, 220)) : (this.title = e.title, this.meta = e.meta, this.vote = e.vote, this.story = e.overview, Vd.restT = setTimeout(() => {
+				this.current() === e && (e.backdrop ? this.show(e, e.backdrop) : Zu(e).then((t) => {
+					t && this.current() === e && (e.overview = e.overview || t.overview || "", this.show(e, Uu(t)));
 				}));
-			}, 220), zd.openT = setTimeout(() => {
-				sd(e, () => this.current() === e && this.zone === "rows", (e) => {
+			}, 220), Vd.openT = setTimeout(() => {
+				rd(e, () => this.current() === e && this.zone === "rows", (e) => {
 					"open" in e && (this.wide = e.wide, this.cardLogo = e.logo, this.cardAbout = e.about, this.open = !0), "info" in e && (this.cardInfo = e.info);
 				}, {
 					x: 96,
@@ -12549,11 +12968,11 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			e && this.go("#/details/" + e.type + "/" + e.id);
 		},
 		menuGo(e) {
-			e && Wu(Uu[e][0]);
+			e && zu(Ru[e][0]);
 		},
 		moveTab(e) {
-			let t = Math.max(0, Math.min(Uu.length - 1, this.mi + e));
-			t !== this.mi && (this.mi = t, clearTimeout(zd.tabT), t && (zd.tabT = setTimeout(() => {
+			let t = Math.max(0, Math.min(Ru.length - 1, this.mi + e));
+			t !== this.mi && (this.mi = t, clearTimeout(Vd.tabT), t && (Vd.tabT = setTimeout(() => {
 				this.zone === "menu" && this.mi === t && this.menuGo(t);
 			}, 320)));
 		},
@@ -12567,7 +12986,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			this.zone = "hero";
 		},
 		toHero() {
-			this.zone = "hero", this.open = !1, window.LumioFast && window.LumioFast.trailerOff(), clearTimeout(zd.restT), clearTimeout(zd.openT), this.slide(this.hi);
+			this.zone = "hero", this.open = !1, window.LumioFast && window.LumioFast.trailerOff(), clearTimeout(Vd.restT), clearTimeout(Vd.openT), this.slide(this.hi);
 		}
 	},
 	input: {
@@ -12575,7 +12994,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			this.zone === "rows" ? this.r > 0 ? (this.r--, this.rested()) : this.toHero() : this.zone === "hero" && this.toMenu();
 		},
 		down() {
-			this.zone === "menu" ? (this.zone = "hero", clearTimeout(zd.tabT)) : this.zone === "hero" ? this.rows.length && (this.zone = "rows", this.rested()) : this.r < this.rows.length - 1 && (this.r++, this.rested());
+			this.zone === "menu" ? (this.zone = "hero", clearTimeout(Vd.tabT)) : this.zone === "hero" ? this.rows.length && (this.zone = "rows", this.rested()) : this.r < this.rows.length - 1 && (this.r++, this.rested());
 		},
 		left() {
 			if (this.zone === "menu") return this.moveTab(-1);
@@ -12583,8 +13002,8 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 				this.hb > 0 ? this.hb-- : this.slide((this.hi - 1 + this.hero.length) % this.hero.length);
 				return;
 			}
-			let e = this.cols[this.r] || 0;
-			e > 0 && this.setCol(e - 1);
+			let e = this.cols[this.r] || 0, t = this.rows[this.r];
+			(t && t.loop ? qu(e, t.items.length) > 0 : e > 0) && this.setCol(e - 1);
 		},
 		right() {
 			if (this.zone === "menu") return this.moveTab(1);
@@ -12593,7 +13012,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 				return;
 			}
 			let e = this.cols[this.r] || 0, t = this.rows[this.r];
-			t && e < t.items.length - 1 && this.setCol(e + 1);
+			t && (t.loop || e < t.items.length - 1) && this.setCol(e + 1);
 		},
 		enter() {
 			if (this.zone === "menu") return this.menuGo(this.mi);
@@ -12612,11 +13031,11 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			this.zone === "menu" ? this.zone = "hero" : window.LumioTV && LumioTV.exit && LumioTV.exit();
 		}
 	}
-}), Hd = 7, Ud = 430, Wd = 640, Gd = 490, Kd = 330, qd = 1040, Jd = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, Yd = (e) => String(e).length === 1 ? 52 : 44 + Math.round(String(e).length * 15.5), Xd = 0, Zd = 0, Qd = null, $d = Fu.Component("Catalog", {
+}), Wd = 7, Gd = 430, Kd = 640, qd = 490, Jd = 330, Yd = 1040, Xd = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, Zd = (e) => String(e).length === 1 ? 52 : 44 + Math.round(String(e).length * 15.5), Qd = 0, $d = 0, ef = null, tf = Fu.Component("Catalog", {
 	components: {
 		Poster: Iu,
-		Row: Ru,
-		TileRow: Vu
+		Row: Nd,
+		TileRow: Id
 	},
 	code: {
 		render: function(e, t, n, r, i, a, o) {
@@ -13034,7 +13453,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 				for (let o = 0; o < T; o++) {
 					if (o < V || o >= H) continue;
 					let x = Object.create(t);
-					if (e = s[25], x.row = f[o], x.index = o, x.key = "" + x.row.key, u.push(x.key), b[28] = n.components && n.components.Row || r.Row, b[28].prepare !== void 0 && b[28].prepare(), s[28] === void 0 && (s[28] = {}), l[28] = {}, s[28][x.key] === void 0 && (s[28][x.key] = this.element({ parent: e || "root" }, v === !0 ? _ : t)), l[28].holder = !0, l[28].interactive = b[28].needsInteractive, l[28].title = x.row.title, l[28].items = x.row.items, l[28].top = x.row.top + (x.cardOpen && x.zone === "rows" && x.row.i > x.r ? 130 : 0), l[28].above = !1, l[28].active = x.zone === "rows" && x.row.i === x.r, l[28].col = x.cols[x.row.i] || 0, l[28].open = x.cardOpen, l[28].wide = x.wide, l[28].logo = x.cardLogo, l[28].info = x.cardInfo, m[28] = [], b[28] !== void 0 && b[28][Symbol.for("config")].props !== void 0) {
+					if (e = s[25], x.row = f[o], x.index = o, x.key = "" + x.row.key, u.push(x.key), b[28] = n.components && n.components.Row || r.Row, b[28].prepare !== void 0 && b[28].prepare(), s[28] === void 0 && (s[28] = {}), l[28] = {}, s[28][x.key] === void 0 && (s[28][x.key] = this.element({ parent: e || "root" }, v === !0 ? _ : t)), l[28].holder = !0, l[28].interactive = b[28].needsInteractive, l[28].title = x.row.title, l[28].items = x.row.items, l[28].top = x.row.top + (x.cardOpen && x.zone === "rows" && x.row.i > x.r ? 130 : 0), l[28].above = !1, l[28].active = x.zone === "rows" && x.row.i === x.r, l[28].col = x.cols[x.row.i] || 0, l[28].open = x.cardOpen, l[28].wide = x.wide, l[28].logo = x.cardLogo, l[28].info = x.cardInfo, l[28].loop = !!x.row.loop, m[28] = [], b[28] !== void 0 && b[28][Symbol.for("config")].props !== void 0) {
 						let e = b[28][Symbol.for("config")].props;
 						Array.isArray(e) === !1 && (e = Object.keys(b[28][Symbol.for("config")].props));
 						for (let t = 0; t < e.length; t++) {
@@ -13043,7 +13462,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 						}
 					}
 					if (s[28][x.key].nodeId === void 0 && (s[28][x.key].populate(l[28]), v === !0 && --y), s[29] === void 0 && (s[29] = {}), e = s[28][x.key], d[29] = {}, s[29][x.key] === void 0) {
-						if (g = x.row.title, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].title = g, g = x.row.items, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].items = g, g = x.row.top + (x.cardOpen && x.zone === "rows" && x.row.i > x.r ? 130 : 0), Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].top = g, g = !1, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].above = g, g = x.zone === "rows" && x.row.i === x.r, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].active = g, g = x.cols[x.row.i] || 0, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].col = g, g = x.cardOpen, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].open = g, g = x.wide, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].wide = g, g = x.cardLogo, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].logo = g, g = x.cardInfo, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].info = g, h = d[29].is || "Row", r[29], typeof h == "string") {
+						if (g = x.row.title, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].title = g, g = x.row.items, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].items = g, g = x.row.top + (x.cardOpen && x.zone === "rows" && x.row.i > x.r ? 130 : 0), Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].top = g, g = !1, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].above = g, g = x.zone === "rows" && x.row.i === x.r, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].active = g, g = x.cols[x.row.i] || 0, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].col = g, g = x.cardOpen, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].open = g, g = x.wide, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].wide = g, g = x.cardLogo, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].logo = g, g = x.cardInfo, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].info = g, g = !!x.row.loop, Array.isArray(g) === !0 && (g = a(g).slice(0)), d[29].loop = g, h = d[29].is || "Row", r[29], typeof h == "string") {
 							if (r[29] = n.components && n.components[h] || r[h], !r[29]) throw Error("Component \"Row\" not found");
 						} else typeof h == "function" && h[Symbol.for("isComponent")] === !0 && (r[29] = h);
 						s[29][x.key] = r[29].call(null, { props: d[29] }, s[28][x.key], t), s[29][x.key][Symbol.for("slots")][0] ? (e = s[29][x.key][Symbol.for("slots")][0], _ = s[29][x.key], v = !0) : e = s[29][x.key][Symbol.for("children")][0];
@@ -13059,7 +13478,11 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 					let w = () => {
 						(m === void 0 || m[28] === void 0 || m[28].indexOf("above") === -1) && s[28][x.key].set("above", !1);
 					};
-					i(w, null), p[28].push(w), t[Symbol.for("effects")].push(w), s[29][x.key][Symbol.for("props")].title = x.row.title, s[29][x.key][Symbol.for("props")].items = x.row.items, s[29][x.key][Symbol.for("props")].above = !1;
+					i(w, null), p[28].push(w), t[Symbol.for("effects")].push(w);
+					let T = () => {
+						(m === void 0 || m[28] === void 0 || m[28].indexOf("loop") === -1) && s[28][x.key].set("loop", !!x.row.loop);
+					};
+					i(T, null), p[28].push(T), t[Symbol.for("effects")].push(T), s[29][x.key][Symbol.for("props")].title = x.row.title, s[29][x.key][Symbol.for("props")].items = x.row.items, s[29][x.key][Symbol.for("props")].above = !1, s[29][x.key][Symbol.for("props")].loop = !!x.row.loop;
 				}
 				return p;
 			};
@@ -13382,17 +13805,17 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 		usesHoverState: !1
 	},
 	state() {
-		let { bg: e, accent: t } = Gu();
+		let { bg: e, accent: t } = Bu();
 		return {
 			bg: e,
 			accent: t,
 			shadeLeft: {
-				left: Jd(e, "e6"),
-				right: Jd(e, "00")
+				left: Xd(e, "e6"),
+				right: Xd(e, "00")
 			},
 			shadeBottom: {
-				top: Jd(e, "00"),
-				bottom: Jd(e, "ff")
+				top: Xd(e, "00"),
+				bottom: Xd(e, "ff")
 			},
 			c1: "#000000",
 			c2: "#000000",
@@ -13441,16 +13864,16 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			page: 0,
 			loading: !1,
 			end: !1,
-			gridAt: Wd
+			gridAt: Kd
 		};
 	},
 	computed: { scrollY() {
 		if (this.zone, this.rows, this.r, this.gridAt, this.gi, this.zone === "chips" || this.zone === "menu") return 0;
 		if (this.zone === "rows") {
 			let e = this.rows[this.r];
-			return e ? Math.min(0, qd - (this.gridAt + e.top + (e.tiles ? 300 : 470))) : 0;
+			return e ? Math.min(0, Yd - (this.gridAt + e.top + (e.tiles ? 300 : 470))) : 0;
 		}
-		return Math.min(0, qd - (this.gridAt + (Math.floor(this.gi / Hd) + 1) * Ud));
+		return Math.min(0, Yd - (this.gridAt + (Math.floor(this.gi / Wd) + 1) * Gd));
 	} },
 	hooks: { ready() {
 		this.$setInterval(() => {
@@ -13511,24 +13934,24 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			} : {
 				headY: 160,
 				chipsY: 262
-			}), window.LumioFast && window.LumioFast.tileScenes([], "cat"), ++Xd;
+			}), window.LumioFast && window.LumioFast.tileScenes([], "cat"), ++Qd;
 		},
 		async open(e, t) {
-			let n = this.fresh("catalog"), r = await hd(e, t);
-			if (n === Xd) {
+			let n = this.fresh("catalog"), r = await dd(e, t);
+			if (n === Qd) {
 				if (!r) history.back();
-				else if (this.c = r, this.lines = [], this.c1 = r.grad.top, this.c2 = r.grad.bottom, this.title = r.title, this.sub = r.sub, this.type = r.type, this.sort = r.sorts.length ? r.sorts[0].k : (r.allSorts[0] || [""])[0], this.rowsMode = !!r.info.service, this.square = !!r.info.service, this.gridAt = !r.info.service && (r.types.length || r.sorts.length) ? Wd : 500, this.drawChips(), window.LumioFast && (window.LumioFast.scene(r.scene), window.LumioFast.sceneShow(!0)), r.pic.then((e) => {
-					n === Xd && e && (this.pic = e);
+				else if (this.c = r, this.lines = [], this.c1 = r.grad.top, this.c2 = r.grad.bottom, this.title = r.title, this.sub = r.sub, this.type = r.type, this.sort = r.sorts.length ? r.sorts[0].k : (r.allSorts[0] || [""])[0], this.rowsMode = !!r.info.service, this.square = !!r.info.service, this.gridAt = !r.info.service && (r.types.length || r.sorts.length) ? Kd : 500, this.drawChips(), window.LumioFast && (window.LumioFast.scene(r.scene), window.LumioFast.sceneShow(!0)), r.pic.then((e) => {
+					n === Qd && e && (this.pic = e);
 				}), r.logo.then((e) => {
-					n === Xd && e && (this.logo = e);
-				}), r.emoji && ud(r.emoji, 128).then((e) => {
-					n === Xd && (this.emojiPic = e);
+					n === Qd && e && (this.logo = e);
+				}), r.emoji && od(r.emoji, 128).then((e) => {
+					n === Qd && (this.emojiPic = e);
 				}), this.rowsMode) {
 					this.zone = "rows";
 					let e = [];
-					_d(r, (t, r) => {
-						n === Xd && (r.items.length && (e[t] = r), this.layRows(e.filter(Boolean)), vd(r.items).then((i) => {
-							n === Xd && (e[t] = Object.assign({}, r, { items: i.map((e) => Object.assign(e, { k: e.k + "*" })) }), this.layRows(e.filter(Boolean)));
+					pd(r, (t, r) => {
+						n === Qd && (r.items.length && (e[t] = r), this.layRows(e.filter(Boolean)), md(r.items).then((i) => {
+							n === Qd && (e[t] = Object.assign({}, r, { items: i.map((e) => Object.assign(e, { k: e.k + "*" })) }), this.layRows(e.filter(Boolean)));
 						}));
 					});
 				} else this.more();
@@ -13538,38 +13961,38 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			this.fresh("search"), this.c = null, this.c1 = this.accent, this.c2 = this.bg, this.gridAt = 432, this.zone = e ? "menu" : "chips", this.cr = 0, this.drawChips(), this.typed(0);
 		},
 		openLibrary(e, t) {
-			this.fresh("library"), this.c = null, this.c1 = this.accent, this.c2 = this.bg, this.title = Z("Library"), this.libTab = wd().some((t) => t.k === e) ? e : "watchlist", this.gridAt = 362, this.cr = 0, this.cc = [wd().findIndex((e) => e.k === this.libTab), 0], this.zone = t ? "menu" : "chips", this.drawChips(), this.libLoad();
+			this.fresh("library"), this.c = null, this.c1 = this.accent, this.c2 = this.bg, this.title = Z("Library"), this.libTab = bd().some((t) => t.k === e) ? e : "watchlist", this.gridAt = 362, this.cr = 0, this.cc = [bd().findIndex((e) => e.k === this.libTab), 0], this.zone = t ? "menu" : "chips", this.drawChips(), this.libLoad();
 		},
 		async libLoad() {
-			let e = Xd, t = this.libTab;
+			let e = Qd, t = this.libTab;
 			if (this.items = [], this.rows = [], this.posterRows = [], this.gi = 0, this.r = 0, this.empty = "", t === "upcoming") {
 				this.rowsMode = !0, this.empty = Z("Loading…");
-				let n = await Dd().catch(() => []);
-				if (e !== Xd || t !== this.libTab) return;
+				let n = await Cd().catch(() => []);
+				if (e !== Qd || t !== this.libTab) return;
 				this.layRows(n), this.empty = n.length ? "" : Z("Nothing coming up yet");
 				return;
 			}
 			this.rowsMode = !1;
-			let n = Ed(t);
-			this.items = n, this.empty = n.length ? "" : Z("Nothing here yet"), vd(n).then((n) => {
-				if (e !== Xd || t !== this.libTab) return;
+			let n = Sd(t);
+			this.items = n, this.empty = n.length ? "" : Z("Nothing here yet"), md(n).then((n) => {
+				if (e !== Qd || t !== this.libTab) return;
 				let r = new Map(n.filter((e) => e.imdb || e.rt).map((e) => [e.k, Object.assign(e, { k: e.k + "*" })]));
 				r.size && (this.items = this.items.map((e) => r.get(e.k) || e));
 			});
 		},
 		typed(e) {
-			this.hint = !this.q, this.title = this.q ? this.q + "▏" : Z("Search movies & shows"), clearTimeout(Zd), Zd = setTimeout(async () => {
-				let e = Xd, t = this.q.trim();
+			this.hint = !this.q, this.title = this.q ? this.q + "▏" : Z("Search movies & shows"), clearTimeout($d), $d = setTimeout(async () => {
+				let e = Qd, t = this.q.trim();
 				if (t.length < 2) {
-					this.rowsMode = !0, this.items = [], this.empty = "", Qd ||= fd().then((e) => Promise.all(e.map((e) => new Promise((t) => pd(e, (n) => t(Object.assign({}, e, { items: n })))))));
-					let t = await Qd;
-					e === Xd && this.mode === "search" && this.q.trim().length < 2 && this.layRows(t);
+					this.rowsMode = !0, this.items = [], this.empty = "", ef ||= cd().then((e) => Promise.all(e.map((e) => new Promise((t) => ld(e, (n) => t(Object.assign({}, e, { items: n })))))));
+					let t = await ef;
+					e === Qd && this.mode === "search" && this.q.trim().length < 2 && this.layRows(t);
 					return;
 				}
 				window.LumioFast && window.LumioFast.tileScenes([], "cat"), this.rowsMode = !1, this.rows = [], this.posterRows = [], this.cardRows = [], this.gi = 0;
-				let n = await xd(t);
-				e === Xd && t === this.q.trim() && (this.items = n, this.empty = n.length ? "" : Z("No results"), vd(n).then((n) => {
-					if (e !== Xd || t !== this.q.trim()) return;
+				let n = await _d(t);
+				e === Qd && t === this.q.trim() && (this.items = n, this.empty = n.length ? "" : Z("No results"), md(n).then((n) => {
+					if (e !== Qd || t !== this.q.trim()) return;
 					let r = new Map(n.filter((e) => e.imdb || e.rt).map((e) => [e.k, Object.assign(e, { k: e.k + "*" })]));
 					r.size && (this.items = this.items.map((e) => r.get(e.k) || e));
 				}));
@@ -13616,9 +14039,9 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			if (this.cardOpen = !1, this.wide = "", this.cardLogo = "", this.cardInfo = "", this.cardAbout = "", window.LumioFast && window.LumioFast.trailerOff(), clearTimeout(this.openT), this.zone !== "grid" && this.zone !== "rows") return;
 			let e = this.current();
 			if (!e || e.kind) return;
-			let t = Xd, n = this.gi, r = this.r;
+			let t = Qd, n = this.gi, r = this.r;
 			this.openT = setTimeout(() => {
-				let i = () => t === Xd && this.current() === e && this.gi === n && this.r === r && (this.zone === "grid" || this.zone === "rows") && window.LumioFast.page === "catalog";
+				let i = () => t === Qd && this.current() === e && this.gi === n && this.r === r && (this.zone === "grid" || this.zone === "rows") && window.LumioFast.page === "catalog";
 				if (!i()) return;
 				let a;
 				if (this.zone === "grid") {
@@ -13634,7 +14057,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 						y: this.scrollY + this.gridAt + (t ? t.top : 0) + 60
 					};
 				}
-				sd(e, i, (e) => {
+				rd(e, i, (e) => {
 					"open" in e && (this.wide = e.wide, this.cardLogo = e.logo, this.cardAbout = e.about, this.infoX = a.x, this.infoY = a.y + 388, this.cardOpen = !0), "info" in e && (this.cardInfo = e.info);
 				}, a);
 			}, 900);
@@ -13647,12 +14070,12 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 					top: n,
 					key: e.title + "|" + ((e.items[0] || {}).k || "")
 				});
-				return n += e.tiles ? Kd : Gd, r;
+				return n += e.tiles ? Jd : qd, r;
 			}), this.posterRows = this.rows.filter((e) => !e.tiles), this.cardRows = this.rows.filter((e) => e.tiles), this.cols = this.rows.map((e) => t.includes(e.title) && this.cols[t.indexOf(e.title)] || 0), this.r >= this.rows.length && (this.r = Math.max(0, this.rows.length - 1));
 		},
 		drawChips() {
 			let e = this.c, t = [];
-			if (this.mode === "search" ? t = Sd(this.arabic) : this.mode === "library" && (t = [wd().map((e) => ({
+			if (this.mode === "search" ? t = vd(this.arabic) : this.mode === "library" && (t = [bd().map((e) => ({
 				...e,
 				on: e.k === this.libTab
 			}))]), this.mode !== "catalog") return this.lay(t);
@@ -13670,7 +14093,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			e.forEach((e, r) => {
 				let i = 0;
 				e.forEach((a, o) => {
-					let s = Yd(a.label), c = String(a.label).length === 1, l = this.zone === "chips" && this.cr === r && Math.min(this.cc[r] || 0, e.length - 1) === o;
+					let s = Zd(a.label), c = String(a.label).length === 1, l = this.zone === "chips" && this.cr === r && Math.min(this.cc[r] || 0, e.length - 1) === o;
 					t.push({
 						k: [
 							r,
@@ -13691,18 +14114,18 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 		},
 		async more() {
 			if (this.loading || this.end || !this.c) return;
-			let e = Xd, t = this.type, n = this.sort, r = this.page + 1;
+			let e = Qd, t = this.type, n = this.sort, r = this.page + 1;
 			this.loading = !0;
-			let i = await gd(this.c, t, n, r).catch(() => []);
-			if (e !== Xd || t !== this.type || n !== this.sort) return;
+			let i = await fd(this.c, t, n, r).catch(() => []);
+			if (e !== Qd || t !== this.type || n !== this.sort) return;
 			this.loading = !1, this.page = r;
 			let a = new Set(this.items.map((e) => e.type + e.id)), o = i.filter((e) => !a.has(e.type + e.id));
 			if (this.items = this.items.concat(o), this.end = !i.length || this.c.key === "foryou" || r >= 40 || this.c.info.franchise && this.c.info.franchise.cols.length > 0, this.empty = this.items.length ? "" : "Nothing here — try another type or sort.", !this.pic) {
 				let e = this.items.find((e) => e.backdrop);
 				e && (this.pic = e.backdrop);
 			}
-			vd(o).then((r) => {
-				if (e !== Xd || t !== this.type || n !== this.sort) return;
+			md(o).then((r) => {
+				if (e !== Qd || t !== this.type || n !== this.sort) return;
 				let i = new Map(r.filter((e) => e.imdb || e.rt).map((e) => [e.k, Object.assign(e, { k: e.k + "*" })]));
 				i.size && (this.items = this.items.map((e) => i.get(e.k) || e));
 			});
@@ -13719,8 +14142,8 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 		},
 		current() {
 			if (this.zone === "rows") {
-				let e = this.rows[this.r];
-				return e && e.items[this.cols[this.r] || 0];
+				let e = this.rows[this.r], t = this.cols[this.r] || 0;
+				return e && e.items[e.loop ? qu(t, e.items.length) : t];
 			}
 			return this.items[this.gi];
 		},
@@ -13730,7 +14153,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 	},
 	input: {
 		up() {
-			this.zone === "chips" ? this.cr > 0 ? (this.cr--, this.drawChips()) : this.mode !== "catalog" && this.toMenu() : this.zone === "rows" ? this.r > 0 ? this.r-- : this.lines.length && (this.cr = this.lines.length - 1, this.setZone("chips")) : this.gi >= Hd ? this.gi -= Hd : this.lines.length && (this.cr = this.lines.length - 1, this.setZone("chips"));
+			this.zone === "chips" ? this.cr > 0 ? (this.cr--, this.drawChips()) : this.mode !== "catalog" && this.toMenu() : this.zone === "rows" ? this.r > 0 ? this.r-- : this.lines.length && (this.cr = this.lines.length - 1, this.setZone("chips")) : this.gi >= Wd ? this.gi -= Wd : this.lines.length && (this.cr = this.lines.length - 1, this.setZone("chips"));
 		},
 		down() {
 			if (this.zone === "chips") {
@@ -13742,16 +14165,16 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 				return;
 			}
 			let e = this.items.length;
-			this.gi + Hd < e ? this.gi += Hd : Math.floor(this.gi / Hd) < Math.floor((e - 1) / Hd) && (this.gi = e - 1), Math.floor(this.gi / Hd) >= Math.floor((e - 1) / Hd) - 2 && this.more();
+			this.gi + Wd < e ? this.gi += Wd : Math.floor(this.gi / Wd) < Math.floor((e - 1) / Wd) && (this.gi = e - 1), Math.floor(this.gi / Wd) >= Math.floor((e - 1) / Wd) - 2 && this.more();
 		},
 		left() {
 			if (this.zone === "chips") {
 				let e = Math.min(this.cc[this.cr] || 0, this.lines[this.cr].length - 1);
 				e > 0 && (this.cc = Object.assign([], this.cc, { [this.cr]: e - 1 }), this.drawChips());
 			} else if (this.zone === "rows") {
-				let e = this.cols[this.r] || 0;
-				e > 0 && (this.cols = Object.assign([], this.cols, { [this.r]: e - 1 }));
-			} else this.gi % Hd > 0 && this.gi--;
+				let e = this.cols[this.r] || 0, t = this.rows[this.r];
+				(t && t.loop ? qu(e, t.items.length) > 0 : e > 0) && (this.cols = Object.assign([], this.cols, { [this.r]: e - 1 }));
+			} else this.gi % Wd > 0 && this.gi--;
 		},
 		right() {
 			if (this.zone === "chips") {
@@ -13759,8 +14182,8 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 				e < this.lines[this.cr].length - 1 && (this.cc = Object.assign([], this.cc, { [this.cr]: e + 1 }), this.drawChips());
 			} else if (this.zone === "rows") {
 				let e = this.cols[this.r] || 0, t = this.rows[this.r];
-				t && e < t.items.length - 1 && (this.cols = Object.assign([], this.cols, { [this.r]: e + 1 }));
-			} else this.gi % Hd < 6 && this.gi + 1 < this.items.length && this.gi++;
+				t && (t.loop || e < t.items.length - 1) && (this.cols = Object.assign([], this.cols, { [this.r]: e + 1 }));
+			} else this.gi % Wd < 6 && this.gi + 1 < this.items.length && this.gi++;
 		},
 		enter() {
 			if (this.zone === "chips") {
@@ -13793,7 +14216,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			this.mode === "catalog" ? (window.LumioFast.hide(), history.back()) : this.zone === "chips" ? this.toMenu() : (this.cr = 0, this.setZone("chips"));
 		}
 	}
-}), ef = 72, tf = 50, nf = 104, rf = 14, af = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, of = 0, sf = 0, cf = 0, lf = Fu.Component("LiveTv", {
+}), nf = 72, rf = 50, af = 104, of = 14, sf = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, cf = 0, lf = 0, uf = 0, df = Fu.Component("LiveTv", {
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = [], l = [], u = [], d = [], f = {}, p = [], m = [];
@@ -14139,13 +14562,13 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 		usesHoverState: !1
 	},
 	state() {
-		let { bg: e, accent: t } = Gu();
+		let { bg: e, accent: t } = Bu();
 		return {
 			bg: e,
 			accent: t,
-			accentSoft: af(t, "38"),
-			glowTop: af(t, "1f"),
-			glowBottom: af(e, "00"),
+			accentSoft: sf(t, "38"),
+			glowTop: sf(t, "1f"),
+			glowBottom: sf(e, "00"),
 			zone: "side",
 			mi: 1,
 			si: 0,
@@ -14179,8 +14602,8 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			this.zone = "side", this.drawSide();
 		},
 		arrive(e) {
-			this.lists = yd(), this.si >= this.lists.length && (this.si = 0), this.zone = e ? "menu" : "side", this.open = !1, this.lists.forEach((e) => {
-				this.pics[e.em] || ud(e.em, 72).then((t) => {
+			this.lists = hd(), this.si >= this.lists.length && (this.si = 0), this.zone = e ? "menu" : "side", this.open = !1, this.lists.forEach((e) => {
+				this.pics[e.em] || od(e.em, 72).then((t) => {
 					this.pics = Object.assign({}, this.pics, { [e.em]: t }), this.drawSide();
 				});
 			}), this.drawSide(), this.preview(0), this.$focus();
@@ -14192,7 +14615,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 					key: "h:" + r.group,
 					head: r.group,
 					y: e
-				}), e += tf), t = r.group;
+				}), e += rf), t = r.group;
 				let a = this.zone === "side" && i === this.si, o = this.data && this.data.k === r.k;
 				n.push({
 					key: [
@@ -14210,7 +14633,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 					pic: this.pics[r.em] || "",
 					focused: a,
 					on: o
-				}), r.y = e, e += ef;
+				}), r.y = e, e += nf;
 			}), this.side = n;
 			let r = (this.lists[this.si] || {}).y || 0;
 			this.sideY = Math.min(0, 380 - r), this.fx();
@@ -14233,18 +14656,18 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			}), window.LumioFast.tileScenes(e, "live");
 		},
 		preview(e) {
-			clearTimeout(sf);
+			clearTimeout(lf);
 			let t = this.lists[this.si];
-			!t || t.k === "add" || this.data && this.data.k === t.k || (sf = setTimeout(async () => {
-				let e = ++of;
+			!t || t.k === "add" || this.data && this.data.k === t.k || (lf = setTimeout(async () => {
+				let e = ++cf;
 				this.title = t.label, this.count = Z("Loading channels…"), this.note = "", this.rows = [], this.chips = [];
-				let n = await bd(t.k).catch((e) => ({
+				let n = await gd(t.k).catch((e) => ({
 					raw: [],
 					chans: [],
 					groups: [],
 					err: e
 				}));
-				e === of && (this.data = Object.assign(n, { k: t.k }), this.group = "", this.ci = 0, this.gi = 0, this.count = n.err ? Z("Couldn't load") : `${n.chans.length} ${Z("channels")}`, this.filter(), this.drawSide());
+				e === cf && (this.data = Object.assign(n, { k: t.k }), this.group = "", this.ci = 0, this.gi = 0, this.count = n.err ? Z("Couldn't load") : `${n.chans.length} ${Z("channels")}`, this.filter(), this.drawSide());
 			}, e));
 		},
 		filter() {
@@ -14283,13 +14706,13 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			this.chipsX = r ? Math.min(0, 400 - r.x) : 0;
 		},
 		drawRows() {
-			let e = this.data, t = e && e.list || [], n = new Set(((X.S || {}).favs || []).map((e) => e.url)), r = Math.max(0, this.ci - rf), i = Math.min(t.length, this.ci + rf + 4);
+			let e = this.data, t = e && e.list || [], n = new Set(((X.S || {}).favs || []).map((e) => e.url)), r = Math.max(0, this.ci - of), i = Math.min(t.length, this.ci + of + 4);
 			this.rows = t.slice(r, i).map((t, i) => {
 				let a = r + i, o = this.zone === "list" && a === this.ci;
 				return {
 					key: t.k,
 					k: t.k + (o ? "*" : ""),
-					y: a * nf,
+					y: a * af,
 					name: t.name,
 					sub: t.sub,
 					logo: t.logo,
@@ -14297,12 +14720,12 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 					focused: o,
 					fav: n.has(e.raw[t.i].url)
 				};
-			}), this.listY = Math.min(0, 260 - this.ci * nf);
+			}), this.listY = Math.min(0, 260 - this.ci * af);
 		},
 		moveTab(e) {
-			let t = Math.max(0, Math.min(Uu.length - 1, this.mi + e));
-			t !== this.mi && (this.mi = t, clearTimeout(cf), t !== 1 && (cf = setTimeout(() => {
-				this.zone === "menu" && this.mi === t && Wu(Uu[t][0]);
+			let t = Math.max(0, Math.min(Ru.length - 1, this.mi + e));
+			t !== this.mi && (this.mi = t, clearTimeout(uf), t !== 1 && (uf = setTimeout(() => {
+				this.zone === "menu" && this.mi === t && zu(Ru[t][0]);
 			}, 320)));
 		},
 		start() {
@@ -14327,7 +14750,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 		},
 		down() {
 			if (this.zone === "menu") {
-				clearTimeout(cf), this.zone = "side", this.drawSide();
+				clearTimeout(uf), this.zone = "side", this.drawSide();
 				return;
 			}
 			if (this.zone === "side") {
@@ -14350,7 +14773,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			this.zone === "groups" ? this.gi < this.chips.length - 1 && (this.gi++, this.drawChips()) : this.zone === "side" && this.goIn();
 		},
 		enter() {
-			if (this.zone === "menu") this.mi !== 1 && Wu(Uu[this.mi][0]);
+			if (this.zone === "menu") this.mi !== 1 && zu(Ru[this.mi][0]);
 			else {
 				if (this.zone === "side") return this.goIn();
 				if (this.zone === "groups") {
@@ -14367,10 +14790,10 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			this.zone === "list" && this.favourite();
 		},
 		back() {
-			this.zone === "list" || this.zone === "groups" ? (this.zone = "side", this.open = !1, this.drawChips(), this.drawRows(), this.drawSide()) : this.zone === "side" ? this.toMenu() : Wu("home");
+			this.zone === "list" || this.zone === "groups" ? (this.zone = "side", this.open = !1, this.drawChips(), this.drawRows(), this.drawSide()) : this.zone === "side" ? this.toMenu() : zu("home");
 		}
 	}
-}), uf = Fu.Component("Match", {
+}), ff = Fu.Component("Match", {
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = [], l = [], u = [], d = [], f = [];
@@ -14545,8 +14968,8 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			this.okB = !1;
 		}
 	}
-}), df = 476, ff = Fu.Component("SoccerRow", {
-	components: { Match: uf },
+}), pf = 476, mf = Fu.Component("SoccerRow", {
+	components: { Match: ff },
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = /* @__PURE__ */ "parent.rotation.rich.w.h.x.y.z.zIndex.color.src.texture.image.map.frame.fit.rtt.mount.pivot.scale.show.alpha.rounded.border.shadow.shader.clipping.clipradius.overflow.font.size.maxwidth.maxheight.maxlines.textoverflow.letterspacing.lineheight.contain.align.content.placement.inspector-data.interactive".split("."), l = [], u = [], d = [], f = [], p = {}, m = [], h, g, _, v = !1, y = 0, b = [];
@@ -14674,10 +15097,10 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 		"col"
 	],
 	computed: { offset() {
-		return this.col, this.items && this.items.length, 96 - Math.max(0, Math.min(this.col, this.items.length - 1)) * df;
+		return this.col, this.items && this.items.length, 96 - Math.max(0, Math.min(this.col, this.items.length - 1)) * pf;
 	} }
-}), pf = 350, mf = 420, hf = 130, gf = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, _f = 0, vf = 0, yf = Fu.Component("Soccer", {
-	components: { SoccerRow: ff },
+}), hf = 350, gf = 420, _f = 130, vf = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, yf = 0, bf = 0, xf = Fu.Component("Soccer", {
+	components: { SoccerRow: mf },
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = /* @__PURE__ */ "parent.rotation.rich.w.h.x.y.z.zIndex.color.src.texture.image.map.frame.fit.rtt.mount.pivot.scale.show.alpha.rounded.border.shadow.shader.clipping.clipradius.overflow.font.size.maxwidth.maxheight.maxlines.textoverflow.letterspacing.lineheight.contain.align.content.placement.inspector-data.interactive".split("."), l = [], u = [], d = [], f = [], p = {}, m = [], h, g, _, v = !1, y = 0, b = [];
@@ -14953,12 +15376,12 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 		usesHoverState: !1
 	},
 	state() {
-		let { bg: e, accent: t } = Gu();
+		let { bg: e, accent: t } = Bu();
 		return {
 			bg: e,
 			accent: t,
-			glowTop: gf(t, "26"),
-			glowBottom: gf(e, "00"),
+			glowTop: vf(t, "26"),
+			glowBottom: vf(e, "00"),
 			icBall: "",
 			tTitle: Z("Soccer"),
 			titleW: 200,
@@ -14971,7 +15394,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			list: [],
 			rows: [],
 			r: 0,
-			cols: {},
+			cols: [],
 			ver: 0,
 			loading: !0,
 			note: "",
@@ -14981,7 +15404,7 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 				2,
 				3
 			],
-			ROWS_AT: pf
+			ROWS_AT: hf
 		};
 	},
 	computed: {
@@ -14992,15 +15415,15 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			return this.liveN, 56 + String(this.liveN).length * 14;
 		},
 		offset() {
-			return this.zone, this.r, this.rows, this.zone !== "rows" || this.r === 0 || !this.rows[this.r] ? 0 : hf - this.rows[this.r].top;
+			return this.zone, this.r, this.rows, this.zone !== "rows" || this.r === 0 || !this.rows[this.r] ? 0 : _f - this.rows[this.r].top;
 		}
 	},
 	hooks: { ready() {
-		id("soccer", 58, this.accent).then((e) => {
+		ed("soccer", 58, this.accent).then((e) => {
 			this.icBall = e;
 		}), this.$setInterval(() => {
 			let e = window.LumioFast;
-			e && e.active && e.page === "soccer" && !e.asleep && !document.hidden && Date.now() - vf >= (this.liveN ? 3e4 : 12e4) && this.load();
+			e && e.active && e.page === "soccer" && !e.asleep && !document.hidden && Date.now() - bf >= (this.liveN ? 3e4 : 12e4) && this.load();
 		}, 15e3);
 	} },
 	methods: {
@@ -15014,34 +15437,32 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			return this.chips.length ? "chips" : "rows";
 		},
 		async load() {
-			let e = ++_f;
-			vf = Date.now(), this.list.length || (this.loading = !0, this.note = "");
-			let t = await Md();
-			if (e !== _f) return;
+			let e = ++yf;
+			bf = Date.now(), this.list.length || (this.loading = !0, this.note = "");
+			let t = await Od();
+			if (e !== yf) return;
 			this.list = t, this.liveN = t.filter((e) => e.live).length;
-			let n = Nd(t);
+			let n = kd(t);
 			this.league && !n.some((e) => e.key === this.league) && (this.league = ""), this.chips = n.map((e) => ({
 				k: e.key,
 				label: e.label
 			})), this.zone === "chips" && !this.chips.length && (this.zone = "rows"), this.ci = Math.max(0, this.chips.findIndex((e) => e.k === this.league)), this.drawChips(), await this.build();
 		},
 		async build() {
-			let e = ++_f, t = this.rows[this.r], n = t && t.items[this.cols[this.r] || 0], r = await Pd(this.list, this.league).catch(() => []);
-			if (e !== _f) return;
+			let e = ++yf, t = this.rows[this.r], n = t && t.items[this.cols[this.r] || 0], r = await Ad(this.list, this.league).catch(() => []);
+			if (e !== yf) return;
 			this.ver++;
-			let i = this.chips.length ? pf : 270, a = r.map((e, t) => {
+			let i = this.chips.length ? hf : 270, a = r.map((e, t) => {
 				let n = Object.assign(e, {
 					i: t,
 					key: e.k + "|" + this.ver,
 					top: i
 				});
-				return i += mf, n;
+				return i += gf, n;
 			}), o = t ? a.findIndex((e) => e.k === t.k) : 0;
 			o < 0 && (o = Math.min(this.r, a.length - 1));
-			let s = {};
-			if (a.forEach((e, t) => {
-				s[t] = Math.min(this.cols[t] || 0, e.items.length - 1);
-			}), o >= 0 && n) {
+			let s = a.map((e, t) => Math.max(0, Math.min(this.cols[t] || 0, e.items.length - 1)));
+			if (o >= 0 && n) {
 				let e = a[o].items.findIndex((e) => e.k === n.k);
 				e >= 0 && (s[o] = e);
 			}
@@ -15101,13 +15522,13 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 		},
 		choose() {
 			let e = this.chips[this.ci];
-			e && (this.league = e.k, this.r = 0, this.cols = {}, this.drawChips(), this.build());
+			e && (this.league = e.k, this.r = 0, this.cols = [], this.drawChips(), this.build());
 		},
 		moveCol(e) {
 			let t = this.rows[this.r];
 			if (!t) return;
-			let n = Math.max(0, Math.min(t.items.length - 1, (this.cols[this.r] || 0) + e));
-			this.cols = Object.assign({}, this.cols, { [this.r]: n });
+			let n = Math.max(0, Math.min(t.items.length - 1, (this.cols[this.r] || 0) + e)), r = this.cols.slice();
+			r[this.r] = n, this.cols = r;
 		}
 	},
 	input: {
@@ -15135,12 +15556,12 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 			this.zone === "rows" && (this.r > 0 || this.chips.length) ? (this.chips.length ? (this.zone = "chips", this.drawChips()) : this.r = 0, this.nav()) : this.toMenu();
 		}
 	}
-}), bf = () => !window.LumioFast || !window.LumioFast.active || window.LumioFast.menu || !!document.querySelector(".player, .sheet, .qp, .pop-bg, .lift-bg, .welcome, .docbox"), xf = Fu.Application({
+}), Sf = () => !window.LumioFast || !window.LumioFast.active || window.LumioFast.menu || !!document.querySelector(".player, .sheet, .qp, .pop-bg, .lift-bg, .welcome, .docbox"), Cf = Fu.Application({
 	components: {
-		Home: Vd,
-		Catalog: $d,
-		LiveTv: lf,
-		Soccer: yf
+		Home: Ud,
+		Catalog: tf,
+		LiveTv: df,
+		Soccer: xf
 	},
 	code: {
 		render: function(e, t, n, r, i, a, o) {
@@ -15240,13 +15661,13 @@ var Fd = 490, Id = 330, Ld = 190, Rd = 900, zd = {
 		return t && t.$focus(), t;
 	} },
 	input: { intercept(e) {
-		return bf() ? void 0 : e;
+		return Sf() ? void 0 : e;
 	} }
-}), Sf = document.createElement("div");
-Sf.id = "fasthome", document.body.appendChild(Sf);
-var Cf = Sf.clientWidth || 1280, Q = Cf / 1920, wf = document.createElement("div");
-wf.id = "fasttrailer", wf.style.cssText = `position:absolute;left:${96 * Q}px;top:${600 * Q}px;width:${587 * Q}px;height:${330 * Q}px;border-radius:${16 * Q}px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s;z-index:5`, Sf.appendChild(wf);
-var Tf = null, Ef = 0, Df = null, Of = /* @__PURE__ */ new Map(), kf = (e) => {
+}), wf = document.createElement("div");
+wf.id = "fasthome", document.body.appendChild(wf);
+var Tf = wf.clientWidth || 1280, Q = Tf / 1920, Ef = document.createElement("div");
+Ef.id = "fasttrailer", Ef.style.cssText = `position:absolute;left:${96 * Q}px;top:${600 * Q}px;width:${587 * Q}px;height:${330 * Q}px;border-radius:${16 * Q}px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s;z-index:5`, wf.appendChild(Ef);
+var Df = null, Of = 0, kf = null, Af = /* @__PURE__ */ new Map(), jf = (e) => {
 	try {
 		return (0, eval)(e);
 	} catch {
@@ -15259,7 +15680,7 @@ var Tf = null, Ef = 0, Df = null, Of = /* @__PURE__ */ new Map(), kf = (e) => {
 	page: "home",
 	menu: !1,
 	front(e, t, n) {
-		$.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), Sf.classList.add("on"), document.documentElement.classList.add("fast-on"), $.active = !0, $.page = e, $.menu = !!t, $.nav(e !== "catalog" || !!t);
+		$.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), wf.classList.add("on"), document.documentElement.classList.add("fast-on"), $.active = !0, $.page = e, $.menu = !!t, $.nav(e !== "catalog" || !!t);
 		let r = () => {
 			let t = $.app && $.app.front(e);
 			t ? n(t) : setTimeout(r, 50);
@@ -15288,7 +15709,7 @@ var Tf = null, Ef = 0, Df = null, Of = /* @__PURE__ */ new Map(), kf = (e) => {
 	},
 	asleep: !1,
 	sleep(e) {
-		$.asleep = !!e, e && ($.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat")), Sf.style.visibility = e ? "hidden" : "", !e && $.active && $.page === "home" && $.home && $.home.fx();
+		$.asleep = !!e, e && ($.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat")), wf.style.visibility = e ? "hidden" : "", !e && $.active && $.page === "home" && $.home && $.home.fx();
 	},
 	holdMenu(e) {
 		let t = ((e) => {
@@ -15333,22 +15754,22 @@ var Tf = null, Ef = 0, Df = null, Of = /* @__PURE__ */ new Map(), kf = (e) => {
 			x: 96,
 			y: 600
 		};
-		wf.style.left = r.x * Q + "px", wf.style.top = r.y * Q + "px";
-		let i = ++Ef, a = (kf("S") || {}).trailers || "sound";
-		if (a === "off" || (await new Promise((e) => setTimeout(e, 1100)), i !== Ef || !t())) return;
-		let o = await kf("api").details(e.type, e.id).catch(() => null), s = o && kf("bestTrailer")(o.videos);
-		s && i === Ef && t() && (Tf = kf("mountTrailer")(wf, s, {
+		Ef.style.left = r.x * Q + "px", Ef.style.top = r.y * Q + "px";
+		let i = ++Of, a = (jf("S") || {}).trailers || "sound";
+		if (a === "off" || (await new Promise((e) => setTimeout(e, 1100)), i !== Of || !t())) return;
+		let o = await jf("api").details(e.type, e.id).catch(() => null), s = o && jf("bestTrailer")(o.videos);
+		s && i === Of && t() && (Df = jf("mountTrailer")(Ef, s, {
 			muted: a === "muted",
 			onPlay: () => {
-				i === Ef && (wf.style.opacity = 1);
+				i === Of && (Ef.style.opacity = 1);
 			},
 			onEnd: () => $.trailerOff()
-		}), Tf.el.style.cssText = "position:absolute;left:50%;top:50%;width:100%;height:100%;border:0;transform:translate(-50%,-50%) scale(1.36)");
+		}), Df.el.style.cssText = "position:absolute;left:50%;top:50%;width:100%;height:100%;border:0;transform:translate(-50%,-50%) scale(1.36)");
 	},
 	scene(e) {
 		$.sceneOff();
 		let t = window.GenreScenes;
-		e && t && t.has(e) && (Df = document.createElement("canvas"), Df.style.cssText = `position:absolute;left:0;top:0;width:${1920 * Q}px;height:${440 * Q}px;pointer-events:none;transition:opacity .3s;z-index:4`, Sf.appendChild(Df), t.attach(Df, e, 0));
+		e && t && t.has(e) && (kf = document.createElement("canvas"), kf.style.cssText = `position:absolute;left:0;top:0;width:${1920 * Q}px;height:${440 * Q}px;pointer-events:none;transition:opacity .3s;z-index:4`, wf.appendChild(kf), t.attach(kf, e, 0));
 	},
 	tileScenes(e, t = "home") {
 		let n = window.GenreScenes;
@@ -15358,12 +15779,12 @@ var Tf = null, Ef = 0, Df = null, Of = /* @__PURE__ */ new Map(), kf = (e) => {
 			if (!n.has(i.scene)) continue;
 			let e = t + "|" + i.k;
 			r.add(e);
-			let a = Of.get(e), o = `translate(${i.x * Q}px, ${i.y * Q}px)`;
+			let a = Af.get(e), o = `translate(${i.x * Q}px, ${i.y * Q}px)`;
 			if (a) a.style.transform = o;
 			else {
-				if (a = document.createElement("canvas"), a.style.cssText = `position:absolute;left:0;top:0;width:${(i.w || 400) * Q}px;height:${(i.h || 225) * Q}px;border-radius:${(i.r || 18) * Q}px;pointer-events:none;z-index:3;transform:${o}`, Sf.appendChild(a), n.attach(a, i.scene, i.i), Of.set(e, a), i.label || i.name) {
+				if (a = document.createElement("canvas"), a.style.cssText = `position:absolute;left:0;top:0;width:${(i.w || 400) * Q}px;height:${(i.h || 225) * Q}px;border-radius:${(i.r || 18) * Q}px;pointer-events:none;z-index:3;transform:${o}`, wf.appendChild(a), n.attach(a, i.scene, i.i), Af.set(e, a), i.label || i.name) {
 					let t = document.createElement("div"), n = a;
-					if (t.style.cssText = a.style.cssText.replace("z-index:3", "z-index:3;overflow:hidden"), n.style.transform = "none", n.style.left = "0", n.style.top = "0", n.style.zIndex = "1", Sf.replaceChild(t, n), t.appendChild(n), i.label) {
+					if (t.style.cssText = a.style.cssText.replace("z-index:3", "z-index:3;overflow:hidden"), n.style.transform = "none", n.style.left = "0", n.style.top = "0", n.style.zIndex = "1", wf.replaceChild(t, n), t.appendChild(n), i.label) {
 						let e = new Image();
 						e.style.cssText = `position:absolute;z-index:2;left:${14 * Q}px;bottom:${11 * Q}px;height:auto;width:auto;max-width:none;transform-origin:left bottom;transform:scale(${Q / 2})`, e.src = i.label, t.appendChild(e);
 					} else {
@@ -15372,52 +15793,52 @@ var Tf = null, Ef = 0, Df = null, Of = /* @__PURE__ */ new Map(), kf = (e) => {
 						let n = document.createElement("div"), r = document.createElement("div");
 						n.style.cssText = `font-weight:700;font-size:${30 * Q}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis`, r.style.cssText = `font-size:${18 * Q}px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis`, n.textContent = i.name, r.textContent = i.sub || "", e.appendChild(n), i.sub && e.appendChild(r), t.appendChild(e);
 					}
-					Of.set(e, t), a = t;
+					Af.set(e, t), a = t;
 				}
 				a.offsetWidth, a.style.transition = "transform .3s cubic-bezier(.2,.8,.2,1)";
 			}
 		}
-		for (let [e, n] of Of) e.startsWith(t + "|") && !r.has(e) && (n.remove(), Of.delete(e));
+		for (let [e, n] of Af) e.startsWith(t + "|") && !r.has(e) && (n.remove(), Af.delete(e));
 	},
 	sceneShow(e) {
-		Df && (Df.style.opacity = +!!e);
+		kf && (kf.style.opacity = +!!e);
 	},
 	sceneOff() {
-		Df && Df.remove(), Df = null;
+		kf && kf.remove(), kf = null;
 	},
 	trailerOff() {
-		if (Ef++, wf.style.opacity = 0, Tf) {
+		if (Of++, Ef.style.opacity = 0, Df) {
 			try {
-				Tf.stop();
+				Df.stop();
 			} catch {}
-			Tf = null;
+			Df = null;
 		}
-		wf.innerHTML = "";
+		Ef.innerHTML = "";
 	},
 	hide() {
-		$.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), $.active = !1, $.menu = !1, $.nav(!1), Sf.classList.remove("on"), document.documentElement.classList.remove("fast-on");
+		$.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), $.active = !1, $.menu = !1, $.nav(!1), wf.classList.remove("on"), document.documentElement.classList.remove("fast-on");
 	}
-}, Af = new URL(
+}, Mf = new URL(
 	/* @vite-ignore */
 	"../../fonts/Roboto-latin-tv.ttf",
 	import.meta.url
 ).href;
 try {
-	let e = new FontFace("lumio", "url(" + Af + ")");
+	let e = new FontFace("lumio", "url(" + Mf + ")");
 	document.fonts.add(e), await e.load();
 } catch {}
-var jf = 0, Mf = !1, Nf = 0, Pf = () => $.active && !$.menu && !$.asleep && !document.querySelector(".player, .sheet, .qp, .pop-bg, .lift-bg, .welcome, .docbox");
+var Nf = 0, Pf = !1, Ff = 0, If = () => $.active && !$.menu && !$.asleep && !document.querySelector(".player, .sheet, .qp, .pop-bg, .lift-bg, .welcome, .docbox");
 addEventListener("keydown", (e) => {
-	e.keyCode === 13 && !e.fastOk && Pf() && (e.stopImmediatePropagation(), e.preventDefault(), jf || (jf = Date.now(), Mf = !1, Nf = setTimeout(() => {
-		Mf = !0;
+	e.keyCode === 13 && !e.fastOk && If() && (e.stopImmediatePropagation(), e.preventDefault(), Nf || (Nf = Date.now(), Pf = !1, Ff = setTimeout(() => {
+		Pf = !0;
 		let e = $.app && $.app.$select($.page);
 		e && e.hold && e.hold();
 	}, 650)));
 }, !0), addEventListener("keyup", (e) => {
-	if (e.keyCode !== 13 || !jf) return;
-	clearTimeout(Nf);
-	let t = Mf;
-	if (jf = 0, Mf = !1, t || !Pf()) return;
+	if (e.keyCode !== 13 || !Nf) return;
+	clearTimeout(Ff);
+	let t = Pf;
+	if (Nf = 0, Pf = !1, t || !If()) return;
 	let n = new KeyboardEvent("keydown", {
 		key: "Enter",
 		code: "Enter",
@@ -15426,17 +15847,17 @@ addEventListener("keydown", (e) => {
 		bubbles: !0
 	});
 	Object.defineProperty(n, "keyCode", { get: () => 13 }), Object.defineProperty(n, "which", { get: () => 13 }), n.fastOk = !0, document.dispatchEvent(n);
-}, !0), Fu.Launch(xf, Sf, {
+}, !0), Fu.Launch(Cf, wf, {
 	w: 1920,
 	h: 1080,
 	pixelRatio: Q,
-	renderQuality: Math.max(1, 1920 / Cf),
+	renderQuality: Math.max(1, 1920 / Tf),
 	canvasColor: "transparent",
 	defaultFont: "lumio",
 	fonts: [{
 		family: "lumio",
 		type: "web",
-		file: Af
+		file: Mf
 	}],
 	keymap: {
 		10009: "back",
