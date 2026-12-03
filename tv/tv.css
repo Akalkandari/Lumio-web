@@ -272,7 +272,9 @@ html.tv .tvset-h { font-size: 34px; }
 html.tv .tvset-pane .set-row { padding: 18px 22px; min-height: 72px; }
 html.tv .tvset-pane .set-row b { font-size: 19px; }
 html.tv .tvset-pane .set-row small, html.tv .tvset-pane .ad-desc, html.tv .tvset-pane p { font-size: 15px; }
-html.tv .tvset-pane .chip { font-size: 16px; padding: 8px 16px; }
+/* settings choices (Off / Button / Auto…): the whole pill and its focus ring show, text in the middle (they were cut at the bottom) */
+html.tv .tvset-pane .chips, html.tv .set-row .chips { overflow: visible; flex-wrap: wrap; gap: 10px; padding: 12px 4px 8px; }
+html.tv .tvset-pane .chip, html.tv .set-row .chip { display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 22px; font-size: 17px; line-height: 1; }
 html.tv .tvset-pane .set-h { font-size: 17px; }
 html.tv .tvset-go .btn { margin-top: 8px; }
 

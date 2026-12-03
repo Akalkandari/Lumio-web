@@ -1064,6 +1064,7 @@ function streamScore(s, orig) {
   // the Samsung TV app: a 4K TV with Samsung's own player, so the sharpest copy it can play comes first
   sc += (window.LumioTV ? { '4K': 560, '1080p': 300, '720p': 120 } : { '4K': 260, '1080p': 200, '720p': 110 })[s.q] ?? 70;
   if (window.LumioTV && s.h === 'HDR10+') sc += 30;                // Samsung's own HDR
+  if (window.LumioTV && s.h && (s.h !== 'Dolby Vision' || /HDR/.test(up))) sc += 120;   // HDR before SDR at the same size
   if (/\b(CAM|HDCAM|TS|TELESYNC|HDTS|TC)\b/.test(up)) sc -= 900;
   // Samsung TVs don't play Dolby Vision: a Dolby Vision-only copy shows purple and green there (one that also carries
   // HDR10 plays as HDR10)
@@ -1097,7 +1098,8 @@ function playTraits(s) {
     : ['Dolby Atmos', 'Dolby Digital+', 'Dolby Digital'].includes(s.a) || /\bDDP?\b|EAC3|\bAC3\b|ATMOS/.test(up) ? 'dolby' : /\bAAC\b/.test(up) ? 'aac' : '';
   return [`c:${containerOf(s) || '?'}`, codec && `v:${codec}`, `h:${s.h || 'sdr'}`, sound && `a:${sound}`, s.addon && `src:${s.addon}`].filter(Boolean);
 }
-const PLAYS_KEY = 'lumio.plays';
+// the Samsung TV keeps its own (fresh) record: what failed on it during its early builds says nothing about it now
+const PLAYS_KEY = globalThis.LumioTV ? 'lumio.plays.tv2' : 'lumio.plays';
 /** A copy with these [traits] played well (+1) or wouldn't play here (−1). */
 function learnPlay(traits, ok) {
   if (!traits?.length) return;
@@ -1106,7 +1108,10 @@ function learnPlay(traits, ok) {
   raw.set(PLAYS_KEY, m);
 }
 /** The bonus (or penalty) for a copy from what has played on this device. */
-const playBonus = (s, m = raw.get(PLAYS_KEY, {})) => playTraits(s).reduce((sum, t) => sum + (m[t] || 0), 0) * 120;
+const playBonus = (s, m = raw.get(PLAYS_KEY, {})) => {
+  const b = playTraits(s).reduce((sum, t) => sum + (m[t] || 0), 0) * 120;
+  return globalThis.LumioTV ? Math.max(-240, Math.min(240, b)) : b;   // on the TV it can't outweigh 4K and HDR
+};
 
 const rankStreams = (list, orig) => { const m = raw.get(PLAYS_KEY, {}); return list.map(s => [s, streamScore(s, orig) + playBonus(s, m)]).sort((a, b) => b[1] - a[1]).map(x => x[0]); };
 const AUDIO_RANK = ['Dolby Atmos', 'Dolby TrueHD', 'DTS:X', 'DTS-HD MA', 'Dolby Digital+', 'Dolby Digital'];
@@ -3421,7 +3426,24 @@ function openPlayer() {
   function selectText(idx) {
     for (let i = 0; i < v.textTracks.length; i++) v.textTracks[i].mode = i === idx ? 'showing' : 'disabled';
     if (airplaying()) { if (idx < 0) airplaySubsOff(); else airplaySubs(); }
+    if (st.subDelay) { setTimeout(alignSubs, 300); setTimeout(alignSubs, 1500); }   // a track's lines arrive a moment after it's picked
   }
+  /** Subtitle timing: the TV's player moves them itself; in a browser each line of the tracks is moved. */
+  function alignSubs() {
+    const d = st.subDelay || 0;
+    if ('subDelay' in v) { v.subDelay = d; return; }
+    for (const t of Array.from(v.textTracks)) {
+      const by = (d - (t._shift || 0)) / 1000;
+      if (!by || !t.cues || !t.cues.length) continue;
+      for (const c of Array.from(t.cues)) { c.endTime = Math.max(0, c.endTime + by); c.startTime = Math.max(0, c.startTime + by); }
+      t._shift = d;
+    }
+  }
+  function shiftSubs(ms) {
+    st.subDelay = Math.max(-30000, Math.min(30000, (st.subDelay || 0) + ms));
+    alignSubs();
+  }
+  const delayText = d => !d ? T('In sync') : `${d > 0 ? '+' : '−'}${(Math.abs(d) / 1000).toFixed(2)} s`;
   async function addFromText(text, name, lang) { const vtt = /\.(ass|ssa)$/i.test(name) || /^\[Script Info\]/m.test(text) ? assToVtt(text) : srtToVtt(text); addTrack(vtt, name, lang); }
   function subtitlesSheet() {
     const tt = Array.from(v.textTracks).filter(t => t.kind === 'subtitles' || t.kind === 'captions');
@@ -3430,6 +3452,9 @@ function openPlayer() {
     opts.push({ t: 'Import subtitle file…', s: '.srt  .vtt  .ass  .ssa', icon: 'folder', fn: () => pickFile('.srt,.vtt,.ass,.ssa,.txt,text/*', f => f.text().then(t => addFromText(t, f.name, 'und'))) });
     opts.push({ t: 'Load subtitle from URL…', icon: 'link', fn: () => promptSheet('Subtitle URL', 'https://…/subtitle.srt', u => fetch(u).then(x => x.text()).then(t => addFromText(t, u.split('/').pop().split('?')[0] || 'Subtitle', 'und')).catch(() => toast("Couldn't load that subtitle (the site may block it)"))) });
     if (r.imdb) opts.push({ t: 'Search online subtitles', s: 'From your installed addons', icon: 'search', fn: onlineSubs });
+    // subtitles out of step with the voices: move them a quarter of a second at a time
+    opts.push({ t: 'Subtitles sooner', s: delayText(st.subDelay || 0), icon: 'rew', keep: true, fn: () => { shiftSubs(-250); subtitlesSheet(); } });
+    opts.push({ t: 'Subtitles later', s: delayText(st.subDelay || 0), icon: 'fwd', keep: true, fn: () => { shiftSubs(250); subtitlesSheet(); } });
     opts.push({ t: `${T('Subtitle size')}: ${Math.round(S.subScale * 100)}%`, s: 'Tap to cycle', icon: 'subs', keep: true, fn: () => { S.subScale = S.subScale >= 2 ? .6 : Math.round((S.subScale + .2) * 10) / 10; saveSettings(); subtitlesSheet(); } });
     sheet('Subtitles', opts);
   }
@@ -4517,11 +4542,12 @@ function settingsView(page) {
  * Settings on the Samsung TV app, the way TV apps lay them out: the list on the left, the open page on the right. Moving
  * through the list shows each page by itself; OK (or →) goes into it. Appearance opens as its own page.
  */
-/** Settings → About on the TV: tests for speed (the fast home drawn with Lightning, and a meter to compare). */
+/** Settings → About on the TV: the fast home (drawn with Lightning; on unless switched off) and a speed meter. */
 function tvTests() {
-  const sw2 = (key, title, sub) => `<div class="set-row"><div><b>${T(title)}</b><small>${T(sub)}</small></div><button class="switch ${localStorage.getItem(key) === '1' ? 'on' : ''}" data-tvtest="${key}" role="switch" aria-checked="${localStorage.getItem(key) === '1'}"></button></div>`;
-  return `<div class="set-h">${T('Speed tests')}</div><div class="card">
-    ${sw2('lumio.fasthome', 'Fast home (test)', 'Home drawn straight on the TV’s graphics chip (Lightning) instead of as a web page')}
+  const isOn = key => key === 'lumio.fasthome' ? localStorage.getItem(key) !== '0' : localStorage.getItem(key) === '1';   // the fast home is on unless switched off
+  const sw2 = (key, title, sub) => `<div class="set-row"><div><b>${T(title)}</b><small>${T(sub)}</small></div><button class="switch ${isOn(key) ? 'on' : ''}" data-tvtest="${key}" role="switch" aria-checked="${isOn(key)}"></button></div>`;
+  return `<div class="set-h">${T('Speed')}</div><div class="card">
+    ${sw2('lumio.fasthome', 'Fast home', 'Home drawn straight on the TV’s graphics chip (Lightning) instead of as a web page')}
     ${sw2('lumio.speedmeter', 'Speed meter', 'Frames a second and how long a remote press takes, in the top corner')}</div>`;
 }
 const TV_SET = ['me', 'party', 'appearance', 'language', 'content', 'addons', 'playback', 'about'];
@@ -4550,7 +4576,7 @@ function tvSettings(page) {
     pane.innerHTML = `<h1 class="tvset-h">${esc(label(k))}</h1>${settingsPage(k, false)}${k === 'about' ? tvTests() : ''}`;
     bindSettings(k);
     if (k === 'about') pane.querySelectorAll('[data-tvtest]').forEach(b => b.onclick = () => {
-      const key = b.dataset.tvtest, on = localStorage.getItem(key) === '1';
+      const key = b.dataset.tvtest, on = key === 'lumio.fasthome' ? localStorage.getItem(key) !== '0' : localStorage.getItem(key) === '1';
       try { localStorage.setItem(key, on ? '0' : '1'); } catch (e) { /* storage full */ }
       if (key === 'lumio.speedmeter') location.reload(); else show('about');
     });

@@ -537,25 +537,41 @@
       this.sub = document.createElement('div'); this.sub.className = 'tv-sub'; host.appendChild(this.sub);
       this._src = ''; this._paused = true; this._t = 0; this._dur = NaN; this._rate = 1; this._want = false; this._state = 'NONE';
       this.readyState = 0; this.videoWidth = 0; this.videoHeight = 0; this.seeking = false; this.ended = false; this.volume = 1; this.muted = false; this.style = obj.style;
-      this._tracks = []; this._audio = []; this._audioOn = -1; this._textOn = -2; this._ext = new Map(); this._subTimer = null; this._lastTu = 0;
+      this._tracks = []; this._audio = []; this._audioOn = -1; this._textOn = -2; this._ext = new Map(); this._subTimer = null; this._lastTu = 0; this._tAt = 0; this._buf = false; this._delay = 0;
       this.buffered = { length: 1, start: () => 0, end: () => this._t / 1000 };
       new MutationObserver(() => this._fit()).observe(host, { attributes: true, attributeFilter: ['class'] });
       this._vis = () => { try { if (document.hidden) { if (this._state !== 'NONE') avplay.suspend(); } else if (this._state !== 'NONE') avplay.restore(); } catch (e) { /* ignore */ } };
       document.addEventListener('visibilitychange', this._vis);
       document.documentElement.classList.add('tv-playing');
-      this._tick = setInterval(() => { if (this.host.isConnected) this._drawExt(); else clearInterval(this._tick); }, 250);
+      // added subtitles are checked ten times a second against the smooth clock below, so each line comes and goes on time
+      this._tick = setInterval(() => { if (this.host.isConnected) this._drawExt(); else clearInterval(this._tick); }, 100);
     }
     _emit(type) { this.dispatchEvent(new Event(type)); }
     get src() { return this._src; } set src(url) { this._open(url); }
     get currentSrc() { return this._src; }
     get paused() { return this._paused; }
     get duration() { return this._dur; }
-    get currentTime() { return this._t / 1000; }
+    /**
+     * Where the film is now, in ms. The TV says so only a couple of times a second, so between its reports the time
+     * runs on by the clock (it stops while paused, seeking or loading).
+     */
+    _now() {
+      if (this._state !== 'PLAYING' || this._paused || this.seeking || this._buf || !this._tAt) return this._t;
+      return this._t + Math.min(1500, (performance.now() - this._tAt) * this._rate);
+    }
+    _mark(ms) { this._t = ms; this._tAt = performance.now(); }
+    get currentTime() { return this._now() / 1000; }
     set currentTime(s) {
       const ms = Math.max(0, Math.round(s * 1000));
       this._t = ms; this.seeking = true; this._emit('seeking');
       if (this._state === 'NONE' || this._state === 'IDLE') { this._startAt = ms; return; }
-      try { avplay.seekTo(ms, () => { this.seeking = false; this._emit('seeked'); this._emit('timeupdate'); }, () => { this.seeking = false; this._emit('seeked'); }); } catch (e) { this.seeking = false; }
+      try { avplay.seekTo(ms, () => { this.seeking = false; this._mark(this._t); this._emit('seeked'); this._emit('timeupdate'); }, () => { this.seeking = false; this._emit('seeked'); }); } catch (e) { this.seeking = false; }
+    }
+    /** Subtitle timing in ms: more than 0 shows them later, less than 0 sooner (for the film's own ones too). */
+    get subDelay() { return this._delay; }
+    set subDelay(ms) {
+      this._delay = +ms || 0; this._lastExt = null;
+      try { avplay.setSubtitlePosition(this._delay); } catch (e) { /* older TVs: only added subtitles move */ }
     }
     get playbackRate() { return this._rate; }
     set playbackRate(x) {
@@ -584,14 +600,14 @@
     play() {
       this._want = true;
       if (this._state === 'READY' || this._state === 'PAUSED') {
-        try { avplay.play(); if (this._rate !== 1) avplay.setSpeed(this._rate); this._state = 'PLAYING'; } catch (e) { return Promise.reject(e); }
+        try { avplay.play(); if (this._rate !== 1) avplay.setSpeed(this._rate); this._state = 'PLAYING'; this._mark(this._t); } catch (e) { return Promise.reject(e); }
         if (this._paused) { this._paused = false; this._emit('play'); this._emit('playing'); }
       }
       return Promise.resolve();
     }
     pause() {
       this._want = false;
-      if (this._state === 'PLAYING') { try { avplay.pause(); this._state = 'PAUSED'; } catch (e) { /* ignore */ } }
+      if (this._state === 'PLAYING') { const t = this._now(); try { avplay.pause(); this._state = 'PAUSED'; this._t = t; } catch (e) { /* ignore */ } }
       if (!this._paused) { this._paused = true; this._emit('pause'); }
     }
     _open(url) {
@@ -605,10 +621,10 @@
         try { avplay.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', 3); avplay.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', 6); } catch (e) { /* older TVs */ }
         this._fit();
         avplay.setListener({
-          onbufferingstart() { self._emit('waiting'); self.host.classList.add('loading'); },
+          onbufferingstart() { self._t = self._now(); self._buf = true; self._emit('waiting'); self.host.classList.add('loading'); },
           onbufferingprogress() {},
-          onbufferingcomplete() { self.host.classList.remove('loading'); self._emit('canplay'); if (!self._paused) self._emit('playing'); },
-          oncurrentplaytime(ms) { self._t = ms; const now = Date.now(); if (now - self._lastTu > 240) { self._lastTu = now; self._emit('timeupdate'); } },
+          onbufferingcomplete() { self._buf = false; self._mark(self._t); self.host.classList.remove('loading'); self._emit('canplay'); if (!self._paused) self._emit('playing'); },
+          oncurrentplaytime(ms) { self._mark(ms); const now = Date.now(); if (now - self._lastTu > 240) { self._lastTu = now; self._emit('timeupdate'); } },
           onstreamcompleted() { self.ended = true; self._paused = true; self._state = 'PAUSED'; self._emit('pause'); self._emit('ended'); },
           onevent() {},
           onerror() { self._emit('error'); },
@@ -621,6 +637,7 @@
         this._state = 'READY'; this.readyState = 4;
         try { this._dur = avplay.getDuration() / 1000 || NaN; } catch (e) { this._dur = NaN; }
         this._readTracks();
+        if (this._delay) try { avplay.setSubtitlePosition(this._delay); } catch (e) { /* older TVs */ }
         if (this._startAt) { const at = this._startAt; this._startAt = 0; try { avplay.seekTo(at); } catch (e) { /* ignore */ } }
         this._emit('loadedmetadata'); this._emit('loadeddata'); this._emit('canplay');
         if (this._want || this.autoplay !== false) this.play();
@@ -663,7 +680,7 @@
       const on = this._tracks.find(t => t.mode === 'showing' && t._av == null);
       this._extOn = !!on;
       if (!on) { if (this._textOn < 0 && this.sub.innerHTML) this.sub.innerHTML = ''; return; }
-      const cues = this._ext.get(on) || [], t = this._t;
+      const cues = this._ext.get(on) || [], t = this._now() - this._delay;
       const c = cues.filter(x => x.from <= t && x.to > t).map(x => x.text).join('\n');
       if (c !== this._lastExt) { this._lastExt = c; if (c) this._paint(c); else this.sub.innerHTML = ''; }
     }
@@ -678,20 +695,20 @@
     }
     _close(reopening) {
       try { if (this._state !== 'NONE') { avplay.stop(); avplay.close(); } } catch (e) { /* ignore */ }
-      this._state = 'NONE'; this._paused = true; this.readyState = 0; this._t = 0; this._dur = NaN; this._audio = []; this._textOn = -2;
+      this._state = 'NONE'; this._paused = true; this.readyState = 0; this._t = 0; this._tAt = 0; this._buf = false; this._dur = NaN; this._audio = []; this._textOn = -2;
       this._tracks = this._tracks.filter(t => t._av == null);
       this.sub.innerHTML = '';
       if (!reopening) { clearInterval(this._tick); document.removeEventListener('visibilitychange', this._vis); document.documentElement.classList.remove('tv-playing'); }
     }
   }
 
-  // ---------------------------------------------------------------------------------------------- fast home (test)
+  // ---------------------------------------------------------------------------------------------- fast home
   /**
-   * Settings → About → Fast home: Home drawn with Lightning (tv/fast/fast.js), straight on the TV's graphics chip
+   * Home drawn with Lightning (on unless Settings → About → Fast home is switched off) (tv/fast/fast.js), straight on the TV's graphics chip
    * instead of as a web page. The rest of the app (title pages, the player, panels) stays as it is.
    */
   const FAST = { failed: false, loading: null };
-  const fastWanted = () => { try { return localStorage.getItem('lumio.fasthome') === '1'; } catch (e) { return false; } };
+  const fastWanted = () => { try { return localStorage.getItem('lumio.fasthome') !== '0'; } catch (e) { return true; } };   // on unless switched off
   const appTag = () => ((document.querySelector('script[src*="app.js"]') || {}).src || '').split('v=')[1] || '';
   function fastHome() {
     if (!fastWanted() || FAST.failed) return false;
