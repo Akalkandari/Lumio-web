@@ -13127,7 +13127,7 @@ var Bd = 244, Vd = {
 	hooks: { async init() {
 		window.LumioFast && (window.LumioFast.home = this), td("play", 64, "#000000").then((e) => this.icPlayDark = e), td("info", 64, "#ffffff").then((e) => this.icInfo = e), td("info", 64, "#000000").then((e) => this.icInfoDark = e), td("star", 64, "#F5C518").then((e) => this.icStar = e);
 		let { hero: e, rows: t } = await Yu();
-		this.hero = e, this.dots = e.map((e) => e.k), this.lay(t), ud().then((e) => {
+		this.hero = e, this.dots = e.map((e) => e.k), this.lay(t), this.scoreRows(t), ud().then((e) => {
 			if (!e.length) return;
 			let t = this.rows[0] && this.rows[0].cont ? 1 : 0, n = this.rows.slice();
 			n.splice(t, 0, ...e);
@@ -13203,9 +13203,17 @@ var Bd = 244, Vd = {
 		},
 		async refresh() {
 			let { rows: e } = await Yu(), t = this.rows.filter((e) => e.tiles), n = this.rows[this.r] && this.rows[this.r].title, r = e.slice(), i = r[0] && r[0].cont ? 1 : 0;
-			r.splice(i, 0, ...t), this.lay(r);
+			r.splice(i, 0, ...t), this.lay(r), this.scoreRows(e);
 			let a = this.rows.findIndex((e) => e.title === n);
 			this.r = a >= 0 ? a : Math.min(this.r, this.rows.length - 1);
+		},
+		scoreRows(e) {
+			e.forEach((e) => {
+				e.items.length && gd(e.items).then((t) => {
+					let n = t.map((e) => Object.assign(e, { k: e.k + "*" }));
+					this.lay(this.rows.map((t) => t.title === e.title && !t.tiles ? Object.assign({}, t, { items: n }) : t));
+				}).catch(() => {});
+			});
 		},
 		current() {
 			let e = this.rows[this.r], t = this.cols[this.r] || 0;
