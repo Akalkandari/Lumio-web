@@ -18311,18 +18311,46 @@ try {
 	let e = new FontFace("lumio", "url(" + _p + ")");
 	document.fonts.add(e), await e.load();
 } catch {}
-var vp = 0, yp = !1, bp = 0, xp = ".sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox", Sp = () => $.playing ? $.ctl && !document.querySelector(xp) : $.active && !$.menu && !$.asleep && !document.querySelector(".player, " + xp);
+var vp = () => (gp("S") || {}).lang === "ar" ? "rtl" : "ltr";
+for (let e of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) {
+	if (!e || e.prototype.__lumio) continue;
+	let t = (e) => {
+		e.textAlign === "start" && (e.textAlign = "left"), e.direction === "inherit" && (e.direction = vp());
+	}, n = e.prototype.fillText, r = e.prototype.strokeText;
+	e.prototype.fillText = function(...e) {
+		return t(this), n.apply(this, e);
+	}, e.prototype.strokeText = function(...e) {
+		return t(this), r.apply(this, e);
+	}, e.prototype.__lumio = !0;
+}
+var yp = (e) => new URL(
+	/* @vite-ignore */
+	`../../fonts/Tajawal-${e}-arabic.ttf`,
+	import.meta.url
+).href, bp = "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F";
+for (let [e, t] of [
+	["Regular", "100 450"],
+	["Medium", "451 599"],
+	["Bold", "600 1000"]
+]) try {
+	let n = new FontFace("lumio", "url(" + yp(e) + ")", {
+		unicodeRange: bp,
+		weight: t
+	});
+	document.fonts.add(n), (gp("S") || {}).lang === "ar" && await n.load();
+} catch {}
+var xp = 0, Sp = !1, Cp = 0, wp = ".sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox", Tp = () => $.playing ? $.ctl && !document.querySelector(wp) : $.active && !$.menu && !$.asleep && !document.querySelector(".player, " + wp);
 addEventListener("keydown", (e) => {
-	e.keyCode === 13 && !e.fastOk && Sp() && (e.stopImmediatePropagation(), e.preventDefault(), vp || (vp = Date.now(), yp = !1, bp = setTimeout(() => {
-		yp = !0;
+	e.keyCode === 13 && !e.fastOk && Tp() && (e.stopImmediatePropagation(), e.preventDefault(), xp || (xp = Date.now(), Sp = !1, Cp = setTimeout(() => {
+		Sp = !0;
 		let e = $.app && $.app.$select($.page);
 		e && e.hold && e.hold();
 	}, 650)));
 }, !0), addEventListener("keyup", (e) => {
-	if (e.keyCode !== 13 || !vp) return;
-	clearTimeout(bp);
-	let t = yp;
-	if (vp = 0, yp = !1, t || !Sp()) return;
+	if (e.keyCode !== 13 || !xp) return;
+	clearTimeout(Cp);
+	let t = Sp;
+	if (xp = 0, Sp = !1, t || !Tp()) return;
 	let n = new KeyboardEvent("keydown", {
 		key: "Enter",
 		code: "Enter",
