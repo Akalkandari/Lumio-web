@@ -2252,6 +2252,7 @@ const epRating = ep => ep && ep.vote_average > 0 && (ep.vote_count || 0) >= 5 ? 
 async function detailsView(type, id, token) {
   view.innerHTML = `<div class="sk" style="height:min(640px,62vh);border-radius:0"></div>`;
   if (await lockGate(type, id, token)) return;
+  if (window.LumioTV && LumioTV.fastTitle && LumioTV.fastTitle(type, id)) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
   const d = await api.details(type, id);
   if (token !== routeToken) return;
   const e = libEntry(type, id), resume = isContinue(e) ? e : null;

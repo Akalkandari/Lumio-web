@@ -789,6 +789,7 @@ window.LUMIO_AR = {
 "In sync": "متزامنة",
 "Home drawn straight on the TV’s graphics chip (Lightning) instead of as a web page": "الرئيسية تُرسم مباشرة على معالج الرسوميات في التلفزيون (Lightning) بدل صفحة ويب",
 "Speed meter": "مقياس السرعة",
+"Couldn't load this title": "تعذّر تحميل هذا العنوان",
 "Frames a second and how long a remote press takes, in the top corner": "عدد الإطارات في الثانية وكم تستغرق ضغطة الريموت، في الزاوية العلوية",
 "Dolby Vision only: shows purple on Samsung TVs": "دولبي فيجن فقط: تظهر بلون بنفسجي على تلفزيونات سامسونج",
 "This copy won't play on this TV. Pick another one from Sources.": "لا تعمل هذه النسخة على هذا التلفزيون. اختر نسخة أخرى من المصادر.",

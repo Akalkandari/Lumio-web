@@ -176,7 +176,7 @@
     b.style.left = pct + '%'; b.querySelector('b').textContent = t;
     seek.classList.add('scrubbing');
   }
-  const fastOn = () => window.LumioFast && window.LumioFast.active && !document.querySelector('.player, .sheet, .qp, .pop-bg, .lift-bg, .welcome, .docbox');
+  const fastOn = () => window.LumioFast && window.LumioFast.active && !document.querySelector('.player, .sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox');
   const fastFront = () => fastOn() && !window.LumioFast.menu;
   addEventListener('keydown', e => {
     if (e.lumioTv) return;                       // our own copy of a key, for the page
@@ -792,6 +792,8 @@
   /** Soccer, drawn with Lightning too. */
   function fastSoccer() { return fastTab(/^#\/soccer/, (m) => window.LumioFast.showSoccer(m)); }
   /** Settings' hub (and its Language, Playback and About pages), drawn with Lightning too. */
+  /** A title's page, drawn with Lightning. */
+  function fastTitle(type, id) { return fastTab(/^#\/details\//, () => window.LumioFast.showTitle(type, id)); }
   function fastSettings() { return fastTab(/^#\/settings\/?$/, (m) => window.LumioFast.showSettings(m)); }
   /** Search and Library, drawn with Lightning too. */
   function fastSearch() { return fastTab(/^#\/search/, (m) => window.LumioFast.showSearch(m)); }
@@ -803,7 +805,7 @@
     if (!fromMenu && act && act.blur) act.blur();
     return fastLoad(() => { if (at.test(location.hash)) show(fromMenu); });
   }
-  const fastPage = () => atTop() || /^#\/(catalog\/|livetv|soccer|search|library|settings\/?$)/.test(location.hash);
+  const fastPage = () => atTop() || /^#\/(catalog\/|details\/|livetv|soccer|search|library|settings\/?$)/.test(location.hash);
   addEventListener('hashchange', () => { if (window.LumioFast && window.LumioFast.active && !fastPage()) window.LumioFast.hide(); });
   /** Back in the regular app on a menu tab (from the fast home's menu): its tab highlighted, as if you'd moved there. */
   function focusTab(k) { const it = document.querySelector('#nav .nav-item[data-k="' + k + '"]'); if (it) focus(it, true); }
@@ -844,6 +846,7 @@
     fastLive,
     fastSoccer,
     fastSettings,
+    fastTitle,
     fastSearch,
     fastLibrary,
     focusTab,
