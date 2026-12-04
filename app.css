@@ -1119,6 +1119,18 @@ img.kb.ok { opacity: 1; }
 /* Streaming Services, showcase style: what's on each service cross-fades behind its brand colour */
 .tile.service.show { width: 240px; height: 135px; padding: 0; display: block; animation-name: tileIn; }
 .tile.service.show::before { display: none; }
+/* Category cards (Discover, Franchises, Genres, Studios, Decades): the service card's look, at their own sizes */
+.tile.show.cat { padding: 0; display: block; animation-name: tileIn; }
+.tile.show.cat::before { display: none; }
+.show-logo.emo { display: grid; place-items: center; font-style: normal; font-size: 17px; }
+.show-logo.plate:not([src]) { display: none; }
+.show-logo.plate { width: 44px; height: 26px; border-radius: 7px; background: rgba(255,255,255,.92); object-fit: contain; padding: 3px 5px; box-sizing: border-box; }
+.tile.show.small .show-lbl { bottom: 9px; gap: 7px; }
+.tile.show.small .show-lbl b { font-size: 13px; }
+.tile.show.small .show-lbl small { font-size: 10px; }
+.tile.show.small .show-logo { width: 28px; height: 28px; border-radius: 8px; }
+.tile.show.small .show-logo.emo { font-size: 14px; }
+.tile.show.small .show-logo.plate { width: 44px; height: 26px; border-radius: 7px; }
 .show-pics, .show-wash { position: absolute; inset: 0; }
 .show-pics img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity .9s cubic-bezier(.4,0,.2,1); }
 .show-pics img.on { opacity: 1; }
