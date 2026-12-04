@@ -1408,6 +1408,12 @@ function renderNav(active) {
     const tvBar = !!window.LumioTV;
     nav.innerHTML = `<div class="nav-island" id="nav-island"><div></div></div><div class="nav-row"><i class="nav-lamp" aria-hidden="true"></i>` + TABS.map(([k, l, i]) => `<a class="nav-item ${i === 'avatar' && !tvBar ? 'nav-me' : ''}" data-k="${k}" href="#/${k}" aria-label="${T(i === 'avatar' && tvBar ? 'Settings' : l)}" title="${T(i === 'avatar' && tvBar ? 'Settings' : l)}">${i === 'avatar' ? (tvBar ? ic('gear') : avatarHTML(me.avatar, me.avatarUrl, 26)) : ic(i)}</a>`).join('') + '</div>';
     if (tvBar) tvCorners(me);
+    // TV: the lamp follows the remote along the bar, and goes back to the open tab when it leaves
+    if (tvBar && !nav.dataset.lampFocus) {
+      nav.dataset.lampFocus = '1';
+      nav.addEventListener('focusin', () => placeLamp(nav));
+      nav.addEventListener('focusout', () => setTimeout(() => placeLamp(nav), 0));
+    }
     navIsland(true);
   }
   nav.classList.toggle('compact', S.navStyle === 'compact');   // Settings → Appearance → Navigation bar
@@ -1430,7 +1436,9 @@ function tvCorners(me) {
   }
 }
 function placeLamp(nav, instant) {
-  const lamp = $('.nav-lamp', nav), on = $('.nav-item.on', nav);
+  // on the TV the lamp follows the remote along the bar (there's no other highlight there)
+  const at = window.LumioTV && document.activeElement && nav.contains(document.activeElement) && document.activeElement.closest('.nav-item');
+  const lamp = $('.nav-lamp', nav), on = at || $('.nav-item.on', nav);
   if (!lamp) return;
   if (!on) { lamp.style.opacity = 0; return; }
   if (instant) lamp.style.transition = 'none';

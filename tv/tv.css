@@ -28,7 +28,8 @@ html.tv .btn:focus, html.tv .chip:focus, html.tv .sbtn:focus { outline-offset: 4
    and everything but the player (and its menus and messages) steps aside while it plays */
 html.tv-playing, html.tv-playing body { background: transparent !important; }
 html.tv .player { background: transparent; }
-html.tv-playing body > :not(.player):not(#sheet-root):not(#toast) { visibility: hidden; }
+html.tv-playing body > :not(.player):not(#sheet-root):not(#toast):not(#fasthome) { visibility: hidden; }
+html.tv-playing:not(.fast-player) #fasthome { visibility: hidden; }   /* the film's controls are drawn there (fast-player) */
 html.tv .tv-av { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* nothing for these on a TV: AirPlay, picture in picture, full screen, other players */
 html.tv #pair, html.tv #ppip, html.tv #bfull, html.tv #bopen { display: none; }
@@ -363,7 +364,6 @@ html.tv .glass-nav { top: 18px; padding: 6px 8px; border-radius: 36px;
 html.tv .glass-nav .nav-row { gap: 6px; }
 html.tv .nav-item { width: 62px; height: 54px; border-radius: 27px; color: rgba(255,255,255,.88); }
 html.tv .nav-item svg { width: 30px; height: 30px; }
-html.tv .nav-lamp { display: none; }
 html.tv .glass-nav .nav-item.on { color: #fff; background: radial-gradient(circle at 50% 50%, var(--accent) 0 24px, transparent 25px); }
 html.tv .glass-nav .nav-item:focus { color: #fff; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.22) 0 24px, transparent 25px); }
 html.tv .glass-nav .nav-item.on:focus { background: radial-gradient(circle at 50% 50%, #fff 0 26px, transparent 27px), var(--accent); background: radial-gradient(circle at 50% 50%, var(--accent) 0 23px, #fff 23.5px 26px, transparent 27px); }
@@ -380,9 +380,13 @@ html.tv .glass-nav.compact .nav-row { gap: 4px; }
 html.tv .glass-nav.compact .nav-item { width: 42px; height: 34px; border-radius: 17px; }
 html.tv .glass-nav.compact .nav-item svg { width: 20px; height: 20px; }
 html.tv .glass-nav.compact .nav-me .av { width: 20px !important; height: 20px !important; }
-html.tv .glass-nav .nav-item.on { background: var(--accent); }
-html.tv .glass-nav .nav-item:focus { background: rgba(255,255,255,.22); }
-html.tv .glass-nav .nav-item.on:focus { background: var(--accent); box-shadow: inset 0 0 0 2.5px #fff; }
+/* no highlight on the buttons: the lamp (a glowing bar on the top edge and a cone of light in your colour) lights the
+   open tab, and follows the remote along the bar; the button you're on is white and a little bigger */
+html.tv .glass-nav .nav-item.on, html.tv .glass-nav .nav-item:focus, html.tv .glass-nav .nav-item.on:focus { background: none; box-shadow: none; }
+html.tv .glass-nav:not(.compact) .nav-lamp { width: 100px; margin-left: -50px; }
+html.tv .glass-nav:not(.compact) .nav-lamp::before { width: 38px; margin-left: -19px; }
+html.tv .glass-nav.compact .nav-lamp { width: 56px; margin-left: -28px; }
+html.tv .glass-nav.compact .nav-lamp::before { width: 22px; margin-left: -11px; }
 html.tv .glass-nav.compact ~ #tvme { width: 42px; height: 42px; top: 16px; }
 html.tv .glass-nav.compact ~ #tvclock { top: 18px; font-size: 24px; }
 html:not(.tv) .tv-corner { display: none; }
