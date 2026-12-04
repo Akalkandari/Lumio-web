@@ -184,6 +184,24 @@ async function tileArt(key) {
   return path;
 }
 /**
+ * A franchise's title logo for its card: its studio's own logo (Marvel Studios, DC), else its first film's title logo
+ * (in the app's language when there is one). Kept in this browser. Same as the apps.
+ */
+async function franchiseLogo(key) {
+  const ART = artCache(), k = `logo:${key}:${S.lang === 'ar' ? 'ar' : 'en'}`; if (ART[k]) return ART[k];
+  const f = FRANCHISES.find(x => x.key === key); if (!f) return null;
+  let path = null;
+  try {
+    if (f.cos) { for (const id of f.cos.split('|')) { path = (await api.company(id)).logo_path; if (path) break; } }
+    else if (f.cols.length) {
+      const first = (await api.parts(f.cols)).filter(p => p.release_date).sort((a, b) => a.release_date.localeCompare(b.release_date))[0];
+      if (first) path = await logoPath('movie', first.id);
+    }
+  } catch (e) { path = null; }
+  if (path) { ART[k] = path; raw.set('tile_art2', ART); }
+  return path;
+}
+/**
  * Ambient animations (tiles drifting, pictures slowly zooming, logo sheens) only run while they're on screen — a home
  * page has ~280 of them and nearly all are scrolled away; each running one keeps a GPU layer that every frame must
  * update. Same look, far less work per frame on phones. (The canvas scenes already draw only when visible.)
@@ -232,7 +250,7 @@ function logoLook(p) {
 }
 async function fillArt(el) {
   const p = await tileArt(el.dataset.art); if (!p) return;
-  if (el.tagName === 'IMG') { el.src = IMG + (el.dataset.size || 'w780') + p; }
+  if (el.tagName === 'IMG') { el.src = IMG + (el.dataset.size || 'w780') + p; if (el.classList.contains('show-logo')) logoLook(p).then(l => el.classList.add('look-' + l)); }
   else { el.style.setProperty('--logo', `url("${IMG}w300${p}")`); el.classList.add('has'); logoLook(p).then(l => el.classList.add('look-' + l)); }
 }
 const decadeLabel = (d, big) => `<span class="dlbl ${d.key}${big ? ' big' : ''}"><b>${d.label}</b>${S.lang === 'ar' ? `<small>${esc(T(d.label))}</small>` : ''}</span>`;
@@ -1287,7 +1305,7 @@ const tileStyle = (c1, c2, i) => `--c1:${c1};--c2:${c2};--ang:${120 + (i * 37) %
  */
 const catCard = (kind, key, i, c1, c2, name, line, pic, badge, cls) => `<a class="tile show cat ${cls}" href="#/catalog/${kind}/${key}" data-cat="${kind}/${key}" style="${tileStyle(c1, c2, i)}">
   <span class="show-pics">${pic}</span><span class="show-wash"></span>
-  <span class="show-lbl">${badge}<span><b>${esc(name)}</b><small>${esc(line)}</small></span></span>
+  <span class="show-lbl">${badge}<span>${kind === 'franchise' ? `<img class="flogo" data-flogo="${key}" alt="${esc(name)}">` : ''}<b>${esc(name)}</b><small>${esc(line)}</small></span></span>
   <span class="show-line"><i></i></span></a>`;
 const rowPic = (row, key) => `<img class="on" data-row="${row}" data-key="${key}" alt="" decoding="async">`;
 const emojiBadge = c => `<i class="show-logo emo" style="background:linear-gradient(135deg, ${c.c1}, ${c.c2})">${c.emoji}</i>`;
@@ -1313,7 +1331,7 @@ function discoverSections() {
   ${sectionH('Genres', 'Something for every mood')}
   <div class="rail gutter">${GENRES.map((g, i) => catCard('genre', g.key, i, g.c1, g.c2, T(g.name), T('Something for every mood'), rowPic('genres', g.key), emojiBadge(g), 'genre ph small')).join('')}</div>
   ${sectionH('Production Studios', 'The studios behind the movies')}
-  <div class="rail gutter">${STUDIOS.map((st, i) => catCard('studio', st.key, i, st.c1, st.c2, st.name, T('The studios behind the movies'), '', `<img class="show-logo plate" data-art="${st.key}" data-size="w154" alt="">`, 'st small')).join('')}</div>
+  <div class="rail gutter">${STUDIOS.map((st, i) => catCard('studio', st.key, i, st.c1, st.c2, st.name, T('The studios behind the movies'), '', `<img class="show-logo slogo-c" data-art="${st.key}" data-size="w300" alt="">`, 'st small')).join('')}</div>
   ${sectionH('Decades', 'Movies from every era')}
   <div class="rail gutter">${DECADES.map((d, i) => catCard('decade', d.key, i, d.c1, d.c2, T(d.label), T('Movies from every era'), rowPic('decades', d.key), '', 'dec small')).join('')}</div>`;
 }
@@ -1370,7 +1388,7 @@ const servicesHTML = list => list.map((s, i) => `<a class="tile service show" hr
   <span class="show-line"><i></i></span></a>`).join('');
 function mountShowcases(root, list) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  root.querySelectorAll('.tile.show').forEach((card, i) => {
+  root.querySelectorAll('.tile.show, .banner.show').forEach((card, i) => {
     const cat = card.dataset.cat, s = cat ? null : list.find(x => x.key === card.dataset.svc); if ((!s && !cat) || card._show) return;
     // a category card shows its own picture first; the first title then fades in over it
     const cover = !!(cat && $('.show-pics img', card));
@@ -1378,15 +1396,15 @@ function mountShowcases(root, list) {
     const pics = $('.show-pics', card), now = $('.show-lbl small', card), line = $('.show-line', card);
     const show = (k, first) => {
       const p = st.picks[k], img = new Image();
-      img.alt = ''; img.className = first ? 'on' : ''; img.src = `${IMG}w780${p.backdrop_path}`;
+      img.alt = ''; img.className = first ? 'on' : ''; img.src = `${IMG}${card.dataset.size || 'w780'}${p.backdrop_path}`;
       img.onload = () => { requestAnimationFrame(() => img.classList.add('on')); setTimeout(() => { [...pics.children].slice(0, -1).forEach(o => o.remove()); }, 1000); };
       pics.appendChild(img);
-      now.textContent = `${T('Now')}: ${titleOf(p)}`; now.classList.remove('tick'); void now.offsetWidth; now.classList.add('tick');
+      if (now) { now.textContent = `${T('Now')}: ${titleOf(p)}`; now.classList.remove('tick'); void now.offsetWidth; now.classList.add('tick'); }
     };
     const run = () => {
       clearTimeout(st.timer);
       if (still || !st.seen || document.hidden || !st.picks || st.picks.length < 2) { card.classList.remove('cycling'); return; }
-      card.classList.add('cycling'); line.classList.remove('go'); void line.offsetWidth; line.classList.add('go');
+      card.classList.add('cycling'); if (line) { line.classList.remove('go'); void line.offsetWidth; line.classList.add('go'); }
       st.timer = setTimeout(() => { st.at = (st.at + 1) % st.picks.length; show(st.at); run(); }, 4200 + (st.first ? 900 * (i % 5) : 0));   // the cards don't all change at once
       st.first = false;
     };
@@ -1403,10 +1421,11 @@ function mountShowcases(root, list) {
     }), { rootMargin: '0px 200px' });
     io.observe(card);
   });
-  if (!mountShowcases.vis) { mountShowcases.vis = true; document.addEventListener('visibilitychange', () => document.querySelectorAll('.tile.show').forEach(c => c._show && c.dispatchEvent(new Event('showcase')))); }
+  if (!mountShowcases.vis) { mountShowcases.vis = true; document.addEventListener('visibilitychange', () => document.querySelectorAll('.tile.show, .banner.show').forEach(c => c._show && c.dispatchEvent(new Event('showcase')))); }
 }
 function mountDiscover(root) {
   root.querySelectorAll('[data-art]').forEach(el => artObserver ? artObserver.observe(el) : fillArt(el));
+  root.querySelectorAll('img[data-flogo]').forEach(im => franchiseLogo(im.dataset.flogo).then(p => { if (p) { im.src = IMG + 'w300' + p; im.closest('.show-lbl').classList.add('has-flogo'); } }));
   fillRowArt(root);
   mountShowcases(root, []);
   loadServices().then(list => { const r = $('#services-rail', root); if (r) { r.innerHTML = servicesHTML(list); mountShowcases(r, list); } });
@@ -2162,8 +2181,8 @@ async function catalogView(kind, key, token) {
   const titleHTML = info.decade ? decadeLabel(info.decade, true) : `<h1>${esc(info.service || info.studio ? info.title : T(info.title))}</h1>`;
   const subText = info.studio ? `${T('Films from')} ${info.title}` : info.decade ? (S.lang === 'ar' ? `${T('The best films of the')} ${T(info.title)}` : `The best films of the ${info.title}`) : null;
   const head = `<a class="icon-btn back" href="#" data-act="back" aria-label="Back">${ic('back')}</a>
-    <div class="banner" style="--c1:${info.c1};--c2:${info.c2}">${info.row ? `<img class="kb" data-row="${info.row}" data-key="${key}" data-size="w1280" alt="" data-ok><i class="scrim"></i>` : ''}${info.franchise ? `<img class="kb" id="bn-art" data-art="${info.franchise.key}" data-size="w1280" alt="" data-ok><i class="scrim"></i>` : ''}${info.genre || info.scene ? `<canvas id="bn-scene" class="${info.decade ? 'era-fx' : ''}"></canvas>` : ''}${info.studio ? `<span class="slogo bn" data-art="${info.studio.key}"><i></i></span>` : ''}
-      <div class="ttl">${info.service ? logoHTML(info.service, 0, 58) : (!info.genre && info.emoji ? `<span style="font-size:44px" class="emoji-b">${info.emoji}</span>` : '')}
+    <div class="banner show" ${info.service ? `data-svc="${key}"` : `data-cat="${kind}/${key}"`} data-size="w1280" style="--c1:${info.c1};--c2:${info.c2}"><span class="show-pics">${info.row ? `<img class="on" data-row="${info.row}" data-key="${key}" data-size="w1280" alt="">` : ''}${info.franchise ? `<img class="on" data-art="${info.franchise.key}" data-size="w1280" alt="">` : ''}</span><i class="scrim"></i>${kind === 'world' ? `<canvas id="bn-scene"></canvas>` : ''}${info.studio ? `<img class="show-logo slogo-c bn" data-art="${info.studio.key}" data-size="w300" alt="">` : ''}
+      <div class="ttl">${info.service ? (info.service.logo ? `<img class="bn-logo" src="${IMG}w154${info.service.logo}" alt="">` : '') : (!info.genre && info.emoji ? `<span style="font-size:44px">${info.emoji}</span>` : '')}
         <div>${titleHTML}<p>${esc(subText || (info.service ? `${T('Streaming now on')} ${info.title}` : info.genre ? (S.lang === 'ar' ? `أفضل عناوين ${T(info.title)}` : info.sub) : T(info.sub)))}</p></div></div></div>`;
   if (info.service) { serviceRows(info, head, token); return; }
   view.innerHTML = head + `
@@ -2172,9 +2191,10 @@ async function catalogView(kind, key, token) {
       ${info.sortable ? `<div class="chips" id="sorts" style="padding-top:2px">${sorts.map(([k, l], i) => `<button class="chip sm ${i ? '' : 'on'}" data-s="${k}">${T(l)}</button>`).join('')}</div>` : ''}
       <div class="grid" id="cgrid" style="padding-top:12px"></div><div id="cmore" style="height:1px"></div>
     </div>`;
-  if (info.genre || info.scene) GenreScenes.attach($('#bn-scene'), info.scene || info.genre, 0);
+  if (kind === 'world') GenreScenes.attach($('#bn-scene'), info.scene, 0);
   fillRowArt(view);
   view.querySelectorAll('.banner [data-art]').forEach(fillArt);
+  mountShowcases(view, []);
   const grid = $('#cgrid');
   const load = async () => {
     if (st.loading || st.end) return; st.loading = true;
@@ -2206,8 +2226,7 @@ function serviceRows(info, head, token) {
   const rows = [['top', 'movie'], ['top', 'tv'], ['new', 'movie'], ['new', 'tv'], ['pop', 'movie'], ['pop', 'tv']];
   const sk = `<div class="rail-title gutter"><span class="sk sk-t"></span></div><div class="rail gutter">${'<div class="sk sk-p"></div>'.repeat(6)}</div>`;
   view.innerHTML = head + rows.map(([r, k]) => `<section class="svc-row" id="sr-${r}-${k}">${sk}</section>`).join('') + '<div id="svc-none" hidden></div>';
-  if (info.genre || info.scene) GenreScenes.attach($('#bn-scene'), info.scene || info.genre, 0);
-  view.querySelectorAll('.banner [data-art]').forEach(fillArt);
+  mountShowcases(view, [s]);   // the banner: the service's top titles in turn, as on its card
   let pending = rows.length, shown = 0;
   const fill = (id, label, items, ranked) => {
     const el = $('#sr-' + id); pending--;
