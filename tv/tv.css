@@ -330,6 +330,13 @@ html.tv .tvset-nav { top: 16px; }
 #fasthome { position: fixed; inset: 0; z-index: 60; display: none; }
 #fasthome.on { display: block; }
 #fasthome canvas { display: block; }
+/* A film playing: its controls are drawn with Lightning over it (above the film, under its panels); the regular
+   controls stay in the page, unseen, doing their work. Skip Intro / Next Episode move up while the controls show. */
+html.fast-player #fasthome { display: block; z-index: 110; }
+html.fast-player .player .p-ui { visibility: hidden; }
+html.fast-ctl .player #spin { opacity: 0; }
+html.fast-player .player .skip-pill, html.fast-player .player .upnext { bottom: 40px !important; }
+html.fast-ctl .player .skip-pill, html.fast-ctl .player .upnext { bottom: 250px !important; }
 html.fast-on #view { visibility: hidden; }
 /* the menu bar is the regular app's own, over the Lightning pages too (the same bar on every tab); a page scrolled down hides it */
 html.fast-on #nav { z-index: 70; transition: opacity .25s, visibility .25s; }

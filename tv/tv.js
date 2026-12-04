@@ -176,7 +176,9 @@
     b.style.left = pct + '%'; b.querySelector('b').textContent = t;
     seek.classList.add('scrubbing');
   }
-  const fastOn = () => window.LumioFast && window.LumioFast.active && !document.querySelector('.player, .sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox');
+  const PANELS = '.sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox';
+  // the Lightning page has the remote; while a film plays, only while its Lightning controls show
+  const fastOn = () => { const F = window.LumioFast; return !!F && (F.playing ? F.ctl && !document.querySelector(PANELS) : F.active && !document.querySelector('.player, ' + PANELS)); };
   const fastFront = () => fastOn() && !window.LumioFast.menu;
   addEventListener('keydown', e => {
     if (e.lumioTv) return;                       // our own copy of a key, for the page
@@ -230,6 +232,10 @@
       // hidden controls too; OK on it plays / pauses
       const seek = p.querySelector('#seek');
       if (seek && !seek.hasAttribute('tabindex')) seek.tabIndex = 0;
+      // the controls are drawn with Lightning: ←/→ move along the film there, the other keys show them
+      if (window.LumioFast && window.LumioFast.playing && (arrow || k === 'Enter') && !prompt) {
+        e.preventDefault(); e.stopPropagation(); window.LumioFast.playerKey(k); return;
+      }
       if (seek && (k === 'ArrowLeft' || k === 'ArrowRight') && (!showing || act === seek) && !prompt && typeof PLAYER !== 'undefined' && PLAYER.v) {
         e.preventDefault(); e.stopPropagation();
         const now = Date.now(); SEEK.run = now - SEEK.at < 700 ? SEEK.run + 1 : 0; SEEK.at = now;
@@ -589,7 +595,9 @@
       this._vis = () => { try { if (document.hidden) { if (this._state !== 'NONE') avplay.suspend(); } else if (this._state !== 'NONE') avplay.restore(); } catch (e) { /* ignore */ } };
       document.addEventListener('visibilitychange', this._vis);
       document.documentElement.classList.add('tv-playing');
-      if (window.LumioFast && window.LumioFast.sleep) window.LumioFast.sleep(true);   // Lightning steps aside while a film plays
+      // the controls are drawn with Lightning over the film (or, without it, Lightning steps aside)
+      if (window.LumioFast && window.LumioFast.playerOn) setTimeout(() => window.LumioFast.playerOn(), 0);
+      else if (window.LumioFast && window.LumioFast.sleep) window.LumioFast.sleep(true);
       // added subtitles are checked ten times a second against the smooth clock below, so each line comes and goes on time
       this._tick = setInterval(() => { if (this.host.isConnected) this._drawExt(); else clearInterval(this._tick); }, 100);
     }
@@ -754,7 +762,8 @@
       this.sub.innerHTML = '';
       if (!reopening) {
         clearInterval(this._tick); document.removeEventListener('visibilitychange', this._vis); document.documentElement.classList.remove('tv-playing');
-        if (window.LumioFast && window.LumioFast.sleep) window.LumioFast.sleep(false);
+        if (window.LumioFast && window.LumioFast.playerOff) window.LumioFast.playerOff();
+        else if (window.LumioFast && window.LumioFast.sleep) window.LumioFast.sleep(false);
       }
     }
   }

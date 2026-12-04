@@ -3229,7 +3229,9 @@ function handoffOffer() {
 function tvPrompt(el) {
   if (!window.LumioTV) return;
   const ui = el.querySelector('.p-ui'), pr = el.querySelector('.skip-pill, .upnext .un-play, .notyet #ny-r');
-  if (!pr || (ui && !ui.classList.contains('off'))) return;
+  // the controls are showing (drawn with Lightning on the TV: fast-ctl; otherwise the page's own) → they keep the remote
+  const html = document.documentElement, showing = html.classList.contains('fast-player') ? html.classList.contains('fast-ctl') : ui && !ui.classList.contains('off');
+  if (!pr || showing) return;
   const a = document.activeElement;
   if (a && a.closest && a.closest('.skip-pill, .upnext, .notyet')) return;
   try { pr.focus({ preventScroll: true }); } catch (x) { /* gone */ }
@@ -3740,6 +3742,7 @@ function openPlayer() {
   // Esc / Back closes an open window in one press, otherwise leaves the player
   const onKey = e => {
     if (PLAYER.el !== el) return removeEventListener('keydown', onKey);
+    if (document.documentElement.classList.contains('fast-ctl')) return;   // the TV's controls drawn with Lightning have the keys
     if (e.target.closest && e.target.closest('input, textarea, select')) return;
     const k = e.key;
     if (k === 'Escape' || k === 'GoBack' || k === 'BrowserBack') {

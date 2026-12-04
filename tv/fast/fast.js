@@ -10596,27 +10596,27 @@ async function Qu(e) {
 		return null;
 	}
 }
-var Z = /* @__PURE__ */ new Map(), $u = (e) => {
+var $u = /* @__PURE__ */ new Map(), ed = (e) => {
 	try {
 		return Promise.resolve(e.toDataURL("image/png"));
 	} catch {
 		return Promise.resolve("");
 	}
-}, ed = { chevR: "M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" };
-function td(e, t = 64, n = "#ffffff") {
+}, td = { chevR: "M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" };
+function Z(e, t = 64, n = "#ffffff") {
 	let r = [
 		"i",
 		e,
 		t,
 		n
 	].join(":");
-	if (Z.has(r)) return Z.get(r);
-	let i = (Y.P || {})[e] || ed[e], a = document.createElement("canvas");
+	if ($u.has(r)) return $u.get(r);
+	let i = (Y.P || {})[e] || td[e], a = document.createElement("canvas");
 	a.width = a.height = t;
 	let o = a.getContext("2d");
 	i && (o.scale(t / 24, t / 24), o.fillStyle = n, o.fill(new Path2D(i)));
-	let s = $u(a);
-	return Z.set(r, s), s;
+	let s = ed(a);
+	return $u.set(r, s), s;
 }
 function nd(e = 96) {
 	let t = Y.activeProfile ? Y.activeProfile() : null, n = [
@@ -10626,11 +10626,11 @@ function nd(e = 96) {
 		t && t.avatarUrl,
 		e
 	].join(":");
-	if (Z.has(n)) return Z.get(n);
+	if ($u.has(n)) return $u.get(n);
 	let r = new Promise((n) => {
 		let r = document.createElement("canvas");
 		r.width = r.height = e;
-		let i = r.getContext("2d"), a = () => $u(r).then(n);
+		let i = r.getContext("2d"), a = () => ed(r).then(n);
 		if (t && t.avatarUrl) {
 			let n = new Image();
 			n.crossOrigin = "anonymous", n.onload = () => {
@@ -10649,7 +10649,7 @@ function nd(e = 96) {
 		], c = i.createLinearGradient(0, 0, e, e);
 		c.addColorStop(0, s[2]), c.addColorStop(1, s[3]), i.fillStyle = c, i.fillRect(0, 0, e, e), i.font = Math.round(e * .56) + "px sans-serif", i.textAlign = "center", i.textBaseline = "middle", i.fillText(s[1], e / 2, e / 2 + e * .04), a();
 	});
-	return Z.set(n, r), r;
+	return $u.set(n, r), r;
 }
 async function rd(e) {
 	let [t, n] = await Promise.all([gd([e]).catch(() => [e]), Y.ageRating ? Y.ageRating(e.type, e.id).catch(() => null) : null]), r = t[0] || e;
@@ -10667,7 +10667,7 @@ async function id(e) {
 		plate: n === "plate"
 	};
 	let r = ["w", e].join(":");
-	return Z.has(r) || Z.set(r, new Promise((e) => {
+	return $u.has(r) || $u.set(r, new Promise((e) => {
 		let n = new Image();
 		n.crossOrigin = "anonymous", n.onload = () => {
 			try {
@@ -10680,7 +10680,7 @@ async function id(e) {
 			}
 		}, n.onerror = () => e(t), n.src = t;
 	})), {
-		url: await Z.get(r),
+		url: await $u.get(r),
 		plate: !1
 	};
 }
@@ -10796,7 +10796,7 @@ function sd(e, t, n) {
 		t,
 		n
 	].join(":");
-	if (Z.has(r)) return Z.get(r);
+	if ($u.has(r)) return $u.get(r);
 	let i = od[e] || od.d_2010, a = document.createElement("canvas"), o = a.getContext("2d"), s = i.font.replace("{s}", 62);
 	o.font = s;
 	let c = Math.ceil(o.measureText(t).width) + 24, l = 62 + (n ? 30 : 16);
@@ -10805,8 +10805,8 @@ function sd(e, t, n) {
 	o.shadowOffsetX = u, o.shadowOffsetY = d, o.shadowBlur = f, o.shadowColor = p;
 	let m = i.across ? o.createLinearGradient(4, 0, c - 8, 0) : o.createLinearGradient(0, 4, 0, 66);
 	i.fill.forEach((e, t) => m.addColorStop(i.fill.length > 1 ? t / (i.fill.length - 1) : 0, e)), o.fillStyle = m, o.fillText(t, 4, 4), n && (o.shadowColor = "rgba(0,0,0,.5)", o.shadowOffsetX = 0, o.shadowOffsetY = 1, o.shadowBlur = 3, o.font = "700 20px lumio, sans-serif", o.fillStyle = "rgba(255,255,255,.85)", o.fillText(n, 6, 68));
-	let h = $u(a);
-	return Z.set(r, h), h;
+	let h = ed(a);
+	return $u.set(r, h), h;
 }
 function cd(e, t = 96) {
 	let n = [
@@ -10814,13 +10814,13 @@ function cd(e, t = 96) {
 		e,
 		t
 	].join(":");
-	if (Z.has(n)) return Z.get(n);
+	if ($u.has(n)) return $u.get(n);
 	let r = document.createElement("canvas");
 	r.width = r.height = t;
 	let i = r.getContext("2d");
 	i.font = Math.round(t * .8) + "px sans-serif", i.textAlign = "center", i.textBaseline = "middle", i.fillText(e, t / 2, t / 2 + t * .05);
-	let a = $u(r);
-	return Z.set(n, a), a;
+	let a = ed(r);
+	return $u.set(n, a), a;
 }
 var ld = (e, t, n) => Object.assign({
 	k: e + ":" + t.key,
@@ -11180,13 +11180,13 @@ function Ed(e, t) {
 		e,
 		t || ""
 	].join(":");
-	if (Z.has(n)) return Z.get(n);
+	if ($u.has(n)) return $u.get(n);
 	let r = document.createElement("canvas"), i = r.getContext("2d");
 	r.width = 448, r.height = 252, i.fillStyle = t || e, i.fillRect(0, 0, 448, 252), t && (i.beginPath(), i.moveTo(0, 0), i.lineTo(448 * .56, 0), i.lineTo(197.12, 252), i.lineTo(0, 252), i.closePath(), i.fillStyle = e, i.fill());
 	let a = i.createLinearGradient(0, 0, 0, 252);
 	a.addColorStop(0, "rgba(255,255,255,.06)"), a.addColorStop(1, "rgba(0,0,0,.28)"), i.fillStyle = a, i.fillRect(0, 0, 448, 252);
-	let o = $u(r);
-	return Z.set(n, o), o;
+	let o = ed(r);
+	return $u.set(n, o), o;
 }
 var Dd = (e) => (Y.S || {}).lang === "ar" ? e.ar : e.name, Od = (e) => e.short || e.name, kd = (e) => String(e.short || e.name || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase(), Ad = () => Y.soccerMatches().catch(() => []);
 function jd(e) {
@@ -11233,7 +11233,7 @@ async function Md(e, t) {
 	}, c = {
 		k: "add",
 		kind: "add",
-		plus: await td("plus", 88),
+		plus: await Z("plus", 88),
 		name: X("Add"),
 		when: X(r.length ? "Follow another team" : "Follow a team for reminders")
 	}, l = Y.soccerRows(n).map(([e, t]) => ({
@@ -11263,15 +11263,15 @@ function Nd(e, t = 26, n = "#ffffff", r = 500) {
 		n,
 		r
 	].join(":");
-	if (Z.has(i)) return Z.get(i);
+	if ($u.has(i)) return $u.get(i);
 	let a = document.createElement("canvas"), o = a.getContext("2d"), s = `${r} ${t * 2}px lumio, "Noto Sans Arabic", "Samsung One Arabic", sans-serif`;
 	o.font = s, a.width = Math.ceil(o.measureText(e).width) + 8, a.height = Math.ceil(t * 1.4 * 2), o.font = s, o.fillStyle = n, o.textBaseline = "middle", o.fillText(e, 4, a.height / 2);
-	let c = a.width / 2, l = a.height / 2, u = $u(a).then((e) => ({
+	let c = a.width / 2, l = a.height / 2, u = ed(a).then((e) => ({
 		src: e,
 		w: c,
 		h: l
 	}));
-	return Z.set(i, u), u;
+	return $u.set(i, u), u;
 }
 var Pd = [
 	"ar",
@@ -11309,8 +11309,8 @@ async function Id() {
 		title: X(t),
 		sub: n,
 		tint: i,
-		icon: await td(r, 40, i),
-		chev: await td("chevR", 40, "#8a8a9a"),
+		icon: await Z(r, 40, i),
+		chev: await Z("chevR", 40, "#8a8a9a"),
 		h: 92
 	}), a = [
 		["Account", [["account", ...n.account], ["party", ...n.party]]],
@@ -11392,7 +11392,7 @@ async function Ld(e) {
 		kind: "title",
 		text: X((n[e] || [e])[0]),
 		h: 84,
-		back: await td("back", 40, "#ffffff")
+		back: await Z("back", 40, "#ffffff")
 	}];
 	if (e === "language") o.push({
 		kind: "chips",
@@ -11438,7 +11438,7 @@ async function Ld(e) {
 			kind: "info",
 			title: "Lumio for Samsung TV",
 			sub: `${X("Version")} ${e}`,
-			icon: await td("info", 40, "#64748B"),
+			icon: await Z("info", 40, "#64748B"),
 			h: 92
 		}, {
 			kind: "info",
@@ -13209,7 +13209,7 @@ var Wd = 244, Gd = {
 		}
 	},
 	hooks: { async init() {
-		window.LumioFast && (window.LumioFast.home = this), td("play", 64, "#000000").then((e) => this.icPlayDark = e), td("info", 64, "#ffffff").then((e) => this.icInfo = e), td("info", 64, "#000000").then((e) => this.icInfoDark = e), td("star", 64, "#F5C518").then((e) => this.icStar = e);
+		window.LumioFast && (window.LumioFast.home = this), Z("play", 64, "#000000").then((e) => this.icPlayDark = e), Z("info", 64, "#ffffff").then((e) => this.icInfo = e), Z("info", 64, "#000000").then((e) => this.icInfoDark = e), Z("star", 64, "#F5C518").then((e) => this.icStar = e);
 		let { hero: e, rows: t } = await Xu();
 		this.hero = e, this.dots = e.map((e) => e.k), this.lay(t), this.scoreRows(t), ud().then((e) => {
 			if (!e.length) return;
@@ -15783,7 +15783,7 @@ var Wd = 244, Gd = {
 		}
 	},
 	hooks: { ready() {
-		td("soccer", 58, this.accent).then((e) => {
+		Z("soccer", 58, this.accent).then((e) => {
 			this.icBall = e;
 		}), this.$setInterval(() => {
 			let e = window.LumioFast;
@@ -17158,7 +17158,7 @@ var Wd = 244, Gd = {
 		return this.x && this.x.trailer, this.x.trailer ? 3 : 2;
 	} },
 	hooks: { ready() {
-		window.LumioFast && (window.LumioFast.title = this), td("play", 36, "#000000").then((e) => this.icPlay = e), td("star", 20, "#F5C518").then((e) => this.icStar = e), td("smartDisplay", 36, "#ffffff").then((e) => this.icTr = e), td("smartDisplay", 36, "#000000").then((e) => this.icTrDark = e), td("check", 20, "#ffffff").then((e) => this.icCheck = e), td("eyeoff", 48, "#8a8a9a").then((e) => this.icHidden = e);
+		window.LumioFast && (window.LumioFast.title = this), Z("play", 36, "#000000").then((e) => this.icPlay = e), Z("star", 20, "#F5C518").then((e) => this.icStar = e), Z("smartDisplay", 36, "#ffffff").then((e) => this.icTr = e), Z("smartDisplay", 36, "#000000").then((e) => this.icTrDark = e), Z("check", 20, "#ffffff").then((e) => this.icCheck = e), Z("eyeoff", 48, "#8a8a9a").then((e) => this.icHidden = e);
 	} },
 	methods: {
 		async open(e, t) {
@@ -17180,7 +17180,7 @@ var Wd = 244, Gd = {
 		},
 		listIcons() {
 			let e = this.x.inList ? "bookmark" : "bookmarkO";
-			td(e, 36, "#ffffff").then((e) => this.icList = e), td(e, 36, "#000000").then((e) => this.icListDark = e);
+			Z(e, 36, "#ffffff").then((e) => this.icList = e), Z(e, 36, "#000000").then((e) => this.icListDark = e);
 		},
 		trailer() {
 			let e = this.x;
@@ -17399,14 +17399,557 @@ var Wd = 244, Gd = {
 			window.LumioFast.trailerOff(), history.back();
 		}
 	}
-}), Xf = () => !window.LumioFast || !window.LumioFast.active || window.LumioFast.menu || !!document.querySelector(".player, .sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox"), Zf = Iu.Application({
+}), Xf = 3800, Zf = 96, Qf = 1728, $f = [
+	[
+		"bsub",
+		"subs",
+		"Subtitles"
+	],
+	[
+		"baud",
+		"audio",
+		"Audio"
+	],
+	[
+		"bsrc",
+		"srcs",
+		"Sources"
+	],
+	[
+		"bspd",
+		"speed",
+		"Speed"
+	],
+	[
+		"bsize",
+		"aspect",
+		"Size"
+	],
+	[
+		"bscn",
+		"eyeOff",
+		"Scenes"
+	]
+], ep = (e) => {
+	e = Math.max(0, Math.floor(e || 0));
+	let t = Math.floor(e / 3600), n = Math.floor(e % 3600 / 60), r = String(e % 60).padStart(2, "0");
+	return t ? `${t}:${String(n).padStart(2, "0")}:${r}` : `${n}:${r}`;
+}, tp = () => Y.PLAYER || {}, np = (e) => {
+	let t = tp().el;
+	return t ? t.querySelector(e) : null;
+}, rp = (e) => {
+	let t = np(e);
+	return t && t.click(), !!t;
+}, ip = Iu.Component("Player", {
+	code: {
+		render: function(e, t, n, r, i, a, o) {
+			let s = [], c = [], l = [], u = [], d = [], f = {}, p = [], m = [];
+			c[0] = {}, c[0].___wrapper = !0, s[0] = this.element({ parent: e || "root" }, t), c[0].w = 1920, c[0].h = 1080, c[0].alpha = { transition: {
+				value: +!!t.shown,
+				duration: 220
+			} }, s[0].populate(c[0]), e = s[0], c[1] = {}, s[1] = this.element({ parent: e || "root" }, t), c[1].w = 1920, c[1].h = 220, c[1].color = "{top: '0x0000008c', bottom: '0x00000000'}", s[1].populate(c[1]), e = s[0], c[2] = {}, s[2] = this.element({ parent: e || "root" }, t), c[2].y = 560, c[2].w = 1920, c[2].h = 280, c[2].color = "{top: '0x00000000', bottom: '0x0000008c'}", s[2].populate(c[2]), e = s[0], c[3] = {}, s[3] = this.element({ parent: e || "root" }, t), c[3].y = 840, c[3].w = 1920, c[3].h = 240, c[3].color = "{top: '0x0000008c', bottom: '0x000000eb'}", s[3].populate(c[3]), e = s[0], c[4] = {}, s[4] = this.element({ parent: e || "root" }, t), c[4].x = 80, c[4].y = 44, c[4].w = 96, c[4].h = 96, c[4].rounded = 48, c[4].color = t.zone === "top" && t.ti === 0 ? t.accent : "0x00000000", c[4].scale = { transition: {
+				value: t.zone === "top" && t.ti === 0 ? 1.1 : 1,
+				duration: 160
+			} }, s[4].populate(c[4]), e = s[4], c[5] = {}, s[5] = this.element({ parent: e || "root" }, t), c[5].x = 22, c[5].y = 22, c[5].w = 52, c[5].h = 52, c[5].src = t.icBack, s[5].populate(c[5]), e = s[0], c[6] = {}, s[6] = this.element({ parent: e || "root" }, t), c[6].x = t.tagsX, c[6].y = 70, s[6].populate(c[6]), e = s[6], d[7] = [], f[7] = [];
+			let h, g;
+			l[7] = (n = [], r, o) => {
+				let s = a(n), l = /* @__PURE__ */ new Set(), u = s.length, d = {};
+				for (h = d.from || 0, g = ("to" in d) ? d.to : s.length; u--;) {
+					let e = s[u];
+					u < g && u >= h && l.add("" + e.key);
+				}
+				let p = o.length;
+				for (; p--;) if (l.has(o[p]) === !1) {
+					let e = o[p];
+					r[7][e] && r[7][e].destroy(), r[7][e] = null, delete r[7][e], r[8][e] && r[8][e].$componentId !== void 0 && r[8][e] && r[8][e].destroy(), r[8][e] = null, delete r[8][e];
+				}
+				o.length = 0;
+				let m = s.length;
+				t !== null && t[Symbol.for("removeEffects")](f[7]);
+				let _ = new Set(f[7]);
+				if (_.size > 0) {
+					let e = t?.[Symbol.for("effects")] || [], n = 0;
+					for (let t = 0; t < e.length; t++) _.has(e[t]) || (e[n++] = e[t]);
+					e.length = n;
+				}
+				f[7].length = 0;
+				for (let n = 0; n < m; n++) {
+					if (n < h || n >= g) continue;
+					let a = Object.create(t);
+					e = r[6], a.g = s[n], a.i = n, a.key = "" + a.g.key, o.push(a.key), e = r[6], r[7] === void 0 && (r[7] = {}), c[7] = {}, r[7][a.key] === void 0 && (r[7][a.key] = this.element({ parent: e || "root" }, t)), c[7].x = a.g.x, c[7].w = a.g.w, c[7].h = 44, c[7].rounded = 10, c[7].color = a.g.bg, r[7][a.key].nodeId === void 0 && r[7][a.key].populate(c[7]), e = r[7][a.key], r[8] === void 0 && (r[8] = {}), c[8] = {}, r[8][a.key] === void 0 && (r[8][a.key] = this.element({ parent: e || "root" }, t)), c[8].content = a.g.text, c[8].x = 14, c[8].y = 10, c[8].size = 22, c[8].font = "lumio", c[8].color = a.g.fg, c[8].__textnode = !0, r[8][a.key].nodeId === void 0 && r[8][a.key].populate(c[8]);
+					let l = () => {
+						r[7][a.key].set("x", a.g.x);
+					};
+					i(l, null), f[7].push(l), t[Symbol.for("effects")].push(l);
+					let u = () => {
+						r[7][a.key].set("w", a.g.w);
+					};
+					i(u, null), f[7].push(u), t[Symbol.for("effects")].push(u);
+					let d = () => {
+						r[7][a.key].set("color", a.g.bg);
+					};
+					i(d, null), f[7].push(d), t[Symbol.for("effects")].push(d);
+					let p = () => {
+						r[8][a.key].set("content", a.g.text);
+					};
+					i(p, null), f[7].push(p), t[Symbol.for("effects")].push(p);
+					let m = () => {
+						r[8][a.key].set("color", a.g.fg);
+					};
+					i(m, null), f[7].push(m), t[Symbol.for("effects")].push(m);
+				}
+				return f;
+			};
+			let _ = () => {
+				l[7](t.tags, s, d[7]);
+			};
+			t[Symbol.for("effects")].push(_), i(_, ["tags"]), e = s[0], c[9] = {}, s[9] = this.element({ parent: e || "root" }, t), c[9].show = t.party, c[9].x = 1744, c[9].y = 44, c[9].w = 96, c[9].h = 96, c[9].rounded = 48, c[9].color = t.zone === "top" && t.ti === 1 ? t.accent : "0x00000000", c[9].scale = { transition: {
+				value: t.zone === "top" && t.ti === 1 ? 1.1 : 1,
+				duration: 160
+			} }, s[9].populate(c[9]), e = s[9], c[10] = {}, s[10] = this.element({ parent: e || "root" }, t), c[10].x = 22, c[10].y = 22, c[10].w = 52, c[10].h = 52, c[10].src = t.icParty, s[10].populate(c[10]), e = s[0], c[11] = {}, s[11] = this.element({ parent: e || "root" }, t), c[11].x = 652, c[11].y = 486, c[11].w = 108, c[11].h = 108, c[11].rounded = 54, c[11].color = t.zone === "mid" && t.mi === 0 ? t.accent : "0x00000000", c[11].scale = { transition: {
+				value: t.zone === "mid" && t.mi === 0 ? 1.1 : 1,
+				duration: 160
+			} }, s[11].populate(c[11]), e = s[11], c[12] = {}, s[12] = this.element({ parent: e || "root" }, t), c[12].x = 22, c[12].y = 22, c[12].w = 64, c[12].h = 64, c[12].src = t.icLeft, s[12].populate(c[12]), e = s[0], c[13] = {}, s[13] = this.element({ parent: e || "root" }, t), c[13].x = 888, c[13].y = 468, c[13].w = 144, c[13].h = 144, c[13].rounded = 72, c[13].color = t.zone === "mid" && t.mi === 1 ? t.accent : "0x00000061", c[13].scale = { transition: {
+				value: t.zone === "mid" && t.mi === 1 ? 1.1 : 1,
+				duration: 160
+			} }, s[13].populate(c[13]), e = s[13], c[14] = {}, s[14] = this.element({ parent: e || "root" }, t), c[14].x = 0, c[14].y = 0, c[14].w = 144, c[14].h = 144, c[14].rounded = 72, c[14].color = "0x00000001", c[14].border = "{w: 3, color: '0xffffff40'}", s[14].populate(c[14]), e = s[13], c[15] = {}, s[15] = this.element({ parent: e || "root" }, t), c[15].x = 36, c[15].y = 36, c[15].w = 72, c[15].h = 72, c[15].src = t.paused ? t.icPlay : t.icPause, s[15].populate(c[15]), e = s[0], c[16] = {}, s[16] = this.element({ parent: e || "root" }, t), c[16].show = t.loading, c[16].x = 870, c[16].y = 450, c[16].w = 180, c[16].h = 180, c[16].pivot = .5, c[16].src = t.icRing, c[16].rotation = { transition: {
+				value: t.spin,
+				duration: 1e3,
+				easing: "linear"
+			} }, s[16].populate(c[16]), e = s[0], c[17] = {}, s[17] = this.element({ parent: e || "root" }, t), c[17].x = 1160, c[17].y = 486, c[17].w = 108, c[17].h = 108, c[17].rounded = 54, c[17].color = t.zone === "mid" && t.mi === 2 ? t.accent : "0x00000000", c[17].scale = { transition: {
+				value: t.zone === "mid" && t.mi === 2 ? 1.1 : 1,
+				duration: 160
+			} }, s[17].populate(c[17]), e = s[17], c[18] = {}, s[18] = this.element({ parent: e || "root" }, t), c[18].x = 22, c[18].y = 22, c[18].w = 64, c[18].h = 64, c[18].src = t.icRight, s[18].populate(c[18]), e = s[0], c[19] = {}, s[19] = this.element({ parent: e || "root" }, t), c[19].show = t.live, c[19].x = 96, c[19].y = 772, c[19].w = 92, c[19].h = 40, c[19].rounded = 10, c[19].color = "0xe11d48ff", s[19].populate(c[19]), e = s[19], c[20] = {}, s[20] = this.element({ parent: e || "root" }, t), c[20].content = t.tLive, c[20].y = 8, c[20].size = 22, c[20].maxwidth = 92, c[20].align = "center", c[20].font = "lumio", c[20].color = "0xffffffff", c[20].__textnode = !0, s[20].populate(c[20]), e = s[0], c[21] = {}, s[21] = this.element({ parent: e || "root" }, t), c[21].content = t.title, c[21].x = t.live ? 206 : 96, c[21].y = 764, c[21].size = 48, c[21].maxwidth = 1500, c[21].maxlines = 1, c[21].font = "lumio", c[21].color = "0xffffffff", c[21].__textnode = !0, s[21].populate(c[21]), e = s[0], c[22] = {}, s[22] = this.element({ parent: e || "root" }, t), c[22].show = !!t.meta, c[22].content = t.meta, c[22].x = 96, c[22].y = 828, c[22].size = 30, c[22].maxwidth = 1500, c[22].maxlines = 1, c[22].font = "lumio", c[22].color = "0xffffffb8", c[22].__textnode = !0, s[22].populate(c[22]), e = s[0], c[23] = {}, s[23] = this.element({ parent: e || "root" }, t), c[23].show = !t.live, c[23].x = t.BAR_X, c[23].y = 890, c[23].w = t.BAR_W, c[23].h = t.zone === "seek" ? 12 : 8, c[23].rounded = 6, c[23].color = "0xffffff38", s[23].populate(c[23]), e = s[23], c[24] = {}, s[24] = this.element({ parent: e || "root" }, t), c[24].w = Math.max(0, Math.round(t.BAR_W * t.frac)), c[24].h = t.zone === "seek" ? 12 : 8, c[24].rounded = 6, c[24].color = t.accent, s[24].populate(c[24]), e = s[23], c[25] = {}, s[25] = this.element({ parent: e || "root" }, t), c[25].show = t.zone === "seek", c[25].x = Math.round(t.BAR_W * t.frac) - 16, c[25].y = "-10", c[25].w = 32, c[25].h = 32, c[25].rounded = 16, c[25].color = "0xffffffff", s[25].populate(c[25]), e = s[23], c[26] = {}, s[26] = this.element({ parent: e || "root" }, t), c[26].show = t.scrubbing, c[26].x = Math.round(t.BAR_W * t.frac) - 80, c[26].y = "-74", c[26].w = 160, c[26].h = 52, c[26].rounded = 26, c[26].color = "0x000000c8", s[26].populate(c[26]), e = s[26], c[27] = {}, s[27] = this.element({ parent: e || "root" }, t), c[27].content = t.scrubText, c[27].y = 12, c[27].size = 26, c[27].maxwidth = 160, c[27].align = "center", c[27].font = "lumio", c[27].color = "0xffffffff", c[27].__textnode = !0, s[27].populate(c[27]), e = s[0], c[28] = {}, s[28] = this.element({ parent: e || "root" }, t), c[28].x = 80, c[28].y = 928, s[28].populate(c[28]), e = s[28], d[29] = [], f[29] = [];
+			let v, y;
+			l[29] = (n = [], r, o) => {
+				let s = a(n), l = /* @__PURE__ */ new Set(), u = s.length, d = {};
+				for (v = d.from || 0, y = ("to" in d) ? d.to : s.length; u--;) {
+					let e = s[u];
+					u < y && u >= v && l.add("" + e.key);
+				}
+				let p = o.length;
+				for (; p--;) if (l.has(o[p]) === !1) {
+					let e = o[p];
+					r[29][e] && r[29][e].destroy(), r[29][e] = null, delete r[29][e], r[30][e] && r[30][e].$componentId !== void 0 && r[30][e] && r[30][e].destroy(), r[30][e] = null, delete r[30][e], r[31][e] && r[31][e].$componentId !== void 0 && r[31][e] && r[31][e].destroy(), r[31][e] = null, delete r[31][e];
+				}
+				o.length = 0;
+				let m = s.length;
+				t !== null && t[Symbol.for("removeEffects")](f[29]);
+				let h = new Set(f[29]);
+				if (h.size > 0) {
+					let e = t?.[Symbol.for("effects")] || [], n = 0;
+					for (let t = 0; t < e.length; t++) h.has(e[t]) || (e[n++] = e[t]);
+					e.length = n;
+				}
+				f[29].length = 0;
+				for (let n = 0; n < m; n++) {
+					if (n < v || n >= y) continue;
+					let a = Object.create(t);
+					e = r[28], a.b = s[n], a.i = n, a.key = "" + a.b.key, o.push(a.key), e = r[28], r[29] === void 0 && (r[29] = {}), c[29] = {}, r[29][a.key] === void 0 && (r[29][a.key] = this.element({ parent: e || "root" }, t)), c[29].x = a.b.x, c[29].w = a.b.w, c[29].h = 88, c[29].rounded = 44, c[29].color = a.b.focused ? a.accent : "0x00000000", r[29][a.key].nodeId === void 0 && r[29][a.key].populate(c[29]), e = r[29][a.key], r[30] === void 0 && (r[30] = {}), c[30] = {}, r[30][a.key] === void 0 && (r[30][a.key] = this.element({ parent: e || "root" }, t)), c[30].x = 22, c[30].y = 22, c[30].w = 44, c[30].h = 44, c[30].src = a.b.icon, r[30][a.key].nodeId === void 0 && r[30][a.key].populate(c[30]), e = r[29][a.key], r[31] === void 0 && (r[31] = {}), c[31] = {}, r[31][a.key] === void 0 && (r[31][a.key] = this.element({ parent: e || "root" }, t)), c[31].show = a.b.focused, c[31].content = a.b.label, c[31].x = 76, c[31].y = 28, c[31].size = 28, c[31].font = "lumio", c[31].color = "0xffffffff", c[31].__textnode = !0, r[31][a.key].nodeId === void 0 && r[31][a.key].populate(c[31]);
+					let l = () => {
+						r[29][a.key].set("x", a.b.x);
+					};
+					i(l, null), f[29].push(l), t[Symbol.for("effects")].push(l);
+					let u = () => {
+						r[29][a.key].set("w", a.b.w);
+					};
+					i(u, null), f[29].push(u), t[Symbol.for("effects")].push(u);
+					let d = () => {
+						r[30][a.key].set("src", a.b.icon);
+					};
+					i(d, null), f[29].push(d), t[Symbol.for("effects")].push(d);
+					let p = () => {
+						r[31][a.key].set("show", a.b.focused);
+					};
+					i(p, null), f[29].push(p), t[Symbol.for("effects")].push(p);
+					let m = () => {
+						r[31][a.key].set("content", a.b.label);
+					};
+					i(m, null), f[29].push(m), t[Symbol.for("effects")].push(m);
+				}
+				return f;
+			};
+			let b = () => {
+				l[29](t.pills, s, d[29]);
+			};
+			t[Symbol.for("effects")].push(b), i(b, ["pills"]);
+			let x = () => {
+				t.accent;
+				for (let e = 0; e < t.pills.length; e++) {
+					if (e < v || e >= y) continue;
+					let n = {};
+					n.i = e, n.b = t.pills[e], n.key = n.b.key, s[29][n.key].set("color", n.b.focused ? t.accent : "0x00000000");
+				}
+			};
+			return t[Symbol.for("effects")].push(x), i(x), e = s[0], c[32] = {}, s[32] = this.element({ parent: e || "root" }, t), c[32].content = t.clock, c[32].x = 1824, c[32].y = 954, c[32].size = 34, c[32].mount = "{x: 1}", c[32].font = "lumio", c[32].color = "0xffffffe6", c[32].__textnode = !0, s[32].populate(c[32]), {
+				elms: s,
+				cleanup: () => {
+					e = null, d[7].length = 0, _ = null, l[7]([], s, d[7]), l[7] = null, d[29].length = 0, b = null, l[29]([], s, d[29]), l[29] = null, x = null, t = null, m.length = 0, s.length = 0, r.length = 0, c.length = 0, l.length = 0, u.length = 0, p.length = 0;
+				},
+				skips: p
+			};
+		},
+		effects: [
+			function(e, t, n, r, i, a, o) {
+				t[0].set("alpha", { transition: {
+					value: +!!e.shown,
+					duration: 220
+				} });
+			},
+			function(e, t, n, r, i, a, o) {
+				t[4].set("color", e.zone === "top" && e.ti === 0 ? e.accent : "0x00000000");
+			},
+			function(e, t, n, r, i, a, o) {
+				t[4].set("scale", { transition: {
+					value: e.zone === "top" && e.ti === 0 ? 1.1 : 1,
+					duration: 160
+				} });
+			},
+			function(e, t, n, r, i, a, o) {
+				t[5].set("src", e.icBack);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[6].set("x", e.tagsX);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[9].set("show", e.party);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[9].set("color", e.zone === "top" && e.ti === 1 ? e.accent : "0x00000000");
+			},
+			function(e, t, n, r, i, a, o) {
+				t[9].set("scale", { transition: {
+					value: e.zone === "top" && e.ti === 1 ? 1.1 : 1,
+					duration: 160
+				} });
+			},
+			function(e, t, n, r, i, a, o) {
+				t[10].set("src", e.icParty);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[11].set("color", e.zone === "mid" && e.mi === 0 ? e.accent : "0x00000000");
+			},
+			function(e, t, n, r, i, a, o) {
+				t[11].set("scale", { transition: {
+					value: e.zone === "mid" && e.mi === 0 ? 1.1 : 1,
+					duration: 160
+				} });
+			},
+			function(e, t, n, r, i, a, o) {
+				t[12].set("src", e.icLeft);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[13].set("color", e.zone === "mid" && e.mi === 1 ? e.accent : "0x00000061");
+			},
+			function(e, t, n, r, i, a, o) {
+				t[13].set("scale", { transition: {
+					value: e.zone === "mid" && e.mi === 1 ? 1.1 : 1,
+					duration: 160
+				} });
+			},
+			function(e, t, n, r, i, a, o) {
+				t[15].set("src", e.paused ? e.icPlay : e.icPause);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[16].set("show", e.loading);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[16].set("src", e.icRing);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[16].set("rotation", { transition: {
+					value: e.spin,
+					duration: 1e3,
+					easing: "linear"
+				} });
+			},
+			function(e, t, n, r, i, a, o) {
+				t[17].set("color", e.zone === "mid" && e.mi === 2 ? e.accent : "0x00000000");
+			},
+			function(e, t, n, r, i, a, o) {
+				t[17].set("scale", { transition: {
+					value: e.zone === "mid" && e.mi === 2 ? 1.1 : 1,
+					duration: 160
+				} });
+			},
+			function(e, t, n, r, i, a, o) {
+				t[18].set("src", e.icRight);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[19].set("show", e.live);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[20].set("content", e.tLive);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[21].set("content", e.title);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[21].set("x", e.live ? 206 : 96);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[22].set("show", !!e.meta);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[22].set("content", e.meta);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[23].set("show", !e.live);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[23].set("x", e.BAR_X);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[23].set("w", e.BAR_W);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[23].set("h", e.zone === "seek" ? 12 : 8);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[24].set("w", Math.max(0, Math.round(e.BAR_W * e.frac)));
+			},
+			function(e, t, n, r, i, a, o) {
+				t[24].set("h", e.zone === "seek" ? 12 : 8);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[24].set("color", e.accent);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[25].set("show", e.zone === "seek");
+			},
+			function(e, t, n, r, i, a, o) {
+				t[25].set("x", Math.round(e.BAR_W * e.frac) - 16);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[26].set("show", e.scrubbing);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[26].set("x", Math.round(e.BAR_W * e.frac) - 80);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[27].set("content", e.scrubText);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[32].set("content", e.clock);
+			}
+		],
+		context: {},
+		usesHoverState: !1
+	},
+	state() {
+		let { accent: e } = Vu();
+		return {
+			accent: e,
+			BAR_X: Zf,
+			BAR_W: Qf,
+			shown: !1,
+			zone: "mid",
+			ti: 0,
+			mi: 1,
+			pi: 0,
+			title: "",
+			meta: "",
+			live: !1,
+			zap: !1,
+			party: !1,
+			paused: !1,
+			loading: !1,
+			spin: 0,
+			pos: 0,
+			dur: 0,
+			scrubTo: null,
+			hideT: 0,
+			goT: 0,
+			run: 0,
+			at: 0,
+			tags: [],
+			tagsX: 1824,
+			pills: [],
+			icBack: "",
+			icParty: "",
+			icPlay: "",
+			icPause: "",
+			icLeft: "",
+			icRight: "",
+			icRing: "",
+			icons: {},
+			tLive: X("LIVE")
+		};
+	},
+	computed: {
+		frac() {
+			this.dur, this.scrubTo, this.pos;
+			let e = this.dur, t = this.scrubTo == null ? this.pos : this.scrubTo;
+			return e > 0 ? Math.max(0, Math.min(1, t / e)) : 0;
+		},
+		scrubbing() {
+			return this.scrubTo, this.scrubTo != null;
+		},
+		scrubText() {
+			return this.scrubTo, ep(this.scrubTo);
+		},
+		clock() {
+			if (this.live, this.scrubTo, this.pos, this.dur, this.live) {
+				let e = /* @__PURE__ */ new Date();
+				return `${e.getHours()}:${String(e.getMinutes()).padStart(2, "0")}`;
+			}
+			return `${ep(this.scrubTo == null ? this.pos : this.scrubTo)} / ${ep(this.dur)}`;
+		}
+	},
+	hooks: { ready() {
+		window.LumioFast && (window.LumioFast.player = this), Z("back", 52, "#ffffff").then((e) => this.icBack = e), Z("group", 52, "#ffffff").then((e) => this.icParty = e), Z("play", 72, "#ffffff").then((e) => this.icPlay = e), Z("pause", 72, "#ffffff").then((e) => this.icPause = e), ap().then((e) => this.icRing = e), Promise.all($f.map(([, e]) => Z(e, 44, "#ffffff").then((t) => [e, t]))).then((e) => {
+			this.icons = Object.fromEntries(e);
+		}), this.$setInterval(() => {
+			if (!this.shown) return;
+			let e = tp().v, t = tp().el;
+			if (!e || !t) return;
+			this.pos = e.currentTime || 0, this.dur = isFinite(e.duration) ? e.duration : 0, this.paused = !!e.paused, this.loading = t.classList.contains("loading"), this.loading && (this.spin += 90);
+			let n = np("#pmeta");
+			n && n.textContent !== this.meta && (this.meta = n.textContent);
+		}, 250);
+	} },
+	methods: {
+		start() {
+			let e = tp().req || {};
+			this.live = e.type === "live", this.zap = this.live && !!(tp().channels && tp().channels.length > 1), this.title = e.title || "", this.meta = e.subtitle || "", this.party = !!np("#pparty");
+			let t = this.zap ? ["prevT", "next"] : this.live ? [null, null] : ["rew", "fwd"];
+			Promise.all(t.map((e) => e ? Z(e, 64, "#ffffff") : Promise.resolve(""))).then(([e, t]) => {
+				this.icLeft = e, this.icRight = t;
+			}), this.scrubTo = null, this.show("mid");
+		},
+		show(e) {
+			let t = this.shown;
+			this.zone = e || (t ? this.zone : "mid"), t || (this.mi = 1, this.ti = 0, this.pi = 0), this.shown = !0, this.drawTags(), this.drawPills(), window.LumioFast.controls(!0), this.$focus(), this.later();
+		},
+		hide() {
+			clearTimeout(this.hideT), this.scrubTo != null && this.commit(), this.shown = !1, window.LumioFast.controls(!1);
+		},
+		later() {
+			clearTimeout(this.hideT), this.hideT = setTimeout(() => {
+				let e = tp().v;
+				this.shown && e && !e.paused && this.scrubTo == null ? this.hide() : this.shown && this.later();
+			}, Xf);
+		},
+		key(e) {
+			if (e === "ArrowLeft" || e === "ArrowRight") return this.live ? (this.zap && rp(e === "ArrowLeft" ? "#prew" : "#pfwd"), this.show("mid")) : (this.show("seek"), this.scrub(e === "ArrowRight" ? 1 : -1));
+			this.show("mid");
+		},
+		drawTags() {
+			let e = [...tp().el && tp().el.querySelectorAll("#ptags .p-tag") || []], t = 0, n = e.map((e, n) => {
+				let r = e.textContent || "", i = e.className, a = /gold/.test(i) ? ["#F5C518", "#000000"] : /blue/.test(i) ? ["#2563EB", "#ffffff"] : /teal/.test(i) ? ["#0D9488", "#ffffff"] : ["#ffffff2e", "#ffffff"], o = 28 + Math.round(r.length * 12.5), s = {
+					key: n + r,
+					text: r,
+					x: t,
+					w: o,
+					bg: a[0],
+					fg: a[1]
+				};
+				return t += o + 10, s;
+			});
+			this.tags = n, this.tagsX = (this.party ? 1728 : 1824) - Math.max(0, t - 10);
+		},
+		drawPills() {
+			let e = 0;
+			this.pills = $f.filter(([e]) => np("#" + e)).map(([t, n, r], i) => {
+				let a = this.zone === "btns" && i === this.pi, o = X(r), s = a ? 100 + Math.round(o.length * 15) : 88, c = {
+					key: [t, a].join("|"),
+					id: t,
+					icon: this.icons[n] || "",
+					label: o,
+					x: e,
+					w: s,
+					focused: a
+				};
+				return e += s + 12, c;
+			});
+		},
+		scrub(e) {
+			let t = tp().v;
+			if (!t) return;
+			let n = Date.now();
+			this.run = n - (this.at || 0) < 700 ? (this.run || 0) + 1 : 0, this.at = n;
+			let r = this.run > 20 ? 60 : this.run > 8 ? 30 : 10, i = t.duration || 0, a = this.scrubTo == null ? t.currentTime : this.scrubTo;
+			this.pos = t.currentTime || 0, this.dur = isFinite(i) ? i : 0, this.scrubTo = Math.max(0, Math.min(i ? i - 2 : 1e9, a + e * r)), clearTimeout(this.goT), this.goT = setTimeout(() => this.commit(), 650);
+		},
+		commit() {
+			clearTimeout(this.goT);
+			let e = tp().v, t = this.scrubTo;
+			this.scrubTo = null, e && t != null && (e.currentTime = t, this.pos = t);
+		},
+		act() {
+			if (this.zone === "top") return this.ti === 0 ? (this.hide(), rp("#pclose")) : (this.hide(), rp("#pparty"));
+			if (this.zone === "mid") {
+				if (this.mi === 1) {
+					rp("#ppp"), this.paused = !this.paused;
+					return;
+				}
+				return rp(this.mi === 0 ? "#prew" : "#pfwd");
+			}
+			if (this.zone === "seek") {
+				if (this.scrubTo != null) return this.commit();
+				rp("#ppp"), this.paused = !this.paused;
+				return;
+			}
+			let e = this.pills[this.pi];
+			e && (this.hide(), rp("#" + e.id));
+		},
+		zones() {
+			return [
+				"top",
+				"mid",
+				...this.live ? [] : ["seek"],
+				"btns"
+			];
+		}
+	},
+	input: {
+		up() {
+			let e = this.zones(), t = e.indexOf(this.zone);
+			t > 0 && (this.zone = e[t - 1], this.drawPills()), this.later();
+		},
+		down() {
+			let e = this.zones(), t = e.indexOf(this.zone);
+			t < e.length - 1 && (this.zone = e[t + 1], this.drawPills()), this.later();
+		},
+		left() {
+			this.zone === "seek" ? this.scrub(-1) : this.zone === "top" && this.ti > 0 ? this.ti-- : this.zone === "mid" && this.mi > 0 ? this.mi-- : this.zone === "btns" && this.pi > 0 && (this.pi--, this.drawPills()), this.later();
+		},
+		right() {
+			this.zone === "seek" ? this.scrub(1) : this.zone === "top" && this.ti < +!!this.party ? this.ti++ : this.zone === "mid" && this.mi < 2 ? this.mi++ : this.zone === "btns" && this.pi < this.pills.length - 1 && (this.pi++, this.drawPills()), this.later();
+		},
+		enter() {
+			this.act(), this.later();
+		},
+		play() {
+			rp("#ppp"), this.paused = !this.paused, this.later();
+		},
+		back() {
+			this.hide(), rp("#pclose");
+		}
+	}
+});
+function ap() {
+	let e = document.createElement("canvas"), t = e.getContext("2d");
+	e.width = e.height = 360, t.scale(2, 2), t.lineWidth = 5, t.lineCap = "round", t.strokeStyle = "rgba(255,255,255,.14)", t.beginPath(), t.arc(90, 90, 84, 0, Math.PI * 2), t.stroke(), t.strokeStyle = "#ffffff", t.beginPath(), t.arc(90, 90, 84, -Math.PI / 2, Math.PI * .35), t.stroke();
+	try {
+		return Promise.resolve(e.toDataURL("image/png"));
+	} catch {
+		return Promise.resolve("");
+	}
+}
+// src/App.js
+var op = ".sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox", sp = () => {
+	let e = window.LumioFast;
+	return e ? e.playing ? !e.ctl || !!document.querySelector(op) : !e.active || e.menu || !!document.querySelector(".player, " + op) : !0;
+}, cp = Iu.Application({
 	components: {
 		Home: nf,
 		Catalog: hf,
 		LiveTv: wf,
 		Soccer: Pf,
 		Settings: Hf,
-		Title: Yf
+		Title: Yf,
+		Player: ip
 	},
 	code: {
 		render: function(e, t, n, r, i, a, o) {
@@ -17477,10 +18020,21 @@ var Wd = 244, Gd = {
 			if (s[11].populate(l[11]), g === !0 && --_, e = s[11], d[12] = {}, d[12].ref = "title", m = +(t.page === "title"), Array.isArray(m) === !0 && (m = a(m).slice(0)), d[12].alpha = m, p = d[12].is || "Title", r[12], typeof p == "string") {
 				if (r[12] = n.components && n.components[p] || r[p], !r[12]) throw Error("Component \"Title\" not found");
 			} else typeof p == "function" && p[Symbol.for("isComponent")] === !0 && (r[12] = p);
-			return s[12] = r[12].call(null, { props: d[12] }, s[11], t), s[12][Symbol.for("slots")][0] ? (e = s[12][Symbol.for("slots")][0], h = s[12], g = !0) : e = s[12][Symbol.for("children")][0], g === !0 && _ === 0 && (g = !1), {
+			if (s[12] = r[12].call(null, { props: d[12] }, s[11], t), s[12][Symbol.for("slots")][0] ? (e = s[12][Symbol.for("slots")][0], h = s[12], g = !0) : e = s[12][Symbol.for("children")][0], g === !0 && _ === 0 && (g = !1), v[13] = n.components && n.components.Player || r.Player, v[13].prepare !== void 0 && v[13].prepare(), e = s[0], l[13] = {}, s[13] = this.element({ parent: e || "root" }, g === !0 ? h : t), l[13].holder = !0, l[13].interactive = v[13].needsInteractive, l[13].alpha = +(t.page === "player"), f[13] = [], v[13] !== void 0 && v[13][Symbol.for("config")].props !== void 0) {
+				let e = v[13][Symbol.for("config")].props;
+				Array.isArray(e) === !1 && (e = Object.keys(v[13][Symbol.for("config")].props));
+				for (let t = 0; t < e.length; t++) {
+					let n = e[t];
+					c.indexOf(n) === -1 && (delete l[13][n], f[13].push(n));
+				}
+			}
+			if (s[13].populate(l[13]), g === !0 && --_, e = s[13], d[14] = {}, d[14].ref = "player", m = +(t.page === "player"), Array.isArray(m) === !0 && (m = a(m).slice(0)), d[14].alpha = m, p = d[14].is || "Player", r[14], typeof p == "string") {
+				if (r[14] = n.components && n.components[p] || r[p], !r[14]) throw Error("Component \"Player\" not found");
+			} else typeof p == "function" && p[Symbol.for("isComponent")] === !0 && (r[14] = p);
+			return s[14] = r[14].call(null, { props: d[14] }, s[13], t), s[14][Symbol.for("slots")][0] ? (e = s[14][Symbol.for("slots")][0], h = s[14], g = !0) : e = s[14][Symbol.for("children")][0], g === !0 && _ === 0 && (g = !1), {
 				elms: s,
 				cleanup: () => {
-					m = null, h = null, e = null, v[1] = null, d[2] = null, r[2] = null, v[3] = null, d[4] = null, r[4] = null, v[5] = null, d[6] = null, r[6] = null, v[7] = null, d[8] = null, r[8] = null, v[9] = null, d[10] = null, r[10] = null, v[11] = null, d[12] = null, r[12] = null, t = null, v.length = 0, s.length = 0, r.length = 0, l.length = 0, u.length = 0, d.length = 0, f.length = 0;
+					m = null, h = null, e = null, v[1] = null, d[2] = null, r[2] = null, v[3] = null, d[4] = null, r[4] = null, v[5] = null, d[6] = null, r[6] = null, v[7] = null, d[8] = null, r[8] = null, v[9] = null, d[10] = null, r[10] = null, v[11] = null, d[12] = null, r[12] = null, v[13] = null, d[14] = null, r[14] = null, t = null, v.length = 0, s.length = 0, r.length = 0, l.length = 0, u.length = 0, d.length = 0, f.length = 0;
 				},
 				skips: f
 			};
@@ -17521,6 +18075,12 @@ var Wd = 244, Gd = {
 			},
 			function(e, t, n, r, i, a, o) {
 				t[12][Symbol.for("props")].alpha = +(e.page === "title");
+			},
+			function(e, t, n, r, i, a, o) {
+				(a === void 0 || a[13] === void 0 || a[13].indexOf("alpha") === -1) && t[13].set("alpha", +(e.page === "player"));
+			},
+			function(e, t, n, r, i, a, o) {
+				t[14][Symbol.for("props")].alpha = +(e.page === "player");
 			}
 		],
 		context: {},
@@ -17540,13 +18100,13 @@ var Wd = 244, Gd = {
 		return t && t.$focus(), t;
 	} },
 	input: { intercept(e) {
-		return Xf() ? void 0 : e;
+		return sp() ? void 0 : e;
 	} }
-}), Qf = document.createElement("div");
-Qf.id = "fasthome", document.body.appendChild(Qf);
-var $f = Qf.clientWidth || 1280, Q = $f / 1920, ep = document.createElement("div");
-ep.id = "fasttrailer", ep.style.cssText = `position:absolute;left:${96 * Q}px;top:${600 * Q}px;width:${587 * Q}px;height:${330 * Q}px;border-radius:${16 * Q}px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s;z-index:5`, Qf.appendChild(ep);
-var tp = null, np = 0, rp = null, ip = /* @__PURE__ */ new Map(), ap = (e) => {
+}), lp = document.createElement("div");
+lp.id = "fasthome", document.body.appendChild(lp);
+var up = lp.clientWidth || 1280, Q = up / 1920, dp = document.createElement("div");
+dp.id = "fasttrailer", dp.style.cssText = `position:absolute;left:${96 * Q}px;top:${600 * Q}px;width:${587 * Q}px;height:${330 * Q}px;border-radius:${16 * Q}px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s;z-index:5`, lp.appendChild(dp);
+var fp = null, pp = 0, mp = null, hp = /* @__PURE__ */ new Map(), gp = (e) => {
 	try {
 		return (0, eval)(e);
 	} catch {
@@ -17559,7 +18119,7 @@ var tp = null, np = 0, rp = null, ip = /* @__PURE__ */ new Map(), ap = (e) => {
 	page: "home",
 	menu: !1,
 	front(e, t, n) {
-		$.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), Qf.classList.add("on"), document.documentElement.classList.add("fast-on"), $.active = !0, $.page = e, $.menu = !!t, $.nav(e !== "catalog" && e !== "title" || !!t);
+		$.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), lp.classList.add("on"), document.documentElement.classList.add("fast-on"), $.active = !0, $.page = e, $.menu = !!t, $.nav(e !== "catalog" && e !== "title" || !!t);
 		let r = () => {
 			let t = $.app && $.app.front(e);
 			t ? n(t) : setTimeout(r, 50);
@@ -17593,8 +18153,34 @@ var tp = null, np = 0, rp = null, ip = /* @__PURE__ */ new Map(), ap = (e) => {
 		$.front("catalog", t, (n) => n.openLibrary(e, t));
 	},
 	asleep: !1,
+	playing: !1,
+	ctl: !1,
+	playerOn() {
+		if ($.playing || !$.app) return;
+		$.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), $.playing = !0, $.was = {
+			page: $.app.page,
+			fast: $.page
+		}, $.page = "player", lp.style.visibility = "", document.documentElement.classList.add("fast-player");
+		let e = $.app.front("player");
+		e && e.start();
+	},
+	playerOff() {
+		if (!$.playing) return;
+		$.player && $.player.hide(), $.playing = !1, $.ctl = !1, document.documentElement.classList.remove("fast-player", "fast-ctl");
+		let e = $.was || {
+			page: "home",
+			fast: "home"
+		};
+		$.app.front(e.page), $.page = e.fast, $.active && $.page === "home" && $.home && $.home.fx(), $.active && $.page === "title" && $.title && $.title.refresh();
+	},
+	controls(e) {
+		$.ctl = !!e, document.documentElement.classList.toggle("fast-ctl", !!e);
+	},
+	playerKey(e) {
+		$.playing && $.player && $.player.key(e);
+	},
 	sleep(e) {
-		$.asleep = !!e, e && ($.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat")), Qf.style.visibility = e ? "hidden" : "", !e && $.active && $.page === "home" && $.home && $.home.fx(), !e && $.active && $.page === "title" && $.title && $.title.refresh();
+		$.asleep = !!e, e && ($.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat")), lp.style.visibility = e ? "hidden" : "", !e && $.active && $.page === "home" && $.home && $.home.fx(), !e && $.active && $.page === "title" && $.title && $.title.refresh();
 	},
 	holdMenu(e) {
 		let t = ((e) => {
@@ -17643,7 +18229,7 @@ var tp = null, np = 0, rp = null, ip = /* @__PURE__ */ new Map(), ap = (e) => {
 			r: 16,
 			under: !1
 		}, n);
-		Object.assign(ep.style, {
+		Object.assign(dp.style, {
 			left: r.x * Q + "px",
 			top: r.y * Q + "px",
 			width: r.w * Q + "px",
@@ -17651,23 +18237,23 @@ var tp = null, np = 0, rp = null, ip = /* @__PURE__ */ new Map(), ap = (e) => {
 			borderRadius: r.r * Q + "px",
 			zIndex: r.under ? -1 : 5
 		});
-		let i = ++np, a = (ap("S") || {}).trailers || "sound";
-		if (a === "off" || (await new Promise((e) => setTimeout(e, 1100)), i !== np || !t())) return;
-		let o = await ap("api").details(e.type, e.id).catch(() => null), s = o && ap("bestTrailer")(o.videos);
-		s && i === np && t() && (tp = ap("mountTrailer")(ep, s, {
+		let i = ++pp, a = (gp("S") || {}).trailers || "sound";
+		if (a === "off" || (await new Promise((e) => setTimeout(e, 1100)), i !== pp || !t())) return;
+		let o = await gp("api").details(e.type, e.id).catch(() => null), s = o && gp("bestTrailer")(o.videos);
+		s && i === pp && t() && (fp = gp("mountTrailer")(dp, s, {
 			muted: a === "muted",
 			onPlay: () => {
-				i === np && (ep.style.opacity = 1, r.onPlay && r.onPlay());
+				i === pp && (dp.style.opacity = 1, r.onPlay && r.onPlay());
 			},
 			onEnd: () => {
 				$.trailerOff(), r.onEnd && r.onEnd();
 			}
-		}), tp.el.style.cssText = "position:absolute;left:50%;top:50%;width:100%;height:100%;border:0;transform:translate(-50%,-50%) scale(1.36)");
+		}), fp.el.style.cssText = "position:absolute;left:50%;top:50%;width:100%;height:100%;border:0;transform:translate(-50%,-50%) scale(1.36)");
 	},
 	scene(e) {
 		$.sceneOff();
 		let t = window.GenreScenes;
-		e && t && t.has(e) && (rp = document.createElement("canvas"), rp.style.cssText = `position:absolute;left:0;top:0;width:${1920 * Q}px;height:${440 * Q}px;pointer-events:none;transition:opacity .3s;z-index:4`, Qf.appendChild(rp), t.attach(rp, e, 0));
+		e && t && t.has(e) && (mp = document.createElement("canvas"), mp.style.cssText = `position:absolute;left:0;top:0;width:${1920 * Q}px;height:${440 * Q}px;pointer-events:none;transition:opacity .3s;z-index:4`, lp.appendChild(mp), t.attach(mp, e, 0));
 	},
 	tileScenes(e, t = "home") {
 		let n = window.GenreScenes;
@@ -17677,12 +18263,12 @@ var tp = null, np = 0, rp = null, ip = /* @__PURE__ */ new Map(), ap = (e) => {
 			if (!n.has(i.scene)) continue;
 			let e = t + "|" + i.k;
 			r.add(e);
-			let a = ip.get(e), o = `translate(${i.x * Q}px, ${i.y * Q}px)`;
+			let a = hp.get(e), o = `translate(${i.x * Q}px, ${i.y * Q}px)`;
 			if (a) a.style.transform = o;
 			else {
-				if (a = document.createElement("canvas"), a.style.cssText = `position:absolute;left:0;top:0;width:${(i.w || 400) * Q}px;height:${(i.h || 225) * Q}px;border-radius:${(i.r || 18) * Q}px;pointer-events:none;z-index:3;transform:${o}`, Qf.appendChild(a), n.attach(a, i.scene, i.i), ip.set(e, a), i.label || i.name) {
+				if (a = document.createElement("canvas"), a.style.cssText = `position:absolute;left:0;top:0;width:${(i.w || 400) * Q}px;height:${(i.h || 225) * Q}px;border-radius:${(i.r || 18) * Q}px;pointer-events:none;z-index:3;transform:${o}`, lp.appendChild(a), n.attach(a, i.scene, i.i), hp.set(e, a), i.label || i.name) {
 					let t = document.createElement("div"), n = a;
-					if (t.style.cssText = a.style.cssText.replace("z-index:3", "z-index:3;overflow:hidden"), n.style.transform = "none", n.style.left = "0", n.style.top = "0", n.style.zIndex = "1", Qf.replaceChild(t, n), t.appendChild(n), i.label) {
+					if (t.style.cssText = a.style.cssText.replace("z-index:3", "z-index:3;overflow:hidden"), n.style.transform = "none", n.style.left = "0", n.style.top = "0", n.style.zIndex = "1", lp.replaceChild(t, n), t.appendChild(n), i.label) {
 						let e = new Image();
 						e.style.cssText = `position:absolute;z-index:2;left:${14 * Q}px;bottom:${11 * Q}px;height:auto;width:auto;max-width:none;transform-origin:left bottom;transform:scale(${Q / 2})`, e.src = i.label, t.appendChild(e);
 					} else {
@@ -17691,52 +18277,52 @@ var tp = null, np = 0, rp = null, ip = /* @__PURE__ */ new Map(), ap = (e) => {
 						let n = document.createElement("div"), r = document.createElement("div");
 						n.style.cssText = `font-weight:700;font-size:${30 * Q}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis`, r.style.cssText = `font-size:${18 * Q}px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis`, n.textContent = i.name, r.textContent = i.sub || "", e.appendChild(n), i.sub && e.appendChild(r), t.appendChild(e);
 					}
-					ip.set(e, t), a = t;
+					hp.set(e, t), a = t;
 				}
 				a.offsetWidth, a.style.transition = "transform .3s cubic-bezier(.2,.8,.2,1)";
 			}
 		}
-		for (let [e, n] of ip) e.startsWith(t + "|") && !r.has(e) && (n.remove(), ip.delete(e));
+		for (let [e, n] of hp) e.startsWith(t + "|") && !r.has(e) && (n.remove(), hp.delete(e));
 	},
 	sceneShow(e) {
-		rp && (rp.style.opacity = +!!e);
+		mp && (mp.style.opacity = +!!e);
 	},
 	sceneOff() {
-		rp && rp.remove(), rp = null;
+		mp && mp.remove(), mp = null;
 	},
 	trailerOff() {
-		if (np++, ep.style.opacity = 0, tp) {
+		if (pp++, dp.style.opacity = 0, fp) {
 			try {
-				tp.stop();
+				fp.stop();
 			} catch {}
-			tp = null;
+			fp = null;
 		}
-		ep.innerHTML = "";
+		dp.innerHTML = "";
 	},
 	hide() {
-		$.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), $.active = !1, $.menu = !1, $.nav(!1), Qf.classList.remove("on"), document.documentElement.classList.remove("fast-on");
+		$.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), $.active = !1, $.menu = !1, $.nav(!1), lp.classList.remove("on"), document.documentElement.classList.remove("fast-on");
 	}
-}, op = new URL(
+}, _p = new URL(
 	/* @vite-ignore */
 	"../../fonts/Roboto-latin-tv.ttf",
 	import.meta.url
 ).href;
 try {
-	let e = new FontFace("lumio", "url(" + op + ")");
+	let e = new FontFace("lumio", "url(" + _p + ")");
 	document.fonts.add(e), await e.load();
 } catch {}
-var sp = 0, cp = !1, lp = 0, up = () => $.active && !$.menu && !$.asleep && !document.querySelector(".player, .sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox");
+var vp = 0, yp = !1, bp = 0, xp = ".sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox", Sp = () => $.playing ? $.ctl && !document.querySelector(xp) : $.active && !$.menu && !$.asleep && !document.querySelector(".player, " + xp);
 addEventListener("keydown", (e) => {
-	e.keyCode === 13 && !e.fastOk && up() && (e.stopImmediatePropagation(), e.preventDefault(), sp || (sp = Date.now(), cp = !1, lp = setTimeout(() => {
-		cp = !0;
+	e.keyCode === 13 && !e.fastOk && Sp() && (e.stopImmediatePropagation(), e.preventDefault(), vp || (vp = Date.now(), yp = !1, bp = setTimeout(() => {
+		yp = !0;
 		let e = $.app && $.app.$select($.page);
 		e && e.hold && e.hold();
 	}, 650)));
 }, !0), addEventListener("keyup", (e) => {
-	if (e.keyCode !== 13 || !sp) return;
-	clearTimeout(lp);
-	let t = cp;
-	if (sp = 0, cp = !1, t || !up()) return;
+	if (e.keyCode !== 13 || !vp) return;
+	clearTimeout(bp);
+	let t = yp;
+	if (vp = 0, yp = !1, t || !Sp()) return;
 	let n = new KeyboardEvent("keydown", {
 		key: "Enter",
 		code: "Enter",
@@ -17745,17 +18331,17 @@ addEventListener("keydown", (e) => {
 		bubbles: !0
 	});
 	Object.defineProperty(n, "keyCode", { get: () => 13 }), Object.defineProperty(n, "which", { get: () => 13 }), n.fastOk = !0, document.dispatchEvent(n);
-}, !0), Iu.Launch(Zf, Qf, {
+}, !0), Iu.Launch(cp, lp, {
 	w: 1920,
 	h: 1080,
 	pixelRatio: Q,
-	renderQuality: Math.max(1, 1920 / $f),
+	renderQuality: Math.max(1, 1920 / up),
 	canvasColor: "transparent",
 	defaultFont: "lumio",
 	fonts: [{
 		family: "lumio",
 		type: "web",
-		file: op
+		file: _p
 	}],
 	keymap: {
 		10009: "back",
