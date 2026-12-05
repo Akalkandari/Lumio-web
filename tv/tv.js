@@ -590,14 +590,43 @@
    * What the player was doing, kept on the TV while it plays: if the TV closes Lumio, the next start reports it
    * (what it was doing, how far in, the picture size, the page's memory), since a closed app can't report anything.
    */
+  let avCur = null, avWhat = '', avT0 = 0, avBeat = 0;
+  const avTrail = [];
   function crumb(what, v) {
     try {
-      if (!what) return localStorage.removeItem('lumio_crumb');
+      if (!what) { avCur = null; clearInterval(avBeat); avBeat = 0; return localStorage.removeItem('lumio_crumb'); }
+      avWhat = what; if (v) avCur = v;
+      v = avCur;
       const m = performance.memory;
       localStorage.setItem('lumio_crumb', JSON.stringify({ what, at: Date.now(), t: v ? Math.round(v._now() / 1000) : 0,
-        size: v && v.videoWidth ? v.videoWidth + 'x' + v.videoHeight : '', buf: !!(v && v._buf), heap: m ? Math.round(m.usedJSHeapSize / 1048576) : 0 }));
+        size: v && v.videoWidth ? v.videoWidth + 'x' + v.videoHeight : '', buf: !!(v && v._buf), heap: m ? Math.round(m.usedJSHeapSize / 1048576) : 0,
+        trail: avTrail.slice() }));
+      // every 3 s while a film is open: the report then tells whether the page was still running when it stopped
+      if (!avBeat) avBeat = setInterval(() => { if (avCur) crumb(avWhat); }, 3000);
     } catch (e) { /* storage full */ }
   }
+  /** One step of the player, with the seconds since the film was opened (the report's timeline). */
+  function step(what) {
+    avTrail.push(Math.round((Date.now() - avT0) / 100) / 10 + ' ' + what);
+    if (avTrail.length > 30) avTrail.shift();
+    if (avCur) crumb(avWhat);
+  }
+  // Back while a film is open and the controls (drawn with Lightning) don't react within 1.5 s: the player closes
+  // anyway, so a stuck drawing can't trap you in a frozen film
+  addEventListener('keydown', e => {
+    if (!avCur || keyOf(e) !== 'Back') return;
+    const F = window.LumioFast, ctl = !!(F && F.ctl), el = PLAYER.el;
+    step('Back' + (ctl ? ' (controls on)' : ''));
+    setTimeout(() => {
+      if (!el || PLAYER.el !== el || (F && !!F.ctl !== ctl)) return;   // something reacted
+      step('Back: nothing reacted, closing');
+      try { closePlayer(); } catch (err) { step('close failed: ' + err.message); }
+    }, 1500);
+  }, true);
+  // the TV took the drawing's graphics memory back (the controls then freeze)
+  addEventListener('webglcontextlost', () => { if (avCur) step('drawing lost its graphics memory'); }, true);
+  addEventListener('error', e => { if (avCur) step('error: ' + String(e.message).slice(0, 80)); });
+  addEventListener('unhandledrejection', e => { if (avCur) step('rejection: ' + String(e.reason && e.reason.message || e.reason).slice(0, 80)); });
   class AvVideo extends EventTarget {
     constructor(host) {
       super();
@@ -610,7 +639,7 @@
       this._tracks = []; this._audio = []; this._audioOn = -1; this._textOn = -2; this._ext = new Map(); this._subTimer = null; this._lastTu = 0; this._tAt = 0; this._buf = false; this._delay = 0;
       this.buffered = { length: 1, start: () => 0, end: () => this._t / 1000 };
       new MutationObserver(() => this._fit()).observe(host, { attributes: true, attributeFilter: ['class'] });
-      this._vis = () => { if (document.hidden) crumb(null); try { if (document.hidden) { if (this._state !== 'NONE') avplay.suspend(); } else if (this._state !== 'NONE') avplay.restore(); } catch (e) { /* ignore */ } };
+      this._vis = () => { step(document.hidden ? 'to background' : 'back from background'); try { if (document.hidden) { if (this._state !== 'NONE') avplay.suspend(); } else if (this._state !== 'NONE') avplay.restore(); } catch (e) { /* ignore */ } };
       document.addEventListener('visibilitychange', this._vis);
       document.documentElement.classList.add('tv-playing');
       // a film closed a moment ago and its page hasn't come back yet: back now, then this film takes over (as before)
@@ -682,48 +711,52 @@
     play() {
       this._want = true;
       if (this._state === 'READY' || this._state === 'PAUSED') {
-        try { avplay.play(); if (this._rate !== 1) avplay.setSpeed(this._rate); this._state = 'PLAYING'; this._mark(this._t); } catch (e) { return Promise.reject(e); }
+        step('play'); try { avplay.play(); if (this._rate !== 1) avplay.setSpeed(this._rate); this._state = 'PLAYING'; this._mark(this._t); } catch (e) { return Promise.reject(e); }
         if (this._paused) { this._paused = false; this._emit('play'); this._emit('playing'); }
       }
       return Promise.resolve();
     }
     pause() {
       this._want = false;
-      if (this._state === 'PLAYING') { const t = this._now(); try { avplay.pause(); this._state = 'PAUSED'; this._t = t; } catch (e) { /* ignore */ } }
+      if (this._state === 'PLAYING') { step('pause'); const t = this._now(); try { avplay.pause(); this._state = 'PAUSED'; this._t = t; } catch (e) { /* ignore */ } }
       if (!this._paused) { this._paused = true; this._emit('pause'); }
     }
     _open(url) {
       this._close(true);
       this._src = url; if (!url) return;
+      avTrail.length = 0; avT0 = Date.now(); crumb('opening', this); step('open');
       const self = this;
       try {
-        avplay.open(url); this._state = 'IDLE';
+        avplay.open(url); this._state = 'IDLE'; step('opened');
         avplay.setDisplayRect(0, 0, 1920, 1080);
         // start once a few seconds are ready (and carry on after a stall with a little more), not the TV's larger default
         try { avplay.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', 3); avplay.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', 6); } catch (e) { /* older TVs */ }
         this._fit();
         avplay.setListener({
           onbufferingprogress() {},
-          onbufferingcomplete() { self._buf = false; self._mark(self._t); self.host.classList.remove('loading'); self._emit('canplay'); if (!self._paused) self._emit('playing'); },
+          onbufferingcomplete() { step('loaded'); self._buf = false; self._mark(self._t); self.host.classList.remove('loading'); self._emit('canplay'); if (!self._paused) self._emit('playing'); },
           oncurrentplaytime(ms) { self._mark(ms); const now = Date.now(); if (now - self._lastTu > 240) { self._lastTu = now; self._emit('timeupdate'); } if (now - (self._crumbAt || 0) > 20000) { self._crumbAt = now; crumb('playing', self); } },
-          onbufferingstart() { self._t = self._now(); self._buf = true; self._emit('waiting'); self.host.classList.add('loading'); crumb('loading', self); },
-          onstreamcompleted() { self.ended = true; self._paused = true; self._state = 'PAUSED'; self._emit('pause'); self._emit('ended'); },
-          onevent() {},
-          onerror() { self._emit('error'); },
+          onbufferingstart() { self._t = self._now(); self._buf = true; self._emit('waiting'); self.host.classList.add('loading'); step('loading'); crumb('loading', self); },
+          onstreamcompleted() { step('ended'); self.ended = true; self._paused = true; self._state = 'PAUSED'; self._emit('pause'); self._emit('ended'); },
+          onevent(type, data) { step('event ' + type + (data ? ' ' + String(data).slice(0, 40) : '')); },
+          onerror(err) { step('player error ' + err); self._emit('error'); },
           onsubtitlechange(duration, text) { self._showInternal(text, +duration || 3000); },
         });
       } catch (e) { setTimeout(() => this._emit('error'), 0); return; }
       this._emit('loadstart');
+      step('preparing');
       avplay.prepareAsync(() => {
+        step('prepared');
         if (this._src !== url) return;
         this._state = 'READY'; this.readyState = 4;
         try { this._dur = avplay.getDuration() / 1000 || NaN; } catch (e) { this._dur = NaN; }
-        this._readTracks();
+        step('duration ' + Math.round(this._dur || 0) + ' s');
+        this._readTracks(); step('tracks ' + this.videoWidth + 'x' + this.videoHeight + ', ' + this._audio.length + ' audio');
         if (this._delay) try { avplay.setSubtitlePosition(this._delay); } catch (e) { /* older TVs */ }
-        if (this._startAt) { const at = this._startAt; this._startAt = 0; try { avplay.seekTo(at); } catch (e) { /* ignore */ } }
+        if (this._startAt) { const at = this._startAt; this._startAt = 0; step('seek to ' + Math.round(at / 1000) + ' s'); try { avplay.seekTo(at); } catch (e) { /* ignore */ } step('seek asked'); }
         this._emit('loadedmetadata'); this._emit('loadeddata'); this._emit('canplay');
         if (this._want || this.autoplay !== false) this.play();
-      }, () => { if (this._src === url) this._emit('error'); });
+      }, err => { step('prepare failed ' + err); if (this._src === url) this._emit('error'); });
     }
     _readTracks() {
       let info = [];
@@ -776,12 +809,13 @@
       try { avplay.setDisplayMethod(this.host.classList.contains('zoom') || this.host.classList.contains('fill') ? 'PLAYER_DISPLAY_MODE_FULL_SCREEN' : 'PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (e) { /* not ready */ }
     }
     _close(reopening) {
-      try { if (this._state !== 'NONE') { avplay.stop(); avplay.close(); } } catch (e) { /* ignore */ }
+      if (this._state !== 'NONE') step('stopping');
+      try { if (this._state !== 'NONE') { avplay.stop(); avplay.close(); step('stopped'); } } catch (e) { step('stop failed'); }
       this._state = 'NONE'; this._paused = true; this.readyState = 0; this._t = 0; this._tAt = 0; this._buf = false; this._dur = NaN; this._audio = []; this._textOn = -2;
       this._tracks = this._tracks.filter(t => t._av == null);
       this.sub.innerHTML = '';
       if (!reopening && !this._gone) {
-        this._gone = true; crumb('leaving the film', this);
+        this._gone = true; crumb('leaving the film', this); step('closed');
         clearInterval(this._tick); document.removeEventListener('visibilitychange', this._vis); document.documentElement.classList.remove('tv-playing');
         // the page behind comes back once the TV has let go of the film: redrawing it (its pictures, a trailer) while
         // a 4K film's memory is still being freed ran the TV out of memory, and it closed Lumio on Back
@@ -902,7 +936,7 @@
       fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
         headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({ platform: 'tv', app_version: (v ? v[1] : '').slice(0, 40), device: 'Samsung TV',
-          message: ('TVEXIT · Lumio closed while ' + c.what + ' · ' + c.t + ' s in · ' + (c.size || '?') + (c.buf ? ' · loading' : '') + ' · page memory ' + c.heap + ' MB').slice(0, 500),
+          message: ('TVEXIT · Lumio closed while ' + c.what + ' · ' + c.t + ' s in · ' + (c.size || '?') + (c.buf ? ' · loading' : '') + ' · page memory ' + c.heap + ' MB · last: ' + (c.trail || []).slice(-6).join(' > ')).slice(0, 500),
           stack: JSON.stringify(c) }) }).catch(function () {});
     } catch (e) { /* nothing kept */ }
   }, 5000);
