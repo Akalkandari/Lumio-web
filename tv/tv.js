@@ -590,7 +590,7 @@
    * What the player was doing, kept on the TV while it plays: if the TV closes Lumio, the next start reports it
    * (what it was doing, how far in, the picture size, the page's memory), since a closed app can't report anything.
    */
-  let avCur = null, avWhat = '', avT0 = 0, avBeat = 0;
+  let avCur = null, avWhat = '', avT0 = 0, avBeat = 0, avBeats = 0;
   const avTrail = [];
   function crumb(what, v) {
     try {
@@ -600,9 +600,9 @@
       const m = performance.memory;
       localStorage.setItem('lumio_crumb', JSON.stringify({ what, at: Date.now(), t: v ? Math.round(v._now() / 1000) : 0,
         size: v && v.videoWidth ? v.videoWidth + 'x' + v.videoHeight : '', buf: !!(v && v._buf), heap: m ? Math.round(m.usedJSHeapSize / 1048576) : 0,
-        trail: avTrail.slice() }));
+        trail: avTrail.slice(), t0: avT0, beats: avBeats }));
       // every 3 s while a film is open: the report then tells whether the page was still running when it stopped
-      if (!avBeat) avBeat = setInterval(() => { if (avCur) crumb(avWhat); }, 3000);
+      if (!avBeat) avBeat = setInterval(() => { if (avCur) { avBeats++; crumb(avWhat); } }, 3000);
     } catch (e) { /* storage full */ }
   }
   /** One step of the player, with the seconds since the film was opened (the report's timeline). */
@@ -711,7 +711,7 @@
     play() {
       this._want = true;
       if (this._state === 'READY' || this._state === 'PAUSED') {
-        step('play'); try { avplay.play(); if (this._rate !== 1) avplay.setSpeed(this._rate); this._state = 'PLAYING'; this._mark(this._t); } catch (e) { return Promise.reject(e); }
+        step('play'); try { avplay.play(); step('playing'); if (this._rate !== 1) avplay.setSpeed(this._rate); this._state = 'PLAYING'; this._mark(this._t); } catch (e) { return Promise.reject(e); }
         if (this._paused) { this._paused = false; this._emit('play'); this._emit('playing'); }
       }
       return Promise.resolve();
@@ -724,7 +724,7 @@
     _open(url) {
       this._close(true);
       this._src = url; if (!url) return;
-      avTrail.length = 0; avT0 = Date.now(); crumb('opening', this); step('open');
+      avTrail.length = 0; avT0 = Date.now(); avBeats = 0; crumb('opening', this); step('open');
       const self = this;
       try {
         avplay.open(url); this._state = 'IDLE'; step('opened');
@@ -757,8 +757,10 @@
         this._readTracks(); step('tracks ' + this.videoWidth + 'x' + this.videoHeight + ', ' + this._audio.length + ' audio');
         if (this._delay) try { avplay.setSubtitlePosition(this._delay); } catch (e) { /* older TVs */ }
         if (this._startAt) { const at = this._startAt; this._startAt = 0; step('seek to ' + Math.round(at / 1000) + ' s'); try { avplay.seekTo(at); } catch (e) { /* ignore */ } step('seek asked'); }
-        this._emit('loadedmetadata'); this._emit('loadeddata'); this._emit('canplay');
+        // the film starts first, then the page hears it's ready (a page update that stalls can't hold the film back)
         if (this._want || this.autoplay !== false) this.play();
+        for (const ev of ['loadedmetadata', 'loadeddata', 'canplay']) { step('tell ' + ev); this._emit(ev); }
+        step('page told');
       }, err => { step('prepare failed ' + err); if (this._src === url) this._emit('error'); });
     }
     _readTracks() {
@@ -940,7 +942,7 @@
       fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
         headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({ platform: 'tv', app_version: (v ? v[1] : '').slice(0, 40), device: 'Samsung TV',
-          message: ('TVEXIT · Lumio closed while ' + c.what + ' · ' + c.t + ' s in · ' + (c.size || '?') + (c.buf ? ' · loading' : '') + ' · page memory ' + c.heap + ' MB · last: ' + (c.trail || []).slice(-6).join(' > ')).slice(0, 500),
+          message: ('TVEXIT · Lumio closed while ' + c.what + ' · ' + c.t + ' s in · ' + (c.size || '?') + (c.buf ? ' · loading' : '') + ' · page memory ' + c.heap + ' MB · page ran ' + (c.t0 ? Math.round((c.at - c.t0) / 1000) : '?') + ' s after opening · last: ' + (c.trail || []).slice(-6).join(' > ')).slice(0, 500),
           stack: JSON.stringify(c) }) }).catch(function () {});
     } catch (e) { /* nothing kept */ }
   }, 5000);
