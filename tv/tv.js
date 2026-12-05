@@ -697,7 +697,14 @@
         if (this._seekNext != null) { const n = this._seekNext; this._seekNext = null; this.currentTime = n / 1000; return; }
         this.seeking = false; this._mark(this._t); this._emit('seeked'); this._emit('timeupdate');
       };
-      try { avplay.seekTo(ms, done, done); step('seek asked'); } catch (e) { step('seek refused ' + e.message); this._seekBusy = false; this.seeking = false; }
+      const s0 = Date.now();
+      try {
+        avplay.seekTo(ms, done, done);
+        // Samsung's player holds the whole page until the server answers the jump (13.7 s seen with TorBox)
+        const took = Date.now() - s0;
+        step('seek asked' + (took > 2000 ? ' after ' + (took / 1000).toFixed(1) + ' s' : ''));
+        if (took > 2000) (this._slow = this._slow || []).push((took / 1000).toFixed(1));
+      } catch (e) { step('seek refused ' + e.message); this._seekBusy = false; this.seeking = false; }
     }
     /** Subtitle timing in ms: more than 0 shows them later, less than 0 sooner (for the film's own ones too). */
     get subDelay() { return this._delay; }
@@ -847,6 +854,13 @@
       this.sub.innerHTML = '';
       if (!reopening && !this._gone) {
         this._gone = true; crumb('leaving the film', this); step('closed');
+        if (this._slow) {                                   // jumps the page waited on: which kinds of copies are slow to jump
+          const tr = (PLAYER.req && PLAYER.req.traits || []).join(' ');
+          fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
+            headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+            body: JSON.stringify({ platform: 'tv', device: 'Samsung TV', message: ('SEEKS · ' + this._slow.length + ' slow: ' + this._slow.join(', ') + ' s · copy ' + tr).slice(0, 500) }) }).catch(() => {});
+          this._slow = null;
+        }
         clearInterval(this._tick); document.removeEventListener('visibilitychange', this._vis); document.documentElement.classList.remove('tv-playing');
         // the page behind comes back once the TV has let go of the film: redrawing it (its pictures, a trailer) while
         // a 4K film's memory is still being freed ran the TV out of memory, and it closed Lumio on Back
@@ -1075,7 +1089,21 @@
       for (const u of parts) { out[o + 3] = 1; out.set(u, o + 4); o += 4 + u.length; }
       return out;
     }
-    return { index, keyframe, nearest, codecString, annexB };
+    /** The picture as stored (length-prefixed units), without Dolby Vision's extra units: for a decoder given the codec data. */
+    function stored(codec, c, f) {
+      if (!/HEVC/.test(codec) || !c || c.length < 22) return f;
+      const n = (c[21] & 3) + 1, keep = [];
+      for (let i = 0; i + n <= f.length;) {
+        let l = 0; for (let j = 0; j < n; j++) l = l * 256 + f[i + j];
+        if (l <= 0 || i + n + l > f.length) break;
+        if (((f[i + n] >> 1) & 63) < 48) keep.push(f.subarray(i, i + n + l));
+        i += n + l;
+      }
+      const out = new Uint8Array(keep.reduce((t, u) => t + u.length, 0)); let o = 0;
+      for (const u of keep) { out.set(u, o); o += u.length; }
+      return out;
+    }
+    return { index, keyframe, nearest, codecString, annexB, stored };
   })();
   /** The same for MP4 films: their "moov" table says where every key picture is and how big (one exact read each). */
   const Mp4 = (() => {
@@ -1195,7 +1223,7 @@
         body: JSON.stringify({ platform: 'tv', device: 'Samsung TV', message: 'PREVIEWS · off · ' + cant }) }).catch(() => {});
       return null;
     }
-    let url = src, dead = false, idx = null, dec = null, codec = '', decCfg = null, first = 0, fails = 0, biggest = 0, lanes = 0, onPic = null, reported = false, steps = '';
+    let url = src, dead = false, idx = null, dec = null, codec = '', decCfg = null, withDesc = false, first = 0, fails = 0, biggest = 0, lanes = 0, onPic = null, reported = false, steps = '';
     const began = Date.now(), ctl = new AbortController(), byKey = new Map(), waiting = new Map();
     let plan = [], decoding = Promise.resolve(), holdUntil = 0, cur = null;
     const busy = () => !!(PLAYER.el && PLAYER.el.classList.contains('loading'));
@@ -1252,9 +1280,17 @@
         timer = setTimeout(() => finish(null), 10000);
         try {
           dec.take = finish;
-          dec.decode(new EncodedVideoChunk({ type: 'key', timestamp: Math.round(ms * 1000), data }));
+          dec.decode(new EncodedVideoChunk({ type: 'key', timestamp: Math.round(ms * 1000), data: withDesc ? Mkv.stored(idx.codec, idx.config, data.raw) : data.annexB }));
           dec.flush().then(() => finish(null), () => finish(null));   // nothing came out: no picture
-        } catch (e) { steps += ' · decode: ' + e.message; finish(null); }
+        } catch (e) {
+          // some TVs' decoders want H.264 / H.265 with its codec data (description) rather than with start codes: once
+          if (!withDesc && /description/.test(e.message) && idx.config) {
+            withDesc = true; steps += ' · with codec data';
+            try { decCfg = Object.assign({}, decCfg, { description: idx.config }); dec.close(); } catch (x) { /* closed */ }
+            dec = null; finish(null); return;
+          }
+          steps += ' · decode: ' + e.message.slice(0, 90); finish(null);
+        }
       }));
       decoding = job.catch(() => null);
       return job;
@@ -1269,7 +1305,7 @@
       }
       if (!bytes || dead) return null;
       if (bytes.length > biggest) biggest = bytes.length;
-      const t1 = Date.now(), pic = await decode(Mkv.annexB(idx.codec, idx.config, bytes), k.ms);
+      const t1 = Date.now(), pic = await decode({ annexB: Mkv.annexB(idx.codec, idx.config, bytes), raw: bytes }, k.ms);
       if (!first) steps += ' · read ' + Math.round(bytes.length / 1024) + ' KB in ' + (t1 - t0) + ' ms · decode ' + (Date.now() - t1) + ' ms' + (pic ? '' : ' (nothing)');
       return pic;
     }
@@ -1453,8 +1489,10 @@
       if (!c || Date.now() - c.at > 6 * 3600000) return;
       // the TV closed Lumio within 3 minutes of opening this copy (not after Home, not while leaving it): it goes last
       // next time (app.js), so the next-best copy plays instead of the same one again
-      var early = c.t0 && c.at - c.t0 < 180000, home = (c.trail || []).some(function (x) { return / to background$/.test(x); });
-      if (c.copy && early && !home && c.what !== 'leaving the film' && window.lumioTvBadCopy) window.lumioTvBadCopy(c.copy);
+      // only a copy that never started playing: one that played and froze on a jump is the server's slowness, not the
+      // copy's (that skipped good 4K copies)
+      var started = (c.trail || []).some(function (x) { return / playing$/.test(x); }), home = (c.trail || []).some(function (x) { return / to background$/.test(x); });
+      if (c.copy && !started && !home && c.what !== 'leaving the film' && window.lumioTvBadCopy) window.lumioTvBadCopy(c.copy);
       var v = ((document.querySelector('script[src*="app.js"]') || {}).src || '').match(/v=(\w+)/);
       fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
         headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },

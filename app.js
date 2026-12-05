@@ -1139,7 +1139,7 @@ const playBonus = (s, m = raw.get(PLAYS_KEY, {})) => {
 
 // Samsung: copies that made the TV close Lumio soon after opening them (tv.js tells, at the next start): last in the
 // list for 2 weeks, so the next-best one plays instead of the same one again
-const TV_BAD_KEY = 'lumio.tvbad';
+const TV_BAD_KEY = 'lumio.tvbad2';   // 2: the first list also held copies that played and froze on a jump (fine copies)
 globalThis.lumioTvBadCopy = c => {
   if (!c?.url) return;
   const m = raw.get(TV_BAD_KEY, {}), now = Date.now();
