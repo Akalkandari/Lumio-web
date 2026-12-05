@@ -584,6 +584,19 @@
   function avPageBack() {
     if (window.LumioFast && window.LumioFast.playerOff) window.LumioFast.playerOff();
     else if (window.LumioFast && window.LumioFast.sleep) window.LumioFast.sleep(false);
+    setTimeout(() => crumb(null), 3000);   // the page is back and the TV kept going: nothing to report
+  }
+  /*
+   * What the player was doing, kept on the TV while it plays: if the TV closes Lumio, the next start reports it
+   * (what it was doing, how far in, the picture size, the page's memory), since a closed app can't report anything.
+   */
+  function crumb(what, v) {
+    try {
+      if (!what) return localStorage.removeItem('lumio_crumb');
+      const m = performance.memory;
+      localStorage.setItem('lumio_crumb', JSON.stringify({ what, at: Date.now(), t: v ? Math.round(v._now() / 1000) : 0,
+        size: v && v.videoWidth ? v.videoWidth + 'x' + v.videoHeight : '', buf: !!(v && v._buf), heap: m ? Math.round(m.usedJSHeapSize / 1048576) : 0 }));
+    } catch (e) { /* storage full */ }
   }
   class AvVideo extends EventTarget {
     constructor(host) {
@@ -597,7 +610,7 @@
       this._tracks = []; this._audio = []; this._audioOn = -1; this._textOn = -2; this._ext = new Map(); this._subTimer = null; this._lastTu = 0; this._tAt = 0; this._buf = false; this._delay = 0;
       this.buffered = { length: 1, start: () => 0, end: () => this._t / 1000 };
       new MutationObserver(() => this._fit()).observe(host, { attributes: true, attributeFilter: ['class'] });
-      this._vis = () => { try { if (document.hidden) { if (this._state !== 'NONE') avplay.suspend(); } else if (this._state !== 'NONE') avplay.restore(); } catch (e) { /* ignore */ } };
+      this._vis = () => { if (document.hidden) crumb(null); try { if (document.hidden) { if (this._state !== 'NONE') avplay.suspend(); } else if (this._state !== 'NONE') avplay.restore(); } catch (e) { /* ignore */ } };
       document.addEventListener('visibilitychange', this._vis);
       document.documentElement.classList.add('tv-playing');
       // a film closed a moment ago and its page hasn't come back yet: back now, then this film takes over (as before)
@@ -690,10 +703,10 @@
         try { avplay.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', 3); avplay.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', 6); } catch (e) { /* older TVs */ }
         this._fit();
         avplay.setListener({
-          onbufferingstart() { self._t = self._now(); self._buf = true; self._emit('waiting'); self.host.classList.add('loading'); },
           onbufferingprogress() {},
           onbufferingcomplete() { self._buf = false; self._mark(self._t); self.host.classList.remove('loading'); self._emit('canplay'); if (!self._paused) self._emit('playing'); },
-          oncurrentplaytime(ms) { self._mark(ms); const now = Date.now(); if (now - self._lastTu > 240) { self._lastTu = now; self._emit('timeupdate'); } },
+          oncurrentplaytime(ms) { self._mark(ms); const now = Date.now(); if (now - self._lastTu > 240) { self._lastTu = now; self._emit('timeupdate'); } if (now - (self._crumbAt || 0) > 20000) { self._crumbAt = now; crumb('playing', self); } },
+          onbufferingstart() { self._t = self._now(); self._buf = true; self._emit('waiting'); self.host.classList.add('loading'); crumb('loading', self); },
           onstreamcompleted() { self.ended = true; self._paused = true; self._state = 'PAUSED'; self._emit('pause'); self._emit('ended'); },
           onevent() {},
           onerror() { self._emit('error'); },
@@ -768,7 +781,7 @@
       this._tracks = this._tracks.filter(t => t._av == null);
       this.sub.innerHTML = '';
       if (!reopening && !this._gone) {
-        this._gone = true;
+        this._gone = true; crumb('leaving the film', this);
         clearInterval(this._tick); document.removeEventListener('visibilitychange', this._vis); document.documentElement.classList.remove('tv-playing');
         // the page behind comes back once the TV has let go of the film: redrawing it (its pictures, a trailer) while
         // a 4K film's memory is still being freed ran the TV out of memory, and it closed Lumio on Back
@@ -880,6 +893,20 @@
    * versions, and whether the page can decode video pictures itself (WebCodecs, and for which kinds of video) or ask
    * for a second Samsung player. Those decide how seek previews can work on Samsung TVs.
    */
+  // the TV closed Lumio last time while it was playing: report what it was doing (see crumb)
+  if (avplay) setTimeout(function () {
+    try {
+      var c = JSON.parse(localStorage.getItem('lumio_crumb') || 'null'); localStorage.removeItem('lumio_crumb');
+      if (!c || Date.now() - c.at > 6 * 3600000) return;
+      var v = ((document.querySelector('script[src*="app.js"]') || {}).src || '').match(/v=(\w+)/);
+      fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ platform: 'tv', app_version: (v ? v[1] : '').slice(0, 40), device: 'Samsung TV',
+          message: ('TVEXIT · Lumio closed while ' + c.what + ' · ' + c.t + ' s in · ' + (c.size || '?') + (c.buf ? ' · loading' : '') + ' · page memory ' + c.heap + ' MB').slice(0, 500),
+          stack: JSON.stringify(c) }) }).catch(function () {});
+    } catch (e) { /* nothing kept */ }
+  }, 5000);
+
   if (avplay) setTimeout(function () {
     try {
       if (localStorage.getItem('lumio_tvcaps1') === '1') return;
