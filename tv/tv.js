@@ -768,8 +768,8 @@
           onbufferingprogress() {},
           onbufferingcomplete() { step('loaded'); self._buf = false; self._mark(self._t); self.host.classList.remove('loading'); self._emit('canplay'); if (!self._paused) self._emit('playing'); },
           oncurrentplaytime(ms) { self._mark(ms); const now = Date.now(); if (now - self._lastTu > 240) { self._lastTu = now; self._emit('timeupdate'); } if (now - (self._crumbAt || 0) > 20000) { self._crumbAt = now; crumb('playing', self); }
-            // previews start after a calm minute of playing (no loading, no jumps)
-            if (PLAYER.thumbs === undefined && PLAYER.v === self && self._dur > 0 && now - (self._calm || now) > 60000) startPictures(); },
+            // previews start after 30 calm seconds of playing (no loading, no jumps)
+            if (PLAYER.thumbs === undefined && PLAYER.v === self && self._dur > 0 && now - (self._calm || now) > 30000) startPictures(); },
           onbufferingstart() { self._t = self._now(); self._buf = true; self._calm = Date.now(); if (PLAYER.thumbs) PLAYER.thumbs.hold(20000); self._emit('waiting'); self.host.classList.add('loading'); step('loading'); crumb('loading', self); },
           onstreamcompleted() { step('ended'); self.ended = true; self._paused = true; self._state = 'PAUSED'; self._emit('pause'); self._emit('ended'); },
           onevent(type, data) { step('event ' + type + (data ? ' ' + String(data).slice(0, 40) : '')); },
@@ -1338,7 +1338,8 @@
     }
     function pump() {
       while (!dead && idx) {
-        if (lanes >= 1) return;                              // one read at a time beside the film's own stream
+        // one read at a time beside the playing film's own stream; two while it's paused (you're choosing a spot)
+        if (lanes >= (PLAYER.v && PLAYER.v.paused ? 2 : 1)) return;
         // the film comes first: nothing while it loads or just after a jump / a move along the bar
         if (busy() || Date.now() < holdUntil) { setTimeout(pump, Math.max(1500, holdUntil - Date.now())); return; }
         const t = plan.shift();
@@ -1383,9 +1384,11 @@
       dead: () => dead,
       onPicture(fn) { onPic = fn; },
       // where you're moving to comes next (made once the film is calm again: nothing is read while you move)
-      want(ms) {
+      want(ms, dir) {
         if (dead) return;
-        const s = spotOf(ms); plan = [s, ...plan.filter(x => x !== s)];
+        // that spot first, then the next few the way you're moving (each press then finds its picture made)
+        const s = spotOf(ms), d = dir < 0 ? -1 : 1, next = [s, s + d * SPOT, s + 2 * d * SPOT, s + 3 * d * SPOT].filter(x => x >= 0);
+        plan = [...next, ...plan.filter(x => next.indexOf(x) < 0)];
         // choosing a spot, the film paused: it isn't reading, so this one is read now
         if (PLAYER.v && PLAYER.v.paused) { holdUntil = 0; pump(); }
       },

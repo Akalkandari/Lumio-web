@@ -1091,6 +1091,9 @@ function streamScore(s, orig) {
   if (s.h === 'Dolby Vision') sc += /HDR/.test(up) ? (window.LumioTV ? 0 : 25) : window.LumioTV ? -1500 : 0; else if (s.h) sc += 20;
   // Samsung: a whole-disc copy (REMUX, 60-100 Mbit/s) or a very large file stalls over Wi-Fi in the TV's player
   if (window.LumioTV && (/\bREMUX\b/.test(up) || (s.gb || 0) > 45)) sc -= 200;
+  // Samsung: Dolby Vision in an MP4 (e.g. WEB-DL.DV.HDR10+.MP4): every crash the TV reported on 5 December was one —
+  // frozen while getting it ready, or after a jump — so it goes below 1080p (still there to pick by hand)
+  if (window.LumioTV && s.h === 'Dolby Vision' && containerOf(s) === 'mp4') sc -= 900;
   if (s.imax) sc += squareScreen() ? 40 : 15;                     // more picture; never outranks a sharper resolution
   sc += containerScore(s, isIOS() || SAFARI);                      // Safari / iPhone can't play MKV: a copy they can play first
   // Sound the browser can actually play: no browser decodes DTS or TrueHD, and only Safari (Apple) decodes Dolby
