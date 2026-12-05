@@ -1122,7 +1122,8 @@ function playTraits(s) {
   return [`c:${containerOf(s) || '?'}`, codec && `v:${codec}`, `h:${s.h || 'sdr'}`, sound && `a:${sound}`, s.addon && `src:${s.addon}`].filter(Boolean);
 }
 // the Samsung TV keeps its own (fresh) record: what failed on it during its early builds says nothing about it now
-const PLAYS_KEY = globalThis.LumioTV ? 'lumio.plays.tv2' : 'lumio.plays';
+// (tv3: the record of 5 December had whole servers and kinds marked down for single files that froze the TV)
+const PLAYS_KEY = globalThis.LumioTV ? 'lumio.plays.tv3' : 'lumio.plays';
 /** A copy with these [traits] played well (+1) or wouldn't play here (−1). */
 function learnPlay(traits, ok) {
   if (!traits?.length) return;
@@ -1145,7 +1146,8 @@ globalThis.lumioTvBadCopy = c => {
   m[c.url.slice(0, 400)] = now;
   for (const [k, t] of Object.entries(m)) if (now - t > 14 * 864e5) delete m[k];
   raw.set(TV_BAD_KEY, Object.fromEntries(Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 60)));
-  learnPlay(c.traits, false);
+  // only that file: one file freezing the TV says nothing about its server or its kind (it marked down every
+  // TorBox, MP4 and Dolby Vision copy, so a 1080p one came first)
 };
 const tvBad = (s, bad) => globalThis.LumioTV && s.url && bad[s.url.slice(0, 400)] ? -5000 : 0;
 const rankStreams = (list, orig) => { const m = raw.get(PLAYS_KEY, {}), bad = globalThis.LumioTV ? raw.get(TV_BAD_KEY, {}) : {}; return list.map(s => [s, streamScore(s, orig) + playBonus(s, m) + tvBad(s, bad)]).sort((a, b) => b[1] - a[1]).map(x => x[0]); };
