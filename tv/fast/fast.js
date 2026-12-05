@@ -18004,7 +18004,6 @@ var Jd = 244, Yd = {
 		preview() {
 			let e = window.LumioTV, t = op(), n = t.v;
 			if (!e || !e.seekPictures || !n) return;
-			t.thumbs === void 0 && (t.thumbs = e.seekPictures(t.req && t.req.url, (n.duration || 0) * 1e3, (n.currentTime || 0) * 1e3));
 			let r = t.thumbs;
 			if (!r || r.dead()) {
 				this.pic = "";

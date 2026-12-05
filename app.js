@@ -4056,7 +4056,9 @@ async function lockGate(type, id, token) {
 }
 function playEntry(e, fromStart) {
   if (fromStart) updateLib(e.type, e.id, cur => Object.assign(cur, { pos: 0 }));
-  if (e.url && !e.url.startsWith('blob:')) startPlayer({ url: e.url, title: e.title, subtitle: e.season != null ? `S${e.season} • E${e.episode}` : '', type: e.type, id: e.id, imdb: e.imdb, season: e.season, episode: e.episode, poster: e.poster, backdrop: e.backdrop, addon: e.addon });
+  // resuming: the same copy (its scenes line up); starting over on the Samsung TV: the best copy now (a copy picked by hand
+  // once, or one that froze, isn't kept for the next watch)
+  if (e.url && !e.url.startsWith('blob:') && !(fromStart && window.LumioTV)) startPlayer({ url: e.url, title: e.title, subtitle: e.season != null ? `S${e.season} • E${e.episode}` : '', type: e.type, id: e.id, imdb: e.imdb, season: e.season, episode: e.episode, poster: e.poster, backdrop: e.backdrop, addon: e.addon });
   else quickPlay(e.type, e.id, e.season, e.episode);   // e.g. a new episode: the best stream straight away
 }
 function openPosterMenu(p) {

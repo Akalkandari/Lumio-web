@@ -631,6 +631,8 @@
   // Back while a film is open and the controls (drawn with Lightning) don't react within 1.5 s: the player closes
   // anyway, so a stuck drawing can't trap you in a frozen film
   addEventListener('keydown', e => {
+    // moving along the bar: previews read nothing until the film is calm again
+    if (avCur && /^Arrow(Left|Right)$/.test(e.key) && PLAYER.thumbs) PLAYER.thumbs.hold(20000);
     if (!avCur || keyOf(e) !== 'Back') return;
     const F = window.LumioFast, ctl = !!(F && F.ctl), el = PLAYER.el;
     step('Back' + (ctl ? ' (controls on)' : ''));
@@ -687,7 +689,7 @@
       this._t = ms; this.seeking = true; this._emit('seeking');
       if (this._state === 'NONE' || this._state === 'IDLE') { this._startAt = ms; return; }
       if (this._seekBusy) { this._seekNext = ms; step('seek later ' + Math.round(ms / 1000)); return; }   // one seek at a time: quick presses go to the last place asked for
-      this._seekBusy = true;
+      this._seekBusy = true; this._calm = Date.now(); if (PLAYER.thumbs) PLAYER.thumbs.hold(20000);
       step('seek ' + Math.round(ms / 1000) + ' (' + this._state + (this._buf ? ', loading' : '') + ')');
       const done = () => {
         step('seeked');
@@ -743,7 +745,7 @@
     _open(url) {
       this._close(true);
       this._src = url; if (!url) return;
-      avTrail.length = 0; avT0 = Date.now(); avBeats = 0; crumb('opening', this); step('open'); this._mode = null;
+      avTrail.length = 0; avT0 = Date.now(); avBeats = 0; crumb('opening', this); step('open'); this._mode = null; this._calm = Date.now();
       const self = this;
       try {
         avplay.open(url); this._state = 'IDLE'; step('opened');
@@ -755,8 +757,10 @@
         avplay.setListener({
           onbufferingprogress() {},
           onbufferingcomplete() { step('loaded'); self._buf = false; self._mark(self._t); self.host.classList.remove('loading'); self._emit('canplay'); if (!self._paused) self._emit('playing'); },
-          oncurrentplaytime(ms) { self._mark(ms); const now = Date.now(); if (now - self._lastTu > 240) { self._lastTu = now; self._emit('timeupdate'); } if (now - (self._crumbAt || 0) > 20000) { self._crumbAt = now; crumb('playing', self); } },
-          onbufferingstart() { self._t = self._now(); self._buf = true; self._emit('waiting'); self.host.classList.add('loading'); step('loading'); crumb('loading', self); },
+          oncurrentplaytime(ms) { self._mark(ms); const now = Date.now(); if (now - self._lastTu > 240) { self._lastTu = now; self._emit('timeupdate'); } if (now - (self._crumbAt || 0) > 20000) { self._crumbAt = now; crumb('playing', self); }
+            // previews start after a calm minute of playing (no loading, no jumps)
+            if (PLAYER.thumbs === undefined && PLAYER.v === self && self._dur > 0 && now - (self._calm || now) > 60000) PLAYER.thumbs = seekPictures(PLAYER.req && PLAYER.req.url, self._dur * 1000, ms); },
+          onbufferingstart() { self._t = self._now(); self._buf = true; self._calm = Date.now(); if (PLAYER.thumbs) PLAYER.thumbs.hold(20000); self._emit('waiting'); self.host.classList.add('loading'); step('loading'); crumb('loading', self); },
           onstreamcompleted() { step('ended'); self.ended = true; self._paused = true; self._state = 'PAUSED'; self._emit('pause'); self._emit('ended'); },
           onevent(type, data) { step('event ' + type + (data ? ' ' + String(data).slice(0, 40) : '')); },
           onerror(err) { step('player error ' + err); self._emit('error'); },
@@ -1166,10 +1170,9 @@
    * onPicture(fn): told when a picture is made; dead(); close().
    */
   function seekPictures(src, durMs, nowMs) {
-    // paused on Samsung: the TV's report showed the debrid server (TorBox) holding back a second read of the film for
-    // over 12 s, and the TV's own player stalled with it on every move along the bar (a 20 s freeze, then a crash).
-    // The code stays for a way that doesn't share the film's server.
-    if (!window.LUMIO_PREVIEWS) return null;
+    // Samsung: only in the background while the film plays steadily (see the "calm" start in AvVideo), never while
+    // you move along the bar or the film jumps or loads: read on demand, a debrid server (TorBox) held the second
+    // read back for over 12 s and the TV's own player stalled with it (a 20 s freeze, then a crash)
     const cant = typeof window.VideoDecoder !== 'function' ? 'no WebCodecs in this page' : !/^https?:/i.test(src || '') ? 'the film is not a web link (' + String(src || 'none').split(':')[0] + ')'
       : /\.(m3u8|mpd)(\?|$)/i.test(src) ? 'a streamed playlist' : '';
     if (cant) {
@@ -1181,15 +1184,17 @@
     }
     let url = src, dead = false, idx = null, dec = null, codec = '', decCfg = null, first = 0, fails = 0, biggest = 0, lanes = 0, onPic = null, reported = false, steps = '';
     const began = Date.now(), ctl = new AbortController(), byKey = new Map(), waiting = new Map();
-    let urgent = [], plan = [], decoding = Promise.resolve();
+    let plan = [], decoding = Promise.resolve(), holdUntil = 0, cur = null;
     const busy = () => !!(PLAYER.el && PLAYER.el.classList.contains('loading'));
     async function read(off, len) {
-      // 12 s at most each: a server that holds a second connection to the film back is reported, not waited on forever
-      const slow = setTimeout(() => { steps += ' · a read took over 12 s'; giveUp('the server did not answer' + steps); }, 12000);
+      // 5 s at most each: a server slow with a second read of the film may slow the film itself, so previews stop
+      const slow = setTimeout(() => { steps += ' · a read took over 5 s'; giveUp('the server was slow with a second read (off for this film, to keep it smooth)' + steps); }, 5000);
       try { return await readNow(off, len); } finally { clearTimeout(slow); }
     }
     async function readNow(off, len) {
-      const r = await fetch(url, { headers: { Range: 'bytes=' + off + '-' + (off + len - 1) }, signal: ctl.signal });
+      const c = new AbortController(); cur = c;
+      ctl.signal.addEventListener('abort', () => c.abort());
+      const r = await fetch(url, { headers: { Range: 'bytes=' + off + '-' + (off + len - 1) }, signal: c.signal }).finally(() => { if (cur === c) cur = null; });
       if (r.status !== 206) { ctl.abort(); throw new Error('the server sends no parts (' + r.status + ')'); }   // not the whole film
       if (r.url && r.url !== url) url = r.url;            // after a redirect: straight there next time
       if (!off) steps += 'sent ' + (r.headers.get('content-type') || '?') + ', ' + ((r.headers.get('content-range') || '').split('/')[1] || '?') + ' bytes · ';
@@ -1245,7 +1250,10 @@
       const t0 = Date.now();
       const guess = Math.min(4 * 1024 * 1024, Math.max(256 * 1024, Math.round(biggest * 1.25)));
       let bytes = null;
-      try { bytes = await keyBytes(read, idx, k, guess); } catch (e) { if (!steps.includes('read:')) steps += ' · read: ' + e.message; }
+      try { bytes = await keyBytes(read, idx, k, guess); } catch (e) {
+        if (Date.now() < holdUntil && !dead) return 'held';             // stopped for a jump: again later
+        if (!steps.includes('read:')) steps += ' · read: ' + e.message;
+      }
       if (!bytes || dead) return null;
       if (bytes.length > biggest) biggest = bytes.length;
       const t1 = Date.now(), pic = await decode(Mkv.annexB(idx.codec, idx.config, bytes), k.ms);
@@ -1254,21 +1262,21 @@
     }
     function pump() {
       while (!dead && idx) {
-        const fromYou = urgent.length > 0;
         if (lanes >= 1) return;                              // one read at a time beside the film's own stream
-        const t = fromYou ? urgent.shift() : plan.shift();
+        // the film comes first: nothing while it loads or just after a jump / a move along the bar
+        if (busy() || Date.now() < holdUntil) { setTimeout(pump, Math.max(1500, holdUntil - Date.now())); return; }
+        const t = plan.shift();
         if (t == null) return;
-        // the film comes first: nothing in the background while it's loading
-        if (!fromYou && busy()) { plan.unshift(t); setTimeout(pump, 1500); return; }
         const k = Mkv.nearest(idx.keys, t);
         if (byKey.has(k.ms)) continue;
         if (waiting.has(k.ms)) continue;
         waiting.set(k.ms, 1); lanes++;
         make(k).then(pic => {
           waiting.delete(k.ms);
+          if (pic === 'held') { plan.unshift(t); return; }
           if (pic) { byKey.set(k.ms, pic); if (!first) { first = Date.now(); report(true); } if (onPic) onPic(); }
           else if (++fails >= 4 && !first) giveUp('nothing decoded' + steps);
-        }).finally(() => { lanes--; setTimeout(pump, fromYou ? 0 : 150); });
+        }).finally(() => { lanes--; setTimeout(pump, 400); });
       }
     }
     (async () => {
@@ -1297,7 +1305,10 @@
     return {
       dead: () => dead,
       onPicture(fn) { onPic = fn; },
-      want(ms) { if (dead) return; urgent = [spotOf(ms)]; pump(); },
+      // where you're moving to comes next (made once the film is calm again: nothing is read while you move)
+      want(ms) { if (dead) return; const s = spotOf(ms); plan = [s, ...plan.filter(x => x !== s)]; },
+      /** A jump, a move along the bar or loading: no reads for [ms] (one under way stops). */
+      hold(ms) { holdUntil = Math.max(holdUntil, Date.now() + ms); if (cur) cur.abort(); },
       near(ms, within) {
         if (!idx || !byKey.size) return null;
         const k = Mkv.nearest(idx.keys, ms);
