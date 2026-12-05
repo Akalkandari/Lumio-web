@@ -754,7 +754,7 @@
         avplay.setListener({
           onbufferingprogress() {},
           onbufferingcomplete() { step('loaded'); self._buf = false; self._mark(self._t); self.host.classList.remove('loading'); self._emit('canplay'); if (!self._paused) self._emit('playing'); },
-          oncurrentplaytime(ms) { self._mark(ms); const now = Date.now(); if (now - self._lastTu > 240) { self._lastTu = now; self._emit('timeupdate'); } if (now - (self._crumbAt || 0) > 20000) { self._crumbAt = now; crumb('playing', self); } if (ms > 20000 && PLAYER.thumbs === undefined && PLAYER.v === self && self._dur > 0) PLAYER.thumbs = seekPictures(PLAYER.req && PLAYER.req.url, self._dur * 1000, ms); },
+          oncurrentplaytime(ms) { self._mark(ms); const now = Date.now(); if (now - self._lastTu > 240) { self._lastTu = now; self._emit('timeupdate'); } if (now - (self._crumbAt || 0) > 20000) { self._crumbAt = now; crumb('playing', self); } },
           onbufferingstart() { self._t = self._now(); self._buf = true; self._emit('waiting'); self.host.classList.add('loading'); step('loading'); crumb('loading', self); },
           onstreamcompleted() { step('ended'); self.ended = true; self._paused = true; self._state = 'PAUSED'; self._emit('pause'); self._emit('ended'); },
           onevent(type, data) { step('event ' + type + (data ? ' ' + String(data).slice(0, 40) : '')); },
@@ -855,8 +855,9 @@
    * Pictures over the seek bar, made the way the Android app makes them (Stremio Origin's way): an MKV film carries
    * its own index of key pictures (its "Cues"). That index is read once; each preview is then one small ranged read
    * of just that key picture's bytes, decoded by the page itself (WebCodecs) into a small picture. No second Samsung
-   * player, nothing saved on the TV. Order: where you're moving to, then around where the film is, then spread over
-   * the film; nothing in the background while the film is loading.
+   * player, nothing saved on the TV. They start on the first press along the bar (not on their own: extra reads of the
+   * film beside the TV's own stream are kept to when they're wanted), one read at a time. Order: where you're moving
+   * to, then around where the film is, then spread over the film; nothing in the background while it's loading.
    */
   const Mkv = (() => {
     const EBML = 0x1A45DFA3, SEGMENT = 0x18538067, SEEKHEAD = 0x114D9B74, INFO = 0x1549A966, TRACKS = 0x1654AE6B,
@@ -1023,24 +1024,40 @@
       }
       return null;
     }
-    /** A frame without Dolby Vision's extra units (types 62 / 63: its picture data and enhancement layer). */
-    function baseLayer(codec, f, config) {
-      if (!/HEVC/.test(codec) || !config || config.length < 22) return f;
-      const n = (config[21] & 3) + 1, keep = [];
-      let i = 0, size = 0, dropped = false;
-      while (i + n <= f.length) {
-        let l = 0; for (let j = 0; j < n; j++) l = l * 256 + f[i + j];
-        if (l <= 0 || i + n + l > f.length) break;
-        const type = (f[i + n] >> 1) & 63;
-        if (type >= 48) dropped = true; else { keep.push(f.subarray(i, i + n + l)); size += n + l; }
-        i += n + l;
+    /**
+     * One key picture as a decoder takes it with nothing else: its setup (the codec data's parameter sets, VPS / SPS /
+     * PPS) then its own units, each after a start code (Annex B). Copies whose setup is only in the picture itself
+     * (hev1 / avc3) decode too. Dolby Vision's extra units are left out.
+     */
+    function annexB(codec, c, f) {
+      const hevc = /HEVC/.test(codec), parts = [];
+      try {
+        if (hevc) {
+          let i = 23;
+          for (let a = 0, arrays = c[22]; a < arrays && i + 3 <= c.length; a++) {
+            const n = (c[i + 1] << 8) | c[i + 2]; i += 3;
+            for (let j = 0; j < n && i + 2 <= c.length; j++) { const l = (c[i] << 8) | c[i + 1]; i += 2; parts.push(c.subarray(i, i + l)); i += l; }
+          }
+        } else {
+          let i = 6;
+          for (let j = 0, n = c[5] & 31; j < n && i + 2 <= c.length; j++) { const l = (c[i] << 8) | c[i + 1]; i += 2; parts.push(c.subarray(i, i + l)); i += l; }
+          for (let j = 0, n = c[i++]; j < n && i + 2 <= c.length; j++) { const l = (c[i] << 8) | c[i + 1]; i += 2; parts.push(c.subarray(i, i + l)); i += l; }
+        }
+      } catch (e) { /* setup only in the picture */ }
+      const size = hevc ? (c[21] & 3) + 1 : (c[4] & 3) + 1;
+      for (let i = 0; i + size <= f.length;) {
+        let l = 0; for (let j = 0; j < size; j++) l = l * 256 + f[i + j];
+        if (l <= 0 || i + size + l > f.length) break;
+        const u = f.subarray(i + size, i + size + l);
+        if (!hevc || ((u[0] >> 1) & 63) < 48) parts.push(u);
+        i += size + l;
       }
-      if (!dropped) return f;
-      const out = new Uint8Array(size); let o = 0;
-      for (const k of keep) { out.set(k, o); o += k.length; }
+      const out = new Uint8Array(parts.reduce((t, u) => t + 4 + u.length, 0));
+      let o = 0;
+      for (const u of parts) { out[o + 3] = 1; out.set(u, o + 4); o += 4 + u.length; }
       return out;
     }
-    return { index, keyframe, nearest, codecString, baseLayer };
+    return { index, keyframe, nearest, codecString, annexB };
   })();
   /** The same for MP4 films: their "moov" table says where every key picture is and how big (one exact read each). */
   const Mp4 = (() => {
@@ -1149,7 +1166,7 @@
    */
   function seekPictures(src, durMs, nowMs) {
     if (typeof window.VideoDecoder !== 'function' || !/^https?:/i.test(src || '') || /\.(m3u8|mpd)(\?|$)/i.test(src)) return null;
-    let url = src, dead = false, idx = null, dec = null, codec = '', first = 0, fails = 0, biggest = 0, lanes = 0, onPic = null, reported = false, steps = '';
+    let url = src, dead = false, idx = null, dec = null, codec = '', decCfg = null, first = 0, fails = 0, biggest = 0, lanes = 0, onPic = null, reported = false, steps = '';
     const began = Date.now(), ctl = new AbortController(), byKey = new Map(), waiting = new Map();
     let urgent = [], plan = [], decoding = Promise.resolve();
     const busy = () => !!(PLAYER.el && PLAYER.el.classList.contains('loading'));
@@ -1175,7 +1192,7 @@
         output: f => { const cb = d.take; d.take = null; if (cb) cb(f); else f.close(); },
         error: e => { steps += ' · decoder: ' + (e && e.message); const cb = d.take; d.take = null; if (cb) cb(null); },
       });
-      d.configure({ codec, description: idx.config, optimizeForLatency: true });
+      d.configure(decCfg);
       return d;
     }
     /** One key picture → a small JPEG (one at a time through the decoder). */
@@ -1213,14 +1230,14 @@
       try { bytes = await keyBytes(read, idx, k, guess); } catch (e) { if (!steps.includes('read:')) steps += ' · read: ' + e.message; }
       if (!bytes || dead) return null;
       if (bytes.length > biggest) biggest = bytes.length;
-      const t1 = Date.now(), pic = await decode(Mkv.baseLayer(idx.codec, bytes, idx.config), k.ms);
+      const t1 = Date.now(), pic = await decode(Mkv.annexB(idx.codec, idx.config, bytes), k.ms);
       if (!first) steps += ' · read ' + Math.round(bytes.length / 1024) + ' KB in ' + (t1 - t0) + ' ms · decode ' + (Date.now() - t1) + ' ms' + (pic ? '' : ' (nothing)');
       return pic;
     }
     function pump() {
       while (!dead && idx) {
         const fromYou = urgent.length > 0;
-        if (lanes >= (fromYou ? 2 : 1)) return;              // one lane always free for where you're moving to
+        if (lanes >= 1) return;                              // one read at a time beside the film's own stream
         const t = fromYou ? urgent.shift() : plan.shift();
         if (t == null) return;
         // the film comes first: nothing in the background while it's loading
@@ -1243,8 +1260,14 @@
       codec = Mkv.codecString(idx.codec, idx.config) || '';
       if (!codec) return giveUp('codec ' + idx.codec);
       try {
-        const s = await VideoDecoder.isConfigSupported({ codec, description: idx.config, codedWidth: idx.width || 1920, codedHeight: idx.height || 1080 });
-        if (!s.supported) return giveUp('this TV does not decode ' + codec + ' in the page');
+        // the page's own (software) decoder when there is one, so the TV's video hardware stays the film's; HEVC has
+        // only the hardware one in the TV's browser
+        decCfg = { codec, codedWidth: idx.width || 1920, codedHeight: idx.height || 1080, hardwareAcceleration: 'prefer-software', optimizeForLatency: true };
+        if (!(await VideoDecoder.isConfigSupported(decCfg)).supported) {
+          decCfg = Object.assign({}, decCfg, { hardwareAcceleration: 'no-preference' });
+          if (!(await VideoDecoder.isConfigSupported(decCfg)).supported) return giveUp('this TV does not decode ' + codec + ' in the page');
+        }
+        steps += decCfg.hardwareAcceleration === 'prefer-software' ? ' · software decoder' : ' · hardware decoder';
         dec = openDecoder();
       } catch (e) { return giveUp('decoder: ' + e.message); }
       const d = durMs || idx.durationMs, g = picGap(d), spots = n => Array.from({ length: n }, (_, i) => spotOf(d * (i + 1) / (n + 1)));
