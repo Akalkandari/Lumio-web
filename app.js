@@ -1082,18 +1082,23 @@ function streamScore(s, orig) {
   // the Samsung TV app: a 4K TV with Samsung's own player, so the sharpest copy it can play comes first
   sc += (window.LumioTV ? { '4K': 560, '1080p': 300, '720p': 120 } : { '4K': 260, '1080p': 200, '720p': 110 })[s.q] ?? 70;
   if (window.LumioTV && s.h === 'HDR10+') sc += 30;                // Samsung's own HDR
-  if (window.LumioTV && s.h && (s.h !== 'Dolby Vision' || /HDR/.test(up))) sc += 120;   // HDR before SDR at the same size
+  // HDR before SDR at the same size; a Dolby Vision copy that also carries HDR10 after a plain HDR10 one (the TV plays
+  // only its HDR10 part, and disc copies of it — profile 7 — can stall there)
+  if (window.LumioTV && s.h) sc += s.h !== 'Dolby Vision' ? 120 : /HDR/.test(up) ? 40 : 0;
   if (/\b(CAM|HDCAM|TS|TELESYNC|HDTS|TC)\b/.test(up)) sc -= 900;
   // Samsung TVs don't play Dolby Vision: a Dolby Vision-only copy shows purple and green there (one that also carries
   // HDR10 plays as HDR10)
-  if (s.h === 'Dolby Vision') sc += /HDR/.test(up) ? 25 : window.LumioTV ? -1500 : 0; else if (s.h) sc += 20;
+  if (s.h === 'Dolby Vision') sc += /HDR/.test(up) ? (window.LumioTV ? 0 : 25) : window.LumioTV ? -1500 : 0; else if (s.h) sc += 20;
+  // Samsung: a whole-disc copy (REMUX, 60-100 Mbit/s) or a very large file stalls over Wi-Fi in the TV's player
+  if (window.LumioTV && (/\bREMUX\b/.test(up) || (s.gb || 0) > 45)) sc -= 200;
   if (s.imax) sc += squareScreen() ? 40 : 15;                     // more picture; never outranks a sharper resolution
   sc += containerScore(s, isIOS() || SAFARI);                      // Safari / iPhone can't play MKV: a copy they can play first
   // Sound the browser can actually play: no browser decodes DTS or TrueHD, and only Safari (Apple) decodes Dolby
   // Digital / Digital+ / Atmos — elsewhere those play as a silent picture. AAC / Opus / MP3 play everywhere.
   const dts = /\bDTS\b|DTS-HD|DTS:X/.test(up) || s.a === 'DTS:X' || s.a === 'DTS-HD MA', truehd = s.a === 'Dolby TrueHD' || /TRUE-?HD/.test(up);
   const dolby = ['Dolby Atmos', 'Dolby Digital+', 'Dolby Digital'].includes(s.a);
-  if (dts || truehd) sc -= window.LumioTV ? 0 : 700;             // Samsung TVs play these too
+  // Samsung TVs don't decode TrueHD, nor DTS (since 2018): a copy with that sound stalls or plays silent there
+  if (dts || truehd) sc -= window.LumioTV ? 450 : 700;
   else if (dolby) sc += SAFARI || window.LumioTV ? 10 : -700;   // Safari and Samsung TVs play Dolby sound
   if (/\bAAC\b|\bOPUS\b|\bMP3\b/.test(up)) sc += 60;
   sc += Math.min(s.gb || 0, 60) / 6;
@@ -3436,6 +3441,23 @@ function openPlayer() {
   v.addEventListener('canplay', () => { if (!v.paused || v.readyState >= 3) loading(false); });
   v.addEventListener('pause', () => loading(false));
   v.addEventListener('ended', onEnded);
+  // Samsung: a copy that starts, then freezes for 12 s in its first minutes (too heavy for the TV: a disc copy over
+  // Wi-Fi, sound it can't decode) moves on to the next copy where it was, instead of hanging until the TV gives up
+  if (window.LumioTV && !live && r.alts?.length) {
+    let last = 0, frozen = 0;
+    const watch = setInterval(() => {
+      if (PLAYER.v !== v) return clearInterval(watch);
+      const t = v.currentTime || 0;
+      if (v.paused || !t || t > 600) { last = t; frozen = 0; if (t > 600) clearInterval(watch); return; }
+      if (Math.abs(t - last) > 0.2) { last = t; frozen = 0; return; }
+      if ((frozen += 2000) < 12000) return;
+      clearInterval(watch);
+      learnPlay(r.traits, false);
+      const [next, ...rest] = r.alts;
+      toast(T('This copy stalls on this TV. Trying another…'));
+      startPlayer(Object.assign({}, r, { url: next.url, addon: next.addon, traits: next.traits, tags: next.tags, alts: rest, resumeAt: t }));
+    }, 2000);
+  }
   v.addEventListener('error', () => {
     // the TV couldn't take the subtitles playlist: back to the plain stream (the copy itself is fine)
     if (ap.key) { ap.key = null; toast("The TV couldn't take the subtitles"); return swapSource(r.url); }

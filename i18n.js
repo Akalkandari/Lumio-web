@@ -1124,6 +1124,7 @@ window.LUMIO_AR = {
 "Seek": "تقديم/ترجيع",
 "Connecting to": "جارٍ الاتصال بـ",
 "Trying another copy…": "جارٍ تجربة نسخة أخرى…",
+"This copy stalls on this TV. Trying another…": "هذه النسخة تتوقف على هذا التلفاز. نجرّب نسخة أخرى…",
 "No previews for your IPTV provider's videos": "لا توجد معاينات لفيديوهات مزوّد IPTV",
 "This TV can't decode a second video for previews": "هذا التلفاز لا يستطيع تشغيل فيديو ثانٍ للمعاينات",
 "No previews for this video": "لا توجد معاينات لهذا الفيديو",
