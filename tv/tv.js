@@ -1209,16 +1209,26 @@
    * HEVC picture into a preview took the TV's page about a second each (the TV closed Lumio while making them).
    * Different releases of the same episode line up to a second or so, plenty for a preview.
    */
-  function previewCopy() {
-    const r = PLAYER.req; if (!r) return null;
-    const all = [{ url: r.url, tags: r.tags || {}, traits: r.traits || [] }].concat(r.alts || []);
+  function previewCopy(all) {
     const light = c => c && c.url && c.tags && /^(1080p|720p)$/.test(c.tags.q);
     return all.find(c => light(c) && (c.traits || []).indexOf('v:h264') >= 0) || all.find(c => light(c) && (c.traits || []).indexOf('v:hevc') < 0)
       || all.find(light) || null;
   }
-  function startPictures() {
-    if (PLAYER.thumbs !== undefined || !PLAYER.v) return;
-    const v = PLAYER.v, c = previewCopy();
+  let picsLooking = false;
+  async function startPictures() {
+    if (PLAYER.thumbs !== undefined || !PLAYER.v || picsLooking) return;
+    const v = PLAYER.v, r = PLAYER.req || {};
+    let c = previewCopy([{ url: r.url, tags: r.tags || {}, traits: r.traits || [] }].concat(r.alts || []));
+    // a copy picked by hand or resumed comes without the others: the episode's copies are looked up (usually already
+    // looked up on its page, so at once)
+    if (!c && typeof playerStreams === 'function') {
+      picsLooking = true;
+      try {
+        const list = await playerStreams(r);
+        c = previewCopy(list.map(s => ({ url: s.url, tags: { q: s.q }, traits: typeof playTraits === 'function' ? playTraits(s) : [] })));
+      } catch (e) { /* no list */ } finally { picsLooking = false; }
+      if (PLAYER.v !== v || PLAYER.thumbs !== undefined) return;   // the film changed meanwhile
+    }
     if (!c) {
       PLAYER.thumbs = null;
       fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
@@ -1227,6 +1237,9 @@
       return;
     }
     PLAYER.thumbs = seekPictures(c.url, (v.duration || 0) * 1000, (v.currentTime || 0) * 1000, (c.traits || []).join(' ') + ' ' + (c.tags.q || ''));
+    // already choosing a spot: its picture now
+    const F = window.LumioFast;
+    if (F && F.player && F.player.scrubTo != null) F.player.preview();
   }
   const PIC_W = 384, PIC_H = 216, SPOT = 10000;
   const spotOf = ms => Math.floor(Math.max(0, ms) / SPOT) * SPOT;
