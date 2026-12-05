@@ -744,9 +744,7 @@
       const self = this;
       try {
         avplay.open(url); this._state = 'IDLE'; step('opened');
-        // a 4K copy: Samsung's player is told so before it gets the film ready (its UHD mode)
-        const tags = PLAYER.req && PLAYER.req.tags;
-        if (tags && tags.q === '4K') { try { avplay.setStreamingProperty('SET_MODE_4K', 'TRUE'); step('4K mode'); } catch (e) { step('4K mode refused'); } }
+        // (no SET_MODE_4K: it's for adaptive streams, and with a 4K file it froze the TV's page while getting it ready)
         avplay.setDisplayRect(0, 0, 1920, 1080);
         // start once a few seconds are ready (and carry on after a stall with a little more), not the TV's larger default
         try { avplay.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', 3); avplay.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', 6); } catch (e) { /* older TVs */ }
