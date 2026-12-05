@@ -1150,6 +1150,16 @@ globalThis.lumioTvBadCopy = c => {
   // TorBox, MP4 and Dolby Vision copy, so a 1080p one came first)
 };
 const tvBad = (s, bad) => globalThis.LumioTV && s.url && bad[s.url.slice(0, 400)] ? -5000 : 0;
+// Samsung: the copies a title starts with, best first, with each one's score (names, never links): once per title and
+// launch, so a TV that picks an odd copy shows why
+const tvPicked = new Set();
+function tvPickReport(ranked, orig, what) {
+  if (!globalThis.LumioTV || tvPicked.has(what)) return; tvPicked.add(what);
+  const m = raw.get(PLAYS_KEY, {}), bad = raw.get(TV_BAD_KEY, {});
+  const rows = ranked.slice(0, 6).map((s, i) => `${i + 1}) ${Math.round(streamScore(s, orig))}${playBonus(s, m) ? ' learnt ' + playBonus(s, m) : ''}${tvBad(s, bad) ? ' FROZE' : ''} · ${s.q || '?'} ${s.h || 'SDR'} ${s.a || ''} ${s.gb ? s.gb + ' GB' : ''} · ${(s.label || '').replace(/\s+/g, ' ').slice(0, 40)} · ${(s.details || '').replace(/\s+/g, ' ').slice(0, 110)}`);
+  fetch(`${SB_URL}/rest/v1/crash_reports`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({ platform: 'tv', device: 'Samsung TV', message: `PICK · ${what} · ${ranked.length} copies · first: ${rows[0] || 'none'}`.slice(0, 500), stack: rows.join('\n').slice(0, 4000) }) }).catch(() => {});
+}
 const rankStreams = (list, orig) => { const m = raw.get(PLAYS_KEY, {}), bad = globalThis.LumioTV ? raw.get(TV_BAD_KEY, {}) : {}; return list.map(s => [s, streamScore(s, orig) + playBonus(s, m) + tvBad(s, bad)]).sort((a, b) => b[1] - a[1]).map(x => x[0]); };
 const AUDIO_RANK = ['Dolby Atmos', 'Dolby TrueHD', 'DTS:X', 'DTS-HD MA', 'Dolby Digital+', 'Dolby Digital'];
 const audioTag = s => { s = s.toUpperCase();
@@ -2788,6 +2798,7 @@ async function quickPlay(type, id, season, episode) {
     if (!imdb || !S.addons.some(a => supports(a, 'stream'))) return manual();
     // the Samsung TV uses (or waits for) the look-up already made while you were on the title
     const ranked = window.LumioTV ? (await streamsFor(type, id, season, episode)).ranked : rankStreams(await getStreams(type, imdb, season, episode), d.original_language), best = ranked[0];
+    tvPickReport(ranked, d.original_language, `${type} ${id}${season != null ? ` S${season}E${episode}` : ''}`);
     if (my !== QP) return;
     if (!best) return manual('No stream found — choose one yourself');
     done();

@@ -1016,6 +1016,12 @@
     const hex2 = n => (n < 16 ? '0' : '') + n.toString(16);
     /** The WebCodecs name of the video's codec (from its avcC / hvcC), or null. */
     function codecString(codec, c) {
+      // AV1 (av1C: marker/version, profile + level, tier + bit depth...): av01.P.LLT.DD
+      if (/^V_AV1/.test(codec)) {
+        if (!c || c.length < 4) return 'av01.0.08M.08';
+        const profile = c[1] >> 5, level = c[1] & 31, tier = c[2] >> 7, high = (c[2] >> 6) & 1, twelve = (c[2] >> 5) & 1;
+        return 'av01.' + profile + '.' + (level < 10 ? '0' : '') + level + (tier ? 'H' : 'M') + '.' + (high ? (twelve ? '12' : '10') : '08');
+      }
       if (!c) return null;
       if (/^V_MPEG4\/ISO\/AVC/.test(codec) && c.length > 4) return 'avc1.' + hex2(c[1]) + hex2(c[2]) + hex2(c[3]);
       if (/^V_MPEGH\/ISO\/HEVC/.test(codec) && c.length > 22) {
@@ -1035,6 +1041,13 @@
      * (hev1 / avc3) decode too. Dolby Vision's extra units are left out.
      */
     function annexB(codec, c, f) {
+      // AV1: a temporal delimiter, the setup units kept in av1C (its sequence header: MKV and MP4 pictures don't repeat it),
+      // then the picture's own units as they are
+      if (/^V_AV1/.test(codec)) {
+        const setup = c && c.length > 4 ? c.subarray(4) : new Uint8Array(0), out = new Uint8Array(2 + setup.length + f.length);
+        out[0] = 0x12; out.set(setup, 2); out.set(f, 2 + setup.length);
+        return out;
+      }
       const hevc = /HEVC/.test(codec), parts = [];
       try {
         if (hevc) {
@@ -1081,7 +1094,7 @@
     }
     const child = (b, p, type) => { let f = null; if (p) kids(b, p.data, p.end, x => { if (!f && x.type === type) f = x; }); return f; };
     const path = (b, p, ...types) => types.reduce((at, t) => at && child(b, at, t), p);
-    const CODEC = { avc1: 'V_MPEG4/ISO/AVC', avc3: 'V_MPEG4/ISO/AVC', hvc1: 'V_MPEGH/ISO/HEVC', hev1: 'V_MPEGH/ISO/HEVC', dvh1: 'V_MPEGH/ISO/HEVC', dvhe: 'V_MPEGH/ISO/HEVC' };
+    const CODEC = { av01: 'V_AV1', avc1: 'V_MPEG4/ISO/AVC', avc3: 'V_MPEG4/ISO/AVC', hvc1: 'V_MPEGH/ISO/HEVC', hev1: 'V_MPEGH/ISO/HEVC', dvh1: 'V_MPEGH/ISO/HEVC', dvhe: 'V_MPEGH/ISO/HEVC' };
     /** The film's key pictures (time, where, how big), from its moov wherever it is in the file. */
     async function index(read, head, no) {
       let off = 0, moov = null;
@@ -1115,7 +1128,7 @@
       const codec = CODEC[entry.type];
       if (!codec) no('codec ' + entry.type);
       let config = null;
-      kids(moov, entry.data + 78, entry.end, x => { if (!config && (x.type === 'avcC' || x.type === 'hvcC')) config = moov.slice(x.data, x.end); });
+      kids(moov, entry.data + 78, entry.end, x => { if (!config && (x.type === 'avcC' || x.type === 'hvcC' || x.type === 'av1C')) config = moov.slice(x.data, x.end); });
       const w = (moov[entry.data + 24] << 8) | moov[entry.data + 25], h = (moov[entry.data + 26] << 8) | moov[entry.data + 27];
       const stss = child(moov, stbl, 'stss'), stts = child(moov, stbl, 'stts'), stsc = child(moov, stbl, 'stsc'), stsz = child(moov, stbl, 'stsz'),
         stco = child(moov, stbl, 'stco') || child(moov, stbl, 'co64');
@@ -1426,6 +1439,13 @@
    * versions, and whether the page can decode video pictures itself (WebCodecs, and for which kinds of video) or ask
    * for a second Samsung player. Those decide how seek previews can work on Samsung TVs.
    */
+  // started from the copy inside the app (or live after retries): said once, with why (tools/tizen/build.py)
+  if (avplay && window.LUMIO_FROM && !/^live [\w.-]+$/.test(window.LUMIO_FROM)) setTimeout(function () {
+    fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ platform: 'tv', device: 'Samsung TV', message: ('TVSTART · ' + window.LUMIO_FROM).slice(0, 500) }) }).catch(function () {});
+  }, 6000);
+
   // the TV closed Lumio last time while it was playing: report what it was doing (see crumb)
   if (avplay) setTimeout(function () {
     try { localStorage.removeItem('lumio_crumb'); } catch (e) { /* the old place */ }
