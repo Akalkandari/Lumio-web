@@ -1166,12 +1166,25 @@
    * onPicture(fn): told when a picture is made; dead(); close().
    */
   function seekPictures(src, durMs, nowMs) {
-    if (typeof window.VideoDecoder !== 'function' || !/^https?:/i.test(src || '') || /\.(m3u8|mpd)(\?|$)/i.test(src)) return null;
+    const cant = typeof window.VideoDecoder !== 'function' ? 'no WebCodecs in this page' : !/^https?:/i.test(src || '') ? 'the film is not a web link (' + String(src || 'none').split(':')[0] + ')'
+      : /\.(m3u8|mpd)(\?|$)/i.test(src) ? 'a streamed playlist' : '';
+    if (cant) {
+      // said once per film (the link itself is never sent)
+      fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ platform: 'tv', device: 'Samsung TV', message: 'PREVIEWS · off · ' + cant }) }).catch(() => {});
+      return null;
+    }
     let url = src, dead = false, idx = null, dec = null, codec = '', decCfg = null, first = 0, fails = 0, biggest = 0, lanes = 0, onPic = null, reported = false, steps = '';
     const began = Date.now(), ctl = new AbortController(), byKey = new Map(), waiting = new Map();
     let urgent = [], plan = [], decoding = Promise.resolve();
     const busy = () => !!(PLAYER.el && PLAYER.el.classList.contains('loading'));
     async function read(off, len) {
+      // 12 s at most each: a server that holds a second connection to the film back is reported, not waited on forever
+      const slow = setTimeout(() => { steps += ' · a read took over 12 s'; giveUp('the server did not answer' + steps); }, 12000);
+      try { return await readNow(off, len); } finally { clearTimeout(slow); }
+    }
+    async function readNow(off, len) {
       const r = await fetch(url, { headers: { Range: 'bytes=' + off + '-' + (off + len - 1) }, signal: ctl.signal });
       if (r.status !== 206) { ctl.abort(); throw new Error('the server sends no parts (' + r.status + ')'); }   // not the whole film
       if (r.url && r.url !== url) url = r.url;            // after a redirect: straight there next time
