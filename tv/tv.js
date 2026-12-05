@@ -898,7 +898,7 @@
           ' · WebCodecs ' + (info.webcodecs ? 'yes' : 'no') + ' · second player ' + (info.secondPlayer ? 'yes' : 'no');
         return fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
           headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-          body: JSON.stringify({ platform: 'tv-samsung', app_version: (v ? v[1] : '').slice(0, 40), device: String(info.model || 'Samsung TV').slice(0, 120),
+          body: JSON.stringify({ platform: 'tv', app_version: (v ? v[1] : '').slice(0, 40), device: String(info.model || 'Samsung TV').slice(0, 120),
             os: ('Tizen ' + info.tizen).slice(0, 60), message: line.slice(0, 500), stack: JSON.stringify(info) }) })
           .then(function (r) { if (r.ok) localStorage.setItem('lumio_tvcaps1', '1'); });
       }).catch(function () { });
