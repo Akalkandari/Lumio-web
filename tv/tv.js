@@ -1042,6 +1042,102 @@
     }
     return { index, keyframe, nearest, codecString, baseLayer };
   })();
+  /** The same for MP4 films: their "moov" table says where every key picture is and how big (one exact read each). */
+  const Mp4 = (() => {
+    const u32 = (b, i) => b[i] * 16777216 + (b[i + 1] << 16) + (b[i + 2] << 8) + b[i + 3];
+    const u64 = (b, i) => u32(b, i) * 4294967296 + u32(b, i + 4);
+    const kind = (b, i) => String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3]);
+    function box(b, i, total) {
+      if (i + 8 > b.length) return null;
+      let size = u32(b, i), hdr = 8;
+      if (size === 1) { if (i + 16 > b.length) return null; size = u64(b, i + 8); hdr = 16; } else if (size === 0) size = (total || Infinity) - i;
+      return size < hdr ? null : { type: kind(b, i + 4), data: i + hdr, end: i + size };
+    }
+    function kids(b, from, to, each) {
+      let i = from;
+      while (i + 8 <= to) { const x = box(b, i); if (!x || x.end > to) return; each(x); i = x.end; }
+    }
+    const child = (b, p, type) => { let f = null; if (p) kids(b, p.data, p.end, x => { if (!f && x.type === type) f = x; }); return f; };
+    const path = (b, p, ...types) => types.reduce((at, t) => at && child(b, at, t), p);
+    const CODEC = { avc1: 'V_MPEG4/ISO/AVC', avc3: 'V_MPEG4/ISO/AVC', hvc1: 'V_MPEGH/ISO/HEVC', hev1: 'V_MPEGH/ISO/HEVC', dvh1: 'V_MPEGH/ISO/HEVC', dvhe: 'V_MPEGH/ISO/HEVC' };
+    /** The film's key pictures (time, where, how big), from its moov wherever it is in the file. */
+    async function index(read, head, no) {
+      let off = 0, moov = null;
+      for (let n = 0; n < 64; n++) {                       // the boxes at the top of the file, one header read each
+        const h = off + 16 <= head.length ? head.subarray(off, off + 16) : await read(off, 16);
+        const x = h.length >= 8 && box(h, 0);
+        if (!x) break;
+        if (x.type === 'moov') {
+          const len = x.end - x.data;
+          if (len > 48 * 1024 * 1024) no('its table is too big');
+          moov = off + x.end <= head.length ? head.subarray(off + x.data, off + x.end) : await read(off + x.data, len);
+          break;
+        }
+        if (!Number.isFinite(x.end)) break;                // the last box runs to the end of the file
+        off += x.end;
+      }
+      if (!moov) no('an MP4 without its table (a streamed one)');
+      let found = null;
+      kids(moov, 0, moov.length, t => {
+        if (found || t.type !== 'trak') return;
+        const hdlr = path(moov, t, 'mdia', 'hdlr');
+        if (!hdlr || kind(moov, hdlr.data + 8) !== 'vide') return;
+        found = t;
+      });
+      if (!found) no('no video track found');
+      const mdhd = path(moov, found, 'mdia', 'mdhd'), stbl = path(moov, found, 'mdia', 'minf', 'stbl');
+      if (!mdhd || !stbl) no('no sample table');
+      const v1 = moov[mdhd.data] === 1, scale = u32(moov, mdhd.data + (v1 ? 20 : 12)), dur = v1 ? u64(moov, mdhd.data + 24) : u32(moov, mdhd.data + 16);
+      const stsd = child(moov, stbl, 'stsd'), entry = stsd && box(moov, stsd.data + 8);
+      if (!entry) no('no codec description');
+      const codec = CODEC[entry.type];
+      if (!codec) no('codec ' + entry.type);
+      let config = null;
+      kids(moov, entry.data + 78, entry.end, x => { if (!config && (x.type === 'avcC' || x.type === 'hvcC')) config = moov.slice(x.data, x.end); });
+      const w = (moov[entry.data + 24] << 8) | moov[entry.data + 25], h = (moov[entry.data + 26] << 8) | moov[entry.data + 27];
+      const stss = child(moov, stbl, 'stss'), stts = child(moov, stbl, 'stts'), stsc = child(moov, stbl, 'stsc'), stsz = child(moov, stbl, 'stsz'),
+        stco = child(moov, stbl, 'stco') || child(moov, stbl, 'co64');
+      if (!stts || !stsc || !stsz || !stco || !u32(moov, stsz.data + 8)) no('a fragmented MP4 (its table is spread through the file)');
+      const wide = stco.type === 'co64', chunks = u32(moov, stco.data + 4), chunkAt = c => wide ? u64(moov, stco.data + 8 + c * 8) : u32(moov, stco.data + 8 + c * 4);
+      const fixed = u32(moov, stsz.data + 4), count = u32(moov, stsz.data + 8), sizeOf = s => fixed || u32(moov, stsz.data + 12 + s * 4);
+      const sync = new Set();
+      if (stss) for (let j = 0, n = u32(moov, stss.data + 4); j < n; j++) sync.add(u32(moov, stss.data + 8 + j * 4) - 1);
+      // decode times: runs of (count, step)
+      const runs = []; for (let j = 0, n = u32(moov, stts.data + 4); j < n; j++) runs.push([u32(moov, stts.data + 8 + j * 8), u32(moov, stts.data + 12 + j * 8)]);
+      // chunks: runs of (first chunk, samples in each)
+      const sc = []; for (let j = 0, n = u32(moov, stsc.data + 4); j < n; j++) sc.push([u32(moov, stsc.data + 8 + j * 12) - 1, u32(moov, stsc.data + 12 + j * 12)]);
+      const keys = [];
+      let s = 0, ri = 0, left = runs.length ? runs[0][0] : 0, t = 0;
+      for (let k = 0; k < sc.length && s < count; k++) {
+        const last = k + 1 < sc.length ? sc[k + 1][0] : chunks, per = sc[k][1];
+        for (let c = sc[k][0]; c < last && s < count; c++) {
+          let at = chunkAt(c);
+          for (let j = 0; j < per && s < count; j++, s++) {
+            const size = sizeOf(s);
+            if (!stss || sync.has(s)) keys.push({ ms: t * 1000 / scale, off: at, size });
+            at += size;
+            while (ri < runs.length && !left) { ri++; left = ri < runs.length ? runs[ri][0] : 0; }
+            if (ri < runs.length) { t += runs[ri][1]; left--; }
+          }
+        }
+      }
+      if (!keys.length) no('the table lists no key pictures');
+      // no stss: every sample is a key picture (rare); keep about one every 2 s
+      const kept = stss ? keys : keys.filter((k, i, a) => !i || Math.floor(k.ms / 2000) !== Math.floor(a[i - 1].ms / 2000));
+      return { track: 1, codec, config, width: w, height: h, durationMs: dur * 1000 / scale, keys: kept, mp4: entry.type };
+    }
+    return { index };
+  })();
+  /** A film's key pictures, MKV or MP4. */
+  async function filmIndex(read) {
+    const head = await read(0, 128 * 1024);
+    const cached = (o, l) => o === 0 && l <= head.length ? Promise.resolve(head.subarray(0, l)) : read(o, l);
+    const no = why => { throw new Error(why + ' · starts ' + Array.from(head.subarray(0, 12), x => (x < 16 ? '0' : '') + x.toString(16)).join(' ')); };
+    if (String.fromCharCode(head[4], head[5], head[6], head[7]) === 'ftyp') return Mp4.index(cached, head, no);
+    return Mkv.index(cached);
+  }
+  /** The bytes of one key picture: exactly where the MP4 table says, or found in its MKV cluster. */
+  const keyBytes = (read, idx, k, guess) => k.size ? read(k.off, k.size) : Mkv.keyframe(read, idx, k, guess);
   const PIC_W = 384, PIC_H = 216, SPOT = 10000;
   const spotOf = ms => Math.floor(Math.max(0, ms) / SPOT) * SPOT;
   /** How far apart the background pictures are: about a fortieth of the film, 10 s to 2 min (as in the apps). */
@@ -1067,7 +1163,7 @@
     function report(ok, why) {
       if (reported) return; reported = true;
       const took = (((ok ? first : Date.now()) - began) / 1000).toFixed(1) + ' s';
-      const what = idx ? 'mkv ' + idx.codec + ' · ' + idx.width + 'x' + idx.height + ' ' + codec : 'no index';
+      const what = idx ? (idx.mp4 ? 'mp4 ' + idx.mp4 : 'mkv ' + idx.codec) + ' · ' + idx.width + 'x' + idx.height + ' ' + codec : 'no index';
       fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
         headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({ platform: 'tv', device: 'Samsung TV', message: ('PREVIEWS · ' + (ok ? 'ok · first picture in ' + took : 'off · ' + why + ' · after ' + took) + ' · ' + what).slice(0, 500), stack: steps.slice(0, 2000) }) }).catch(() => {});
@@ -1114,7 +1210,7 @@
       const t0 = Date.now();
       const guess = Math.min(4 * 1024 * 1024, Math.max(256 * 1024, Math.round(biggest * 1.25)));
       let bytes = null;
-      try { bytes = await Mkv.keyframe(read, idx, k, guess); } catch (e) { if (!steps.includes('read:')) steps += ' · read: ' + e.message; }
+      try { bytes = await keyBytes(read, idx, k, guess); } catch (e) { if (!steps.includes('read:')) steps += ' · read: ' + e.message; }
       if (!bytes || dead) return null;
       if (bytes.length > biggest) biggest = bytes.length;
       const t1 = Date.now(), pic = await decode(Mkv.baseLayer(idx.codec, bytes, idx.config), k.ms);
@@ -1142,7 +1238,7 @@
     }
     (async () => {
       const t0 = Date.now();
-      try { idx = await Mkv.index(read); } catch (e) { return giveUp(e.message + ' · ' + steps); }
+      try { idx = await filmIndex(read); } catch (e) { return giveUp(e.message + ' · ' + steps); }
       steps += 'index ' + (Date.now() - t0) + ' ms, ' + idx.keys.length + ' keys';
       codec = Mkv.codecString(idx.codec, idx.config) || '';
       if (!codec) return giveUp('codec ' + idx.codec);
