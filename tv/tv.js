@@ -865,4 +865,43 @@
     /** The player's video: Samsung's player on a Samsung TV; the page's own <video> anywhere else (a test browser). */
     video(el) { return avplay ? new AvVideo(el) : el.querySelector('video'); },
   };
+
+  /*
+   * What this TV can do, reported once to Lumio's crash log (no account or viewing data): its model, Tizen and browser
+   * versions, and whether the page can decode video pictures itself (WebCodecs, and for which kinds of video) or ask
+   * for a second Samsung player. Those decide how seek previews can work on Samsung TVs.
+   */
+  if (avplay) setTimeout(function () {
+    try {
+      if (localStorage.getItem('lumio_tvcaps1') === '1') return;
+      var P = (window.webapis && window.webapis.productinfo) || {};
+      var call = function (f) { try { return f(); } catch (e) { return ''; } };
+      var info = {
+        model: call(function () { return P.getRealModel(); }), code: call(function () { return P.getModelCode(); }),
+        firmware: call(function () { return P.getFirmware(); }),
+        tizen: call(function () { return tizen.systeminfo.getCapability('http://tizen.org/feature/platform.version'); }),
+        chrome: (navigator.userAgent.match(/Chrome\/([\d.]+)/) || [])[1] || '',
+        uhd: call(function () { return P.isUdPanelSupported(); }),
+        webcodecs: typeof window.VideoDecoder === 'function',
+        secondPlayer: !!(window.webapis && window.webapis.avplaystore && window.webapis.avplaystore.getPlayer),
+        offscreenCanvas: typeof window.OffscreenCanvas === 'function',
+        mediaSource: typeof window.MediaSource === 'function',
+      };
+      var kinds = [['avc', 'avc1.640028'], ['hevc', 'hvc1.1.6.L120.90'], ['hevc10', 'hvc1.2.4.L120.90']];
+      var checks = info.webcodecs ? kinds.map(function (k) {
+        return window.VideoDecoder.isConfigSupported({ codec: k[1], codedWidth: 1920, codedHeight: 1080 })
+          .then(function (r) { info['decode_' + k[0]] = !!r.supported; }, function () { info['decode_' + k[0]] = false; });
+      }) : [];
+      Promise.all(checks).then(function () {
+        var v = ((document.querySelector('script[src*="app.js"]') || {}).src || '').match(/v=(\w+)/);
+        var line = 'TVCAPS · ' + (info.model || 'Samsung TV') + ' · Tizen ' + info.tizen + ' · Chrome ' + info.chrome +
+          ' · WebCodecs ' + (info.webcodecs ? 'yes' : 'no') + ' · second player ' + (info.secondPlayer ? 'yes' : 'no');
+        return fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
+          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ platform: 'tv-samsung', app_version: (v ? v[1] : '').slice(0, 40), device: String(info.model || 'Samsung TV').slice(0, 120),
+            os: ('Tizen ' + info.tizen).slice(0, 60), message: line.slice(0, 500), stack: JSON.stringify(info) }) })
+          .then(function (r) { if (r.ok) localStorage.setItem('lumio_tvcaps1', '1'); });
+      }).catch(function () { });
+    } catch (e) { /* never let a report break the app */ }
+  }, 8000);
 })();
