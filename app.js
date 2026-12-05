@@ -3441,21 +3441,25 @@ function openPlayer() {
   v.addEventListener('canplay', () => { if (!v.paused || v.readyState >= 3) loading(false); });
   v.addEventListener('pause', () => loading(false));
   v.addEventListener('ended', onEnded);
-  // Samsung: a copy that starts, then freezes for 12 s in its first minutes (too heavy for the TV: a disc copy over
-  // Wi-Fi, sound it can't decode) moves on to the next copy where it was, instead of hanging until the TV gives up
+  // Samsung: a copy that never starts within 25 s, or starts and then freezes for 12 s in its first minutes (too heavy
+  // for the TV: a disc copy over Wi-Fi, sound it can't decode) moves on to the next copy where it was, instead of
+  // hanging until the TV gives up
   if (window.LumioTV && !live && r.alts?.length) {
-    let last = 0, frozen = 0;
+    let last = 0, frozen = 0, began = false;
+    const opened = Date.now();
     const watch = setInterval(() => {
       if (PLAYER.v !== v) return clearInterval(watch);
       const t = v.currentTime || 0;
-      if (v.paused || !t || t > 600) { last = t; frozen = 0; if (t > 600) clearInterval(watch); return; }
-      if (Math.abs(t - last) > 0.2) { last = t; frozen = 0; return; }
-      if ((frozen += 2000) < 12000) return;
+      if (!began && t > 0.5) began = true;
+      if (!began) { if (Date.now() - opened < 25000) return; frozen = 12000; }
+      else if (v.paused || t > 600) { last = t; frozen = 0; if (t > 600) clearInterval(watch); return; }
+      else if (Math.abs(t - last) > 0.2) { last = t; frozen = 0; return; }
+      if (began && (frozen += 2000) < 12000) return;
       clearInterval(watch);
       learnPlay(r.traits, false);
       const [next, ...rest] = r.alts;
       toast(T('This copy stalls on this TV. Trying another…'));
-      startPlayer(Object.assign({}, r, { url: next.url, addon: next.addon, traits: next.traits, tags: next.tags, alts: rest, resumeAt: t }));
+      startPlayer(Object.assign({}, r, { url: next.url, addon: next.addon, traits: next.traits, tags: next.tags, alts: rest, resumeAt: began ? t : r.resumeAt ?? (r.start ? r.start / 1000 : undefined) }));
     }, 2000);
   }
   v.addEventListener('error', () => {

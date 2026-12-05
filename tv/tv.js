@@ -728,6 +728,9 @@
       const self = this;
       try {
         avplay.open(url); this._state = 'IDLE'; step('opened');
+        // a 4K copy: Samsung's player is told so before it gets the film ready (its UHD mode)
+        const tags = PLAYER.req && PLAYER.req.tags;
+        if (tags && tags.q === '4K') { try { avplay.setStreamingProperty('SET_MODE_4K', 'TRUE'); step('4K mode'); } catch (e) { step('4K mode refused'); } }
         avplay.setDisplayRect(0, 0, 1920, 1080);
         // start once a few seconds are ready (and carry on after a stall with a little more), not the TV's larger default
         try { avplay.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', 3); avplay.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', 6); } catch (e) { /* older TVs */ }
@@ -810,7 +813,8 @@
     }
     _close(reopening) {
       if (this._state !== 'NONE') step('stopping');
-      try { if (this._state !== 'NONE') { avplay.stop(); avplay.close(); step('stopped'); } } catch (e) { step('stop failed'); }
+      // still getting ready (it may be stuck there): only close it, as stopping a player that never started can hang
+      try { if (this._state === 'IDLE') { avplay.close(); step('closed unready'); } else if (this._state !== 'NONE') { avplay.stop(); avplay.close(); step('stopped'); } } catch (e) { step('stop failed'); }
       this._state = 'NONE'; this._paused = true; this.readyState = 0; this._t = 0; this._tAt = 0; this._buf = false; this._dur = NaN; this._audio = []; this._textOn = -2;
       this._tracks = this._tracks.filter(t => t._av == null);
       this.sub.innerHTML = '';
