@@ -685,14 +685,16 @@
       const ms = Math.max(0, Math.round(s * 1000));
       this._t = ms; this.seeking = true; this._emit('seeking');
       if (this._state === 'NONE' || this._state === 'IDLE') { this._startAt = ms; return; }
-      if (this._seekBusy) { this._seekNext = ms; return; }   // one seek at a time: quick presses go to the last place asked for
+      if (this._seekBusy) { this._seekNext = ms; step('seek later ' + Math.round(ms / 1000)); return; }   // one seek at a time: quick presses go to the last place asked for
       this._seekBusy = true;
+      step('seek ' + Math.round(ms / 1000) + ' (' + this._state + (this._buf ? ', loading' : '') + ')');
       const done = () => {
+        step('seeked');
         this._seekBusy = false;
         if (this._seekNext != null) { const n = this._seekNext; this._seekNext = null; this.currentTime = n / 1000; return; }
         this.seeking = false; this._mark(this._t); this._emit('seeked'); this._emit('timeupdate');
       };
-      try { avplay.seekTo(ms, done, done); } catch (e) { this._seekBusy = false; this.seeking = false; }
+      try { avplay.seekTo(ms, done, done); step('seek asked'); } catch (e) { step('seek refused ' + e.message); this._seekBusy = false; this.seeking = false; }
     }
     /** Subtitle timing in ms: more than 0 shows them later, less than 0 sooner (for the film's own ones too). */
     get subDelay() { return this._delay; }
@@ -740,7 +742,7 @@
     _open(url) {
       this._close(true);
       this._src = url; if (!url) return;
-      avTrail.length = 0; avT0 = Date.now(); avBeats = 0; crumb('opening', this); step('open');
+      avTrail.length = 0; avT0 = Date.now(); avBeats = 0; crumb('opening', this); step('open'); this._mode = null;
       const self = this;
       try {
         avplay.open(url); this._state = 'IDLE'; step('opened');
@@ -825,7 +827,11 @@
       this.sub.innerHTML = `<span>${subHtml(text)}</span>`;
     }
     _fit() {
-      try { avplay.setDisplayMethod(this.host.classList.contains('zoom') || this.host.classList.contains('fill') ? 'PLAYER_DISPLAY_MODE_FULL_SCREEN' : 'PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (e) { /* not ready */ }
+      // only when the fit changes: the player's class also changes on every loading / seeking, and calling Samsung's
+      // player then (mid-seek in a 4K film) made the page wait on it
+      const mode = this.host.classList.contains('zoom') || this.host.classList.contains('fill') ? 'PLAYER_DISPLAY_MODE_FULL_SCREEN' : 'PLAYER_DISPLAY_MODE_LETTER_BOX';
+      if (mode === this._mode || this._state === 'NONE') return;
+      try { avplay.setDisplayMethod(mode); this._mode = mode; step('fit ' + (mode.includes('FULL') ? 'fill' : 'whole')); } catch (e) { /* not ready */ }
     }
     _close(reopening) {
       if (this._state !== 'NONE') step('stopping');
@@ -884,8 +890,9 @@
     /** The film's index, or null (not an MKV, no index, or no video track). read(offset, len) → Uint8Array. */
     async function index(read) {
       const head = await read(0, 128 * 1024);
-      const ebml = elem(head, 0); if (!ebml || ebml.id !== EBML || ebml.size == null) return null;
-      const seg = elem(head, ebml.end); if (!seg || seg.id !== SEGMENT) return null;
+      const no = why => { throw new Error(why + ' · starts ' + Array.from(head.subarray(0, 12), x => (x < 16 ? '0' : '') + x.toString(16)).join(' ')); };
+      const ebml = elem(head, 0); if (!ebml || ebml.id !== EBML || ebml.size == null) no('not an MKV');
+      const seg = elem(head, ebml.end); if (!seg || seg.id !== SEGMENT) no('no MKV segment');
       const segStart = seg.data, seeks = new Map();
       let scale = 1e6, duration = 0, track = null, codec = '', config = null, w = 0, h = 0;
       const readSeekHead = (b, from, to) => children(b, from, to, s => {
@@ -938,8 +945,9 @@
       };
       if (track == null && seeks.has(TRACKS)) { const r = await at(seeks.get(TRACKS), 4 * 1024 * 1024); if (r) readTracks(r[0], r[1].data, r[0].length); }
       if (!seeks.has(CUES) && seeks.has(SEEKHEAD)) { const r = await at(seeks.get(SEEKHEAD), 1024 * 1024, 4096); if (r && r[1].id === SEEKHEAD) readSeekHead(r[0], r[1].data, r[0].length); }
-      if (track == null || !seeks.has(CUES)) return null;
-      const cr = await at(seeks.get(CUES), 32 * 1024 * 1024); if (!cr || cr[1].id !== CUES) return null;
+      if (track == null) no('no video track found');
+      if (!seeks.has(CUES)) no('no index of key pictures listed (' + seeks.size + ' entries)');
+      const cr = await at(seeks.get(CUES), 32 * 1024 * 1024); if (!cr || cr[1].id !== CUES) no('the index is not where the file says');
       const [cues, ce] = cr, keys = [];
       children(cues, ce.data, cues.length, p => {
         if (p.id !== 0xBB) return;
@@ -955,7 +963,7 @@
         const hit = pos.find(x => x[0] === track && x[1] >= 0);
         if (hit && time >= 0) keys.push({ ms: time * scale / 1e6, cluster: segStart + hit[1], rel: hit[2] });
       });
-      if (!keys.length) return null;
+      if (!keys.length) no('the index lists no key pictures of the video');
       keys.sort((a, b) => a.ms - b.ms);
       return { track, codec, config, width: w, height: h, durationMs: duration * scale / 1e6, keys };
     }
@@ -1053,6 +1061,7 @@
       const r = await fetch(url, { headers: { Range: 'bytes=' + off + '-' + (off + len - 1) }, signal: ctl.signal });
       if (r.status !== 206) { ctl.abort(); throw new Error('the server sends no parts (' + r.status + ')'); }   // not the whole film
       if (r.url && r.url !== url) url = r.url;            // after a redirect: straight there next time
+      if (!off) steps += 'sent ' + (r.headers.get('content-type') || '?') + ', ' + ((r.headers.get('content-range') || '').split('/')[1] || '?') + ' bytes · ';
       return new Uint8Array(await r.arrayBuffer());
     }
     function report(ok, why) {
@@ -1133,9 +1142,8 @@
     }
     (async () => {
       const t0 = Date.now();
-      try { idx = await Mkv.index(read); } catch (e) { return giveUp(e.message); }
-      if (!idx) return giveUp('not an MKV with an index of key pictures');
-      steps = 'index ' + (Date.now() - t0) + ' ms, ' + idx.keys.length + ' keys';
+      try { idx = await Mkv.index(read); } catch (e) { return giveUp(e.message + ' · ' + steps); }
+      steps += 'index ' + (Date.now() - t0) + ' ms, ' + idx.keys.length + ' keys';
       codec = Mkv.codecString(idx.codec, idx.config) || '';
       if (!codec) return giveUp('codec ' + idx.codec);
       try {
