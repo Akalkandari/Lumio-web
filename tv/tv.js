@@ -592,18 +592,34 @@
    */
   let avCur = null, avWhat = '', avT0 = 0, avBeat = 0, avBeats = 0;
   const avTrail = [];
+  // Kept in IndexedDB, which writes in the background: localStorage writes wait for the TV's storage, and while a 4K
+  // film fills its buffer that wait froze the whole page for a minute
+  let diagDb = null;
+  const diag = () => diagDb || (diagDb = new Promise((ok, no) => {
+    const r = indexedDB.open('lumio-diag', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  }));
+  const diagPut = (k, val) => diag().then(db => { const os = db.transaction('kv', 'readwrite').objectStore('kv'); if (val == null) os.delete(k); else os.put(val, k); }).catch(() => {});
+  const diagTake = k => diag().then(db => new Promise(ok => {
+    const os = db.transaction('kv', 'readwrite').objectStore('kv'), r = os.get(k);
+    r.onsuccess = () => { os.delete(k); ok(r.result || null); }; r.onerror = () => ok(null);
+  })).catch(() => null);
+  let crumbDue = 0;
   function crumb(what, v) {
     try {
-      if (!what) { avCur = null; clearInterval(avBeat); avBeat = 0; return localStorage.removeItem('lumio_crumb'); }
+      if (!what) { avCur = null; clearInterval(avBeat); avBeat = 0; clearTimeout(crumbDue); crumbDue = 0; return diagPut('crumb', null); }
       avWhat = what; if (v) avCur = v;
-      v = avCur;
-      const m = performance.memory;
-      localStorage.setItem('lumio_crumb', JSON.stringify({ what, at: Date.now(), t: v ? Math.round(v._now() / 1000) : 0,
-        size: v && v.videoWidth ? v.videoWidth + 'x' + v.videoHeight : '', buf: !!(v && v._buf), heap: m ? Math.round(m.usedJSHeapSize / 1048576) : 0,
-        trail: avTrail.slice(), t0: avT0, beats: avBeats }));
       // every 3 s while a film is open: the report then tells whether the page was still running when it stopped
       if (!avBeat) avBeat = setInterval(() => { if (avCur) { avBeats++; crumb(avWhat); } }, 3000);
-    } catch (e) { /* storage full */ }
+      if (crumbDue) return;   // at most one write a second
+      crumbDue = setTimeout(() => {
+        crumbDue = 0; const v = avCur; if (!v) return;
+        const m = performance.memory;
+        diagPut('crumb', { what: avWhat, at: Date.now(), t: Math.round(v._now() / 1000), size: v.videoWidth ? v.videoWidth + 'x' + v.videoHeight : '',
+          buf: !!v._buf, heap: m ? Math.round(m.usedJSHeapSize / 1048576) : 0, trail: avTrail.slice(), t0: avT0, beats: avBeats });
+      }, 1000);
+    } catch (e) { /* no storage */ }
   }
   /** One step of the player, with the seconds since the film was opened (the report's timeline). */
   function step(what) {
@@ -935,8 +951,8 @@
    */
   // the TV closed Lumio last time while it was playing: report what it was doing (see crumb)
   if (avplay) setTimeout(function () {
-    try {
-      var c = JSON.parse(localStorage.getItem('lumio_crumb') || 'null'); localStorage.removeItem('lumio_crumb');
+    try { localStorage.removeItem('lumio_crumb'); } catch (e) { /* the old place */ }
+    diagTake('crumb').then(function (c) {
       if (!c || Date.now() - c.at > 6 * 3600000) return;
       var v = ((document.querySelector('script[src*="app.js"]') || {}).src || '').match(/v=(\w+)/);
       fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
@@ -944,7 +960,7 @@
         body: JSON.stringify({ platform: 'tv', app_version: (v ? v[1] : '').slice(0, 40), device: 'Samsung TV',
           message: ('TVEXIT · Lumio closed while ' + c.what + ' · ' + c.t + ' s in · ' + (c.size || '?') + (c.buf ? ' · loading' : '') + ' · page memory ' + c.heap + ' MB · page ran ' + (c.t0 ? Math.round((c.at - c.t0) / 1000) : '?') + ' s after opening · last: ' + (c.trail || []).slice(-6).join(' > ')).slice(0, 500),
           stack: JSON.stringify(c) }) }).catch(function () {});
-    } catch (e) { /* nothing kept */ }
+    });
   }, 5000);
 
   if (avplay) setTimeout(function () {
