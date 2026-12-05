@@ -204,6 +204,9 @@
     if (k === 'MediaPlayPause' || k === 'MediaPlay' || k === 'MediaPause') {
       if (!p) return;
       e.preventDefault(); e.stopPropagation();
+      // choosing a spot along the bar (the film paused): Play jumps there and plays
+      const F = window.LumioFast;
+      if (F && F.player && F.player.scrubTo != null && k !== 'MediaPause') { F.player.commit(); return; }
       const v = PLAYER.v; if (!v) return;
       if (k === 'MediaPlay' && v.paused || k === 'MediaPause' && !v.paused || k === 'MediaPlayPause') fire('MediaPlayPause', p);
       return;
@@ -632,12 +635,12 @@
   // anyway, so a stuck drawing can't trap you in a frozen film
   addEventListener('keydown', e => {
     // moving along the bar: previews read nothing until the film is calm again
-    if (avCur && /^Arrow(Left|Right)$/.test(e.key) && PLAYER.thumbs) PLAYER.thumbs.hold(20000);
+    if (avCur && /^Arrow(Left|Right)$/.test(e.key) && PLAYER.thumbs && PLAYER.v && !PLAYER.v.paused) PLAYER.thumbs.hold(20000);
     if (!avCur || keyOf(e) !== 'Back') return;
-    const F = window.LumioFast, ctl = !!(F && F.ctl), el = PLAYER.el;
-    step('Back' + (ctl ? ' (controls on)' : ''));
+    const F = window.LumioFast, ctl = !!(F && F.ctl), el = PLAYER.el, choosing = () => !!(F && F.player && F.player.scrubTo != null), was = choosing();
+    step('Back' + (ctl ? ' (controls on)' : '') + (was ? ' (choosing a spot)' : ''));
     setTimeout(() => {
-      if (!el || PLAYER.el !== el || (F && !!F.ctl !== ctl)) return;   // something reacted
+      if (!el || PLAYER.el !== el || (F && !!F.ctl !== ctl) || choosing() !== was) return;   // something reacted
       step('Back: nothing reacted, closing');
       try { closePlayer(); } catch (err) { step('close failed: ' + err.message); }
     }, 1500);
@@ -766,7 +769,7 @@
           onbufferingcomplete() { step('loaded'); self._buf = false; self._mark(self._t); self.host.classList.remove('loading'); self._emit('canplay'); if (!self._paused) self._emit('playing'); },
           oncurrentplaytime(ms) { self._mark(ms); const now = Date.now(); if (now - self._lastTu > 240) { self._lastTu = now; self._emit('timeupdate'); } if (now - (self._crumbAt || 0) > 20000) { self._crumbAt = now; crumb('playing', self); }
             // previews start after a calm minute of playing (no loading, no jumps)
-            if (PLAYER.thumbs === undefined && PLAYER.v === self && self._dur > 0 && now - (self._calm || now) > 60000) PLAYER.thumbs = seekPictures(PLAYER.req && PLAYER.req.url, self._dur * 1000, ms); },
+            if (PLAYER.thumbs === undefined && PLAYER.v === self && self._dur > 0 && now - (self._calm || now) > 60000) startPictures(); },
           onbufferingstart() { self._t = self._now(); self._buf = true; self._calm = Date.now(); if (PLAYER.thumbs) PLAYER.thumbs.hold(20000); self._emit('waiting'); self.host.classList.add('loading'); step('loading'); crumb('loading', self); },
           onstreamcompleted() { step('ended'); self.ended = true; self._paused = true; self._state = 'PAUSED'; self._emit('pause'); self._emit('ended'); },
           onevent(type, data) { step('event ' + type + (data ? ' ' + String(data).slice(0, 40) : '')); },
@@ -1201,6 +1204,30 @@
   }
   /** The bytes of one key picture: exactly where the MP4 table says, or found in its MKV cluster. */
   const keyBytes = (read, idx, k, guess) => k.size ? read(k.off, k.size) : Mkv.keyframe(read, idx, k, guess);
+  /**
+   * The copy previews are made from: a 1080p / 720p one of the same film (H.264 first), never a 4K one. Turning a 4K
+   * HEVC picture into a preview took the TV's page about a second each (the TV closed Lumio while making them).
+   * Different releases of the same episode line up to a second or so, plenty for a preview.
+   */
+  function previewCopy() {
+    const r = PLAYER.req; if (!r) return null;
+    const all = [{ url: r.url, tags: r.tags || {}, traits: r.traits || [] }].concat(r.alts || []);
+    const light = c => c && c.url && c.tags && /^(1080p|720p)$/.test(c.tags.q);
+    return all.find(c => light(c) && (c.traits || []).indexOf('v:h264') >= 0) || all.find(c => light(c) && (c.traits || []).indexOf('v:hevc') < 0)
+      || all.find(light) || null;
+  }
+  function startPictures() {
+    if (PLAYER.thumbs !== undefined || !PLAYER.v) return;
+    const v = PLAYER.v, c = previewCopy();
+    if (!c) {
+      PLAYER.thumbs = null;
+      fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ platform: 'tv', device: 'Samsung TV', message: 'PREVIEWS · off · no 1080p / 720p copy of this film to make them from' }) }).catch(() => {});
+      return;
+    }
+    PLAYER.thumbs = seekPictures(c.url, (v.duration || 0) * 1000, (v.currentTime || 0) * 1000, (c.traits || []).join(' ') + ' ' + (c.tags.q || ''));
+  }
   const PIC_W = 384, PIC_H = 216, SPOT = 10000;
   const spotOf = ms => Math.floor(Math.max(0, ms) / SPOT) * SPOT;
   /** How far apart the background pictures are: about a fortieth of the film, 10 s to 2 min (as in the apps). */
@@ -1210,7 +1237,7 @@
    * near(ms, within): a picture (data URL) for that spot or the closest one made; want(ms): that spot next;
    * onPicture(fn): told when a picture is made; dead(); close().
    */
-  function seekPictures(src, durMs, nowMs) {
+  function seekPictures(src, durMs, nowMs, kind) {
     // Samsung: only in the background while the film plays steadily (see the "calm" start in AvVideo), never while
     // you move along the bar or the film jumps or loads: read on demand, a debrid server (TorBox) held the second
     // read back for over 12 s and the TV's own player stalled with it (a 20 s freeze, then a crash)
@@ -1244,7 +1271,7 @@
     function report(ok, why) {
       if (reported) return; reported = true;
       const took = (((ok ? first : Date.now()) - began) / 1000).toFixed(1) + ' s';
-      const what = idx ? (idx.mp4 ? 'mp4 ' + idx.mp4 : 'mkv ' + idx.codec) + ' · ' + idx.width + 'x' + idx.height + ' ' + codec : 'no index';
+      const what = (kind ? 'from ' + kind + ' · ' : '') + (idx ? (idx.mp4 ? 'mp4 ' + idx.mp4 : 'mkv ' + idx.codec) + ' · ' + idx.width + 'x' + idx.height + ' ' + codec : 'no index');
       fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
         headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({ platform: 'tv', device: 'Samsung TV', message: ('PREVIEWS · ' + (ok ? 'ok · first picture in ' + took : 'off · ' + why + ' · after ' + took) + ' · ' + what).slice(0, 500), stack: steps.slice(0, 2000) }) }).catch(() => {});
@@ -1328,9 +1355,10 @@
         }).finally(() => { lanes--; setTimeout(pump, 400); });
       }
     }
-    (async () => {
+    (async function start() {
       const t0 = Date.now();
-      try { idx = await filmIndex(read); } catch (e) { return giveUp(e.message + ' · ' + steps); }
+      // the index read cut by a jump / loading: again once the film is calm
+      try { idx = await filmIndex(read); } catch (e) { if (!dead && Date.now() < holdUntil) return setTimeout(start, holdUntil - Date.now() + 500); return giveUp(e.message + ' · ' + steps); }
       steps += 'index ' + (Date.now() - t0) + ' ms, ' + idx.keys.length + ' keys';
       codec = Mkv.codecString(idx.codec, idx.config) || '';
       if (!codec) return giveUp('codec ' + idx.codec);
@@ -1355,7 +1383,12 @@
       dead: () => dead,
       onPicture(fn) { onPic = fn; },
       // where you're moving to comes next (made once the film is calm again: nothing is read while you move)
-      want(ms) { if (dead) return; const s = spotOf(ms); plan = [s, ...plan.filter(x => x !== s)]; },
+      want(ms) {
+        if (dead) return;
+        const s = spotOf(ms); plan = [s, ...plan.filter(x => x !== s)];
+        // choosing a spot, the film paused: it isn't reading, so this one is read now
+        if (PLAYER.v && PLAYER.v.paused) { holdUntil = 0; pump(); }
+      },
       /** A jump, a move along the bar or loading: no reads for [ms] (one under way stops). */
       hold(ms) { holdUntil = Math.max(holdUntil, Date.now() + ms); if (cur) cur.abort(); },
       near(ms, within) {
@@ -1465,7 +1498,7 @@
     /** A YouTube trailer, shown through Lumio's page on the website (YouTube won't play inside the app's own pages). */
     trailer: url => SITE + 'tv/yt.html#' + encodeURIComponent(url),
     /** Pictures for the seek bar (see seekPictures): the Lightning controls ask for them. */
-    seekPictures,
+    seekPictures, startPictures,
     /** The player's video: Samsung's player on a Samsung TV; the page's own <video> anywhere else (a test browser). */
     video(el) { return avplay ? new AvVideo(el) : el.querySelector('video'); },
   };
