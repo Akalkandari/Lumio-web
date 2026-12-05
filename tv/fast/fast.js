@@ -17636,9 +17636,9 @@ var Jd = 244, Yd = {
 			} }, s[16].populate(c[16]), e = s[0], c[17] = {}, s[17] = this.element({ parent: e || "root" }, t), c[17].x = 1160, c[17].y = 486, c[17].w = 108, c[17].h = 108, c[17].rounded = 54, c[17].color = t.zone === "mid" && t.mi === 2 ? t.accent : "0x00000000", c[17].scale = { transition: {
 				value: t.zone === "mid" && t.mi === 2 ? 1.1 : 1,
 				duration: 160
-			} }, s[17].populate(c[17]), e = s[17], c[18] = {}, s[18] = this.element({ parent: e || "root" }, t), c[18].x = 22, c[18].y = 22, c[18].w = 64, c[18].h = 64, c[18].src = t.icRight, s[18].populate(c[18]), e = s[0], c[19] = {}, s[19] = this.element({ parent: e || "root" }, t), c[19].show = t.live, c[19].x = 96, c[19].y = 772, c[19].w = 92, c[19].h = 40, c[19].rounded = 10, c[19].color = "0xe11d48ff", s[19].populate(c[19]), e = s[19], c[20] = {}, s[20] = this.element({ parent: e || "root" }, t), c[20].content = t.tLive, c[20].y = 8, c[20].size = 22, c[20].maxwidth = 92, c[20].align = "center", c[20].font = "lumio", c[20].color = "0xffffffff", c[20].__textnode = !0, s[20].populate(c[20]), e = s[0], c[21] = {}, s[21] = this.element({ parent: e || "root" }, t), c[21].content = t.title, c[21].x = t.live ? 206 : 96, c[21].y = 764, c[21].size = 48, c[21].maxwidth = 1500, c[21].maxlines = 1, c[21].font = "lumio", c[21].color = "0xffffffff", c[21].__textnode = !0, s[21].populate(c[21]), e = s[0], c[22] = {}, s[22] = this.element({ parent: e || "root" }, t), c[22].show = !!t.meta, c[22].content = t.meta, c[22].x = 96, c[22].y = 828, c[22].size = 30, c[22].maxwidth = 1500, c[22].maxlines = 1, c[22].font = "lumio", c[22].color = "0xffffffb8", c[22].__textnode = !0, s[22].populate(c[22]), e = s[0], c[23] = {}, s[23] = this.element({ parent: e || "root" }, t), c[23].show = !t.live, c[23].x = t.BAR_X, c[23].y = 890, c[23].w = t.BAR_W, c[23].h = t.zone === "seek" ? 12 : 8, c[23].rounded = 6, c[23].color = "0xffffff38", s[23].populate(c[23]), e = s[23], c[24] = {}, s[24] = this.element({ parent: e || "root" }, t), c[24].w = Math.max(0, Math.round(t.BAR_W * t.frac)), c[24].h = t.zone === "seek" ? 12 : 8, c[24].rounded = 6, c[24].color = t.accent, s[24].populate(c[24]), e = s[23], c[25] = {}, s[25] = this.element({ parent: e || "root" }, t), c[25].show = t.zone === "seek", c[25].x = Math.round(t.BAR_W * t.frac) - 16, c[25].y = "-10", c[25].w = 32, c[25].h = 32, c[25].rounded = 16, c[25].color = "0xffffffff", s[25].populate(c[25]), e = s[23], c[26] = {}, s[26] = this.element({ parent: e || "root" }, t), c[26].show = t.scrubbing, c[26].x = Math.round(t.BAR_W * t.frac) - 80, c[26].y = "-74", c[26].w = 160, c[26].h = 52, c[26].rounded = 26, c[26].color = "0x000000c8", s[26].populate(c[26]), e = s[26], c[27] = {}, s[27] = this.element({ parent: e || "root" }, t), c[27].content = t.scrubText, c[27].y = 12, c[27].size = 26, c[27].maxwidth = 160, c[27].align = "center", c[27].font = "lumio", c[27].color = "0xffffffff", c[27].__textnode = !0, s[27].populate(c[27]), e = s[0], c[28] = {}, s[28] = this.element({ parent: e || "root" }, t), c[28].x = 80, c[28].y = 928, s[28].populate(c[28]), e = s[28], d[29] = [], f[29] = [];
+			} }, s[17].populate(c[17]), e = s[17], c[18] = {}, s[18] = this.element({ parent: e || "root" }, t), c[18].x = 22, c[18].y = 22, c[18].w = 64, c[18].h = 64, c[18].src = t.icRight, s[18].populate(c[18]), e = s[0], c[19] = {}, s[19] = this.element({ parent: e || "root" }, t), c[19].show = t.live, c[19].x = 96, c[19].y = 772, c[19].w = 92, c[19].h = 40, c[19].rounded = 10, c[19].color = "0xe11d48ff", s[19].populate(c[19]), e = s[19], c[20] = {}, s[20] = this.element({ parent: e || "root" }, t), c[20].content = t.tLive, c[20].y = 8, c[20].size = 22, c[20].maxwidth = 92, c[20].align = "center", c[20].font = "lumio", c[20].color = "0xffffffff", c[20].__textnode = !0, s[20].populate(c[20]), e = s[0], c[21] = {}, s[21] = this.element({ parent: e || "root" }, t), c[21].content = t.title, c[21].x = t.live ? 206 : 96, c[21].y = 764, c[21].size = 48, c[21].maxwidth = 1500, c[21].maxlines = 1, c[21].font = "lumio", c[21].color = "0xffffffff", c[21].__textnode = !0, s[21].populate(c[21]), e = s[0], c[22] = {}, s[22] = this.element({ parent: e || "root" }, t), c[22].show = !!t.meta, c[22].content = t.meta, c[22].x = 96, c[22].y = 828, c[22].size = 30, c[22].maxwidth = 1500, c[22].maxlines = 1, c[22].font = "lumio", c[22].color = "0xffffffb8", c[22].__textnode = !0, s[22].populate(c[22]), e = s[0], c[23] = {}, s[23] = this.element({ parent: e || "root" }, t), c[23].show = !t.live, c[23].x = t.BAR_X, c[23].y = 890, c[23].w = t.BAR_W, c[23].h = t.zone === "seek" ? 12 : 8, c[23].rounded = 6, c[23].color = "0xffffff38", s[23].populate(c[23]), e = s[23], c[24] = {}, s[24] = this.element({ parent: e || "root" }, t), c[24].w = Math.max(0, Math.round(t.BAR_W * t.frac)), c[24].h = t.zone === "seek" ? 12 : 8, c[24].rounded = 6, c[24].color = t.accent, s[24].populate(c[24]), e = s[23], c[25] = {}, s[25] = this.element({ parent: e || "root" }, t), c[25].show = t.zone === "seek", c[25].x = Math.round(t.BAR_W * t.frac) - 16, c[25].y = "-10", c[25].w = 32, c[25].h = 32, c[25].rounded = 16, c[25].color = "0xffffffff", s[25].populate(c[25]), e = s[23], c[26] = {}, s[26] = this.element({ parent: e || "root" }, t), c[26].show = t.scrubbing && !!t.pic, c[26].x = t.picX - 4, c[26].y = "-306", c[26].w = 392, c[26].h = 224, c[26].rounded = 16, c[26].color = "0xffffffd9", s[26].populate(c[26]), e = s[26], c[27] = {}, s[27] = this.element({ parent: e || "root" }, t), c[27].x = 4, c[27].y = 4, c[27].w = 384, c[27].h = 216, c[27].rounded = 12, c[27].src = t.pic, s[27].populate(c[27]), e = s[23], c[28] = {}, s[28] = this.element({ parent: e || "root" }, t), c[28].show = t.scrubbing, c[28].x = Math.round(t.BAR_W * t.frac) - 80, c[28].y = "-74", c[28].w = 160, c[28].h = 52, c[28].rounded = 26, c[28].color = "0x000000c8", s[28].populate(c[28]), e = s[28], c[29] = {}, s[29] = this.element({ parent: e || "root" }, t), c[29].content = t.scrubText, c[29].y = 12, c[29].size = 26, c[29].maxwidth = 160, c[29].align = "center", c[29].font = "lumio", c[29].color = "0xffffffff", c[29].__textnode = !0, s[29].populate(c[29]), e = s[0], c[30] = {}, s[30] = this.element({ parent: e || "root" }, t), c[30].x = 80, c[30].y = 928, s[30].populate(c[30]), e = s[30], d[31] = [], f[31] = [];
 			let v, y;
-			l[29] = (n = [], r, o) => {
+			l[31] = (n = [], r, o) => {
 				let s = a(n), l = /* @__PURE__ */ new Set(), u = s.length, d = {};
 				for (v = d.from || 0, y = ("to" in d) ? d.to : s.length; u--;) {
 					let e = s[u];
@@ -17647,47 +17647,47 @@ var Jd = 244, Yd = {
 				let p = o.length;
 				for (; p--;) if (l.has(o[p]) === !1) {
 					let e = o[p];
-					r[29][e] && r[29][e].destroy(), r[29][e] = null, delete r[29][e], r[30][e] && r[30][e].$componentId !== void 0 && r[30][e] && r[30][e].destroy(), r[30][e] = null, delete r[30][e], r[31][e] && r[31][e].$componentId !== void 0 && r[31][e] && r[31][e].destroy(), r[31][e] = null, delete r[31][e];
+					r[31][e] && r[31][e].destroy(), r[31][e] = null, delete r[31][e], r[32][e] && r[32][e].$componentId !== void 0 && r[32][e] && r[32][e].destroy(), r[32][e] = null, delete r[32][e], r[33][e] && r[33][e].$componentId !== void 0 && r[33][e] && r[33][e].destroy(), r[33][e] = null, delete r[33][e];
 				}
 				o.length = 0;
 				let m = s.length;
-				t !== null && t[Symbol.for("removeEffects")](f[29]);
-				let h = new Set(f[29]);
+				t !== null && t[Symbol.for("removeEffects")](f[31]);
+				let h = new Set(f[31]);
 				if (h.size > 0) {
 					let e = t?.[Symbol.for("effects")] || [], n = 0;
 					for (let t = 0; t < e.length; t++) h.has(e[t]) || (e[n++] = e[t]);
 					e.length = n;
 				}
-				f[29].length = 0;
+				f[31].length = 0;
 				for (let n = 0; n < m; n++) {
 					if (n < v || n >= y) continue;
 					let a = Object.create(t);
-					e = r[28], a.b = s[n], a.i = n, a.key = "" + a.b.key, o.push(a.key), e = r[28], r[29] === void 0 && (r[29] = {}), c[29] = {}, r[29][a.key] === void 0 && (r[29][a.key] = this.element({ parent: e || "root" }, t)), c[29].x = a.b.x, c[29].w = a.b.w, c[29].h = 88, c[29].rounded = 44, c[29].color = a.b.focused ? a.accent : "0x00000000", r[29][a.key].nodeId === void 0 && r[29][a.key].populate(c[29]), e = r[29][a.key], r[30] === void 0 && (r[30] = {}), c[30] = {}, r[30][a.key] === void 0 && (r[30][a.key] = this.element({ parent: e || "root" }, t)), c[30].x = 22, c[30].y = 22, c[30].w = 44, c[30].h = 44, c[30].src = a.b.icon, r[30][a.key].nodeId === void 0 && r[30][a.key].populate(c[30]), e = r[29][a.key], r[31] === void 0 && (r[31] = {}), c[31] = {}, r[31][a.key] === void 0 && (r[31][a.key] = this.element({ parent: e || "root" }, t)), c[31].show = a.b.focused, c[31].content = a.b.label, c[31].x = 76, c[31].y = 28, c[31].size = 28, c[31].font = "lumio", c[31].color = "0xffffffff", c[31].__textnode = !0, r[31][a.key].nodeId === void 0 && r[31][a.key].populate(c[31]);
+					e = r[30], a.b = s[n], a.i = n, a.key = "" + a.b.key, o.push(a.key), e = r[30], r[31] === void 0 && (r[31] = {}), c[31] = {}, r[31][a.key] === void 0 && (r[31][a.key] = this.element({ parent: e || "root" }, t)), c[31].x = a.b.x, c[31].w = a.b.w, c[31].h = 88, c[31].rounded = 44, c[31].color = a.b.focused ? a.accent : "0x00000000", r[31][a.key].nodeId === void 0 && r[31][a.key].populate(c[31]), e = r[31][a.key], r[32] === void 0 && (r[32] = {}), c[32] = {}, r[32][a.key] === void 0 && (r[32][a.key] = this.element({ parent: e || "root" }, t)), c[32].x = 22, c[32].y = 22, c[32].w = 44, c[32].h = 44, c[32].src = a.b.icon, r[32][a.key].nodeId === void 0 && r[32][a.key].populate(c[32]), e = r[31][a.key], r[33] === void 0 && (r[33] = {}), c[33] = {}, r[33][a.key] === void 0 && (r[33][a.key] = this.element({ parent: e || "root" }, t)), c[33].show = a.b.focused, c[33].content = a.b.label, c[33].x = 76, c[33].y = 28, c[33].size = 28, c[33].font = "lumio", c[33].color = "0xffffffff", c[33].__textnode = !0, r[33][a.key].nodeId === void 0 && r[33][a.key].populate(c[33]);
 					let l = () => {
-						r[29][a.key].set("x", a.b.x);
+						r[31][a.key].set("x", a.b.x);
 					};
-					i(l, null), f[29].push(l), t[Symbol.for("effects")].push(l);
+					i(l, null), f[31].push(l), t[Symbol.for("effects")].push(l);
 					let u = () => {
-						r[29][a.key].set("w", a.b.w);
+						r[31][a.key].set("w", a.b.w);
 					};
-					i(u, null), f[29].push(u), t[Symbol.for("effects")].push(u);
+					i(u, null), f[31].push(u), t[Symbol.for("effects")].push(u);
 					let d = () => {
-						r[30][a.key].set("src", a.b.icon);
+						r[32][a.key].set("src", a.b.icon);
 					};
-					i(d, null), f[29].push(d), t[Symbol.for("effects")].push(d);
+					i(d, null), f[31].push(d), t[Symbol.for("effects")].push(d);
 					let p = () => {
-						r[31][a.key].set("show", a.b.focused);
+						r[33][a.key].set("show", a.b.focused);
 					};
-					i(p, null), f[29].push(p), t[Symbol.for("effects")].push(p);
+					i(p, null), f[31].push(p), t[Symbol.for("effects")].push(p);
 					let m = () => {
-						r[31][a.key].set("content", a.b.label);
+						r[33][a.key].set("content", a.b.label);
 					};
-					i(m, null), f[29].push(m), t[Symbol.for("effects")].push(m);
+					i(m, null), f[31].push(m), t[Symbol.for("effects")].push(m);
 				}
 				return f;
 			};
 			let b = () => {
-				l[29](t.pills, s, d[29]);
+				l[31](t.pills, s, d[31]);
 			};
 			t[Symbol.for("effects")].push(b), i(b, ["pills"]);
 			let x = () => {
@@ -17695,13 +17695,13 @@ var Jd = 244, Yd = {
 				for (let e = 0; e < t.pills.length; e++) {
 					if (e < v || e >= y) continue;
 					let n = {};
-					n.i = e, n.b = t.pills[e], n.key = n.b.key, s[29][n.key].set("color", n.b.focused ? t.accent : "0x00000000");
+					n.i = e, n.b = t.pills[e], n.key = n.b.key, s[31][n.key].set("color", n.b.focused ? t.accent : "0x00000000");
 				}
 			};
-			return t[Symbol.for("effects")].push(x), i(x), e = s[0], c[32] = {}, s[32] = this.element({ parent: e || "root" }, t), c[32].content = t.clock, c[32].x = 1824, c[32].y = 954, c[32].size = 34, c[32].mount = "{x: 1}", c[32].font = "lumio", c[32].color = "0xffffffe6", c[32].__textnode = !0, s[32].populate(c[32]), {
+			return t[Symbol.for("effects")].push(x), i(x), e = s[0], c[34] = {}, s[34] = this.element({ parent: e || "root" }, t), c[34].content = t.clock, c[34].x = 1824, c[34].y = 954, c[34].size = 34, c[34].mount = "{x: 1}", c[34].font = "lumio", c[34].color = "0xffffffe6", c[34].__textnode = !0, s[34].populate(c[34]), {
 				elms: s,
 				cleanup: () => {
-					e = null, d[7].length = 0, _ = null, l[7]([], s, d[7]), l[7] = null, d[29].length = 0, b = null, l[29]([], s, d[29]), l[29] = null, x = null, t = null, m.length = 0, s.length = 0, r.length = 0, c.length = 0, l.length = 0, u.length = 0, p.length = 0;
+					e = null, d[7].length = 0, _ = null, l[7]([], s, d[7]), l[7] = null, d[31].length = 0, b = null, l[31]([], s, d[31]), l[31] = null, x = null, t = null, m.length = 0, s.length = 0, r.length = 0, c.length = 0, l.length = 0, u.length = 0, p.length = 0;
 				},
 				skips: p
 			};
@@ -17838,16 +17838,25 @@ var Jd = 244, Yd = {
 				t[25].set("x", Math.round(e.BAR_W * e.frac) - 16);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[26].set("show", e.scrubbing);
+				t[26].set("show", e.scrubbing && !!e.pic);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[26].set("x", Math.round(e.BAR_W * e.frac) - 80);
+				t[26].set("x", e.picX - 4);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[27].set("content", e.scrubText);
+				t[27].set("src", e.pic);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[32].set("content", e.clock);
+				t[28].set("show", e.scrubbing);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[28].set("x", Math.round(e.BAR_W * e.frac) - 80);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[29].set("content", e.scrubText);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[34].set("content", e.clock);
 			}
 		],
 		context: {},
@@ -17875,6 +17884,7 @@ var Jd = 244, Yd = {
 			pos: 0,
 			dur: 0,
 			scrubTo: null,
+			pic: "",
 			hideT: 0,
 			goT: 0,
 			run: 0,
@@ -17901,6 +17911,9 @@ var Jd = 244, Yd = {
 		},
 		scrubbing() {
 			return this.scrubTo, this.scrubTo != null;
+		},
+		picX() {
+			return this.frac, Math.max(0, Math.min(1344, Math.round(np * this.frac) - 192));
 		},
 		scrubText() {
 			return this.scrubTo, ap(this.scrubTo);
@@ -17986,12 +17999,28 @@ var Jd = 244, Yd = {
 			let n = Date.now();
 			this.run = n - (this.at || 0) < 700 ? (this.run || 0) + 1 : 0, this.at = n;
 			let r = this.run > 20 ? 60 : this.run > 8 ? 30 : 10, i = t.duration || 0, a = this.scrubTo == null ? t.currentTime : this.scrubTo;
-			this.pos = t.currentTime || 0, this.dur = isFinite(i) ? i : 0, this.scrubTo = Math.max(0, Math.min(i ? i - 2 : 1e9, a + e * r)), clearTimeout(this.goT), this.goT = setTimeout(() => this.commit(), 650);
+			this.pos = t.currentTime || 0, this.dur = isFinite(i) ? i : 0, this.scrubTo = Math.max(0, Math.min(i ? i - 2 : 1e9, a + e * r)), this.preview(), clearTimeout(this.goT), this.goT = setTimeout(() => this.commit(), 650);
+		},
+		preview() {
+			let e = window.LumioTV, t = op(), n = t.v;
+			if (!e || !e.seekPictures || !n) return;
+			t.thumbs === void 0 && (t.thumbs = e.seekPictures(t.req && t.req.url, (n.duration || 0) * 1e3, (n.currentTime || 0) * 1e3));
+			let r = t.thumbs;
+			if (!r || r.dead()) {
+				this.pic = "";
+				return;
+			}
+			let i = () => {
+				if (this.scrubTo == null || op().thumbs !== r) return;
+				let e = r.near(this.scrubTo * 1e3, 6e4);
+				e && e !== this.pic && (this.pic = e);
+			};
+			r.onPicture(i), i(), r.want(this.scrubTo * 1e3);
 		},
 		commit() {
 			clearTimeout(this.goT);
 			let e = op().v, t = this.scrubTo;
-			this.scrubTo = null, e && t != null && (e.currentTime = t, this.pos = t);
+			this.scrubTo = null, this.pic = "", e && t != null && (e.currentTime = t, this.pos = t);
 		},
 		act() {
 			if (this.zone === "top") return this.ti === 0 ? (this.hide(), cp("#pclose")) : (this.hide(), cp("#pparty"));

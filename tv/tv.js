@@ -752,7 +752,7 @@
         avplay.setListener({
           onbufferingprogress() {},
           onbufferingcomplete() { step('loaded'); self._buf = false; self._mark(self._t); self.host.classList.remove('loading'); self._emit('canplay'); if (!self._paused) self._emit('playing'); },
-          oncurrentplaytime(ms) { self._mark(ms); const now = Date.now(); if (now - self._lastTu > 240) { self._lastTu = now; self._emit('timeupdate'); } if (now - (self._crumbAt || 0) > 20000) { self._crumbAt = now; crumb('playing', self); } },
+          oncurrentplaytime(ms) { self._mark(ms); const now = Date.now(); if (now - self._lastTu > 240) { self._lastTu = now; self._emit('timeupdate'); } if (now - (self._crumbAt || 0) > 20000) { self._crumbAt = now; crumb('playing', self); } if (ms > 20000 && PLAYER.thumbs === undefined && PLAYER.v === self && self._dur > 0) PLAYER.thumbs = seekPictures(PLAYER.req && PLAYER.req.url, self._dur * 1000, ms); },
           onbufferingstart() { self._t = self._now(); self._buf = true; self._emit('waiting'); self.host.classList.add('loading'); step('loading'); crumb('loading', self); },
           onstreamcompleted() { step('ended'); self.ended = true; self._paused = true; self._state = 'PAUSED'; self._emit('pause'); self._emit('ended'); },
           onevent(type, data) { step('event ' + type + (data ? ' ' + String(data).slice(0, 40) : '')); },
@@ -842,6 +842,327 @@
         clearTimeout(avWake); avWake = setTimeout(() => { avWake = 0; avPageBack(); }, 900);
       }
     }
+  }
+
+  // ---------------------------------------------------------------------------------------------- seek previews
+  /*
+   * Pictures over the seek bar, made the way the Android app makes them (Stremio Origin's way): an MKV film carries
+   * its own index of key pictures (its "Cues"). That index is read once; each preview is then one small ranged read
+   * of just that key picture's bytes, decoded by the page itself (WebCodecs) into a small picture. No second Samsung
+   * player, nothing saved on the TV. Order: where you're moving to, then around where the film is, then spread over
+   * the film; nothing in the background while the film is loading.
+   */
+  const Mkv = (() => {
+    const EBML = 0x1A45DFA3, SEGMENT = 0x18538067, SEEKHEAD = 0x114D9B74, INFO = 0x1549A966, TRACKS = 0x1654AE6B,
+      CUES = 0x1C53BB6B, CLUSTER = 0x1F43B675;
+    /** A variable-length number (EBML): value, length; ids keep their marker bits; unknown = all value bits set. */
+    function vint(b, i, id) {
+      if (i >= b.length) return null;
+      const first = b[i];
+      let len = 1, mask = 0x80;
+      while (len <= 8 && !(first & mask)) { mask >>= 1; len++; }
+      if (len > 8 || i + len > b.length) return null;
+      let v = id ? first : first & (mask - 1), ones = (first & (mask - 1)) === mask - 1;
+      for (let j = 1; j < len; j++) { v = v * 256 + b[i + j]; if (b[i + j] !== 255) ones = false; }
+      return { value: v, len, unknown: !id && ones };
+    }
+    function elem(b, i) {
+      const id = vint(b, i, true); if (!id) return null;
+      const sz = vint(b, i + id.len); if (!sz) return null;
+      const data = i + id.len + sz.len, size = sz.unknown ? null : sz.value;
+      return { id: id.value, data, size, end: data + (size || 0) };
+    }
+    const uint = (b, from, len) => { let v = 0; for (let j = 0; j < len; j++) v = v * 256 + b[from + j]; return v; };
+    const float = (b, from, len) => { const d = new DataView(b.buffer, b.byteOffset + from, len); return len === 4 ? d.getFloat32(0) : len === 8 ? d.getFloat64(0) : 0; };
+    function children(b, from, to, each) {
+      let i = from;
+      while (i < to) {
+        const e = elem(b, i); if (!e || e.size == null || e.data + e.size > b.length) return;
+        each(e); i = e.data + e.size;
+      }
+    }
+    /** The film's index, or null (not an MKV, no index, or no video track). read(offset, len) → Uint8Array. */
+    async function index(read) {
+      const head = await read(0, 128 * 1024);
+      const ebml = elem(head, 0); if (!ebml || ebml.id !== EBML || ebml.size == null) return null;
+      const seg = elem(head, ebml.end); if (!seg || seg.id !== SEGMENT) return null;
+      const segStart = seg.data, seeks = new Map();
+      let scale = 1e6, duration = 0, track = null, codec = '', config = null, w = 0, h = 0;
+      const readSeekHead = (b, from, to) => children(b, from, to, s => {
+        if (s.id !== 0x4DBB) return;
+        let id = null, pos = null;
+        children(b, s.data, s.end, c => { if (c.id === 0x53AB) id = uint(b, c.data, c.size); if (c.id === 0x53AC) pos = uint(b, c.data, c.size); });
+        if (id != null && pos != null && !seeks.has(id)) seeks.set(id, pos);
+      });
+      const readTracks = (b, from, to) => children(b, from, to, t => {
+        if (t.id !== 0xAE || track != null) return;
+        let num = 0, type = 0, cid = '', priv = null, pw = 0, ph = 0;
+        children(b, t.data, t.end, c => {
+          if (c.id === 0xD7) num = uint(b, c.data, c.size);
+          else if (c.id === 0x83) type = uint(b, c.data, c.size);
+          else if (c.id === 0x86) cid = String.fromCharCode.apply(null, b.subarray(c.data, c.end));
+          else if (c.id === 0x63A2) priv = b.slice(c.data, c.end);
+          else if (c.id === 0xE0) children(b, c.data, c.end, v => { if (v.id === 0xB0) pw = uint(b, v.data, v.size); if (v.id === 0xBA) ph = uint(b, v.data, v.size); });
+        });
+        if (type === 1) { track = num; codec = cid; config = priv; w = pw; h = ph; }
+      });
+      const readInfo = (b, from, to) => children(b, from, to, c => {
+        if (c.id === 0x2AD7B1) scale = uint(b, c.data, c.size);
+        if (c.id === 0x4489) duration = float(b, c.data, c.size);
+      });
+      // the top of the Segment: SeekHead, Info, Tracks (until the first Cluster)
+      let i = seg.data;
+      while (i < head.length - 12) {
+        const e = elem(head, i);
+        if (!e || e.id === CLUSTER || e.size == null) break;
+        if (e.end > head.length) {
+          if (e.id === TRACKS || e.id === INFO || e.id === SEEKHEAD) {
+            const b = await read(i, Math.min(e.end - i, 4 * 1024 * 1024)), inner = elem(b, 0);
+            if (!inner) break;
+            if (e.id === TRACKS) readTracks(b, inner.data, b.length); else if (e.id === INFO) readInfo(b, inner.data, b.length); else readSeekHead(b, inner.data, b.length);
+          }
+          i = e.end; if (i >= head.length) break; else continue;
+        }
+        if (e.id === SEEKHEAD) readSeekHead(head, e.data, e.end);
+        else if (e.id === INFO) readInfo(head, e.data, e.end);
+        else if (e.id === TRACKS) readTracks(head, e.data, e.end);
+        i = e.end;
+      }
+      // an element further on: one read when it fits the guess
+      const at = async (pos, max, guess = 256 * 1024) => {
+        let b = await read(segStart + pos, guess);
+        const e = elem(b, 0); if (!e || e.size == null || e.size > max) return null;
+        const need = e.data + e.size;
+        b = b.length < need ? await read(segStart + pos, need) : b.subarray(0, need);
+        return [b, e];
+      };
+      if (track == null && seeks.has(TRACKS)) { const r = await at(seeks.get(TRACKS), 4 * 1024 * 1024); if (r) readTracks(r[0], r[1].data, r[0].length); }
+      if (!seeks.has(CUES) && seeks.has(SEEKHEAD)) { const r = await at(seeks.get(SEEKHEAD), 1024 * 1024, 4096); if (r && r[1].id === SEEKHEAD) readSeekHead(r[0], r[1].data, r[0].length); }
+      if (track == null || !seeks.has(CUES)) return null;
+      const cr = await at(seeks.get(CUES), 32 * 1024 * 1024); if (!cr || cr[1].id !== CUES) return null;
+      const [cues, ce] = cr, keys = [];
+      children(cues, ce.data, cues.length, p => {
+        if (p.id !== 0xBB) return;
+        let time = -1; const pos = [];
+        children(cues, p.data, p.end, c => {
+          if (c.id === 0xB3) time = uint(cues, c.data, c.size);
+          if (c.id === 0xB7) {
+            let tr = 0, cl = -1, rel = null;
+            children(cues, c.data, c.end, q => { if (q.id === 0xF7) tr = uint(cues, q.data, q.size); else if (q.id === 0xF1) cl = uint(cues, q.data, q.size); else if (q.id === 0xF0) rel = uint(cues, q.data, q.size); });
+            pos.push([tr, cl, rel]);
+          }
+        });
+        const hit = pos.find(x => x[0] === track && x[1] >= 0);
+        if (hit && time >= 0) keys.push({ ms: time * scale / 1e6, cluster: segStart + hit[1], rel: hit[2] });
+      });
+      if (!keys.length) return null;
+      keys.sort((a, b) => a.ms - b.ms);
+      return { track, codec, config, width: w, height: h, durationMs: duration * scale / 1e6, keys };
+    }
+    /** The video frame in the SimpleBlock / BlockGroup at [at] of [b] (read from [base]); fetches the rest if cut off. */
+    async function block(read, b, at, base, track) {
+      const e = elem(b, at); if (!e || e.size == null) return null;
+      if (e.data + e.size > b.length) {
+        const more = await read(base + at, e.data - at + e.size), nb = new Uint8Array(at + more.length);
+        nb.set(more, at); b = nb;
+      }
+      let from = e.data, to = e.data + e.size;
+      if (e.id === 0xA0) {                                         // BlockGroup → its Block
+        let found = false;
+        children(b, e.data, to, c => { if (c.id === 0xA1 && !found) { from = c.data; to = c.end; found = true; } });
+        if (!found) return null;
+      } else if (e.id !== 0xA3) return null;
+      const tn = vint(b, from); if (!tn || tn.value !== track) return null;
+      if (b[from + tn.len + 2] & 0x06) return null;                // laced: not a single picture
+      return b.slice(from + tn.len + 3, to);
+    }
+    /** The bytes of one key picture (length-prefixed NAL units for H.264 / H.265). */
+    async function keyframe(read, idx, k, guess) {
+      if (k.rel != null) {
+        const b = await read(k.cluster, 16 + k.rel + guess), cl = elem(b, 0);
+        if (!cl || cl.id !== CLUSTER) return null;
+        return block(read, b, cl.data + k.rel, k.cluster, idx.track);
+      }
+      const b = await read(k.cluster, guess + 64 * 1024), cl = elem(b, 0);
+      if (!cl || cl.id !== CLUSTER) return null;
+      let i = cl.data;
+      while (i < b.length - 8) {
+        const e = elem(b, i); if (!e || e.size == null) return null;
+        if (e.id === 0xA3 || e.id === 0xA0) { const f = await block(read, b, i, k.cluster, idx.track); if (f) return f; }
+        i = e.data + e.size;
+      }
+      return null;
+    }
+    function nearest(keys, t) {
+      let lo = 0, hi = keys.length - 1;
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (keys[mid].ms <= t) lo = mid; else hi = mid - 1; }
+      const next = keys[lo + 1];
+      return next && next.ms - t < t - keys[lo].ms ? next : keys[lo];
+    }
+    const hex2 = n => (n < 16 ? '0' : '') + n.toString(16);
+    /** The WebCodecs name of the video's codec (from its avcC / hvcC), or null. */
+    function codecString(codec, c) {
+      if (!c) return null;
+      if (/^V_MPEG4\/ISO\/AVC/.test(codec) && c.length > 4) return 'avc1.' + hex2(c[1]) + hex2(c[2]) + hex2(c[3]);
+      if (/^V_MPEGH\/ISO\/HEVC/.test(codec) && c.length > 22) {
+        const space = c[1] >> 6, tier = (c[1] >> 5) & 1, profile = c[1] & 31;
+        let compat = ((c[2] << 24) | (c[3] << 16) | (c[4] << 8) | c[5]) >>> 0, rev = 0;
+        for (let j = 0; j < 32; j++) { rev = ((rev << 1) | (compat & 1)) >>> 0; compat >>>= 1; }
+        const cons = Array.from(c.subarray(6, 12));
+        while (cons.length && !cons[cons.length - 1]) cons.pop();
+        return 'hvc1.' + ['', 'A', 'B', 'C'][space] + profile + '.' + rev.toString(16).toUpperCase() + '.' + (tier ? 'H' : 'L') + c[12] +
+          cons.map(x => '.' + x.toString(16).toUpperCase()).join('');
+      }
+      return null;
+    }
+    /** A frame without Dolby Vision's extra units (types 62 / 63: its picture data and enhancement layer). */
+    function baseLayer(codec, f, config) {
+      if (!/HEVC/.test(codec) || !config || config.length < 22) return f;
+      const n = (config[21] & 3) + 1, keep = [];
+      let i = 0, size = 0, dropped = false;
+      while (i + n <= f.length) {
+        let l = 0; for (let j = 0; j < n; j++) l = l * 256 + f[i + j];
+        if (l <= 0 || i + n + l > f.length) break;
+        const type = (f[i + n] >> 1) & 63;
+        if (type >= 48) dropped = true; else { keep.push(f.subarray(i, i + n + l)); size += n + l; }
+        i += n + l;
+      }
+      if (!dropped) return f;
+      const out = new Uint8Array(size); let o = 0;
+      for (const k of keep) { out.set(k, o); o += k.length; }
+      return out;
+    }
+    return { index, keyframe, nearest, codecString, baseLayer };
+  })();
+  const PIC_W = 384, PIC_H = 216, SPOT = 10000;
+  const spotOf = ms => Math.floor(Math.max(0, ms) / SPOT) * SPOT;
+  /** How far apart the background pictures are: about a fortieth of the film, 10 s to 2 min (as in the apps). */
+  const picGap = d => Math.min(120000, Math.max(10000, Math.floor((d / 40 + 5000) / 10000) * 10000));
+  /**
+   * Previews for the film at [src] ([durMs] long, playing at [nowMs]), or null when this TV can't make them.
+   * near(ms, within): a picture (data URL) for that spot or the closest one made; want(ms): that spot next;
+   * onPicture(fn): told when a picture is made; dead(); close().
+   */
+  function seekPictures(src, durMs, nowMs) {
+    if (typeof window.VideoDecoder !== 'function' || !/^https?:/i.test(src || '') || /\.(m3u8|mpd)(\?|$)/i.test(src)) return null;
+    let url = src, dead = false, idx = null, dec = null, codec = '', first = 0, fails = 0, biggest = 0, lanes = 0, onPic = null, reported = false, steps = '';
+    const began = Date.now(), ctl = new AbortController(), byKey = new Map(), waiting = new Map();
+    let urgent = [], plan = [], decoding = Promise.resolve();
+    const busy = () => !!(PLAYER.el && PLAYER.el.classList.contains('loading'));
+    async function read(off, len) {
+      const r = await fetch(url, { headers: { Range: 'bytes=' + off + '-' + (off + len - 1) }, signal: ctl.signal });
+      if (r.status !== 206) { ctl.abort(); throw new Error('the server sends no parts (' + r.status + ')'); }   // not the whole film
+      if (r.url && r.url !== url) url = r.url;            // after a redirect: straight there next time
+      return new Uint8Array(await r.arrayBuffer());
+    }
+    function report(ok, why) {
+      if (reported) return; reported = true;
+      const took = (((ok ? first : Date.now()) - began) / 1000).toFixed(1) + ' s';
+      const what = idx ? 'mkv ' + idx.codec + ' · ' + idx.width + 'x' + idx.height + ' ' + codec : 'no index';
+      fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ platform: 'tv', device: 'Samsung TV', message: ('PREVIEWS · ' + (ok ? 'ok · first picture in ' + took : 'off · ' + why + ' · after ' + took) + ' · ' + what).slice(0, 500), stack: steps.slice(0, 2000) }) }).catch(() => {});
+    }
+    function giveUp(why) { if (dead) return; dead = true; report(false, why); try { ctl.abort(); } catch (e) { /* */ } try { if (dec && dec.state !== 'closed') dec.close(); } catch (e) { /* */ } if (onPic) onPic(); }
+    function openDecoder() {
+      // each picture's finish() waits in d.take: the decoder's output (or its error) goes there
+      const d = new VideoDecoder({
+        output: f => { const cb = d.take; d.take = null; if (cb) cb(f); else f.close(); },
+        error: e => { steps += ' · decoder: ' + (e && e.message); const cb = d.take; d.take = null; if (cb) cb(null); },
+      });
+      d.configure({ codec, description: idx.config, optimizeForLatency: true });
+      return d;
+    }
+    /** One key picture → a small JPEG (one at a time through the decoder). */
+    function decode(data, ms) {
+      const job = decoding.then(() => new Promise(ok => {
+        if (dead) return ok(null);
+        if (!dec || dec.state === 'closed') { try { dec = openDecoder(); } catch (e) { steps += ' · reopen: ' + e.message; return ok(null); } }
+        let done = false, timer = 0;
+        const finish = f => {
+          if (done) { if (f) f.close(); return; }
+          done = true; clearTimeout(timer); if (dec) dec.take = null;
+          if (!f) return ok(null);
+          try {
+            const c = document.createElement('canvas'); c.width = PIC_W; c.height = PIC_H;
+            const g = c.getContext('2d'), fw = f.displayWidth || PIC_W, fh = f.displayHeight || PIC_H, k = Math.min(PIC_W / fw, PIC_H / fh);
+            g.fillStyle = '#000'; g.fillRect(0, 0, PIC_W, PIC_H);
+            g.drawImage(f, (PIC_W - fw * k) / 2, (PIC_H - fh * k) / 2, fw * k, fh * k);
+            ok(c.toDataURL('image/jpeg', 0.8));
+          } catch (e) { steps += ' · draw: ' + e.message; ok(null); } finally { f.close(); }
+        };
+        timer = setTimeout(() => finish(null), 10000);
+        try {
+          dec.take = finish;
+          dec.decode(new EncodedVideoChunk({ type: 'key', timestamp: Math.round(ms * 1000), data }));
+          dec.flush().then(() => finish(null), () => finish(null));   // nothing came out: no picture
+        } catch (e) { steps += ' · decode: ' + e.message; finish(null); }
+      }));
+      decoding = job.catch(() => null);
+      return job;
+    }
+    async function make(k) {
+      const t0 = Date.now();
+      const guess = Math.min(4 * 1024 * 1024, Math.max(256 * 1024, Math.round(biggest * 1.25)));
+      let bytes = null;
+      try { bytes = await Mkv.keyframe(read, idx, k, guess); } catch (e) { if (!steps.includes('read:')) steps += ' · read: ' + e.message; }
+      if (!bytes || dead) return null;
+      if (bytes.length > biggest) biggest = bytes.length;
+      const t1 = Date.now(), pic = await decode(Mkv.baseLayer(idx.codec, bytes, idx.config), k.ms);
+      if (!first) steps += ' · read ' + Math.round(bytes.length / 1024) + ' KB in ' + (t1 - t0) + ' ms · decode ' + (Date.now() - t1) + ' ms' + (pic ? '' : ' (nothing)');
+      return pic;
+    }
+    function pump() {
+      while (!dead && idx) {
+        const fromYou = urgent.length > 0;
+        if (lanes >= (fromYou ? 2 : 1)) return;              // one lane always free for where you're moving to
+        const t = fromYou ? urgent.shift() : plan.shift();
+        if (t == null) return;
+        // the film comes first: nothing in the background while it's loading
+        if (!fromYou && busy()) { plan.unshift(t); setTimeout(pump, 1500); return; }
+        const k = Mkv.nearest(idx.keys, t);
+        if (byKey.has(k.ms)) continue;
+        if (waiting.has(k.ms)) continue;
+        waiting.set(k.ms, 1); lanes++;
+        make(k).then(pic => {
+          waiting.delete(k.ms);
+          if (pic) { byKey.set(k.ms, pic); if (!first) { first = Date.now(); report(true); } if (onPic) onPic(); }
+          else if (++fails >= 4 && !first) giveUp('nothing decoded' + steps);
+        }).finally(() => { lanes--; setTimeout(pump, fromYou ? 0 : 150); });
+      }
+    }
+    (async () => {
+      const t0 = Date.now();
+      try { idx = await Mkv.index(read); } catch (e) { return giveUp(e.message); }
+      if (!idx) return giveUp('not an MKV with an index of key pictures');
+      steps = 'index ' + (Date.now() - t0) + ' ms, ' + idx.keys.length + ' keys';
+      codec = Mkv.codecString(idx.codec, idx.config) || '';
+      if (!codec) return giveUp('codec ' + idx.codec);
+      try {
+        const s = await VideoDecoder.isConfigSupported({ codec, description: idx.config, codedWidth: idx.width || 1920, codedHeight: idx.height || 1080 });
+        if (!s.supported) return giveUp('this TV does not decode ' + codec + ' in the page');
+        dec = openDecoder();
+      } catch (e) { return giveUp('decoder: ' + e.message); }
+      const d = durMs || idx.durationMs, g = picGap(d), spots = n => Array.from({ length: n }, (_, i) => spotOf(d * (i + 1) / (n + 1)));
+      const around = [0, 1, -1, 2, -2, 3, -3].map(i => spotOf(nowMs || 0) + i * g).filter(x => x >= 0 && x < d);
+      const all = []; for (let x = 0; x < d; x += g) all.push(spotOf(x));
+      plan = [...new Set([...around, ...spots(8), ...spots(20), ...all])];
+      pump();
+    })();
+    return {
+      dead: () => dead,
+      onPicture(fn) { onPic = fn; },
+      want(ms) { if (dead) return; urgent = [spotOf(ms)]; pump(); },
+      near(ms, within) {
+        if (!idx || !byKey.size) return null;
+        const k = Mkv.nearest(idx.keys, ms);
+        if (byKey.has(k.ms)) return byKey.get(k.ms);
+        let best = null, bd = within;
+        for (const [at, pic] of byKey) { const dd = Math.abs(at - ms); if (dd <= bd) { bd = dd; best = pic; } }
+        return best;
+      },
+      close() { dead = true; onPic = null; try { ctl.abort(); } catch (e) { /* */ } try { if (dec && dec.state !== 'closed') dec.close(); } catch (e) { /* */ } },
+    };
   }
 
   // ---------------------------------------------------------------------------------------------- fast home
@@ -938,6 +1259,8 @@
     exit: exitApp,
     /** A YouTube trailer, shown through Lumio's page on the website (YouTube won't play inside the app's own pages). */
     trailer: url => SITE + 'tv/yt.html#' + encodeURIComponent(url),
+    /** Pictures for the seek bar (see seekPictures): the Lightning controls ask for them. */
+    seekPictures,
     /** The player's video: Samsung's player on a Samsung TV; the page's own <video> anywhere else (a test browser). */
     video(el) { return avplay ? new AvVideo(el) : el.querySelector('video'); },
   };
