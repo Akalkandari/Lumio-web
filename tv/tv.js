@@ -580,6 +580,11 @@
    * website's player uses. The picture is drawn by the TV behind the page; subtitles are drawn by Lumio on top (in
    * your subtitle size and background), from the video's own tracks (AVPlay hands us the text) or from added files.
    */
+  let avWake = 0;
+  function avPageBack() {
+    if (window.LumioFast && window.LumioFast.playerOff) window.LumioFast.playerOff();
+    else if (window.LumioFast && window.LumioFast.sleep) window.LumioFast.sleep(false);
+  }
   class AvVideo extends EventTarget {
     constructor(host) {
       super();
@@ -595,6 +600,8 @@
       this._vis = () => { try { if (document.hidden) { if (this._state !== 'NONE') avplay.suspend(); } else if (this._state !== 'NONE') avplay.restore(); } catch (e) { /* ignore */ } };
       document.addEventListener('visibilitychange', this._vis);
       document.documentElement.classList.add('tv-playing');
+      // a film closed a moment ago and its page hasn't come back yet: back now, then this film takes over (as before)
+      if (avWake) { clearTimeout(avWake); avWake = 0; avPageBack(); }
       // the controls are drawn with Lightning over the film (or, without it, Lightning steps aside)
       if (window.LumioFast && window.LumioFast.playerOn) setTimeout(() => window.LumioFast.playerOn(), 0);
       else if (window.LumioFast && window.LumioFast.sleep) window.LumioFast.sleep(true);
@@ -760,10 +767,12 @@
       this._state = 'NONE'; this._paused = true; this.readyState = 0; this._t = 0; this._tAt = 0; this._buf = false; this._dur = NaN; this._audio = []; this._textOn = -2;
       this._tracks = this._tracks.filter(t => t._av == null);
       this.sub.innerHTML = '';
-      if (!reopening) {
+      if (!reopening && !this._gone) {
+        this._gone = true;
         clearInterval(this._tick); document.removeEventListener('visibilitychange', this._vis); document.documentElement.classList.remove('tv-playing');
-        if (window.LumioFast && window.LumioFast.playerOff) window.LumioFast.playerOff();
-        else if (window.LumioFast && window.LumioFast.sleep) window.LumioFast.sleep(false);
+        // the page behind comes back once the TV has let go of the film: redrawing it (its pictures, a trailer) while
+        // a 4K film's memory is still being freed ran the TV out of memory, and it closed Lumio on Back
+        clearTimeout(avWake); avWake = setTimeout(() => { avWake = 0; avPageBack(); }, 900);
       }
     }
   }

@@ -18333,7 +18333,7 @@ var $ = window.LumioFast = {
 	},
 	playerOff() {
 		if (!$.playing) return;
-		$.player && $.player.hide(), $.playing = !1, $.ctl = !1, document.documentElement.classList.remove("fast-player", "fast-ctl"), mp.style.visibility = "";
+		$.offAt = Date.now(), $.player && $.player.hide(), $.playing = !1, $.ctl = !1, document.documentElement.classList.remove("fast-player", "fast-ctl"), mp.style.visibility = "";
 		let e = $.was || {
 			page: "home",
 			fast: "home"
@@ -18405,7 +18405,7 @@ var $ = window.LumioFast = {
 			zIndex: r.under ? -1 : 5
 		});
 		let i = ++vp, a = (xp("S") || {}).trailers || "sound";
-		if (a === "off" || (await new Promise((e) => setTimeout(e, 1100)), i !== vp || !t())) return;
+		if (a === "off" || (await new Promise((e) => setTimeout(e, Math.max(1100, 5e3 - (Date.now() - ($.offAt || 0))))), i !== vp || !t())) return;
 		let o = await xp("api").details(e.type, e.id).catch(() => null), s = o && xp("bestTrailer")(o.videos);
 		s && i === vp && t() && (_p = xp("mountTrailer")(gp, s, {
 			muted: a === "muted",
