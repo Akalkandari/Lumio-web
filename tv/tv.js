@@ -1166,6 +1166,10 @@
    * onPicture(fn): told when a picture is made; dead(); close().
    */
   function seekPictures(src, durMs, nowMs) {
+    // paused on Samsung: the TV's report showed the debrid server (TorBox) holding back a second read of the film for
+    // over 12 s, and the TV's own player stalled with it on every move along the bar (a 20 s freeze, then a crash).
+    // The code stays for a way that doesn't share the film's server.
+    if (!window.LUMIO_PREVIEWS) return null;
     const cant = typeof window.VideoDecoder !== 'function' ? 'no WebCodecs in this page' : !/^https?:/i.test(src || '') ? 'the film is not a web link (' + String(src || 'none').split(':')[0] + ')'
       : /\.(m3u8|mpd)(\?|$)/i.test(src) ? 'a streamed playlist' : '';
     if (cant) {
