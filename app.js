@@ -1136,7 +1136,19 @@ const playBonus = (s, m = raw.get(PLAYS_KEY, {})) => {
   return globalThis.LumioTV ? Math.max(-240, Math.min(240, b)) : b;   // on the TV it can't outweigh 4K and HDR
 };
 
-const rankStreams = (list, orig) => { const m = raw.get(PLAYS_KEY, {}); return list.map(s => [s, streamScore(s, orig) + playBonus(s, m)]).sort((a, b) => b[1] - a[1]).map(x => x[0]); };
+// Samsung: copies that made the TV close Lumio soon after opening them (tv.js tells, at the next start): last in the
+// list for 2 weeks, so the next-best one plays instead of the same one again
+const TV_BAD_KEY = 'lumio.tvbad';
+globalThis.lumioTvBadCopy = c => {
+  if (!c?.url) return;
+  const m = raw.get(TV_BAD_KEY, {}), now = Date.now();
+  m[c.url.slice(0, 400)] = now;
+  for (const [k, t] of Object.entries(m)) if (now - t > 14 * 864e5) delete m[k];
+  raw.set(TV_BAD_KEY, Object.fromEntries(Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 60)));
+  learnPlay(c.traits, false);
+};
+const tvBad = (s, bad) => globalThis.LumioTV && s.url && bad[s.url.slice(0, 400)] ? -5000 : 0;
+const rankStreams = (list, orig) => { const m = raw.get(PLAYS_KEY, {}), bad = globalThis.LumioTV ? raw.get(TV_BAD_KEY, {}) : {}; return list.map(s => [s, streamScore(s, orig) + playBonus(s, m) + tvBad(s, bad)]).sort((a, b) => b[1] - a[1]).map(x => x[0]); };
 const AUDIO_RANK = ['Dolby Atmos', 'Dolby TrueHD', 'DTS:X', 'DTS-HD MA', 'Dolby Digital+', 'Dolby Digital'];
 const audioTag = s => { s = s.toUpperCase();
   return /ATMOS/.test(s) ? 'Dolby Atmos' : /TRUE-?HD/.test(s) ? 'Dolby TrueHD' : /DTS[:-]?X/.test(s) ? 'DTS:X' : /DTS-HD|DTS HD|DTS-MA/.test(s) ? 'DTS-HD MA'

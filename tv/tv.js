@@ -617,7 +617,8 @@
         crumbDue = 0; const v = avCur; if (!v) return;
         const m = performance.memory;
         diagPut('crumb', { what: avWhat, at: Date.now(), t: Math.round(v._now() / 1000), size: v.videoWidth ? v.videoWidth + 'x' + v.videoHeight : '',
-          buf: !!v._buf, heap: m ? Math.round(m.usedJSHeapSize / 1048576) : 0, trail: avTrail.slice(), t0: avT0, beats: avBeats });
+          buf: !!v._buf, heap: m ? Math.round(m.usedJSHeapSize / 1048576) : 0, trail: avTrail.slice(), t0: avT0, beats: avBeats,
+          copy: PLAYER.req ? { url: PLAYER.req.url, traits: PLAYER.req.traits || [] } : null });
       }, 1000);
     } catch (e) { /* no storage */ }
   }
@@ -1402,12 +1403,17 @@
     try { localStorage.removeItem('lumio_crumb'); } catch (e) { /* the old place */ }
     diagTake('crumb').then(function (c) {
       if (!c || Date.now() - c.at > 6 * 3600000) return;
+      // the TV closed Lumio within 3 minutes of opening this copy (not after Home, not while leaving it): it goes last
+      // next time (app.js), so the next-best copy plays instead of the same one again
+      var early = c.t0 && c.at - c.t0 < 180000, home = (c.trail || []).some(function (x) { return / to background$/.test(x); });
+      if (c.copy && early && !home && c.what !== 'leaving the film' && window.lumioTvBadCopy) window.lumioTvBadCopy(c.copy);
       var v = ((document.querySelector('script[src*="app.js"]') || {}).src || '').match(/v=(\w+)/);
       fetch(SB_URL + '/rest/v1/crash_reports', { method: 'POST',
         headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({ platform: 'tv', app_version: (v ? v[1] : '').slice(0, 40), device: 'Samsung TV',
-          message: ('TVEXIT · Lumio closed while ' + c.what + ' · ' + c.t + ' s in · ' + (c.size || '?') + (c.buf ? ' · loading' : '') + ' · page memory ' + c.heap + ' MB · page ran ' + (c.t0 ? Math.round((c.at - c.t0) / 1000) : '?') + ' s after opening · last: ' + (c.trail || []).slice(-6).join(' > ')).slice(0, 500),
-          stack: JSON.stringify(c) }) }).catch(function () {});
+          message: ('TVEXIT · Lumio closed while ' + c.what + ' · ' + c.t + ' s in · ' + (c.size || '?') + (c.buf ? ' · loading' : '') + ' · page memory ' + c.heap + ' MB · page ran ' + (c.t0 ? Math.round((c.at - c.t0) / 1000) : '?') + ' s after opening · copy ' + (c.copy ? c.copy.traits.join(' ') : '?') + ' · last: ' + (c.trail || []).slice(-6).join(' > ')).slice(0, 500),
+          // the copy's link stays on the TV (it can carry a debrid key): only what kind of copy it was is sent
+          stack: JSON.stringify(Object.assign({}, c, { copy: c.copy ? { traits: c.copy.traits } : null })) }) }).catch(function () {});
     });
   }, 5000);
 
