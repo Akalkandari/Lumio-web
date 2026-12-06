@@ -1341,6 +1341,11 @@ const catCard = (kind, key, i, c1, c2, name, line, pic, badge, cls) => `<a class
   <span class="show-line"><i></i></span></a>`;
 const rowPic = (row, key) => `<img class="on" data-row="${row}" data-key="${key}" alt="" decoding="async">`;
 const emojiBadge = c => `<i class="show-logo emo" style="background:linear-gradient(135deg, ${c.c1}, ${c.c2})">${c.emoji}</i>`;
+// where app.js came from: on a Samsung TV the page is the app's own copy but this script is the live website's, and
+// the marks are only on the website
+const SITE_BASE = (() => { const src = (document.currentScript && document.currentScript.src) || ''; return /^https?:/.test(src) ? src.replace(/app\.js.*$/, '') : ''; })();
+/** A category's mark (Discover, Genres, Decades): a little poster of it in a circle, the same pictures as the apps. */
+const markBadge = key => `<img class="show-logo mark" src="${SITE_BASE}marks/${key}.webp" alt="" decoding="async">`;
 const CATPICKS = {};
 /** A category's card: the titles its page opens with (most popular first), series and films taking turns. Same as the apps. */
 function catPicks(kind, key) {
@@ -1357,15 +1362,15 @@ function discoverSections() {
   return `${sectionH('Streaming Services', 'Browse every catalog')}
   <div class="rail gutter" id="services-rail">${servicesHTML(SERVICES.filter(s => s.logo))}</div>
   ${sectionH('Discover', 'Curated lists, updated daily')}
-  <div class="rail gutter">${DISCOVER.map((d, i) => catCard('discover', d.key, i, d.c1, d.c2, T(d.name), T(d.sub), rowPic('discover', d.key), emojiBadge(d), 'discover ph')).join('')}</div>
+  <div class="rail gutter">${DISCOVER.map((d, i) => catCard('discover', d.key, i, d.c1, d.c2, T(d.name), T(d.sub), rowPic('discover', d.key), markBadge(d.key), 'discover ph')).join('')}</div>
   ${sectionH('Franchises', 'Every saga, film by film')}
   <div class="rail gutter">${FRANCHISES.map((f, i) => catCard('franchise', f.key, i, f.c1, f.c2, T(f.name), T('Every saga, film by film'), `<img class="on" data-art="${f.key}" alt="" decoding="async">`, '', 'fr')).join('')}</div>
   ${sectionH('Genres', 'Something for every mood')}
-  <div class="rail gutter">${GENRES.map((g, i) => catCard('genre', g.key, i, g.c1, g.c2, T(g.name), T('Something for every mood'), rowPic('genres', g.key), emojiBadge(g), 'genre ph small')).join('')}</div>
+  <div class="rail gutter">${GENRES.map((g, i) => catCard('genre', g.key, i, g.c1, g.c2, T(g.name), T('Something for every mood'), rowPic('genres', g.key), markBadge(g.key), 'genre ph small')).join('')}</div>
   ${sectionH('Production Studios', 'The studios behind the movies')}
   <div class="rail gutter">${STUDIOS.map((st, i) => catCard('studio', st.key, i, st.c1, st.c2, st.name, T('The studios behind the movies'), '', `<img class="show-logo slogo-c" data-art="${st.key}" data-size="w300" alt="">`, 'st small')).join('')}</div>
   ${sectionH('Decades', 'Movies from every era')}
-  <div class="rail gutter">${DECADES.map((d, i) => catCard('decade', d.key, i, d.c1, d.c2, T(d.label), T('Movies from every era'), rowPic('decades', d.key), '', 'dec small')).join('')}</div>`;
+  <div class="rail gutter">${DECADES.map((d, i) => catCard('decade', d.key, i, d.c1, d.c2, T(d.label), T('Movies from every era'), rowPic('decades', d.key), markBadge(d.key), 'dec small')).join('')}</div>`;
 }
 /** TMDB discover filter for what's streaming on a service (its region's catalog for regional services abroad). Same as the apps. */
 const serviceQuery = s => `with_watch_providers=${s.ids}&with_watch_monetization_types=flatrate${s.region ? '&watch_region=' + s.region : ''}`;

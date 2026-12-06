@@ -1139,6 +1139,9 @@ img.kb.ok { opacity: 1; }
 .tile.show.small .show-lbl small { font-size: 10px; }
 .tile.show.small .show-logo { width: 28px; height: 28px; border-radius: 8px; }
 .tile.show.small .show-logo.emo { font-size: 14px; }
+/* a category's mark: its picture has room around the circle (for what breaks out of it and its glow), so it's larger and pulled left */
+.show-logo.mark { width: 76px; height: 76px; border-radius: 0; background: none; object-fit: contain; margin: -24px -6px -12px -11px; }
+.tile.show.small .show-logo.mark { width: 66px; height: 66px; border-radius: 0; margin: -20px -5px -10px -10px; }
 .tile.show.small .show-logo.slogo-c { width: 56px; height: 26px; border-radius: 0; }
 .tile.show.small .show-lbl .flogo { height: 26px; max-width: 120px; }
 .show-pics, .show-wash { position: absolute; inset: 0; }
