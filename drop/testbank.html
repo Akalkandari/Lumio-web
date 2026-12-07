@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TEST PAYMENT · Lumio</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #111;
+         color: #fff; font: 16px/1.5 system-ui, sans-serif; text-align: center; }
+  main { max-width: 360px; padding: 32px 24px; }
+  h1 { margin: 0 0 8px; font-size: 40px; line-height: 1.05; color: #ffd400; letter-spacing: .04em; }
+  p { margin: 0 0 24px; color: #ccc; }
+  .amount { font-size: 28px; font-weight: 800; color: #fff; margin-bottom: 28px; }
+  button { display: block; width: 100%; min-height: 52px; margin-top: 12px; border: 0; border-radius: 12px;
+           font: 700 16px system-ui, sans-serif; cursor: pointer; }
+  .pay { background: #2e7d32; color: #fff; } .cancel { background: #333; color: #fff; }
+  button:disabled { opacity: .5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>TEST PAYMENT</h1>
+  <p>This is Lumio's test bank. No money moves and no card is asked for. The receipt you get is numbered TEST-.</p>
+  <div class="amount" id="amount"></div>
+  <button class="pay" id="pay" type="button">Pay (test)</button>
+  <button class="cancel" id="cancel" type="button">Cancel</button>
+  <p id="msg" role="status" style="margin-top:16px"></p>
+</main>
+<script>
+  // The test bank only: each button carries its own signature from the payment server, which checks it.
+  const q = new URLSearchParams(location.search);
+  const fils = Number(q.get('amount'));
+  document.getElementById('amount').textContent = Number.isFinite(fils) && fils > 0 ? (fils / 1000).toFixed(3) + ' KD' : '';
+  async function choose(action) {
+    for (const b of document.querySelectorAll('button')) b.disabled = true;
+    try {
+      const r = await fetch('https://rdkkkoypfkwjzceswhrq.supabase.co/functions/v1/drop-pay/testbank', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ payment: q.get('payment'), action, sig: q.get(action) }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.next) throw new Error(j.error || 'HTTP ' + r.status);
+      location.replace(j.next);
+    } catch (e) {
+      document.getElementById('msg').textContent = 'The test bank could not record that: ' + e.message;
+      for (const b of document.querySelectorAll('button')) b.disabled = false;
+    }
+  }
+  document.getElementById('pay').onclick = () => choose('pay');
+  document.getElementById('cancel').onclick = () => choose('cancel');
+</script>
+</body>
+</html>
