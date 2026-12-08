@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Lumio · Add to your TV</title>
+<link rel="icon" href="../icons/mark.png">
+<link rel="stylesheet" href="add.css">
+</head>
+<body>
+<main class="col">
+  <header class="brand">
+    <img src="../drop/mark.png" alt="" width="32" height="32">
+    <span class="word" dir="ltr">LUMIO</span>
+    <button class="lang" id="lang" type="button" data-t="lang"></button>
+  </header>
+  <h1 data-t="title"></h1>
+  <p class="intro" data-t="intro"></p>
+  <form id="form" autocomplete="off">
+    <label for="code" data-t="code"></label>
+    <input id="code" class="code" dir="ltr" maxlength="9" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="ABCD2345">
+    <label for="link" data-t="link"></label>
+    <div class="link-row">
+      <textarea id="link" dir="ltr" rows="3" spellcheck="false" placeholder="https://…/manifest.json"></textarea>
+      <button class="ghost" id="paste" type="button" data-t="paste"></button>
+    </div>
+    <button class="btn" id="send" type="submit"></button>
+  </form>
+  <div id="done" class="done" hidden>
+    <div class="tick" aria-hidden="true">✓</div>
+    <button class="ghost" id="again" type="button" data-t="again"></button>
+  </div>
+  <p id="msg" class="msg" role="status" aria-live="polite"></p>
+  <p class="private" data-t="private"></p>
+</main>
+<script src="add.js"></script>
+</body>
+</html>

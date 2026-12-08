@@ -1282,7 +1282,7 @@ img.kb.ok { opacity: 1; }
 .tp-act.on svg { color: var(--accent); }
 .tp-act span { font-size: 12px; color: rgba(255,255,255,.85); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tp-h { font-size: 17px; font-weight: 700; padding: 22px max(16px, var(--safe-r)) 10px max(16px, var(--safe-l)); max-width: 900px; margin: 0 auto; }
-.tp-seasons, .tp-search, .tp-eps, .tp-cast { max-width: 900px; margin: 0 auto; }
+.tp-seasons, .tp-search, .tp-eps, .tp-cast, .tp-parts { max-width: 900px; margin: 0 auto; }
 .tp-seasons { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 6px max(16px, var(--safe-r)) 6px max(16px, var(--safe-l)); }
 .tp-pill { flex: none; height: 36px; padding: 0 16px; border-radius: 18px; background: var(--s1); border: 1px solid rgba(255,255,255,.08); color: rgba(255,255,255,.7); font-size: 14px; font-weight: 500; transition: background .2s; }
 .tp-pill.on { background: var(--accent); border-color: transparent; color: #fff; font-weight: 700; }
@@ -1304,6 +1304,11 @@ img.kb.ok { opacity: 1; }
 .tp-left { color: var(--accent); font-weight: 600; }
 .tp-none { padding: 12px 8px; }
 .tp-cast { padding: 0 max(16px, var(--safe-r)) 0 max(16px, var(--safe-l)); gap: 14px; }
+/* the film's other parts (its series): the one you're on is marked */
+.tp-parts { padding: 0 max(16px, var(--safe-r)) 0 max(16px, var(--safe-l)); gap: 12px; }
+.tp-part { flex: none; display: flex; flex-direction: column; }
+.tp-part.here .poster { cursor: default; }
+.tp-here { color: var(--accent); font-weight: 700; font-size: 13px; margin-top: 2px; }
 
 /* ---------------- The bar's island and Compact size (as in the apps) */
 .glass-nav { flex-direction: column; transition: transform .4s cubic-bezier(.2,.9,.3,1.2), opacity .3s, border-radius .45s; }
@@ -1392,7 +1397,7 @@ body:has(.glass-nav.island) #view:not(.no-nav) { padding-bottom: calc(var(--nav-
 .mt-plus { grid-template-columns: 1fr; background: var(--s1); }
 .mt-plus svg { width: 44px; height: 44px; color: rgba(255,255,255,.85); }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-.sc-rail, .tp-cast { scroll-padding-inline: max(var(--pad), var(--safe-l)); }
+.sc-rail, .tp-cast, .tp-parts { scroll-padding-inline: max(var(--pad), var(--safe-l)); }
 
 /* ---------------- PIN (as in the apps): a sheet from the bottom on phones, a compact card on big screens */
 .pin-bg { animation: fade .2s; }

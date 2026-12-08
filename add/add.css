@@ -1,0 +1,25 @@
+/* "Add with your phone": one small page, Lumio's dark look (see web/drop/drop.css for the brand colours). */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; color: #f4f1ea; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", "Tajawal", sans-serif; }
+.col { max-width: 440px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 20px 40px; }
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+.brand img { border-radius: 8px; }
+.word { font-weight: 700; letter-spacing: .32em; font-size: 18px; flex: 1; }
+.lang { background: #ffffff14; color: #fff; border: 0; border-radius: 999px; min-width: 44px; height: 44px; font: inherit; font-weight: 700; cursor: pointer; }
+h1 { font-size: 26px; line-height: 1.25; margin: 0 0 8px; }
+.intro { color: #b9b4c4; margin: 0 0 24px; }
+label { display: block; font-size: 14px; color: #b9b4c4; margin: 16px 0 6px; }
+input, textarea { width: 100%; background: #14121a; color: #fff; border: 1px solid #ffffff22; border-radius: 14px; padding: 14px; font: inherit; }
+input:focus, textarea:focus { outline: 2px solid #e8283b; outline-offset: 1px; }
+.code { font-size: 22px; letter-spacing: .18em; font-weight: 700; text-transform: uppercase; }
+textarea { resize: vertical; font-size: 14px; word-break: break-all; }
+.link-row { display: grid; gap: 8px; }
+.btn { width: 100%; margin-top: 22px; height: 56px; border: 0; border-radius: 999px; background: #e8283b; color: #fff; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+.btn:disabled { opacity: .6; }
+.ghost { height: 44px; border-radius: 999px; border: 1px solid #ffffff33; background: transparent; color: #fff; font: inherit; font-weight: 600; cursor: pointer; padding: 0 18px; justify-self: start; }
+.done { text-align: center; padding: 18px 0 4px; }
+.tick { width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 50%; background: #22c55e; color: #000; font-size: 40px; font-weight: 800; display: grid; place-items: center; }
+.msg { min-height: 24px; margin: 16px 0 0; color: #ff8a95; font-weight: 600; }
+.msg.good { color: #7ee2a0; text-align: center; }
+.private { margin-top: 28px; font-size: 13px; color: #8a8597; }
+@media (prefers-reduced-motion: no-preference) { .btn, .ghost, .lang { transition: transform .12s; } .btn:active, .ghost:active { transform: scale(.97); } }

@@ -44,6 +44,11 @@ html.tv #pair, html.tv #ppip, html.tv #bfull, html.tv #bopen { display: none; }
 /* Sign-in: the QR code to scan with your phone and the code to type instead */
 .tvsi { display: flex; align-items: center; gap: 36px; }
 .tvsi-qr svg { display: block; width: 230px; height: 230px; padding: 12px; background: #fff; border-radius: 18px; }
+/* Settings → Add-ons: "Add with your phone" (QR + code, then it installs by itself) */
+.addph { display: flex; gap: 28px; align-items: center; margin-top: 12px; }
+.addph b { display: block; font-size: 24px; margin-bottom: 6px; }
+.addph-code { font-size: 36px; font-weight: 800; letter-spacing: .2em; margin: 14px 0 2px; }
+.addph .err { color: #ff8a95; font-weight: 600; }
 .tvsi-txt { display: grid; gap: 8px; text-align: start; }
 .tvsi-txt b { font-size: 26px; }
 .tvsi-txt span { color: rgba(255, 255, 255, .7); font-size: 18px; }

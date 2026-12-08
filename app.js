@@ -1249,6 +1249,16 @@ function posterCard(x, i = 0, prog, cont, from = '') {
       ${prog ? `<span class="prog"><i style="width:${prog * 100}%"></i></span>` : ''}</div>
     <div class="t">${esc(titleOf(x))}</div>${yearOf(x) ? `<div class="y">${yearOf(x)}</div>` : ''}</a>`;
 }
+/* series helpers: begin */
+// A film's other parts for the row under its buttons: its TMDB collection's films that are out, oldest first, each
+// once; empty (no row) when there's no other part. Same rules as the app's SeriesParts and the Samsung app's.
+function seriesParts(parts, today, currentId) {
+  const seen = new Set(), out = (parts || []).filter(x => x && x.release_date && x.release_date <= today && !seen.has(x.id) && seen.add(x.id))
+    .sort((a, b) => a.release_date < b.release_date ? -1 : a.release_date > b.release_date ? 1 : 0)
+    .map(x => ({ ...x, media_type: 'movie' }));
+  return out.length < 2 || !out.some(x => x.id !== currentId) ? [] : out;
+}
+/* series helpers: end */
 /* scores helpers: begin */
 const scoreKey = (type, id) => `${type === 'tv' ? 'tv' : 'movie'}:${id}`;
 /** The IMDb and Rotten Tomatoes pills for a title's score (from title-scores); '' when there's none. Same as the apps. */
@@ -2375,10 +2385,19 @@ async function detailsView(type, id, token) {
       ${d.overview ? `<p class="tp-ov" id="tp-ov">${esc(d.overview)}</p><button class="tp-more" id="tp-more" hidden>${esc(T('Show more'))}</button>` : ''}</div>
     <div class="tp-watch"><a class="tp-play" id="d-play" href="${playHref}" title="${esc(T('Hold or right-click to choose the source yourself'))}">${ic('play')}<b>${esc(playLabel)}</b>${left ? `<span>·  ${left} ${esc(T('min left'))}</span>` : ''}</a></div>
     <div class="tp-acts">${act('wl', e?.watch ? 'bookmark' : 'bookmarkO', 'My List', e?.watch)}${trKey ? act('d-tr', 'smartDisplay', 'Trailer') : ''}${canCast ? act('d-tv', 'cast', 'Cast') : ''}${act('d-dl', 'download', 'Download')}${act('d-share', 'share', 'Share')}</div>
+    <div id="tp-parts"></div>
     ${type === 'tv' ? `<h2 class="tp-h">${esc(T('Episodes'))}</h2>${seasons.length > 1 ? `<div class="tp-seasons" id="seasons">${seasons.map(s => `<button class="tp-pill ${s.season_number === season ? 'on' : ''}" data-n="${s.season_number}">${esc(s.name)}</button>`).join('')}</div>` : ''}
       <div class="tp-search" id="tp-search" hidden><input type="search" id="tp-q" placeholder="${esc(T('Search episodes'))}" autocomplete="off">${ic('search')}</div><div class="tp-eps" id="eps"></div>` : ''}
     ${(d.credits?.cast || []).length ? `<h2 class="tp-h">${esc(T('Cast'))}</h2><div class="rail tp-cast">${d.credits.cast.slice(0, 20).map(c => `<div class="cast" role="link" tabindex="0" data-href="#/person/${c.id}">${c.profile_path ? `<img src="${IMG}w185${esc(c.profile_path)}" alt="" loading="lazy">` : '<div class="ph"></div>'}<span>${esc(c.name)}</span><span class="dim">${esc(c.character || '')}</span></div>`).join('')}</div>` : ''}
   </div>`;
+  // The film's other parts (its series), under the buttons: only films in a series ask for it
+  if (type === 'movie' && d.belongs_to_collection) api.collection(d.belongs_to_collection.id).then(c => {
+    const box = $('#tp-parts'), parts = seriesParts(c.parts, new Date().toISOString().slice(0, 10), d.id);
+    if (!box || !box.isConnected || !parts.length) return;
+    box.innerHTML = `<h2 class="tp-h">${esc(c.name || d.belongs_to_collection.name)}</h2><div class="rail tp-parts">${parts.map((x, i) =>
+      `<div class="tp-part ${x.id === d.id ? 'here' : ''}">${posterCard(x, i)}${x.id === d.id ? `<span class="tp-here">${esc(T('This film'))}</span>` : ''}</div>`).join('')}</div>`;
+    box.querySelector('.tp-part.here .poster')?.addEventListener('click', ev => ev.preventDefault());
+  }).catch(() => {});
   ageRating(type, id).then(a => { const el = $('#d-age'); if (el && a?.label) el.outerHTML = `<span class="tp-age">${esc(a.label)}</span>`; });
   // The story: three lines, "Show more" when there's more
   const ov = $('#tp-ov'), more = $('#tp-more');
@@ -4838,7 +4857,8 @@ function settingsPage(page, standalone) {
       <div class="set-row" style="display:block"><b>${T("Streaming region")}</b><small>${T("Which country's Netflix, Disney+, Prime Video… catalogs to show")} (US, KW, SA, AE, GB…)</small><input class="field" id="region" style="margin-top:8px" maxlength="2" value="${esc(S.region)}"></div>
       <div class="set-row" style="display:block"><b>${T("TMDB API key")}</b><small>${T(S.tmdbKey ? 'Using your own key. Clear the field and save to go back to the built-in key.' : 'Built-in key is active. Paste your own key only if you want to override it.')}</small><input class="field" id="tmdbKey" style="margin-top:8px" type="password" autocomplete="off" value="${esc(S.tmdbKey)}"></div></div>`;
     case 'addons': return `<div class="card"><form class="set-row" style="display:grid;gap:10px" id="addf"><small style="margin:0">${T("Paste a Stremio-compatible addon manifest URL (…/manifest.json). Only install sources you have the right to stream.")}</small>
-      <input class="field" id="addu" type="url" placeholder="https://…/manifest.json" autocomplete="off"><button class="btn acc" type="submit" style="justify-self:start">${T("Install addon")}</button></form></div>
+      <input class="field" id="addu" type="url" placeholder="https://…/manifest.json" autocomplete="off"><button class="btn acc" type="submit" style="justify-self:start">${T("Install addon")}</button>
+      ${window.LumioTV ? `<button class="btn" type="button" id="addphone" style="justify-self:start">${ic('phone')}${T('Add with your phone')}</button>` : ''}</form><div id="addph"></div></div>
       <p class="dim" style="font-size:12px;margin:12px 4px">${T("Addons at the top are asked first. Switch one off to keep it without using it.")}</p>
       ${S.addons.map((a, i) => `<div class="card addon ${a.enabled === false ? 'off' : ''}">
         <div class="set-row"><span class="ad-logo">${a.logo ? `<img src="${esc(a.logo)}" alt="">` : ic('ext')}</span><div><b>${esc(a.name)}</b><small>${[a.builtIn ? T('Built-in') : '', a.version ? 'v' + esc(a.version) : '', (a.resources || []).map(r => T(r)).join(' · ')].filter(Boolean).join('  •  ')}</small></div>${sw('aon' + i, a.enabled !== false)}</div>
@@ -4912,6 +4932,7 @@ function bindSettings(page) {
     try { const a = await fetchManifest(u); S.addons = S.addons.filter(x => x.url !== a.url).concat(a); saveSettings(); toast('Installed ' + a.name); re(); }
     catch (err) { toast("Couldn't load that manifest"); }
   });
+  on('#addphone', 'onclick', () => addFromPhone($('#addph')));
   S.addons.forEach((a, i) => on('#aon' + i, 'onclick', () => { a.enabled = a.enabled === false; saveSettings(); re(); }));
   view.querySelectorAll('[data-cfg]').forEach(b => b.onclick = () => window.open(addonBase(S.addons[+b.dataset.cfg]) + '/configure', '_blank', 'noopener'));
   view.querySelectorAll('[data-link]').forEach(b => b.onclick = () => view.querySelector(`[data-lf="${b.dataset.link}"]`).classList.toggle('hidden'));
@@ -4925,6 +4946,48 @@ function bindSettings(page) {
   });
   view.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { const [i, d] = b.dataset.mv.split(':').map(Number), j = i + d; if (j < 0 || j >= S.addons.length) return; const [x] = S.addons.splice(i, 1); S.addons.splice(j, 0, x); saveSettings(); re(); });
   view.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const a = S.addons[+b.dataset.del]; S.addons.splice(+b.dataset.del, 1); saveSettings(); toast('Removed ' + a.name); re(); });
+}
+
+/**
+ * "Add with your phone" on the Samsung TV (supabase/addon_handoff.sql, as on Android TV): a QR to
+ * lumiotv.github.io/add/?c=CODE; the phone pastes the install link there and this TV installs it. Codes last 10 minutes.
+ */
+function addFromPhone(box) {
+  if (!box) return;
+  const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const call = (name, code) => fetch(`${SB_URL}/rest/v1/rpc/${name}`, { method: 'POST',
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_code: code }) })
+    .then(async r => { const t = await r.text(); if (r.status === 404 || /PGRST202/.test(t)) throw new Error("Adding from your phone isn't set up on the server yet"); if (!r.ok) throw new Error('HTTP ' + r.status); return t ? JSON.parse(t) : null; });
+  const run = {}; box._run = run;
+  const code = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => ABC[b % ABC.length]).join(''), url = `https://lumiotv.github.io/add/?c=${code}`, t0 = Date.now();
+  let msg = T('Waiting for your phone…'), bad = false;
+  const live = () => box._run === run && box.isConnected;
+  const draw = () => {
+    if (!live()) return;
+    const qr = window.qrcode ? (() => { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); })() : '';
+    box.innerHTML = `<div class="card addph"><div class="tvsi-qr">${qr}</div><div><b>${esc(T('Add with your phone'))}</b>
+      <small>${esc(T("Scan with your phone and paste the add-on's install link there. It's added here in a few seconds."))}</small>
+      <div class="addph-code" dir="ltr">${code}</div><small dir="ltr">lumiotv.github.io/add</small><p class="${bad ? 'err' : 'dim'}">${esc(msg)}</p></div></div>`;
+  };
+  draw();
+  if (!window.qrcode) needLib('qr').then(ok => { if (ok) draw(); });
+  (async () => {
+    try { await call('addon_handoff_start', code); } catch (e) { msg = T(e.message); bad = true; return draw(); }
+    while (live()) {
+      await new Promise(r => setTimeout(r, 2000));
+      if (!live()) return;
+      if (Date.now() - t0 > 9 * 60000) return addFromPhone(box);   // a fresh code before this one runs out
+      try {
+        const link = await call('addon_handoff_take', code);
+        if (!link) { if (bad) { bad = false; msg = T('Waiting for your phone…'); draw(); } continue; }
+        msg = T('Installing…'); bad = false; draw();
+        const a = await fetchManifest(link).catch(() => null);
+        if (!a) { msg = T("Couldn't load that manifest"); bad = true; draw(); return setTimeout(() => live() && addFromPhone(box), 4000); }
+        S.addons = S.addons.filter(x => x.url !== a.url).concat(a); saveSettings(); toast('Installed ' + a.name);
+        return settingsView();
+      } catch (e) { msg = T(e.message); bad = true; draw(); }
+    }
+  })();
 }
 
 /** Settings → Appearance: theme colour, AMOLED, title colour, Arabic font, app icon colour (synced with the apps). */
