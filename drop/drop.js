@@ -24,7 +24,7 @@ const DICT = {
     open_browser: "Google sign-in doesn't open inside {app}. Tap ••• at the top and choose to open in your browser.",
     err_signin: "Sign-in didn't finish. Please try again.",
     soon_h: '{drop} opens soon', soon_sub: "The 2,000 seats go on sale shortly. Sign in now and we'll remind you the moment they do.",
-    not_live: 'Payments open soon. Try again shortly.',
+    not_live: 'Payments open soon. Try again shortly.', reset_test: 'Reset test purchase',
     email: 'Email', send_code: 'Email me a code', code_label: 'The 6-digit code sent to {e}', sign_in_pay: 'Sign in and pay 15 KD',
     sign_in: 'Sign in', other_email: 'Use another email', close: 'Close',
     soldout_h: '{drop} is sold out', soldout_sub: 'All 2,000 seats are taken. {next} opens in',
@@ -63,7 +63,7 @@ const DICT = {
     open_browser: 'تسجيل Google ما ينفتح داخل {app}. اضغط ••• فوق واختار تفتحه بالمتصفح.',
     err_signin: 'تسجيل الدخول ما كمل. جرّب مرة ثانية.',
     soon_h: '{drop} يفتح قريب', soon_sub: 'الـ2000 مقعد بتنزل للبيع قريب. سجّل دخولك الحين وبنذكّرك أول ما تنزل.',
-    not_live: 'الدفع بيفتح قريب. جرّب بعد شوي.',
+    not_live: 'الدفع بيفتح قريب. جرّب بعد شوي.', reset_test: 'صفّر الشراء التجريبي',
     email: 'الإيميل', send_code: 'دزّ لي الكود', code_label: 'الكود (6 أرقام) اللي وصلك على {e}', sign_in_pay: 'سجّل وادفع 15 د.ك',
     sign_in: 'سجّل دخول', other_email: 'استخدم إيميل ثاني', close: 'سكّر',
     soldout_h: '{drop} خلص', soldout_sub: 'كل الـ2000 مقعد انحجزت. {next} يفتح بعد',
@@ -329,7 +329,8 @@ function render() {
     top = f.state === 'paid_no_seat' ? `<h1>${esc(T(L, 'no_seat'))}</h1>`
       : `<h1>${esc(T(L, 'done_h', { s }))}</h1><p>${esc(T(L, 'done_sub', { date: kwDate((m && m.ends_at) || f.period_to, L, true) }))}</p>`;
     ft = { tag: dropName(f.drop_name, L), seatText: esc(T(L, 'seat_line', { s: '§' })).replace('§', `<b>${s}</b>`), stub: T(L, f.kind === 'renewal' ? 'stub_renewal' : 'stub_premium'), stubSmall: T(L, 'no', { s }) };
-    bottom = `<div class="btns"><button class="btn ghost" id="save">${esc(S.saved ? T(L, 'saved') : T(L, 'save'))}</button><a class="btn" href="../">${esc(T(L, 'watch'))}</a></div>`;
+    bottom = `<div class="btns"><button class="btn ghost" id="save">${esc(S.saved ? T(L, 'saved') : T(L, 'save'))}</button><a class="btn" href="../">${esc(T(L, 'watch'))}</a></div>` +
+      (me && me.tester ? `<button class="link" id="reset">${esc(T(L, 'reset_test'))}</button>` : '');
   }
   if (S.phase === 'confirming') { top = `<h1>${esc(T(L, 'confirming'))}</h1>`; bottom = ''; }
   if (S.phase === 'slow') { top = `<h1>${esc(T(L, 'confirming'))}</h1><p>${esc(T(L, 'confirm_slow'))}</p>`; bottom = `<button class="btn" id="recheck">${esc(T(L, 'check_again'))}</button>`; }
@@ -353,6 +354,7 @@ function wire(screen) {
   };
   if ($('save')) $('save').onclick = saveReceipt;
   if ($('recheck')) $('recheck').onclick = () => confirmOrder(S.order);
+  if ($('reset')) $('reset').onclick = resetTest;
 }
 
 // ---- sign-in sheet: Apple / Google (and, once the email service is set up, an emailed 6-digit code)
@@ -434,6 +436,12 @@ async function pay(kind) {
     S.phase = 'idle'; S.err = e.status === 429 ? T(S.lang, 'busy') : e.message === 'not_live' ? T(S.lang, 'not_live') : T(S.lang, 'err_generic');
     await refresh();
   }
+}
+// testers only: undo the test purchase (server checks), so the test drop can be bought again
+async function resetTest() {
+  try { await rpc('drop_test_reset'); } catch { S.err = T(S.lang, 'err_generic'); }
+  S.receipt = null; S.receipts = []; S.phase = 'idle'; S.saved = false;
+  await refresh();
 }
 async function remind() {
   try { await rpc('drop_remind'); } catch { S.err = T(S.lang, 'err_generic'); }
