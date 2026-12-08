@@ -87,6 +87,8 @@ button { font: inherit; }
 .bottom { width: 100%; }
 .btn { display: block; width: 100%; min-height: 54px; border: 0; border-radius: 14px; background: var(--red); color: #fff; font-weight: 800; font-size: 16px; cursor: pointer; box-shadow: 0 10px 30px rgba(232,40,59,.35); transition: transform .15s ease; }
 .btn:active { transform: scale(.97); } .btn:disabled { opacity: .6; cursor: default; }
+.btn.sso { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #111; box-shadow: none; text-decoration: none; }
+.btn.sso svg { width: 20px; height: 20px; flex: none; }
 .btn.ghost { background: transparent; border: 1px solid #5a4446; color: #f4ece0; box-shadow: none; font-weight: 700; }
 .btns { display: flex; gap: 10px; } .btns .btn { flex: 1; min-height: 50px; font-size: 14px; }
 .link { margin-top: 10px; min-height: 44px; border: 0; background: none; color: #a8998a; font-size: 12px; text-decoration: underline; cursor: pointer; }

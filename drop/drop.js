@@ -1,6 +1,7 @@
 // Lumio drops: the ticket page (docs/superpowers/specs/2026-12-08-lumio-drops-checkout-design.md; look and copy:
-// claude.ai/artifact/BDE6X1s9UaoNkaNpi5GHBU). Reads the drop from the database (drop_status), signs in with an
-// emailed 6-digit code, holds a seat (drop_hold), sends the person to the bank through drop-pay, and when they come
+// claude.ai/artifact/BDE6X1s9UaoNkaNpi5GHBU). Reads the drop from the database (drop_status), signs in with Apple or
+// Google (an emailed 6-digit code once the email service is set up: EMAIL_CODES), holds a seat (drop_hold), sends the
+// person to the bank through drop-pay, and when they come
 // back shows the stub tearing off and the ticket turning into their receipt (my_receipts). English and Kuwaiti Arabic.
 'use strict';
 
@@ -17,7 +18,13 @@ const DICT = {
     take_seat: 'Take your seat · 15 KD', pay_seat: 'Pay 15 KD · take your seat', opening_bank: 'Opening Boubyan ePay…',
     paid_note: 'Paid through Boubyan ePay · KNET and cards', held: 'Seat {s} is held for you · {t}',
     sheet_h: 'Sign in to take your seat', sheet_h_ready: 'Sign in to be ready',
-    sheet_p: "Your seat goes on your Lumio account, so Premium turns on by itself on your phone and TV. We'll email you a code: no password.",
+    sheet_p: 'Your seat goes on your Lumio account, so Premium turns on by itself on your phone and TV.',
+    email_p: "We'll email you a code: no password.", apple: 'Continue with Apple', google: 'Continue with Google',
+    use_email: 'Continue with email', open_chrome: 'Open in Chrome to use Google',
+    open_browser: "Google sign-in doesn't open inside {app}. Tap ••• at the top and choose to open in your browser.",
+    err_signin: "Sign-in didn't finish. Please try again.",
+    soon_h: '{drop} opens soon', soon_sub: "The 2,000 seats go on sale shortly. Sign in now and we'll remind you the moment they do.",
+    not_live: 'Payments open soon. Try again shortly.',
     email: 'Email', send_code: 'Email me a code', code_label: 'The 6-digit code sent to {e}', sign_in_pay: 'Sign in and pay 15 KD',
     sign_in: 'Sign in', other_email: 'Use another email', close: 'Close',
     soldout_h: '{drop} is sold out', soldout_sub: 'All 2,000 seats are taken. {next} opens in',
@@ -50,7 +57,13 @@ const DICT = {
     take_seat: 'خذ مقعدك · 15 د.ك', pay_seat: 'ادفع 15 د.ك · خذ مقعدك', opening_bank: 'قاعدين نفتح بوبيان ePay…',
     paid_note: 'الدفع عن طريق بوبيان ePay · كي نت والبطاقات', held: 'مقعد {s} محجوز لك · {t}',
     sheet_h: 'سجّل دخولك وخذ مقعدك', sheet_h_ready: 'سجّل دخولك وخلك جاهز',
-    sheet_p: 'المقعد ينحط على حسابك في لوميو، فالبريميوم يشتغل بروحه على تلفونك وتلفزيونك. بندزّ لك كود على الإيميل، بدون باسوورد.',
+    sheet_p: 'المقعد ينحط على حسابك في لوميو، فالبريميوم يشتغل بروحه على تلفونك وتلفزيونك.',
+    email_p: 'بندزّ لك كود على الإيميل، بدون باسوورد.', apple: 'كمّل مع Apple', google: 'كمّل مع Google',
+    use_email: 'كمّل بالإيميل', open_chrome: 'افتح في Chrome عشان تستخدم Google',
+    open_browser: 'تسجيل Google ما ينفتح داخل {app}. اضغط ••• فوق واختار تفتحه بالمتصفح.',
+    err_signin: 'تسجيل الدخول ما كمل. جرّب مرة ثانية.',
+    soon_h: '{drop} يفتح قريب', soon_sub: 'الـ2000 مقعد بتنزل للبيع قريب. سجّل دخولك الحين وبنذكّرك أول ما تنزل.',
+    not_live: 'الدفع بيفتح قريب. جرّب بعد شوي.',
     email: 'الإيميل', send_code: 'دزّ لي الكود', code_label: 'الكود (6 أرقام) اللي وصلك على {e}', sign_in_pay: 'سجّل وادفع 15 د.ك',
     sign_in: 'سجّل دخول', other_email: 'استخدم إيميل ثاني', close: 'سكّر',
     soldout_h: '{drop} خلص', soldout_sub: 'كل الـ2000 مقعد انحجزت. {next} يفتح بعد',
@@ -83,8 +96,26 @@ function screenFor(status) {
   const m = status && status.me && status.me.member;
   if (m) return m.renew_open ? 'renew' : 'member';
   const st = status && status.drop && status.drop.state;
-  return st === 'before' || st === 'open' ? st : 'soldout';
+  return st === 'before' || st === 'open' || st === 'soon' ? st : 'soldout';
 }
+// the built-in browsers of social apps (Google won't sign in inside them): the app's name, or ''
+function inAppBrowser(ua) {
+  const s = String(ua || '');
+  if (/Instagram/i.test(s)) return 'Instagram';
+  if (/FBAN|FBAV|FB_IAB|FBIOS/.test(s)) return 'Facebook';
+  if (/musical_ly|BytedanceWebview|TikTok/i.test(s)) return 'TikTok';
+  if (/Snapchat/i.test(s)) return 'Snapchat';
+  return '';
+}
+// the sign-in buttons in order: Apple, Google (inside a social app's browser: the way out to a real one), email codes
+function signInChoices(providers, ua, emailOn) {
+  const p = providers || [], out = [];
+  if (p.includes('apple')) out.push('apple');
+  if (p.includes('google')) out.push(!inAppBrowser(ua) ? 'google' : /Android/i.test(ua) ? 'open-chrome' : 'open-browser');
+  if (emailOn) out.push('email');
+  return out;
+}
+const chromeIntent = (url) => 'intent://' + String(url).replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
 function mask(email) {
   const e = String(email || ''), at = e.indexOf('@');
   return at > 0 ? e[0] + '•••' + e.slice(at) : e;
@@ -134,7 +165,10 @@ const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJ
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const setHTML = (el, html) => { if (el._h !== html) { el.innerHTML = html; el._h = html; return true; } return false; };
-const S = { lang: 'en', status: null, receipts: [], phase: 'idle', receipt: null, err: '', note: '', sheet: null, email: '', after: null, saved: false };
+const S = { lang: 'en', status: null, receipts: [], phase: 'idle', receipt: null, err: '', note: '', sheet: null, email: '', after: null, saved: false,
+  providers: [] };
+// emailed sign-in codes need Lumio's own email service (Supabase custom SMTP); off until it's set up
+const EMAIL_CODES = false;
 
 // ---- session (shared with the Lumio website: same storage key and shape as web/app.js)
 let SESSION = null;
@@ -173,6 +207,38 @@ async function fn(path, body) {
   if (!r.ok) throw Object.assign(new Error(j.error || 'HTTP ' + r.status), { status: r.status });
   return j;
 }
+
+// ---- Apple / Google sign-in (the same accounts as the website and apps): PKCE, as in web/app.js
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function pkceVerifier() { const a = new Uint8Array(48); crypto.getRandomValues(a); return b64url(a.buffer); }
+async function pkceChallenge(v) { return b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))); }
+async function loadProviders() {
+  try {
+    const r = await fetch(`${SB_URL}/auth/v1/settings`, { headers: { apikey: SB_KEY }, cache: 'no-store' });
+    const x = (r.ok && (await r.json()).external) || {};
+    S.providers = ['apple', 'google'].filter((p) => x[p] === true);
+  } catch { S.providers = []; }
+}
+async function providerSignIn(provider) {
+  const v = pkceVerifier();
+  try { sessionStorage.setItem('lumio.drop.oauth', JSON.stringify({ v, after: S.after })); } catch { /* the return will say it didn't finish */ }
+  const back = location.origin + location.pathname;
+  location.href = `${SB_URL}/auth/v1/authorize?provider=${provider}&redirect_to=${encodeURIComponent(back)}&code_challenge=${await pkceChallenge(v)}&code_challenge_method=s256`;
+}
+// back from Apple / Google with ?code=… (or ?error=…): the session, and what they were doing (pay, renew, remind)
+async function providerReturn(q) {
+  const code = q.get('code'), error = q.get('error_description') || q.get('error');
+  if (!code && !error) return null;
+  let st = null;
+  try { st = JSON.parse(sessionStorage.getItem('lumio.drop.oauth') || 'null'); sessionStorage.removeItem('lumio.drop.oauth'); } catch { st = null; }
+  if (!code || !st || !st.v) { S.err = T(S.lang, 'err_signin'); return null; }
+  try { saveSession(await auth('token?grant_type=pkce', { auth_code: code, code_verifier: st.v })); return st.after || 'signed-in'; }
+  catch { S.err = T(S.lang, 'err_signin'); return null; }
+}
+const SIGN_IN_ICONS = {
+  apple: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.47c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.75.73 1.05 1.6 2.24 2.73 2.2 1.1-.05 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.4 1.2-2.46-.03-.01-2.29-.88-2.31-3.5zM14.2 6.03c.6-.73 1.01-1.75.9-2.76-.87.04-1.92.58-2.54 1.31-.56.64-1.05 1.67-.92 2.66.97.08 1.96-.49 2.56-1.21z"/></svg>',
+  google: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.09 3.57-5.16 3.57-8.81z"/><path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.9l-3.87-3.01c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.95H1.27v3.11A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.27 14.29a7.2 7.2 0 0 1 0-4.58V6.6h-4a12 12 0 0 0 0 10.8l4-3.11z"/><path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.43-3.43A11.97 11.97 0 0 0 12 0 12 12 0 0 0 1.27 6.6l4 3.11C6.22 6.88 8.87 4.77 12 4.77z"/></svg>',
+};
 
 // ---- drawing
 const QR = '<svg class="qr" aria-hidden="true" viewBox="0 0 7 7" shape-rendering="crispEdges"><rect width="7" height="7" fill="#efe4cf"/><path fill="#1b1511" fill-rule="evenodd" d="M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM1 1h1v1H1zM5 1h1v1H5zM1 5h1v1H1zM4 4h1v1H4zM6 4h1v1H6zM5 5h1v1H5zM4 6h1v1H4zM6 6h1v1H6z"/></svg>';
@@ -227,6 +293,11 @@ function render() {
     ft = { tag: drop, seatText: esc(T(L, 'seat_line', { s: '····' })), stub: T(L, 'stub_premium'), stubSmall: T(L, 'opens_soon') };
     bottom = me && me.remind ? `<p class="note">${esc(T(L, 'ready_done'))}</p>`
       : `<button class="btn" id="go">${esc(T(L, 'ready_btn'))}</button><p class="note" style="white-space:pre-line">${esc(T(L, 'ready_note'))}</p>`;
+  } else if (screen === 'soon') {
+    top = `<h1>${esc(T(L, 'soon_h', { drop }))}</h1><p>${esc(T(L, 'soon_sub'))}</p>`;
+    ft = { tag: drop, seatText: esc(T(L, 'seat_line', { s: '····' })), stub: T(L, 'stub_premium'), stubSmall: T(L, 'opens_soon') };
+    bottom = me && me.remind ? `<p class="note">${esc(T(L, 'ready_done'))}</p>`
+      : `<button class="btn" id="go">${esc(T(L, 'ready_btn'))}</button><p class="note" style="white-space:pre-line">${esc(T(L, 'ready_note'))}</p>`;
   } else if (screen === 'open') {
     const held = me && me.held;
     const pct = d.seats ? Math.round(100 * (d.seats - d.left) / d.seats) : 0;
@@ -278,23 +349,47 @@ function wire(screen) {
     S.err = '';
     if (screen === 'open') return SESSION ? pay('drop') : openSheet('pay');
     if (screen === 'renew') return SESSION ? pay('renewal') : openSheet('renew');
-    if (screen === 'before' || screen === 'soldout') return SESSION ? remind() : openSheet('remind');
+    if (screen === 'before' || screen === 'soon' || screen === 'soldout') return SESSION ? remind() : openSheet('remind');
   };
   if ($('save')) $('save').onclick = saveReceipt;
   if ($('recheck')) $('recheck').onclick = () => confirmOrder(S.order);
 }
 
-// ---- sign-in sheet (email → 6-digit code)
-function openSheet(after) { S.after = after; S.sheet = 'email'; drawSheet(); $('sheet').hidden = false; setTimeout(() => $('em') && $('em').focus(), 50); }
+// ---- sign-in sheet: Apple / Google (and, once the email service is set up, an emailed 6-digit code)
+function openSheet(after) {
+  S.after = after;
+  S.sheet = signInChoices(S.providers, navigator.userAgent, EMAIL_CODES).length ? 'choose' : 'email';
+  drawSheet(); $('sheet').hidden = false;
+  setTimeout(() => { const f = $('sheetForm').querySelector('button, input'); if (f) f.focus(); }, 50);
+}
 function closeSheet() { S.sheet = null; $('sheet').hidden = true; }
 function drawSheet(err) {
   const L = S.lang, form = $('sheetForm');
-  const head = `<div class="grab"></div><h2>${esc(T(L, S.after === 'remind' ? 'sheet_h_ready' : 'sheet_h'))}</h2><p>${esc(T(L, 'sheet_p'))}</p>`;
+  const head = `<div class="grab"></div><h2>${esc(T(L, S.after === 'remind' ? 'sheet_h_ready' : 'sheet_h'))}</h2><p>${esc(T(L, 'sheet_p'))}${S.sheet === 'choose' ? '' : ' ' + esc(T(L, 'email_p'))}</p>`;
   const e = err ? `<p class="err" role="alert">${esc(err)}</p>` : '';
+  if (S.sheet === 'choose') {
+    const app = inAppBrowser(navigator.userAgent);
+    form.innerHTML = head + signInChoices(S.providers, navigator.userAgent, EMAIL_CODES).map((c) =>
+      c === 'apple' || c === 'google' ? `<button class="btn sso ${c}" type="button" data-m="${c}">${SIGN_IN_ICONS[c]}<span>${esc(T(L, c))}</span></button>`
+      : c === 'open-chrome' ? `<a class="btn sso google" href="${esc(chromeIntent(location.href))}">${SIGN_IN_ICONS.google}<span>${esc(T(L, 'open_chrome'))}</span></a>`
+      : c === 'open-browser' ? `<p class="note">${esc(T(L, 'open_browser', { app }))}</p>`
+      : `<button class="link" type="button" data-m="email">${esc(T(L, 'use_email'))}</button>`).join('') +
+      `${e}<button class="link" type="button" id="sx">${esc(T(L, 'close'))}</button>`;
+    form.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => {
+      if (b.dataset.m === 'email') { S.sheet = 'email'; drawSheet(); setTimeout(() => $('em') && $('em').focus(), 50); return; }
+      b.disabled = true; providerSignIn(b.dataset.m);
+    });
+    $('sx').onclick = closeSheet;
+    form.onsubmit = (ev) => ev.preventDefault();
+    return;
+  }
+  const back = signInChoices(S.providers, navigator.userAgent, EMAIL_CODES).length > 1;
   form.innerHTML = S.sheet === 'email'
     ? `${head}<label for="em">${esc(T(L, 'email'))}</label><input id="em" type="email" dir="ltr" autocomplete="email" required placeholder="you@example.com" value="${esc(S.email)}">${e}<button class="btn" type="submit">${esc(T(L, 'send_code'))}</button><button class="link" type="button" id="sx">${esc(T(L, 'close'))}</button>`
     : `${head}<label for="cd">${esc(T(L, 'code_label', { e: S.email }))}</label><input id="cd" class="code" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">${e}<button class="btn" type="submit">${esc(T(L, S.after === 'pay' ? 'sign_in_pay' : 'sign_in'))}</button><button class="link" type="button" id="sx">${esc(T(L, 'other_email'))}</button>`;
-  $('sx').onclick = () => { if (S.sheet === 'code') { S.sheet = 'email'; drawSheet(); } else closeSheet(); };
+  $('sx').onclick = () => {
+    if (S.sheet === 'code') { S.sheet = 'email'; drawSheet(); } else if (back) { S.sheet = 'choose'; drawSheet(); } else closeSheet();
+  };
   form.onsubmit = async (ev) => {
     ev.preventDefault();
     const btn = form.querySelector('[type=submit]'); btn.disabled = true;
@@ -310,10 +405,14 @@ function drawSheet(err) {
         catch { throw new Error(T(L, 'err_code')); }
         closeSheet();
         await refresh();
-        if (S.after === 'pay') pay('drop'); else if (S.after === 'renew') pay('renewal'); else if (S.after === 'remind') remind();
+        resume(S.after);
       }
     } catch (e) { btn.disabled = false; drawSheet(e.status === 429 ? T(L, 'busy') : e.message || T(L, 'err_generic')); }
   };
+}
+// after signing in: carry on with what they tapped
+function resume(after) {
+  if (after === 'pay') pay('drop'); else if (after === 'renew') pay('renewal'); else if (after === 'remind') remind();
 }
 
 // ---- actions
@@ -332,7 +431,8 @@ async function pay(kind) {
     const { url } = await fn('start', { kind });
     location.href = url;
   } catch (e) {
-    S.phase = 'idle'; S.err = e.status === 429 ? T(S.lang, 'busy') : T(S.lang, 'err_generic'); await refresh();
+    S.phase = 'idle'; S.err = e.status === 429 ? T(S.lang, 'busy') : e.message === 'not_live' ? T(S.lang, 'not_live') : T(S.lang, 'err_generic');
+    await refresh();
   }
 }
 async function remind() {
@@ -408,9 +508,11 @@ async function start() {
     try { const { token_hash } = await fn('tvclaim', { code: q.get('tv') }); saveSession(await auth('verify', { type: 'magiclink', token_hash })); }
     catch { /* expired or used: they can sign in with a code */ }
   }
+  const signedIn = await providerReturn(q);
   const order = q.get('order'), r = q.get('r');
-  if (q.get('tv') || order) history.replaceState(null, '', location.pathname);
-  await refresh();
+  if (q.get('tv') || order || q.get('code') || q.get('error')) history.replaceState(null, '', location.pathname);
+  await Promise.all([refresh(), loadProviders()]);
+  if (signedIn) resume(signedIn);
   if (order && /^[0-9a-f-]{36}$/i.test(order)) {
     if (r === 'failed') { S.err = T(S.lang, 'failed'); render(); }
     else confirmOrder(order);
