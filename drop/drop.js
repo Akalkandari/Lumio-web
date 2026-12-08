@@ -25,6 +25,8 @@ const DICT = {
     err_signin: "Sign-in didn't finish. Please try again.",
     soon_h: '{drop} opens soon', soon_sub: "The 2,000 seats go on sale shortly. Sign in now and we'll remind you the moment they do.",
     not_live: 'Payments open soon. Try again shortly.', reset_test: 'Reset test purchase',
+    tbc_h: '{drop} is coming soon', tbc_sub: "The date is announced soon. Sign in now and we'll remind you the moment it opens.",
+    soldout_tbc: 'All 2,000 seats are taken. {next} is coming soon: the date is announced soon.',
     email: 'Email', send_code: 'Email me a code', code_label: 'The 6-digit code sent to {e}', sign_in_pay: 'Sign in and pay 15 KD',
     sign_in: 'Sign in', other_email: 'Use another email', close: 'Close',
     soldout_h: '{drop} is sold out', soldout_sub: 'All 2,000 seats are taken. {next} opens in',
@@ -64,6 +66,8 @@ const DICT = {
     err_signin: 'تسجيل الدخول ما كمل. جرّب مرة ثانية.',
     soon_h: '{drop} يفتح قريب', soon_sub: 'الـ2000 مقعد بتنزل للبيع قريب. سجّل دخولك الحين وبنذكّرك أول ما تنزل.',
     not_live: 'الدفع بيفتح قريب. جرّب بعد شوي.', reset_test: 'صفّر الشراء التجريبي',
+    tbc_h: '{drop} جاي قريب', tbc_sub: 'الموعد بنعلنه قريب. سجّل دخولك الحين وبنذكّرك أول ما يفتح.',
+    soldout_tbc: 'كل الـ2000 مقعد انحجزت. {next} جاي قريب، والموعد بنعلنه قريب.',
     email: 'الإيميل', send_code: 'دزّ لي الكود', code_label: 'الكود (6 أرقام) اللي وصلك على {e}', sign_in_pay: 'سجّل وادفع 15 د.ك',
     sign_in: 'سجّل دخول', other_email: 'استخدم إيميل ثاني', close: 'سكّر',
     soldout_h: '{drop} خلص', soldout_sub: 'كل الـ2000 مقعد انحجزت. {next} يفتح بعد',
@@ -115,6 +119,8 @@ function signInChoices(providers, ua, emailOn) {
   if (emailOn) out.push('email');
   return out;
 }
+// does this drop have its date yet (a postponed drop waits for one: no countdown)
+const hasDate = (d) => !!d && d.date_set !== false;
 const chromeIntent = (url) => 'intent://' + String(url).replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
 function mask(email) {
   const e = String(email || ''), at = e.indexOf('@');
@@ -289,7 +295,8 @@ function render() {
   let top = '', bottom = '', ft;
   const msg = (S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : '') + (S.note ? `<p class="note">${esc(S.note)}</p>` : '');
   if (screen === 'before') {
-    top = `<h1>${esc(T(L, 'before_h', { drop }))}</h1>${boxes(Date.parse(d.opens_at) - now)}<p>${esc(T(L, 'before_sub'))}</p>`;
+    top = hasDate(d) ? `<h1>${esc(T(L, 'before_h', { drop }))}</h1>${boxes(Date.parse(d.opens_at) - now)}<p>${esc(T(L, 'before_sub'))}</p>`
+      : `<h1>${esc(T(L, 'tbc_h', { drop }))}</h1><p>${esc(T(L, 'tbc_sub'))}</p>`;
     ft = { tag: drop, seatText: esc(T(L, 'seat_line', { s: '····' })), stub: T(L, 'stub_premium'), stubSmall: T(L, 'opens_soon') };
     bottom = me && me.remind ? `<p class="note">${esc(T(L, 'ready_done'))}</p>`
       : `<button class="btn" id="go">${esc(T(L, 'ready_btn'))}</button><p class="note" style="white-space:pre-line">${esc(T(L, 'ready_note'))}</p>`;
@@ -312,8 +319,9 @@ function render() {
       <p class="note">${esc(T(L, 'paid_note'))}</p>`;
   } else if (screen === 'soldout') {
     const n = st.next;
-    top = `<h1>${esc(T(L, 'soldout_h', { drop: drop || T(L, 'drop_word') }))}</h1>` + (n
-      ? `<p>${esc(T(L, 'soldout_sub', { next }))}</p>${boxes(Date.parse(n.opens_at) - now)}<p>${esc(T(L, 'soldout_when', { date: kwDate(n.opens_at, L) }))}</p>`
+    top = `<h1>${esc(T(L, 'soldout_h', { drop: drop || T(L, 'drop_word') }))}</h1>` + (n && !hasDate(n)
+      ? `<p>${esc(T(L, 'soldout_tbc', { next }))}</p>`
+      : n ? `<p>${esc(T(L, 'soldout_sub', { next }))}</p>${boxes(Date.parse(n.opens_at) - now)}<p>${esc(T(L, 'soldout_when', { date: kwDate(n.opens_at, L) }))}</p>`
       : `<p>${esc(T(L, 'soldout_none'))}</p>`);
     ft = { tag: drop, seatText: esc(T(L, 'seat_line', { s: '····' })), stub: T(L, 'stub_premium'), stubSmall: drop };
     bottom = !n ? '' : me && me.remind ? `<p class="note">${esc(T(L, 'remind_done', { next }))}</p>`
