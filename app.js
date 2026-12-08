@@ -2370,7 +2370,8 @@ async function detailsView(type, id, token) {
   const canCast = SESSION || /Chrome\//.test(navigator.userAgent);
   const meta = [yearsOf(d.release_date || d.first_air_date, type === 'tv' ? d.last_air_date : null, d.status === 'Ended' || d.status === 'Canceled'),
     type === 'movie' && runtime ? `${Math.floor(runtime / 60) ? Math.floor(runtime / 60) + 'h ' : ''}${runtime % 60}m` : '', type === 'tv' ? `${seasons.length} ${T('Seasons')}` : ''].filter(Boolean);
-  const act = (key, icon, label, on) => `<button class="tp-act ${on ? 'on' : ''}" id="${key}">${ic(icon)}<span>${esc(T(label))}</span></button>`;
+  // sense: words with two meanings ("Cast" = send to a TV here, not the actors), as the apps' t(en, sense)
+  const act = (key, icon, label, on, sense) => `<button class="tp-act ${on ? 'on' : ''}" id="${key}">${ic(icon)}<span>${esc(sense && S.lang === 'ar' && window.LUMIO_AR?.[label + '|' + sense] || T(label))}</span></button>`;
   view.innerHTML = `<div class="tp">
     <a class="icon-btn back tp-back" href="#" data-act="back" aria-label="${esc(T('Back'))}">${ic('back')}</a>
     <div class="tp-bar" id="tp-bar" aria-hidden="true"><a class="icon-btn" href="#" data-act="back" aria-label="${esc(T('Back'))}" tabindex="-1">${ic('back')}</a>
@@ -2384,7 +2385,7 @@ async function detailsView(type, id, token) {
     <div class="tp-story">${(d.genres || []).length ? `<div class="tp-genres">${esc(d.genres.map(g => g.name).join('  ·  '))}</div>` : ''}
       ${d.overview ? `<p class="tp-ov" id="tp-ov">${esc(d.overview)}</p><button class="tp-more" id="tp-more" hidden>${esc(T('Show more'))}</button>` : ''}</div>
     <div class="tp-watch"><a class="tp-play" id="d-play" href="${playHref}" title="${esc(T('Hold or right-click to choose the source yourself'))}">${ic('play')}<b>${esc(playLabel)}</b>${left ? `<span>·  ${left} ${esc(T('min left'))}</span>` : ''}</a></div>
-    <div class="tp-acts">${act('wl', e?.watch ? 'bookmark' : 'bookmarkO', 'My List', e?.watch)}${trKey ? act('d-tr', 'smartDisplay', 'Trailer') : ''}${canCast ? act('d-tv', 'cast', 'Cast') : ''}${act('d-dl', 'download', 'Download')}${act('d-share', 'share', 'Share')}</div>
+    <div class="tp-acts">${act('wl', e?.watch ? 'bookmark' : 'bookmarkO', 'My List', e?.watch)}${trKey ? act('d-tr', 'smartDisplay', 'Trailer') : ''}${canCast ? act('d-tv', 'cast', 'Cast', false, 'to TV') : ''}${act('d-dl', 'download', 'Download')}${act('d-share', 'share', 'Share')}</div>
     <div id="tp-parts"></div>
     ${type === 'tv' ? `<h2 class="tp-h">${esc(T('Episodes'))}</h2>${seasons.length > 1 ? `<div class="tp-seasons" id="seasons">${seasons.map(s => `<button class="tp-pill ${s.season_number === season ? 'on' : ''}" data-n="${s.season_number}">${esc(s.name)}</button>`).join('')}</div>` : ''}
       <div class="tp-search" id="tp-search" hidden><input type="search" id="tp-q" placeholder="${esc(T('Search episodes'))}" autocomplete="off">${ic('search')}</div><div class="tp-eps" id="eps"></div>` : ''}
