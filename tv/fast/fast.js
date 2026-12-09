@@ -10264,13 +10264,10 @@ var Tu = null, Eu = null, Du = null, Ou = !1, ku = null, Au = null, ju = null, M
 				value: t.big ? 587 : 220,
 				duration: 320,
 				easing: "cubic-bezier(.2,.8,.2,1)"
-			} }, c[1].h = 330, c[1].rounded = 16, c[1].color = "0x1c1c24ff", s[1].populate(c[1]), e = s[1], c[2] = {}, s[2] = this.element({ parent: e || "root" }, t), c[2].w = 220, c[2].h = 330, c[2].src = t.item.poster, c[2].rounded = 16, c[2].alpha = { transition: {
-				value: +!t.big,
-				duration: 220
-			} }, s[2].populate(c[2]), e = s[1], c[3] = {}, s[3] = this.element({ parent: e || "root" }, t), c[3].show = !!(t.big && t.under), c[3].w = 587, c[3].h = 330, c[3].src = t.under, c[3].rounded = 16, s[3].populate(c[3]), e = s[1], c[4] = {}, s[4] = this.element({ parent: e || "root" }, t), c[4].show = !!t.big, c[4].w = 587, c[4].h = 330, c[4].src = t.pic, c[4].rounded = 16, c[4].alpha = { transition: {
+			} }, c[1].h = 330, c[1].rounded = 16, c[1].color = "0x1c1c24ff", s[1].populate(c[1]), e = s[1], c[2] = {}, s[2] = this.element({ parent: e || "root" }, t), c[2].w = 220, c[2].h = 330, c[2].src = t.item.poster, c[2].rounded = 16, s[2].populate(c[2]), e = s[1], c[3] = {}, s[3] = this.element({ parent: e || "root" }, t), c[3].show = !!t.big, c[3].w = 587, c[3].h = 330, c[3].src = t.pic, c[3].rounded = 16, c[3].alpha = { transition: {
 				value: +!!t.pic,
 				duration: 320
-			} }, c[4]["@loaded"] = t.picLoaded && t.picLoaded.bind(t), s[4].populate(c[4]), e = s[1], c[5] = {}, s[5] = this.element({ parent: e || "root" }, t), c[5].show = !!t.big, c[5].w = 587, c[5].h = 150, c[5].y = 180, c[5].rounded = 16, c[5].color = "{top: '0x00000000', bottom: '0x000000c0'}", s[5].populate(c[5]), e = s[1], c[6] = {}, s[6] = this.element({ parent: e || "root" }, t), c[6].show = !!(t.open && t.logo), c[6].x = 20, c[6].y = 310 - t.logoH, c[6].w = t.logoW, c[6].h = t.logoH, c[6].src = t.logo, c[6]["@loaded"] = t.logoLoaded && t.logoLoaded.bind(t), s[6].populate(c[6]), e = s[1], c[7] = {}, s[7] = this.element({ parent: e || "root" }, t), c[7].show = !(!t.big || t.open && t.logo), c[7].content = t.item.title, c[7].size = 36, c[7].x = 20, c[7].y = 262, c[7].maxwidth = 540, c[7].maxlines = 1, c[7].font = "lumio", c[7].color = "0xffffffff", c[7].__textnode = !0, s[7].populate(c[7]), e = s[1], c[8] = {}, s[8] = this.element({ parent: e || "root" }, t), c[8].show = t.item.progress > 0, c[8].x = 14, c[8].y = 314, c[8].w = 192, c[8].h = 6, c[8].rounded = 3, c[8].color = "0xffffff55", c[8].alpha = +!t.big, s[8].populate(c[8]), e = s[1], c[9] = {}, s[9] = this.element({ parent: e || "root" }, t), c[9].show = t.item.progress > 0, c[9].x = 14, c[9].y = 314, c[9].w = Math.round(192 * t.item.progress), c[9].h = 6, c[9].rounded = 3, c[9].color = "0xffffffff", c[9].alpha = +!t.big, s[9].populate(c[9]), e = s[1], c[10] = {}, s[10] = this.element({ parent: e || "root" }, t), c[10].show = !(!t.item.imdb && !t.item.rt || t.big), c[10].x = 10, c[10].y = 10, c[10].w = t.item.imdb && t.item.rt ? 162 : 84, c[10].h = 30, c[10].rounded = 9, c[10].color = "0x000000b8", s[10].populate(c[10]), e = s[10], c[11] = {}, s[11] = this.element({ parent: e || "root" }, t), c[11].show = !!t.item.imdb, c[11].x = 5, c[11].y = 5, c[11].w = 40, c[11].h = 20, c[11].rounded = 5, c[11].color = "0xf5c518ff", s[11].populate(c[11]), e = s[10], c[12] = {}, s[12] = this.element({ parent: e || "root" }, t), c[12].show = !!t.item.imdb, c[12].content = "IMDb", c[12].x = 9, c[12].y = 7, c[12].size = 13, c[12].font = "lumio", c[12].color = "0x000000ff", c[12].__textnode = !0, s[12].populate(c[12]), e = s[10], c[13] = {}, s[13] = this.element({ parent: e || "root" }, t), c[13].show = !!t.item.imdb, c[13].content = t.item.imdb, c[13].x = 50, c[13].y = 4, c[13].size = 19, c[13].font = "lumio", c[13].color = "0xffffffff", c[13].__textnode = !0, s[13].populate(c[13]), e = s[10], c[14] = {}, s[14] = this.element({ parent: e || "root" }, t), c[14].show = !!t.item.rt, c[14].x = t.item.imdb ? 92 : 8, c[14].y = 8, c[14].w = 14, c[14].h = 14, c[14].rounded = 7, c[14].color = t.item.rtFresh ? "0xfa320aff" : "0x3bb54aff", s[14].populate(c[14]), e = s[10], c[15] = {}, s[15] = this.element({ parent: e || "root" }, t), c[15].show = !!t.item.rt, c[15].content = t.item.rt, c[15].x = t.item.imdb ? 110 : 26, c[15].y = 4, c[15].size = 19, c[15].font = "lumio", c[15].color = "0xffffffff", c[15].__textnode = !0, s[15].populate(c[15]), e = s[1], c[16] = {}, s[16] = this.element({ parent: e || "root" }, t), c[16].show = !!t.focused, c[16].w = t.big ? 587 : 220, c[16].h = 330, c[16].rounded = 16, c[16].color = "0x00000001", c[16].border = "{w: 5, color: '0xffffffff'}", s[16].populate(c[16]), e = s[0], c[17] = {}, s[17] = this.element({ parent: e || "root" }, t), c[17].show = !!t.item.rank, c[17].content = t.item.rank, c[17].x = (t.item.rank || "").length > 1 ? -140 : -118, c[17].y = 130, c[17].size = (t.item.rank || "").length > 1 ? 150 : 210, c[17].font = "lumio", c[17].color = t.item.rankColor || "0xe50914ff", c[17].alpha = .55, c[17].__textnode = !0, s[17].populate(c[17]), e = s[0], c[18] = {}, s[18] = this.element({ parent: e || "root" }, t), c[18].show = !!t.item.rank, c[18].content = t.item.rank, c[18].x = (t.item.rank || "").length > 1 ? -146 : -124, c[18].y = 124, c[18].size = (t.item.rank || "").length > 1 ? 150 : 210, c[18].font = "lumio", c[18].color = "0xffffffd0", c[18].__textnode = !0, s[18].populate(c[18]), e = s[0], c[19] = {}, s[19] = this.element({ parent: e || "root" }, t), c[19].alpha = t.open && t.bare ? 0 : 1, c[19].content = t.item.title, c[19].size = t.big && !t.bare ? 30 : 25, c[19].y = 346, c[19].maxwidth = t.big ? 560 : 220, c[19].maxlines = 1, c[19].color = t.focused ? "0xffffffff" : "0xdcdce6ff", c[19].font = "lumio", c[19].__textnode = !0, s[19].populate(c[19]), e = s[0], c[20] = {}, s[20] = this.element({ parent: e || "root" }, t), c[20].alpha = +!t.big, c[20].content = t.item.year, c[20].size = 21, c[20].y = 380, c[20].color = "0xb4b4c4ff", c[20].font = "lumio", c[20].__textnode = !0, s[20].populate(c[20]), {
+			} }, s[3].populate(c[3]), e = s[1], c[4] = {}, s[4] = this.element({ parent: e || "root" }, t), c[4].show = !!t.big, c[4].w = 587, c[4].h = 150, c[4].y = 180, c[4].rounded = 16, c[4].color = "{top: '0x00000000', bottom: '0x000000c0'}", s[4].populate(c[4]), e = s[1], c[5] = {}, s[5] = this.element({ parent: e || "root" }, t), c[5].show = !!(t.open && t.logo), c[5].x = 20, c[5].y = 310 - t.logoH, c[5].w = t.logoW, c[5].h = t.logoH, c[5].src = t.logo, c[5]["@loaded"] = t.logoLoaded && t.logoLoaded.bind(t), s[5].populate(c[5]), e = s[1], c[6] = {}, s[6] = this.element({ parent: e || "root" }, t), c[6].show = !(!t.big || t.open && t.logo), c[6].content = t.item.title, c[6].size = 36, c[6].x = 20, c[6].y = 262, c[6].maxwidth = 540, c[6].maxlines = 1, c[6].font = "lumio", c[6].color = "0xffffffff", c[6].__textnode = !0, s[6].populate(c[6]), e = s[1], c[7] = {}, s[7] = this.element({ parent: e || "root" }, t), c[7].show = t.item.progress > 0, c[7].x = 14, c[7].y = 314, c[7].w = 192, c[7].h = 6, c[7].rounded = 3, c[7].color = "0xffffff55", c[7].alpha = +!t.big, s[7].populate(c[7]), e = s[1], c[8] = {}, s[8] = this.element({ parent: e || "root" }, t), c[8].show = t.item.progress > 0, c[8].x = 14, c[8].y = 314, c[8].w = Math.round(192 * t.item.progress), c[8].h = 6, c[8].rounded = 3, c[8].color = "0xffffffff", c[8].alpha = +!t.big, s[8].populate(c[8]), e = s[1], c[9] = {}, s[9] = this.element({ parent: e || "root" }, t), c[9].show = !(!t.item.imdb && !t.item.rt || t.big), c[9].x = 10, c[9].y = 10, c[9].w = t.item.imdb && t.item.rt ? 162 : 84, c[9].h = 30, c[9].rounded = 9, c[9].color = "0x000000b8", s[9].populate(c[9]), e = s[9], c[10] = {}, s[10] = this.element({ parent: e || "root" }, t), c[10].show = !!t.item.imdb, c[10].x = 5, c[10].y = 5, c[10].w = 40, c[10].h = 20, c[10].rounded = 5, c[10].color = "0xf5c518ff", s[10].populate(c[10]), e = s[9], c[11] = {}, s[11] = this.element({ parent: e || "root" }, t), c[11].show = !!t.item.imdb, c[11].content = "IMDb", c[11].x = 9, c[11].y = 7, c[11].size = 13, c[11].font = "lumio", c[11].color = "0x000000ff", c[11].__textnode = !0, s[11].populate(c[11]), e = s[9], c[12] = {}, s[12] = this.element({ parent: e || "root" }, t), c[12].show = !!t.item.imdb, c[12].content = t.item.imdb, c[12].x = 50, c[12].y = 4, c[12].size = 19, c[12].font = "lumio", c[12].color = "0xffffffff", c[12].__textnode = !0, s[12].populate(c[12]), e = s[9], c[13] = {}, s[13] = this.element({ parent: e || "root" }, t), c[13].show = !!t.item.rt, c[13].x = t.item.imdb ? 92 : 8, c[13].y = 8, c[13].w = 14, c[13].h = 14, c[13].rounded = 7, c[13].color = t.item.rtFresh ? "0xfa320aff" : "0x3bb54aff", s[13].populate(c[13]), e = s[9], c[14] = {}, s[14] = this.element({ parent: e || "root" }, t), c[14].show = !!t.item.rt, c[14].content = t.item.rt, c[14].x = t.item.imdb ? 110 : 26, c[14].y = 4, c[14].size = 19, c[14].font = "lumio", c[14].color = "0xffffffff", c[14].__textnode = !0, s[14].populate(c[14]), e = s[1], c[15] = {}, s[15] = this.element({ parent: e || "root" }, t), c[15].show = !!t.focused, c[15].w = t.big ? 587 : 220, c[15].h = 330, c[15].rounded = 16, c[15].color = "0x00000001", c[15].border = "{w: 5, color: '0xffffffff'}", s[15].populate(c[15]), e = s[0], c[16] = {}, s[16] = this.element({ parent: e || "root" }, t), c[16].show = !!t.item.rank, c[16].content = t.item.rank, c[16].x = (t.item.rank || "").length > 1 ? -140 : -118, c[16].y = 130, c[16].size = (t.item.rank || "").length > 1 ? 150 : 210, c[16].font = "lumio", c[16].color = t.item.rankColor || "0xe50914ff", c[16].alpha = .55, c[16].__textnode = !0, s[16].populate(c[16]), e = s[0], c[17] = {}, s[17] = this.element({ parent: e || "root" }, t), c[17].show = !!t.item.rank, c[17].content = t.item.rank, c[17].x = (t.item.rank || "").length > 1 ? -146 : -124, c[17].y = 124, c[17].size = (t.item.rank || "").length > 1 ? 150 : 210, c[17].font = "lumio", c[17].color = "0xffffffd0", c[17].__textnode = !0, s[17].populate(c[17]), e = s[0], c[18] = {}, s[18] = this.element({ parent: e || "root" }, t), c[18].alpha = t.open && t.bare ? 0 : 1, c[18].content = t.item.title, c[18].size = t.big && !t.bare ? 30 : 25, c[18].y = 346, c[18].maxwidth = t.big ? 560 : 220, c[18].maxlines = 1, c[18].color = t.focused ? "0xffffffff" : "0xdcdce6ff", c[18].font = "lumio", c[18].__textnode = !0, s[18].populate(c[18]), e = s[0], c[19] = {}, s[19] = this.element({ parent: e || "root" }, t), c[19].alpha = +!t.big, c[19].content = t.item.year, c[19].size = 21, c[19].y = 380, c[19].color = "0xb4b4c4ff", c[19].font = "lumio", c[19].__textnode = !0, s[19].populate(c[19]), {
 				elms: s,
 				cleanup: () => {
 					e = null, t = null, f.length = 0, s.length = 0, r.length = 0, c.length = 0, l.length = 0, u.length = 0, d.length = 0;
@@ -10297,73 +10294,64 @@ var Tu = null, Eu = null, Du = null, Ou = !1, ku = null, Au = null, ju = null, M
 				t[2].set("src", e.item.poster);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[2].set("alpha", { transition: {
-					value: +!e.big,
-					duration: 220
-				} });
+				t[3].set("show", !!e.big);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[3].set("show", !!(e.big && e.under));
+				t[3].set("src", e.pic);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[3].set("src", e.under);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[4].set("show", !!e.big);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[4].set("src", e.pic);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[4].set("alpha", { transition: {
+				t[3].set("alpha", { transition: {
 					value: +!!e.pic,
 					duration: 320
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[5].set("show", !!e.big);
+				t[4].set("show", !!e.big);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[6].set("show", !!(e.open && e.logo));
+				t[5].set("show", !!(e.open && e.logo));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[6].set("y", 310 - e.logoH);
+				t[5].set("y", 310 - e.logoH);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[6].set("w", e.logoW);
+				t[5].set("w", e.logoW);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[6].set("h", e.logoH);
+				t[5].set("h", e.logoH);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[6].set("src", e.logo);
+				t[5].set("src", e.logo);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[7].set("show", !(!e.big || e.open && e.logo));
+				t[6].set("show", !(!e.big || e.open && e.logo));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[7].set("content", e.item.title);
+				t[6].set("content", e.item.title);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[7].set("show", e.item.progress > 0);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[7].set("alpha", +!e.big);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[8].set("show", e.item.progress > 0);
 			},
 			function(e, t, n, r, i, a, o) {
+				t[8].set("w", Math.round(192 * e.item.progress));
+			},
+			function(e, t, n, r, i, a, o) {
 				t[8].set("alpha", +!e.big);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("show", e.item.progress > 0);
+				t[9].set("show", !(!e.item.imdb && !e.item.rt || e.big));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("w", Math.round(192 * e.item.progress));
+				t[9].set("w", e.item.imdb && e.item.rt ? 162 : 84);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("alpha", +!e.big);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[10].set("show", !(!e.item.imdb && !e.item.rt || e.big));
-			},
-			function(e, t, n, r, i, a, o) {
-				t[10].set("w", e.item.imdb && e.item.rt ? 162 : 84);
+				t[10].set("show", !!e.item.imdb);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[11].set("show", !!e.item.imdb);
@@ -10372,34 +10360,46 @@ var Tu = null, Eu = null, Du = null, Ou = !1, ku = null, Au = null, ju = null, M
 				t[12].set("show", !!e.item.imdb);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[13].set("show", !!e.item.imdb);
+				t[12].set("content", e.item.imdb);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[13].set("content", e.item.imdb);
+				t[13].set("show", !!e.item.rt);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[13].set("x", e.item.imdb ? 92 : 8);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[13].set("color", e.item.rtFresh ? "0xfa320aff" : "0x3bb54aff");
 			},
 			function(e, t, n, r, i, a, o) {
 				t[14].set("show", !!e.item.rt);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[14].set("x", e.item.imdb ? 92 : 8);
+				t[14].set("content", e.item.rt);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[14].set("color", e.item.rtFresh ? "0xfa320aff" : "0x3bb54aff");
+				t[14].set("x", e.item.imdb ? 110 : 26);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[15].set("show", !!e.item.rt);
+				t[15].set("show", !!e.focused);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[15].set("content", e.item.rt);
+				t[15].set("w", e.big ? 587 : 220);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[15].set("x", e.item.imdb ? 110 : 26);
+				t[16].set("show", !!e.item.rank);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[16].set("show", !!e.focused);
+				t[16].set("content", e.item.rank);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[16].set("w", e.big ? 587 : 220);
+				t[16].set("x", (e.item.rank || "").length > 1 ? -140 : -118);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[16].set("size", (e.item.rank || "").length > 1 ? 150 : 210);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[16].set("color", e.item.rankColor || "0xe50914ff");
 			},
 			function(e, t, n, r, i, a, o) {
 				t[17].set("show", !!e.item.rank);
@@ -10408,46 +10408,31 @@ var Tu = null, Eu = null, Du = null, Ou = !1, ku = null, Au = null, ju = null, M
 				t[17].set("content", e.item.rank);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[17].set("x", (e.item.rank || "").length > 1 ? -140 : -118);
+				t[17].set("x", (e.item.rank || "").length > 1 ? -146 : -124);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[17].set("size", (e.item.rank || "").length > 1 ? 150 : 210);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[17].set("color", e.item.rankColor || "0xe50914ff");
+				t[18].set("alpha", e.open && e.bare ? 0 : 1);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18].set("show", !!e.item.rank);
+				t[18].set("content", e.item.title);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18].set("content", e.item.rank);
+				t[18].set("size", e.big && !e.bare ? 30 : 25);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18].set("x", (e.item.rank || "").length > 1 ? -146 : -124);
+				t[18].set("maxwidth", e.big ? 560 : 220);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18].set("size", (e.item.rank || "").length > 1 ? 150 : 210);
+				t[18].set("color", e.focused ? "0xffffffff" : "0xdcdce6ff");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[19].set("alpha", e.open && e.bare ? 0 : 1);
+				t[19].set("alpha", +!e.big);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[19].set("content", e.item.title);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[19].set("size", e.big && !e.bare ? 30 : 25);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[19].set("maxwidth", e.big ? 560 : 220);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[19].set("color", e.focused ? "0xffffffff" : "0xdcdce6ff");
-			},
-			function(e, t, n, r, i, a, o) {
-				t[20].set("alpha", +!e.big);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[20].set("content", e.item.year);
+				t[19].set("content", e.item.year);
 			}
 		],
 		context: {},
@@ -10467,8 +10452,7 @@ var Tu = null, Eu = null, Du = null, Ou = !1, ku = null, Au = null, ju = null, M
 	state() {
 		return {
 			logoW: 320,
-			logoH: 90,
-			under: ""
+			logoH: 90
 		};
 	},
 	computed: {
@@ -10481,16 +10465,11 @@ var Tu = null, Eu = null, Du = null, Ou = !1, ku = null, Au = null, ju = null, M
 			return (this.open || n) && (e || n && t) || "";
 		}
 	},
-	methods: {
-		picLoaded() {
-			this.frame && (this.under = this.pic);
-		},
-		logoLoaded(e) {
-			if (!e || !e.w || !e.h) return;
-			let t = Math.min(350 / e.w, 90 / e.h);
-			this.logoW = Math.round(e.w * t), this.logoH = Math.round(e.h * t);
-		}
-	}
+	methods: { logoLoaded(e) {
+		if (!e || !e.w || !e.h) return;
+		let t = Math.min(350 / e.w, 90 / e.h);
+		this.logoW = Math.round(e.w * t), this.logoH = Math.round(e.h * t);
+	} }
 }), Ru = (e) => {
 	try {
 		return (0, eval)(e);

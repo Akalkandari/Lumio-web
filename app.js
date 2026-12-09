@@ -96,7 +96,7 @@ const FRANCHISES = [
   ['f_hobbit', 'The Hobbit', '#8A3B12', '#1A0A04', 'ember', [121938], null],
   ['f_lotr', 'The Lord of the Rings', '#6B5418', '#100C04', 'ring', [119], null],
   // Marvel Studios: the MCU only (its keyword); the other Marvel films have their own cards right after it. Same as the apps.
-  ['f_marvel', 'Marvel Studios', '#C8102E', '#2A0309', 'comic', [], '420', 299534, { kw: MCU_KEYWORD }],
+  ['f_marvel', 'Marvel Cinematic Universe', '#C8102E', '#2A0309', 'comic', [], '420', 299534, { kw: MCU_KEYWORD }],
   ['f_spiderman', 'Spider-Man', '#D0202A', '#0A1330', 'comic', [556, 125574, 531241, 573436], null],
   ['f_xmen', 'X-Men', '#E0A410', '#120E02', 'comic', [748, 453993, 448150], null],
   ['f_ff', 'Fantastic Four', '#1F6FD1', '#040C1C', 'comic', [9744], null, null, { movies: [166424, 617126] }],
@@ -224,9 +224,9 @@ async function franchiseLogo(key) {
   return path || null;
 }
 /** A saga's own logo shipped with the site, never its first film's ("Dr. No" on the 007 card). Same as the apps. */
-const LOCAL_LOGO = { f_007: 'logos/f_007.webp' };
+const LOCAL_LOGO = { f_007: 'logos/f_007.webp', f_marvel: 'logos/f_mcu.webp' };
 /** Logos whose black ink vanishes on the dark cards (Marvel Studios' "STUDIOS", Sony Pictures' name): drawn white there. Same as the apps. */
-const WHITE_INK = new Set(['f_marvel', 'f_marvel_more', 's_marvel', 's_sony']);
+const WHITE_INK = new Set(['f_marvel_more', 's_marvel', 's_sony']);
 const isInk = (r, g, b, a) => a >= 24 && Math.max(r, g, b) < 110 && Math.max(r, g, b) - Math.min(r, g, b) < 40;
 const inked = new Map();
 /** [url] with its dark, colourless pixels turned white (transparency kept); the plain url if the picture can't be read. */

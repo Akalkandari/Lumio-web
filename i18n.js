@@ -696,6 +696,7 @@ window.LUMIO_AR = {
 "X-Men": "إكس من",
 "Fantastic Four": "الفور الخارقون",
 "More Marvel": "أفلام مارفل الأخرى",
+"Marvel Cinematic Universe": "عالم مارفل السينمائي",
 "The Hobbit": "الهوبيت",
 "The Lord of the Rings": "سيد الخواتم",
 "Marvel Studios": "مارفل ستوديوز",
