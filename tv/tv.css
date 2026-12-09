@@ -27,6 +27,7 @@ html.tv .btn:focus, html.tv .chip:focus, html.tv .sbtn:focus { outline-offset: 4
 /* The player: Samsung's player draws the picture behind the page, so the player and the page around it are see-through,
    and everything but the player (and its menus and messages) steps aside while it plays */
 html.tv-playing, html.tv-playing body { background: transparent !important; }
+html.tv-playing body::before { display: none; }   /* a scene background would cover the TV's own video layer */
 html.tv .player { background: transparent; }
 html.tv-playing body > :not(.player):not(#sheet-root):not(#toast):not(#fasthome) { visibility: hidden; }
 html.tv-playing:not(.fast-player) #fasthome { visibility: hidden; }   /* the film's controls are drawn there (fast-player) */

@@ -11,17 +11,37 @@ const BUILT_IN_ADDONS = [
   { url: 'https://subdl.strem.top/c3ViZGxfM1ZZYVFfcUVoa2d1a0hOZlBlSXBDTFVHNWczS0NfRTF1bFBJMzI2M2lOQS9BUi9oaUV4Y2x1ZGUv/manifest.json', name: 'SubDL Subtitles', resources: ['subtitles'], builtIn: true },
   { url: 'https://popcorn-notes.lsoares.workers.dev/langs=ara&skip=trivia,goofs,characters,recap&soundtrack=on&ads=on/manifest.json', name: '🍿 Subtitles: Extended', resources: ['subtitles'], builtIn: true },   // Popcorn Notes (v5)
 ];
-// Background themes (Settings → Appearance), the same as the apps: [key, name, about, page, card, raised card, glows]
-// where a glow is [colour or 'accent', x, y, size, strength], a soft pool of light fixed behind the page.
+// Background themes (Settings → Appearance), the same as the apps: [key, name, about, page, card, raised card, glows, scene]
+// where a glow is [colour or 'accent', x, y, size, strength], a soft pool of light fixed behind the page, and a scene is a
+// picture (bg/<key>-wide|tall[-amoled].webp) fixed behind the page instead.
 const BG_THEMES = [
   ['dark', 'Dark', "Lumio's classic", '#0B0B0F', '#15151C', '#1E1E28', []],
+  ['doomhall', 'Doomsday: Great Hall', 'The great hall and its long stair', '#07090A', 'rgba(19,26,20,.85)', 'rgba(28,36,29,.9)', [], true],
+  ['doomcouncil', 'Doomsday: Council', 'The hooded council in green light', '#060A08', 'rgba(18,26,21,.85)', 'rgba(26,37,30,.9)', [], true],
+  ['kuwait', 'Kuwait Nights', 'The crescent over Kuwait Towers', '#060A15', 'rgba(14,21,39,.85)', 'rgba(23,32,57,.9)', [], true],
+  ['sadu', 'Sadu', 'The Bedouin weave in deep red', '#0D0606', 'rgba(26,14,13,.85)', 'rgba(37,21,21,.9)', [], true],
+  ['gulfroad', 'Gulf Road', 'City lights at night, out of focus', '#05060C', 'rgba(18,20,32,.85)', 'rgba(27,29,43,.9)', [], true],
+  ['moon', 'Full Moon', 'Moonlight on the Gulf', '#04070F', 'rgba(14,20,36,.85)', 'rgba(22,29,48,.9)', [], true],
+  ['mashrabiya', 'Golden Hour', 'Evening light through a carved screen', '#0A0604', 'rgba(24,15,10,.85)', 'rgba(34,23,16,.9)', [], true],
+  ['silk', 'Crimson Silk', 'Draped satin catching the light', '#0A0303', 'rgba(24,10,11,.85)', 'rgba(34,16,18,.9)', [], true],
+  ['starlight', 'Starlight', "A ceiling of stars, like a luxury car's", '#05050A', 'rgba(16,16,24,.85)', 'rgba(24,24,34,.9)', [], true],
+  ['premiere', 'Premiere', 'Red curtains and a spotlight', '#0B0405', 'rgba(25,12,14,.85)', 'rgba(35,18,21,.9)', [], true],
+  ['projector', 'Projector', 'The beam over the seats', '#070709', 'rgba(20,20,24,.85)', 'rgba(28,28,34,.9)', [], true],
+  ['noir', 'Noir', 'Light through the blinds', '#0B0B0C', 'rgba(22,22,24,.85)', 'rgba(32,32,35,.9)', [], true],
+  ['aurora', 'Aurora', 'Northern lights over dark hills', '#030807', 'rgba(13,22,23,.85)', 'rgba(21,33,34,.9)', [], true],
+  ['drivein', 'Drive-In', 'A beach at sunset, neon sky and palms', '#0A0512', 'rgba(22,13,34,.85)', 'rgba(32,19,46,.9)', [], true],
+  ['kashta', 'Winter Camp', 'A fire under the desert stars', '#07060A', 'rgba(21,16,20,.85)', 'rgba(30,23,28,.9)', [], true],
+  ['lights', 'Warm Lights', 'Strings of warm lights in the dark', '#0A0604', 'rgba(23,16,12,.85)', 'rgba(33,24,18,.9)', [], true],
   ['glass', 'Liquid Glass', 'Frosted cards over drifting light', '#090C13', 'rgba(27,34,50,.72)', 'rgba(38,46,66,.8)', [['accent', .12, -.05, .95, .34], ['#38D6FF', .98, .12, .75, .2], ['#B45CFF', .55, 1.05, .95, .16]]],
-  ['midnight', 'Midnight', 'Deep navy, moonlit', '#060A15', '#0E1527', '#172039', [['#2B4C9B', .5, -.15, 1.15, .34]]],
-  ['aurora', 'Aurora', 'Northern lights over black', '#050A0B', '#0D1617', '#152122', [['#19D3A2', .18, -.05, .9, .2], ['#7B5CFF', .88, .02, .8, .18]]],
-  ['ember', 'Ember', 'Warm, like a cinema before the film', '#0D0806', '#19110D', '#241914', [['#FF7A1A', .5, -.1, 1, .16], ['#E3262F', 0, .25, .7, .1]]],
-  ['velvet', 'Velvet', 'Plum and wine', '#0D0710', '#19101F', '#24182D', [['#B0306A', .85, -.05, .9, .2], ['#6A2BB8', .1, .1, .8, .18]]],
   ['graphite', 'Graphite', 'Neutral grey, no colour cast', '#121214', '#1C1C1F', '#2A2A2E', []],
 ];
+// backgrounds that were replaced by a scene: someone who chose one gets its successor (as the apps)
+const OLD_BACKGROUNDS = { midnight: 'kuwait', velvet: 'premiere', ember: 'kashta' };
+const bgThemeKey = (k) => OLD_BACKGROUNDS[k] || k;
+// where the site's own files are (the Samsung app loads this script from another folder)
+const BG_BASE = (() => { const src = (document.currentScript && document.currentScript.src) || ''; return /^https?:/.test(src) ? src.replace(/app\.js.*$/, '') : ''; })();
+/** A scene's picture: wide for a landscape window, tall for a phone held upright, the black version with AMOLED on. */
+const scenePath = (k, tall, amoled, thumb) => `${BG_BASE}bg/${k}-${thumb ? 'thumb' : tall ? 'tall' : 'wide'}${amoled ? '-amoled' : ''}.webp`;
 const ACCENTS = [
   ['midnight', 'Midnight', '#5A6080'], ['violet', 'Violet', '#7C5CFF'], ['cinema', 'Cinema', '#E3262F'], ['ocean', 'Ocean', '#2D8CFF'], ['emerald', 'Emerald', '#10B981'], ['ruby', 'Ruby', '#FF3B5C'],
   ['sunset', 'Sunset', '#FF7A1A'], ['gold', 'Gold', '#F5B700'], ['sakura', 'Sakura', '#FF5FA8'],
@@ -813,7 +833,7 @@ function applyTheme() {
   document.documentElement.classList.toggle('amoled', !!S.amoled);
   // background theme (same list as the apps): page and card colours, and pools of light fixed behind the page.
   // AMOLED black works with every background: pure black under the same light, a little softer (as the apps).
-  const th = BG_THEMES.find(t => t[0] === S.bgTheme) || BG_THEMES[0], am = S.amoled ? .75 : 1;
+  const th = BG_THEMES.find(t => t[0] === bgThemeKey(S.bgTheme)) || BG_THEMES[0], am = S.amoled ? .75 : 1;
   const rs = document.documentElement.style;
   if (!S.amoled) { rs.setProperty('--bg', th[3]); rs.setProperty('--s1', th[4]); rs.setProperty('--s2', th[5]); }
   else ['--bg', '--s1', '--s2'].forEach(v => rs.removeProperty(v));
@@ -822,6 +842,11 @@ function applyTheme() {
     return `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${col}, transparent ${Math.round(r * 70)}%)`;
   }).join(', ') : 'none');
   document.documentElement.classList.toggle('bg-glass', th[0] === 'glass' && !S.amoled);
+  // a scene: its picture fixed behind the page, at the window's shape (follows a phone turning)
+  document.documentElement.classList.toggle('bg-scene', !!th[7]);
+  if (th[7]) rs.setProperty('--scene', `url("${scenePath(th[0], matchMedia('(orientation: portrait)').matches, S.amoled)}")`);
+  else rs.removeProperty('--scene');
+  if (!applyTheme.turns) { applyTheme.turns = true; matchMedia('(orientation: portrait)').addEventListener?.('change', () => applyTheme()); }
   const bg = S.amoled ? '#000000' : th[3];
   document.querySelector('meta[name=theme-color]').setAttribute('content', bg);
   let cue = document.getElementById('cue-style');
@@ -5128,9 +5153,9 @@ function appearanceView() {
       <div class="colors" style="padding-top:14px">${ACCENTS.map(([k, n, c]) => `<button class="dot ${S.accent === k ? 'on' : ''}" data-acc="${k}"><i style="background:${c}">${ic('check')}</i>${T(n)}</button>`).join('')}
         <button class="dot custom ${S.accent === 'custom' ? 'on' : ''}" data-acc="custom"><i><span style="background:${esc(S.customAccent)}">${ic('check')}</span></i>${T("Custom")}</button></div>
       ${S.accent === 'custom' ? `<div style="padding-top:14px"><input type="color" id="custc" value="${esc(S.customAccent)}" aria-label="Custom colour"></div>` : ''}</div></div>
-    <div class="card"><div class="set-row" style="display:block"><b>${T("Background")}</b><small class="dim">${T("The colour behind every page, and the cards on it")}</small>
-      <div class="ap-bgs">${BG_THEMES.map(([k, n, about, bg, s1, s2, glows]) => `<button class="ap-bg ${S.bgTheme === k ? 'on' : ''}" data-bgt="${k}">
-        <span class="sw" style="background:${glows.map(([c, x, y, r, a]) => `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${c === 'accent' ? 'var(--accent)' : c}${c === 'accent' ? '' : Math.round(Math.min(.6, a * 1.6) * 255).toString(16).padStart(2, '0')}, transparent ${Math.round(r * 70)}%)`).concat([bg]).join(', ')}">
+    <div class="card"><div class="set-row" style="display:block"><b>${T("Background")}</b><small class="dim">${T("The picture or colour behind every page, and the cards on it")}</small>
+      <div class="ap-bgs">${BG_THEMES.map(([k, n, about, bg, s1, s2, glows, scene]) => `<button class="ap-bg ${bgThemeKey(S.bgTheme) === k ? 'on' : ''}" data-bgt="${k}">
+        <span class="sw" style="background:${scene ? `url('${scenePath(k, true, S.amoled, true)}') center/cover, ${bg}` : glows.map(([c, x, y, r, a]) => `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${c === 'accent' ? 'var(--accent)' : c}${c === 'accent' ? '' : Math.round(Math.min(.6, a * 1.6) * 255).toString(16).padStart(2, '0')}, transparent ${Math.round(r * 70)}%)`).concat([bg]).join(', ')}">
           <i style="background:${s1}"></i><i style="background:${s2};width:70%"></i>${ic('check')}</span><b>${T(n)}</b><small class="dim">${T(about)}</small></button>`).join('')}</div></div></div>
     <div class="card"><div class="set-row" style="display:block"><b>${T("Navigation bar")}</b><small class="dim">${T("Either size grows to show what's going on (casting, a film on your TV, downloads), like the iPhone's island. Tap it for the controls.")}</small>
       <div class="chips" style="padding-top:12px">${[['standard', 'Standard'], ['compact', 'Compact']].map(([k, n]) => `<button class="chip ${(S.navStyle || 'standard') === k ? 'on' : ''}" data-nav="${k}">${T(n)}</button>`).join('')}</div></div></div>

@@ -10509,23 +10509,24 @@ var Hu = () => Y.IMG || "https://image.tmdb.org/t/p/", Uu = {}, Wu = (e, t) => {
 	return `rgba(${r >> 16 & 255},${r >> 8 & 255},${r & 255},${t})`;
 };
 function Gu() {
-	let e = Y.S || {}, t = Y.BG_THEMES || [], n = t.find((t) => t[0] === e.bgTheme) || t[0];
-	if (!n || !n[6] || !n[6].length) return "";
-	let r = Vu().accent, i = !!e.amoled, a = n[0] + "|" + r + "|" + i;
-	if (a in Uu) return Uu[a];
+	let e = Y.S || {}, t = Y.BG_THEMES || [], n = Y.bgThemeKey || ((e) => e), r = t.find((t) => t[0] === n(e.bgTheme)) || t[0];
+	if (r && r[7] && Y.scenePath) return Y.scenePath(r[0], !1, !!e.amoled);
+	if (!r || !r[6] || !r[6].length) return "";
+	let i = Vu().accent, a = !!e.amoled, o = r[0] + "|" + i + "|" + a;
+	if (o in Uu) return Uu[o];
 	try {
 		let e = document.createElement("canvas");
 		e.width = 480, e.height = 270;
 		let t = e.getContext("2d");
-		t.fillStyle = i ? "#000000" : n[3], t.fillRect(0, 0, 480, 270);
-		let o = Math.hypot(480, 270);
-		for (let [e, a, s, c, l] of n[6]) {
-			let n = a * 480, u = s * 270, d = o * c * .7, f = e === "accent" ? r : e, p = t.createRadialGradient(n, u, 0, n, u, d);
-			p.addColorStop(0, Wu(f, l * (i ? .75 : 1))), p.addColorStop(1, Wu(f, 0)), t.fillStyle = p, t.fillRect(0, 0, 480, 270);
+		t.fillStyle = a ? "#000000" : r[3], t.fillRect(0, 0, 480, 270);
+		let n = Math.hypot(480, 270);
+		for (let [e, o, s, c, l] of r[6]) {
+			let r = o * 480, u = s * 270, d = n * c * .7, f = e === "accent" ? i : e, p = t.createRadialGradient(r, u, 0, r, u, d);
+			p.addColorStop(0, Wu(f, l * (a ? .75 : 1))), p.addColorStop(1, Wu(f, 0)), t.fillStyle = p, t.fillRect(0, 0, 480, 270);
 		}
-		return Uu[a] = e.toDataURL("image/png");
+		return Uu[o] = e.toDataURL("image/png");
 	} catch {
-		return Uu[a] = "";
+		return Uu[o] = "";
 	}
 }
 var Ku = (e) => e.poster_path ? Hu() + "w342" + e.poster_path : "", qu = (e, t = "w1280") => e.backdrop_path ? Hu() + t + e.backdrop_path : "", Ju = (e) => Y.titleOf ? Y.titleOf(e) : e.title || e.name || "", Yu = (e) => String(e.release_date || e.first_air_date || "").slice(0, 4), Xu = (e) => {

@@ -24,6 +24,9 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.4 var(--font); -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; }
 body { min-height: 100dvh; transition: background-color .4s; background-image: var(--glows, none); background-attachment: fixed; background-repeat: no-repeat; }
+/* a scene background: its picture fixed behind the page (a fixed layer, since phones ignore fixed page backgrounds) */
+html.bg-scene body { background-color: transparent; }
+html.bg-scene body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--scene) center / cover no-repeat; }
 /* Liquid Glass: cards are frosted over the light behind them */
 :root.bg-glass .card, :root.bg-glass .sheet, :root.bg-glass .ep { -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border: 1px solid rgba(255,255,255,.08); }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
