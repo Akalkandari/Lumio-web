@@ -89,11 +89,18 @@ const GENRES = [
   ['kids', 'Kids', null, 'with_genres=10762', '#8ECAE6', '#1B3A4A'],
 ].map(([key, name, mq, tq, c1, c2]) => ({ key, name, mq, tq, c1, c2, emoji: GENRE_EMOJI[key] || '🎬' }));
 // Home → Franchises / Production Studios / Decades (same ids as the apps, checked against TMDB on every build)
+/** TMDB's "marvel cinematic universe (mcu)" keyword. */
+const MCU_KEYWORD = '180547';
 const FRANCHISES = [
   ['f_hp', 'Harry Potter', '#7F5A17', '#120B03', 'magic', [1241], null],
   ['f_hobbit', 'The Hobbit', '#8A3B12', '#1A0A04', 'ember', [121938], null],
   ['f_lotr', 'The Lord of the Rings', '#6B5418', '#100C04', 'ring', [119], null],
-  ['f_marvel', 'Marvel Studios', '#C8102E', '#2A0309', 'comic', [], '420', 299534],
+  // Marvel Studios: the MCU only (its keyword); the other Marvel films have their own cards right after it. Same as the apps.
+  ['f_marvel', 'Marvel Studios', '#C8102E', '#2A0309', 'comic', [], '420', 299534, { kw: MCU_KEYWORD }],
+  ['f_spiderman', 'Spider-Man', '#D0202A', '#0A1330', 'comic', [556, 125574, 531241, 573436], null],
+  ['f_xmen', 'X-Men', '#E0A410', '#120E02', 'comic', [748, 453993, 448150], null],
+  ['f_ff', 'Fantastic Four', '#1F6FD1', '#040C1C', 'comic', [9744], null, null, { movies: [166424, 617126] }],
+  ['f_marvel_more', 'More Marvel', '#B3101F', '#140205', 'comic', [], '420|7505|19551|13252', null, { nokw: MCU_KEYWORD, ex: ['f_spiderman', 'f_xmen', 'f_ff'] }],
   ['f_dc', 'DC', '#0476F2', '#02122E', 'signal', [], '429|9993|128064|184898', 209112],
   ['f_avatar', 'Avatar', '#0E7C9E', '#031A24', 'biolume', [87096], null],
   ['f_fast', 'Fast & Furious', '#E0661A', '#1C0C02', 'speed', [9485], null],
@@ -123,7 +130,9 @@ const FRANCHISES = [
   ['f_iceage', 'Ice Age', '#4FA3C7', '#08202C', 'snow', [8354], null],
   ['f_kungfu', 'Kung Fu Panda', '#B8862B', '#1F1404', 'petals', [77816], null],
   ['f_frozen', 'Frozen', '#6EC1E4', '#0B2533', 'snow', [386382], null],
-].map(([key, name, c1, c2, fx, cols, cos, art]) => ({ key, name, c1, c2, fx, cols, cos, art }));
+].map(([key, name, c1, c2, fx, cols, cos, art, more]) => ({ key, name, c1, c2, fx, cols, cos, art, movies: [], ex: [], ...(more || {}) }));
+/** A saga fetched whole: collections and/or single films (rather than a paged company or keyword search). */
+const sagaParts = f => !!f && (f.cols.length > 0 || f.movies.length > 0);
 const STUDIOS = [
   ['s_wb', 'Warner Bros.', '174', '#1A4FA3', '#06142E', 'clouds'],
   ['s_universal', 'Universal', '33', '#1C3D7A', '#02060F', 'globe'],
@@ -168,7 +177,17 @@ const DISCOVER = [
 const SORTS = [['popular', 'Popular', 'popularity.desc', 'popularity.desc'], ['top', 'Top Rated', 'vote_average.desc', 'vote_average.desc'], ['new', 'Newest', 'primary_release_date.desc', 'first_air_date.desc']];
 const ORDER_SORT = ['order', 'Release order', 'primary_release_date.asc', 'first_air_date.asc'];
 const decadeQuery = d => { const today = new Date().toISOString().slice(0, 10), end = `${d.from + 9}-12-31`; return `primary_release_date.gte=${d.from}-01-01&primary_release_date.lte=${end > today ? today : end}&vote_count.gte=150`; };
-const franchiseQuery = f => f.cos ? `with_companies=${f.cos}&vote_count.gte=150&primary_release_date.lte=${new Date().toISOString().slice(0, 10)}` : '';
+const franchiseQuery = f => {
+  const today = new Date().toISOString().slice(0, 10);
+  if (f.kw) return `with_keywords=${f.kw}&vote_count.gte=150&primary_release_date.lte=${today}`;
+  if (f.cos) return `with_companies=${f.cos}${f.nokw ? `&without_keywords=${f.nokw}&vote_count.gte=50` : '&vote_count.gte=150'}&primary_release_date.lte=${today}`;
+  return '';
+};
+/** The film ids already on these franchises' cards (More Marvel leaves out Spider-Man, X-Men, Fantastic Four). */
+const excludedIds = (() => { const kept = {}; return keys => kept[keys] || (kept[keys] = (async () => {
+  const fs = FRANCHISES.filter(f => keys.includes(f.key));
+  return new Set((await api.parts(fs.flatMap(f => f.cols), fs.flatMap(f => f.movies))).map(x => x.id));
+})().catch(() => { delete kept[keys]; return new Set(); })); })();
 /** Franchise backdrop / studio logo path from TMDB, remembered in this browser. */
 let ART_ = null; const artCache = () => ART_ || (ART_ = raw.get('tile_art2', {}));
 async function tileArt(key) {
@@ -196,8 +215,8 @@ async function franchiseLogo(key) {
   let path = null;
   try {
     if (f.cos) { for (const id of f.cos.split('|')) { path = (await api.company(id)).logo_path; if (path) break; } }
-    else if (f.cols.length) {
-      const first = (await api.parts(f.cols)).filter(p => p.release_date).sort((a, b) => a.release_date.localeCompare(b.release_date))[0];
+    else if (sagaParts(f)) {
+      const first = (await api.parts(f.cols, f.movies)).filter(p => p.release_date).sort((a, b) => a.release_date.localeCompare(b.release_date))[0];
       if (first) path = await logoPath('movie', first.id);
     }
   } catch (e) { path = null; }
@@ -207,7 +226,7 @@ async function franchiseLogo(key) {
 /** A saga's own logo shipped with the site, never its first film's ("Dr. No" on the 007 card). Same as the apps. */
 const LOCAL_LOGO = { f_007: 'logos/f_007.webp' };
 /** Logos whose black ink vanishes on the dark cards (Marvel Studios' "STUDIOS", Sony Pictures' name): drawn white there. Same as the apps. */
-const WHITE_INK = new Set(['f_marvel', 's_marvel', 's_sony']);
+const WHITE_INK = new Set(['f_marvel', 'f_marvel_more', 's_marvel', 's_sony']);
 const isInk = (r, g, b, a) => a >= 24 && Math.max(r, g, b) < 110 && Math.max(r, g, b) - Math.min(r, g, b) < 40;
 const inked = new Map();
 /** [url] with its dark, colourless pixels turned white (transparency kept); the plain url if the picture can't be read. */
@@ -924,8 +943,9 @@ const api = {
   collection: id => tmdb(`collection/${id}`),
   company: id => tmdb(`company/${id}`),
   /** Every film of these TMDB collections (a saga), de-duplicated. */
-  async parts(ids) {
-    const all = (await Promise.all(ids.map(id => api.collection(id).then(r => r.parts || []).catch(() => [])))).flat();
+  async parts(ids, movies = []) {
+    const all = (await Promise.all([...ids.map(id => api.collection(id).then(r => r.parts || []).catch(() => [])),
+      ...movies.map(id => tmdb(`movie/${id}`).then(m => [m]).catch(() => []))])).flat();
     const seen = new Set(); const today = new Date().toISOString().slice(0, 10);
     return all.filter(x => x.release_date && x.release_date <= today && !seen.has(x.id) && seen.add(x.id)).map(x => Object.assign(x, { media_type: 'movie' }));
   },
@@ -1410,7 +1430,7 @@ const CATPICKS = {};
 function catPicks(kind, key) {
   const k = kind + '/' + key; if (CATPICKS[k]) return CATPICKS[k];
   const info = catalogInfo(kind, key); if (!info) return Promise.resolve([]);
-  const once = (kind === 'discover' && key === 'foryou') || !!(info.franchise && info.franchise.cols.length);
+  const once = (kind === 'discover' && key === 'foryou') || sagaParts(info.franchise);
   const get = t => catalogPage(kind, key, info, SORTS, t, 'popular', 1).catch(() => []);
   const p = CATPICKS[k] = Promise.all([info.tq != null && !once ? get('tv') : [], info.mq != null || once ? get('movie') : []]).then(([tv, films]) => showcaseMix(tv, films));
   p.then(l => { if (!l.length) delete CATPICKS[k]; });
@@ -2292,9 +2312,9 @@ async function catalogPage(kind, key, info, sorts, myType, mySort, page) {
   let res = [];
   try {
     const sort = sorts.find(s => s[0] === mySort);
-    if (info.franchise && info.franchise.cols.length) {
+    if (sagaParts(info.franchise)) {
       if (page === 1) {
-        const all = await api.parts(info.franchise.cols), by = {
+        const all = await api.parts(info.franchise.cols, info.franchise.movies), by = {
           order: (a, b) => a.release_date.localeCompare(b.release_date), new: (a, b) => b.release_date.localeCompare(a.release_date),
           top: (a, b) => (b.vote_average || 0) - (a.vote_average || 0), popular: (a, b) => (b.popularity || 0) - (a.popularity || 0) };
         res = all.sort(by[mySort] || by.order);
@@ -2303,7 +2323,10 @@ async function catalogPage(kind, key, info, sorts, myType, mySort, page) {
       if (key === 'foryou') res = await forYou();
       else if (key === 'trending') res = await api.trending(myType, 'week', page);
       else res = await api.list(myType, key, page);
-    } else res = await api.discover(myType, (myType === 'movie' ? info.mq : info.tq) || '', myType === 'movie' ? sort[2] : sort[3], page);
+    } else {
+      res = await api.discover(myType, (myType === 'movie' ? info.mq : info.tq) || '', myType === 'movie' ? sort[2] : sort[3], page);
+      if (info.franchise && info.franchise.ex.length) { const skip = await excludedIds(info.franchise.ex); res = res.filter(x => !skip.has(x.id)); }
+    }
   } catch (e) { res = []; }
   return res;
 }

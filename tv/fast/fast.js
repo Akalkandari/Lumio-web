@@ -14688,7 +14688,7 @@ var lf = 244, uf = {
 			if (e !== jf || t !== this.type || n !== this.sort) return;
 			this.loading = !1, this.page = r;
 			let a = new Set(this.items.map((e) => e.type + e.id)), o = i.filter((e) => !a.has(e.type + e.id));
-			if (this.items = this.items.concat(o), this.end = !i.length || this.c.key === "foryou" || r >= 40 || this.c.info.franchise && this.c.info.franchise.cols.length > 0, this.empty = this.items.length ? "" : "Nothing here — try another type or sort.", !this.pic) {
+			if (this.items = this.items.concat(o), this.end = !i.length || this.c.key === "foryou" || r >= 40 || this.c.info.franchise && (this.c.info.franchise.cols.length > 0 || (this.c.info.franchise.movies || []).length > 0), this.empty = this.items.length ? "" : "Nothing here — try another type or sort.", !this.pic) {
 				let e = this.items.find((e) => e.backdrop);
 				e && (this.pic = e.backdrop);
 			}
