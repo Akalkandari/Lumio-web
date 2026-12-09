@@ -417,6 +417,7 @@ function fromApp(a) {
     autoNext: a.autoPlayNext ?? true, lang: a.language || raw.get('lumio.deviceLang', 'en'),
     teams: Array.isArray(a.followedTeams) ? a.followedTeams : [],
     iptv: Array.isArray(a.iptvSources) ? a.iptvSources : [], favs: Array.isArray(a.favChannels) ? a.favChannels : [], recents: Array.isArray(a.recentChannels) ? a.recentChannels : [],
+    recentSearches: Array.isArray(a.recentSearches) ? a.recentSearches.filter(x => x && typeof x.q === 'string') : [],
     addons,
   };
 }
@@ -429,6 +430,7 @@ function toApp(w, base) {
     skipIntro: w.skipIntro.toUpperCase(), skipRecap: w.skipRecap.toUpperCase(), skipCredits: w.skipCredits.toUpperCase(), skipNudity: !!w.skipNudity,
     subtitleLanguage: w.subLang, trailerPreviews: w.trailers || 'sound', subtitleScale: w.subScale, subtitleBackground: w.subBg, autoPlayNext: w.autoNext, language: w.lang,
     iptvSources: w.iptv || [], favChannels: w.favs || [], recentChannels: w.recents || [],
+    recentSearches: Array.isArray(w.recentSearches) ? w.recentSearches : (base?.recentSearches || []),
     followedTeams: Array.isArray(w.teams) ? w.teams : (base?.followedTeams || []),
     addons: w.addons.map(x => ({ manifestUrl: x.url, name: x.name, resources: x.resources || [], builtIn: !!x.builtIn,
       enabled: x.enabled !== false, configurable: !!x.configurable, version: x.version || '', description: x.description || null, logo: x.logo || null })),
@@ -543,7 +545,27 @@ const serial = fn => { const run = () => fn(); const p = syncChain.then(run, run
 // same setting the cloud's wins. Lists of named things (favourite channels, My List, playlists, add-ons, match
 // reminders, followed teams) are combined item by item. It used to be "the cloud's copy wins", which undid a change
 // made here whenever another device (a TV playing a film saves its place every few seconds) had uploaded meanwhile.
-const SYNC_LIST_IDS = { favChannels: o => o.url, recentChannels: o => o.url, favVod: o => `${o.src}:${o.kind}:${o.id}`, iptvSources: o => o.id, matchAlerts: o => o.id, followedTeams: o => o.id, addons: o => o.manifestUrl };
+/* search history helpers: begin */
+// Recent searches on the search page: newest first, the same search (any case or spacing) once, 20 kept, 10 shown.
+// Same rules as the apps' SearchHistory; synced per profile (S.recentSearches), merged between devices by searchKey.
+const searchTidy = (q) => String(q || '').trim().replace(/\s+/g, ' ');
+const searchKey = (q) => searchTidy(q).toLowerCase();
+function searchAdd(list, q, now) {
+  const t = searchTidy(q);
+  if (t.length < 2) return list || [];
+  return [{ q: t, at: now }].concat((list || []).filter((x) => searchKey(x.q) !== searchKey(t))).slice(0, 20);
+}
+const searchRemove = (list, q) => (list || []).filter((x) => searchKey(x.q) !== searchKey(q));
+const searchShown = (list) => (list || []).slice().sort((a, b) => b.at - a.at).slice(0, 10);
+// while typing: past searches that start with it first, then ones that contain it; not the exact same text; 3
+function searchMatching(list, typed) {
+  const k = searchKey(typed);
+  if (!k) return [];
+  const others = searchShown(list).concat((list || []).slice().sort((a, b) => b.at - a.at).slice(10)).filter((x) => searchKey(x.q) !== k && searchKey(x.q).includes(k));
+  return others.filter((x) => searchKey(x.q).startsWith(k)).concat(others.filter((x) => !searchKey(x.q).startsWith(k))).slice(0, 3);
+}
+/* search history helpers: end */
+const SYNC_LIST_IDS = { favChannels: o => o.url, recentChannels: o => o.url, favVod: o => `${o.src}:${o.kind}:${o.id}`, iptvSources: o => o.id, matchAlerts: o => o.id, followedTeams: o => o.id, addons: o => o.manifestUrl, recentSearches: o => searchKey(o.q) };
 const SYNC_DEVICE_FIELDS = ['layoutMode', 'layoutChosen', 'navPosition'];   // each device's own screen setup: passed through untouched
 const canon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((o, key) => (o[key] = v[key], o), {}) : v);
 const sameJson = (x, y) => canon(x) === canon(y);
@@ -558,7 +580,7 @@ function mergeSettingList(f, r, l, a) {
     // else: it was there, and this browser removed it → stays removed
   }
   const mine = [...li].filter(([k]) => !ri.has(k) && !ai.has(k)).map(([, e]) => e);   // new here (not something the other device removed)
-  return f === 'recentChannels' ? mine.concat(out) : out.concat(mine);
+  return f === 'recentChannels' || f === 'recentSearches' ? mine.concat(out) : out.concat(mine);
 }
 function pickSetting(f, rv, lv, av) {
   if (sameJson(lv, av)) return rv;            // not touched here → the other device's value
@@ -1659,24 +1681,61 @@ async function homeView(token) {
 // ============================================================================ search
 function searchView() {
   if (window.LumioTV && LumioTV.fastSearch && LumioTV.fastSearch()) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
-  view.innerHTML = `<div class="search gutter"><label>${ic('search')}<input id="q" type="search" placeholder="${T('Search movies & shows')}" autocomplete="off" enterkeyhint="search"></label></div><div id="results"></div>`;
+  view.innerHTML = `<div class="search gutter"><form id="qf" role="search"><label>${ic('search')}<input id="q" type="search" placeholder="${T('Search movies & shows')}" autocomplete="off" enterkeyhint="search"></label></form></div><div id="results"></div>`;
   const input = $('#q'), out = $('#results');
-  const empty = () => { out.innerHTML = discoverSections(); mountDiscover(out); };
-  empty();
+  // Recent searches (spec: docs/superpowers/specs/2026-12-09-search-recent-and-trending-design.md): kept when you press
+  // Enter / search or open a result; hold (or right-click) one for Remove / Clear all
+  const keep = (q) => { if (searchTidy(q).length < 2) return; S.recentSearches = searchAdd(S.recentSearches, q, Date.now()); saveSettings(); };
+  const forget = (q) => { S.recentSearches = searchRemove(S.recentSearches, q); saveSettings(); refresh(); };
+  const forgetAll = () => { S.recentSearches = []; saveSettings(); refresh(); };
+  const chips = (list) => list.map((r) => `<button class="srch-chip" type="button" data-q="${esc(r.q)}">${ic('history')}<span>${esc(r.q)}</span></button>`).join('');
+  const bindChips = (root) => root.querySelectorAll('.srch-chip').forEach((b) => tapOrHold(b, () => { input.value = b.dataset.q; keep(b.dataset.q); run(); },
+    () => sheet(b.dataset.q, [{ t: 'Remove from recent', icon: 'close', fn: () => forget(b.dataset.q) }, { t: 'Clear all searches', icon: 'history', fn: forgetAll }])));
+  const trendHTML = (list) => list.length ? `<h2 class="srch-h2 gutter">${esc(T('Trending this week'))}</h2><div class="srch-trend gutter">${list.map((x, i) =>
+    `<a class="srch-tr" href="#/details/${x.media_type}/${x.id}" data-k="${x.media_type}-${x.id}"><b>${i + 1}</b>${x.poster_path ? `<img src="${IMG}w92${x.poster_path}" alt="" loading="lazy">` : '<i></i>'}
+      <span><span class="t">${esc(titleOf(x))}</span><small>${esc(T(x.media_type === 'tv' ? 'Series' : 'Movie'))}${yearOf(x) ? ' · ' + yearOf(x) : ''}</small></span></a>`).join('')}</div>` : '';
+  const empty = () => {
+    const recent = searchShown(S.recentSearches);
+    out.innerHTML = (recent.length ? `<div class="srch-head gutter"><h2 class="srch-h2">${esc(T('Recent'))}</h2><button class="srch-clear" type="button" id="sclear">${esc(T('Clear all'))}</button></div>
+      <div class="srch-chips gutter">${chips(recent)}</div>` : '') + `<div id="strend">${trendHTML(searchTrending || [])}</div>` + discoverSections();
+    mountDiscover(out); bindChips(out);
+    $('#sclear')?.addEventListener('click', forgetAll);
+    if (!searchTrending) api.trending('all', 'week').then((r) => {
+      searchTrending = (r || []).filter((x) => x.media_type === 'movie' || x.media_type === 'tv').slice(0, 10);
+      const box = $('#strend'); if (box && box.isConnected && !input.value.trim()) box.innerHTML = trendHTML(searchTrending);
+    }).catch(() => {});
+  };
+  // while typing: your matching past searches, then a few titles, then the posters
+  const suggest = (q, res) => {
+    const past = searchMatching(S.recentSearches, q), k = searchTidy(q).toLowerCase();
+    const mark = (s) => { const i = s.toLowerCase().indexOf(k); return i < 0 || !k ? esc(s) : `${esc(s.slice(0, i))}<b>${esc(s.slice(i, i + k.length))}</b>${esc(s.slice(i + k.length))}`; };
+    const rows = past.map((r) => `<button class="srch-sg srch-chip" type="button" data-q="${esc(r.q)}">${ic('history')}<span>${mark(r.q)}</span></button>`)
+      .concat((res || []).slice(0, 4).map((x) => `<a class="srch-sg" href="#/details/${x.media_type}/${x.id}">${ic('search')}<span>${mark(titleOf(x))}</span></a>`));
+    return rows.length ? `<div class="srch-sgs gutter">${rows.join('')}</div>` : '';
+  };
   let t, n = 0;
-  input.addEventListener('input', () => {
+  const run = () => {
     clearTimeout(t);
     const q = input.value.trim();
     if (q.length < 2) { empty(); return; }
     t = setTimeout(async () => {
       const my = ++n;
-      out.innerHTML = `<div class="gutter" style="padding-top:12px"><div class="grid">${Array.from({ length: 9 }, () => '<div class="sk" style="aspect-ratio:2/3"></div>').join('')}</div></div>`;
+      out.innerHTML = suggest(q, []) + `<div class="gutter" style="padding-top:12px"><div class="grid">${Array.from({ length: 9 }, () => '<div class="sk" style="aspect-ratio:2/3"></div>').join('')}</div></div>`;
+      bindChips(out);
       const res = await api.search(q).catch(() => []);
       if (my !== n) return;
-      out.innerHTML = res.length ? `<div class="gutter" style="padding-top:12px"><div class="grid">${res.map(posterCard).join('')}</div></div>` : msg('No results', 'Try a different title.');
+      out.innerHTML = suggest(q, res) + (res.length ? `<div class="gutter" style="padding-top:12px"><div class="grid">${res.map(posterCard).join('')}</div></div>` : msg('No results', 'Try a different title.'));
+      bindChips(out);
     }, 300);
-  });
+  };
+  const refresh = () => { if (input.value.trim().length < 2) empty(); else run(); };
+  input.addEventListener('input', run);
+  $('#qf').addEventListener('submit', (e) => { e.preventDefault(); keep(input.value); input.blur(); });
+  // opening a title from here (a result, a suggestion or trending) keeps what you typed
+  out.addEventListener('click', (e) => { if (e.target.closest('a[href^="#/details/"]') && input.value.trim()) keep(input.value); });
+  empty();
 }
+let searchTrending = null;   // Trending this week, once per visit to the site
 
 // ============================================================================ library
 const LIB_TABS = [['watchlist', 'Watchlist'], ['continue', 'Continue Watching'], ['upcoming', 'Coming up'], ['history', 'History']];
