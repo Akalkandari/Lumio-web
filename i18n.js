@@ -697,6 +697,7 @@ window.LUMIO_AR = {
 "Fantastic Four": "الفور الخارقون",
 "More Marvel": "أفلام مارفل الأخرى",
 "Marvel Cinematic Universe": "عالم مارفل السينمائي",
+"Pure black under any background, for OLED screens": "أسود صافي تحت أي خلفية، لشاشات OLED",
 "The Hobbit": "الهوبيت",
 "The Lord of the Rings": "سيد الخواتم",
 "Marvel Studios": "مارفل ستوديوز",

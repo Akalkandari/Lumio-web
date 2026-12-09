@@ -811,16 +811,17 @@ function applyTheme() {
     }
   } else { const l = document.querySelector('link[rel="apple-touch-icon"]'); if (l) l.href = 'icons/apple-touch-icon.png'; document.querySelector('link[rel="icon"]')?.remove(); }
   document.documentElement.classList.toggle('amoled', !!S.amoled);
-  // background theme (same list as the apps): page and card colours, and pools of light fixed behind the page
-  const th = S.amoled ? null : (BG_THEMES.find(t => t[0] === S.bgTheme) || BG_THEMES[0]);
+  // background theme (same list as the apps): page and card colours, and pools of light fixed behind the page.
+  // AMOLED black works with every background: pure black under the same light, a little softer (as the apps).
+  const th = BG_THEMES.find(t => t[0] === S.bgTheme) || BG_THEMES[0], am = S.amoled ? .75 : 1;
   const rs = document.documentElement.style;
-  if (th) { rs.setProperty('--bg', th[3]); rs.setProperty('--s1', th[4]); rs.setProperty('--s2', th[5]); }
+  if (!S.amoled) { rs.setProperty('--bg', th[3]); rs.setProperty('--s1', th[4]); rs.setProperty('--s2', th[5]); }
   else ['--bg', '--s1', '--s2'].forEach(v => rs.removeProperty(v));
-  rs.setProperty('--glows', th && th[6].length ? th[6].map(([c, x, y, r, a]) => {
+  rs.setProperty('--glows', th[6].length ? th[6].map(([c, x, y, r, a0]) => { const a = a0 * am;
     const col = c === 'accent' ? `color-mix(in srgb, var(--accent) ${Math.round(a * 100)}%, transparent)` : `${c}${Math.round(a * 255).toString(16).padStart(2, '0')}`;
     return `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${col}, transparent ${Math.round(r * 70)}%)`;
   }).join(', ') : 'none');
-  document.documentElement.classList.toggle('bg-glass', !!th && th[0] === 'glass');
+  document.documentElement.classList.toggle('bg-glass', th[0] === 'glass' && !S.amoled);
   const bg = S.amoled ? '#000000' : th[3];
   document.querySelector('meta[name=theme-color]').setAttribute('content', bg);
   let cue = document.getElementById('cue-style');
@@ -5128,12 +5129,12 @@ function appearanceView() {
         <button class="dot custom ${S.accent === 'custom' ? 'on' : ''}" data-acc="custom"><i><span style="background:${esc(S.customAccent)}">${ic('check')}</span></i>${T("Custom")}</button></div>
       ${S.accent === 'custom' ? `<div style="padding-top:14px"><input type="color" id="custc" value="${esc(S.customAccent)}" aria-label="Custom colour"></div>` : ''}</div></div>
     <div class="card"><div class="set-row" style="display:block"><b>${T("Background")}</b><small class="dim">${T("The colour behind every page, and the cards on it")}</small>
-      <div class="ap-bgs">${BG_THEMES.map(([k, n, about, bg, s1, s2, glows]) => `<button class="ap-bg ${!S.amoled && S.bgTheme === k ? 'on' : ''}" data-bgt="${k}">
+      <div class="ap-bgs">${BG_THEMES.map(([k, n, about, bg, s1, s2, glows]) => `<button class="ap-bg ${S.bgTheme === k ? 'on' : ''}" data-bgt="${k}">
         <span class="sw" style="background:${glows.map(([c, x, y, r, a]) => `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${c === 'accent' ? 'var(--accent)' : c}${c === 'accent' ? '' : Math.round(Math.min(.6, a * 1.6) * 255).toString(16).padStart(2, '0')}, transparent ${Math.round(r * 70)}%)`).concat([bg]).join(', ')}">
           <i style="background:${s1}"></i><i style="background:${s2};width:70%"></i>${ic('check')}</span><b>${T(n)}</b><small class="dim">${T(about)}</small></button>`).join('')}</div></div></div>
     <div class="card"><div class="set-row" style="display:block"><b>${T("Navigation bar")}</b><small class="dim">${T("Either size grows to show what's going on (casting, a film on your TV, downloads), like the iPhone's island. Tap it for the controls.")}</small>
       <div class="chips" style="padding-top:12px">${[['standard', 'Standard'], ['compact', 'Compact']].map(([k, n]) => `<button class="chip ${(S.navStyle || 'standard') === k ? 'on' : ''}" data-nav="${k}">${T(n)}</button>`).join('')}</div></div></div>
-    <div class="card"><div class="set-row"><div><b>${T("AMOLED black")}</b><small>${T("Use pure black backgrounds for OLED screens")}</small></div>${sw('amoled', S.amoled)}</div></div>
+    <div class="card"><div class="set-row"><div><b>${T("AMOLED black")}</b><small>${T("Pure black under any background, for OLED screens")}</small></div>${sw('amoled', S.amoled)}</div></div>
     <div class="card"><div class="set-row"><div><b>${T("Startup animation")}</b><small>${T("Lumio's dots appear one by one when it opens (any key or tap skips it)")}</small></div>${sw('apintro', S.intro !== false)}</div>
       ${S.intro !== false ? `<div class="set-row"><div><b>${T("Startup sound")}</b><small>${T("Soft and short; plays at your media volume and never over your music")}</small></div>${sw('apintros', S.introSound !== false)}</div>` : ''}</div>
     <div class="card"><div class="set-row" style="display:block"><b>${T("Trailers")}</b><small class="dim">${T("Trailers play by themselves at the top of a title's page")}</small>
@@ -5152,7 +5153,7 @@ function appearanceView() {
   $('#amoled').onclick = () => set({ amoled: !S.amoled });
   $('#antisp').onclick = () => set({ antiSpoiler: !S.antiSpoiler });
   view.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { set({ navStyle: b.dataset.nav }); $('#nav')?.classList.toggle('compact', S.navStyle === 'compact'); });
-  view.querySelectorAll('[data-bgt]').forEach(b => b.onclick = () => set({ bgTheme: b.dataset.bgt, amoled: false }));
+  view.querySelectorAll('[data-bgt]').forEach(b => b.onclick = () => set({ bgTheme: b.dataset.bgt }));
   $('#apintro').onclick = () => set({ intro: S.intro === false });
   $('#apintros') && ($('#apintros').onclick = () => set({ introSound: S.introSound === false }));
   view.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => set({ accent: b.dataset.acc }));
