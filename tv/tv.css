@@ -365,7 +365,7 @@ html.tv .banner ~ .gutter, html.tv .banner ~ .svc-row { position: relative; z-in
    the middle with six icons (Settings is the gear), the open tab on a filled circle in your colour; your picture on its
    own at the top left and the time at the top right ── */
 html.tv .glass-nav { top: 18px; padding: 6px 8px; border-radius: 36px;
-  background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.06)), rgba(60, 56, 72, .42);
+  background: linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.04)), rgba(34, 32, 44, .6);   /* a little darker glass */
   border: 1px solid rgba(255,255,255,.2); box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 10px 30px rgba(0,0,0,.35); }
 html.tv .glass-nav .nav-row { gap: 6px; }
 html.tv .nav-item { width: 62px; height: 54px; border-radius: 27px; color: rgba(255,255,255,.88); }
@@ -376,24 +376,24 @@ html.tv .glass-nav .nav-item.on:focus { background: radial-gradient(circle at 50
 html.tv .glass-nav:focus-within .nav-item { color: rgba(255,255,255,.7); }
 html.tv .glass-nav:focus-within .nav-item.on, html.tv .glass-nav .nav-item:focus { color: #fff; }
 /* Standard: as slim as the compact bar was, and longer (wider buttons, more room between them), the icons still big.
-   Compact: smaller again. The open tab and the one you're on are pills that fill their button. */
+   Compact: smaller (a little bigger than it was, bigger icons). The open tab and the one you're on are pills that fill their button. */
 html.tv .glass-nav:not(.compact) { padding: 4px 12px; border-radius: 28px; }
 html.tv .glass-nav:not(.compact) .nav-row { gap: 12px; }
 html.tv .glass-nav:not(.compact) .nav-item { width: 80px; height: 42px; border-radius: 21px; }
 html.tv .glass-nav:not(.compact) .nav-item svg { width: 28px; height: 28px; }
-html.tv .glass-nav.compact { padding: 3px 6px; border-radius: 21px; }
-html.tv .glass-nav.compact .nav-row { gap: 4px; }
-html.tv .glass-nav.compact .nav-item { width: 42px; height: 34px; border-radius: 17px; }
-html.tv .glass-nav.compact .nav-item svg { width: 20px; height: 20px; }
-html.tv .glass-nav.compact .nav-me .av { width: 20px !important; height: 20px !important; }
+html.tv .glass-nav.compact { padding: 4px 8px; border-radius: 25px; }
+html.tv .glass-nav.compact .nav-row { gap: 6px; }
+html.tv .glass-nav.compact .nav-item { width: 54px; height: 40px; border-radius: 20px; }
+html.tv .glass-nav.compact .nav-item svg { width: 26px; height: 26px; }
+html.tv .glass-nav.compact .nav-me .av { width: 26px !important; height: 26px !important; }
 /* no highlight on the buttons: the lamp (a glowing bar on the top edge and a cone of light in your colour) lights the
    open tab, and follows the remote along the bar; the button you're on is white and a little bigger */
 html.tv .glass-nav .nav-item.on, html.tv .glass-nav .nav-item:focus, html.tv .glass-nav .nav-item.on:focus { background: none; box-shadow: none; }
 html.tv .glass-nav:not(.compact) .nav-lamp { width: 100px; margin-left: -50px; }
 html.tv .glass-nav:not(.compact) .nav-lamp::before { width: 38px; margin-left: -19px; }
-html.tv .glass-nav.compact .nav-lamp { width: 56px; margin-left: -28px; }
-html.tv .glass-nav.compact .nav-lamp::before { width: 22px; margin-left: -11px; }
-html.tv .glass-nav.compact ~ #tvme { width: 42px; height: 42px; top: 16px; }
+html.tv .glass-nav.compact .nav-lamp { width: 68px; margin-left: -34px; }
+html.tv .glass-nav.compact .nav-lamp::before { width: 28px; margin-left: -14px; }
+html.tv .glass-nav.compact ~ #tvme { width: 48px; height: 48px; top: 16px; }
 html.tv .glass-nav.compact ~ #tvclock { top: 18px; font-size: 24px; }
 html:not(.tv) .tv-corner { display: none; }
 html.tv .tv-corner { position: fixed; z-index: 71; top: 16px; transition: opacity .25s, visibility .25s, transform .15s; }
