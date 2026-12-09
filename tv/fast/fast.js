@@ -10901,7 +10901,7 @@ async function md(e, t) {
 			if (e.em && (t.emoji = await ld(e.em)), e.kind === "franchise" && Y.franchiseLogo) {
 				let n = await Y.franchiseLogo(e.key).catch(() => null);
 				if (n) {
-					let r = Hu() + "w300" + n;
+					let r = n.startsWith("/") ? Hu() + "w300" + n : n;
 					t.nameLogo = Y.WHITE_INK && Y.WHITE_INK.has(e.key) && Y.whiteInk ? await Y.whiteInk(r).catch(() => r) : r;
 				}
 			}
@@ -10971,7 +10971,12 @@ async function _d(e, t) {
 	}] : [], l = Promise.resolve("");
 	n.row && Y.rowArt && e !== "discover" ? l = Y.rowArt(n.row).then((e) => e && e[t] ? Hu() + "w1280" + e[t] : "").catch(() => "") : n.franchise && Y.tileArt && (l = Y.tileArt(n.franchise.key).then((e) => e ? Hu() + "w1280" + e : "").catch(() => ""));
 	let u = Promise.resolve("");
-	return n.service && n.service.logo ? u = Promise.resolve(Hu() + "w300" + n.service.logo) : n.studio && Y.tileArt && (u = Y.tileArt(n.studio.key).then((e) => e ? ad(e, n.studio.key).then((e) => e.url) : "").catch(() => "")), {
+	return n.service && n.service.logo ? u = Promise.resolve(Hu() + "w300" + n.service.logo) : n.studio && Y.tileArt ? u = Y.tileArt(n.studio.key).then((e) => e ? ad(e, n.studio.key).then((e) => e.url) : "").catch(() => "") : n.franchise && Y.franchiseLogo && (u = Y.franchiseLogo(n.franchise.key).then(async (e) => {
+		if (!e) return "";
+		let t = e.startsWith("/") ? Hu() + "w500" + e : e;
+		return Y.WHITE_INK && Y.WHITE_INK.has(n.franchise.key) && Y.whiteInk ? Y.whiteInk(t).catch(() => t) : t;
+	}).catch(() => "")), {
+		logoIsName: !!n.franchise,
 		kind: e,
 		key: t,
 		info: n,
@@ -13576,7 +13581,7 @@ var lf = 244, uf = {
 				value: t.ph ? 140 : 156,
 				duration: 2400,
 				easing: "ease-in-out"
-			} }, l[14].w = 132, l[14].h = 132, l[14].rounded = 30, l[14].src = t.logo, s[14].populate(l[14]), v === !0 && --y, e = s[13], l[15] = {}, s[15] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[15].show = !(!t.logo || t.square), l[15].y = 290 - t.logoH, l[15].w = t.logoW, l[15].h = t.logoH, l[15].src = t.logo, l[15]["@loaded"] = t.logoLoaded && t.logoLoaded.bind(t), s[15].populate(l[15]), v === !0 && --y, e = s[13], l[16] = {}, s[16] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[16].show = !!t.emojiPic, l[16].y = 196, l[16].w = 96, l[16].h = 96, l[16].src = t.emojiPic, s[16].populate(l[16]), v === !0 && --y, e = s[13], l[17] = {}, s[17] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[17].content = t.title, l[17].y = t.headY, l[17].size = t.mode === "catalog" ? 84 : 64, l[17].maxwidth = 1500, l[17].maxlines = 1, l[17].font = "lumio", l[17].color = t.hint ? "0xffffff70" : "0xffffffff", l[17].__textnode = !0, s[17].populate(l[17]), v === !0 && --y, e = s[13], l[18] = {}, s[18] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[18].content = t.sub, l[18].y = t.headY + 108, l[18].size = 30, l[18].maxwidth = 1400, l[18].maxlines = 1, l[18].font = "lumio", l[18].color = "0xe6e6eeff", l[18].__textnode = !0, s[18].populate(l[18]), v === !0 && --y, e = s[12], l[19] = {}, s[19] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[19].x = 96, l[19].y = t.chipsY, s[19].populate(l[19]), v === !0 && --y, e = s[19], f[20] = [], p[20] = [];
+			} }, l[14].w = 132, l[14].h = 132, l[14].rounded = 30, l[14].src = t.logo, s[14].populate(l[14]), v === !0 && --y, e = s[13], l[15] = {}, s[15] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[15].show = !(!t.logo || t.square), l[15].y = t.nameLogo ? t.headY + 100 - t.logoH : 290 - t.logoH, l[15].w = t.logoW, l[15].h = t.logoH, l[15].src = t.logo, l[15]["@loaded"] = t.logoLoaded && t.logoLoaded.bind(t), s[15].populate(l[15]), v === !0 && --y, e = s[13], l[16] = {}, s[16] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[16].show = !!t.emojiPic, l[16].y = 196, l[16].w = 96, l[16].h = 96, l[16].src = t.emojiPic, s[16].populate(l[16]), v === !0 && --y, e = s[13], l[17] = {}, s[17] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[17].content = t.nameLogo ? "" : t.title, l[17].y = t.headY, l[17].size = t.mode === "catalog" ? 84 : 64, l[17].maxwidth = 1500, l[17].maxlines = 1, l[17].font = "lumio", l[17].color = t.hint ? "0xffffff70" : "0xffffffff", l[17].__textnode = !0, s[17].populate(l[17]), v === !0 && --y, e = s[13], l[18] = {}, s[18] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[18].content = t.sub, l[18].y = t.headY + 108, l[18].size = 30, l[18].maxwidth = 1400, l[18].maxlines = 1, l[18].font = "lumio", l[18].color = "0xe6e6eeff", l[18].__textnode = !0, s[18].populate(l[18]), v === !0 && --y, e = s[12], l[19] = {}, s[19] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[19].x = 96, l[19].y = t.chipsY, s[19].populate(l[19]), v === !0 && --y, e = s[19], f[20] = [], p[20] = [];
 			let x, S;
 			u[20] = (n = [], r, o) => {
 				let s = a(n), c = /* @__PURE__ */ new Set(), u = s.length, d = {};
@@ -14248,7 +14253,7 @@ var lf = 244, uf = {
 				t[15].set("show", !(!e.logo || e.square));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[15].set("y", 290 - e.logoH);
+				t[15].set("y", e.nameLogo ? e.headY + 100 - e.logoH : 290 - e.logoH);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[15].set("w", e.logoW);
@@ -14266,7 +14271,7 @@ var lf = 244, uf = {
 				t[16].set("src", e.emojiPic);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[17].set("content", e.title);
+				t[17].set("content", e.nameLogo ? "" : e.title);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[17].set("y", e.headY);
@@ -14348,6 +14353,7 @@ var lf = 244, uf = {
 			bgTurn: 0,
 			dim: 1,
 			logo: "",
+			nameLogo: !1,
 			square: !1,
 			ph: !1,
 			logoW: 300,
@@ -14440,6 +14446,7 @@ var lf = 244, uf = {
 				bgB: "",
 				bgShowA: !0,
 				logo: "",
+				nameLogo: !1,
 				emojiPic: "",
 				chips: [],
 				items: [],
@@ -14486,7 +14493,7 @@ var lf = 244, uf = {
 						n === jf && (r(), this.bgTurn = this.$setInterval(r, 4200));
 					}, 2500);
 				}), r.logo.then((e) => {
-					n === jf && e && (this.logo = e);
+					n === jf && e && (this.logo = e, this.nameLogo = !!r.logoIsName);
 				}), r.emoji && ld(r.emoji, 128).then((e) => {
 					n === jf && (this.emojiPic = e);
 				}), this.rowsMode) {
@@ -17485,6 +17492,7 @@ var lf = 244, uf = {
 			CAST_STEP: fp,
 			PART_W: pp,
 			PART_H: mp,
+			PART_STEP: hp,
 			shadeTop: gp(e, "33"),
 			shadeMid: gp(e, "59"),
 			shadeEnd: gp(e, "ff"),

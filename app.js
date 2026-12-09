@@ -188,6 +188,7 @@ async function tileArt(key) {
  * (in the app's language when there is one). Kept in this browser. Same as the apps.
  */
 async function franchiseLogo(key) {
+  if (LOCAL_LOGO[key]) return SITE_BASE + LOCAL_LOGO[key];   // shipped with the site (007's gun logo), before anything kept
   // logo2: the 007 card had its first film's logo (Dr. No) kept; look them up again once
   const ART = artCache(), k = `logo2:${key}:${S.lang === 'ar' ? 'ar' : 'en'}`; if (ART[k]) return ART[k];
   if (ART[k] === '') return null;                     // looked before: it has none, its name is shown
@@ -195,10 +196,7 @@ async function franchiseLogo(key) {
   let path = null;
   try {
     if (f.cos) { for (const id of f.cos.split('|')) { path = (await api.company(id)).logo_path; if (path) break; } }
-    else if (SAGA_LOGO.has(key)) {                  // the saga's own logo (007), never its first film's; none → its name
-      for (const id of f.cols) { path = pickLogo((await tmdb(`collection/${id}/images?include_image_language=en,null`)).logos); if (path) break; }
-      path = path || '';
-    } else if (f.cols.length) {
+    else if (f.cols.length) {
       const first = (await api.parts(f.cols)).filter(p => p.release_date).sort((a, b) => a.release_date.localeCompare(b.release_date))[0];
       if (first) path = await logoPath('movie', first.id);
     }
@@ -206,8 +204,8 @@ async function franchiseLogo(key) {
   if (path != null) { ART[k] = path; raw.set('tile_art2', ART); }
   return path || null;
 }
-/** The saga's own logo, not its first film's (see franchiseLogo). */
-const SAGA_LOGO = new Set(['f_007']);
+/** A saga's own logo shipped with the site, never its first film's ("Dr. No" on the 007 card). Same as the apps. */
+const LOCAL_LOGO = { f_007: 'logos/f_007.webp' };
 /** Logos whose black ink vanishes on the dark cards (Marvel Studios' "STUDIOS", Sony Pictures' name): drawn white there. Same as the apps. */
 const WHITE_INK = new Set(['f_marvel', 's_marvel', 's_sony']);
 const isInk = (r, g, b, a) => a >= 24 && Math.max(r, g, b) < 110 && Math.max(r, g, b) - Math.min(r, g, b) < 40;
@@ -1523,7 +1521,7 @@ function mountShowcases(root, list) {
 }
 function mountDiscover(root) {
   root.querySelectorAll('[data-art]').forEach(el => artObserver ? artObserver.observe(el) : fillArt(el));
-  root.querySelectorAll('img[data-flogo]').forEach(im => franchiseLogo(im.dataset.flogo).then(async p => { if (p) { const u = IMG + 'w300' + p; im.src = WHITE_INK.has(im.dataset.flogo) ? await whiteInk(u) : u; im.closest('.show-lbl').classList.add('has-flogo'); } }));
+  root.querySelectorAll('img[data-flogo]').forEach(im => franchiseLogo(im.dataset.flogo).then(async p => { if (p) { const u = p.startsWith('/') ? IMG + 'w300' + p : p; im.src = WHITE_INK.has(im.dataset.flogo) ? await whiteInk(u) : u; im.closest('.show-lbl').classList.add('has-flogo'); } }));
   fillRowArt(root);
   mountShowcases(root, []);
   loadServices().then(list => { const r = $('#services-rail', root); if (r) { r.innerHTML = servicesHTML(list); mountShowcases(r, list); } });
@@ -2336,6 +2334,12 @@ async function catalogView(kind, key, token) {
     </div>`;
   if (kind === 'world') GenreScenes.attach($('#bn-scene'), info.scene, 0);
   fillRowArt(view);
+  // a franchise: its own logo in the banner (as on its card); the name stays until the logo is known, or if it has none
+  if (info.franchise) franchiseLogo(key).then(async p => {
+    const h = $('.banner .ttl h1', view); if (!p || !h || token !== routeToken) return;
+    const u = p.startsWith('/') ? IMG + 'w500' + p : p, src = WHITE_INK.has(key) ? await whiteInk(u) : u;
+    h.innerHTML = `<img class="cat-flogo" src="${esc(src)}" alt="${esc(T(info.title))}">`;
+  }).catch(() => {});
   view.querySelectorAll('.banner [data-art]').forEach(fillArt);
   mountShowcases(view, []);
   const grid = $('#cgrid');

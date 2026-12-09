@@ -1466,3 +1466,8 @@ body:has(.glass-nav.island) #view:not(.no-nav) { padding-bottom: calc(var(--nav-
 .srch-sg svg { width: 20px; height: 20px; opacity: .6; flex: none; }
 .srch-sg b { color: var(--fg, #fff); font-weight: 700; }
 @media (hover: hover) { .srch-tr:hover, .srch-sg:hover { background: rgba(255,255,255,.04); } }
+
+/* a franchise's page: its logo in the banner instead of its name */
+.banner .ttl h1 .cat-flogo { display: block; height: 64px; width: auto; max-width: min(380px, 70vw); object-fit: contain; object-position: left center; margin-bottom: 6px; }
+[dir=rtl] .banner .ttl h1 .cat-flogo { object-position: right center; }
+@media (min-width: 900px) { .banner .ttl h1 .cat-flogo { height: 84px; } }
