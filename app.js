@@ -188,18 +188,43 @@ async function tileArt(key) {
  * (in the app's language when there is one). Kept in this browser. Same as the apps.
  */
 async function franchiseLogo(key) {
-  const ART = artCache(), k = `logo:${key}:${S.lang === 'ar' ? 'ar' : 'en'}`; if (ART[k]) return ART[k];
+  // logo2: the 007 card had its first film's logo (Dr. No) kept; look them up again once
+  const ART = artCache(), k = `logo2:${key}:${S.lang === 'ar' ? 'ar' : 'en'}`; if (ART[k]) return ART[k];
+  if (ART[k] === '') return null;                     // looked before: it has none, its name is shown
   const f = FRANCHISES.find(x => x.key === key); if (!f) return null;
   let path = null;
   try {
     if (f.cos) { for (const id of f.cos.split('|')) { path = (await api.company(id)).logo_path; if (path) break; } }
-    else if (f.cols.length) {
+    else if (SAGA_LOGO.has(key)) {                  // the saga's own logo (007), never its first film's; none → its name
+      for (const id of f.cols) { path = pickLogo((await tmdb(`collection/${id}/images?include_image_language=en,null`)).logos); if (path) break; }
+      path = path || '';
+    } else if (f.cols.length) {
       const first = (await api.parts(f.cols)).filter(p => p.release_date).sort((a, b) => a.release_date.localeCompare(b.release_date))[0];
       if (first) path = await logoPath('movie', first.id);
     }
   } catch (e) { path = null; }
-  if (path) { ART[k] = path; raw.set('tile_art2', ART); }
-  return path;
+  if (path != null) { ART[k] = path; raw.set('tile_art2', ART); }
+  return path || null;
+}
+/** The saga's own logo, not its first film's (see franchiseLogo). */
+const SAGA_LOGO = new Set(['f_007']);
+/** Logos whose black ink vanishes on the dark cards (Marvel Studios' "STUDIOS", Sony Pictures' name): drawn white there. Same as the apps. */
+const WHITE_INK = new Set(['f_marvel', 's_marvel', 's_sony']);
+const isInk = (r, g, b, a) => a >= 24 && Math.max(r, g, b) < 110 && Math.max(r, g, b) - Math.min(r, g, b) < 40;
+const inked = new Map();
+/** [url] with its dark, colourless pixels turned white (transparency kept); the plain url if the picture can't be read. */
+function whiteInk(url) {
+  if (!inked.has(url)) inked.set(url, new Promise(ok => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { try {
+      const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+      const g = cv.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, cv.width, cv.height), p = d.data;
+      for (let i = 0; i < p.length; i += 4) if (isInk(p[i], p[i + 1], p[i + 2], p[i + 3])) { p[i] = p[i + 1] = p[i + 2] = 255; }
+      g.putImageData(d, 0, 0); ok(cv.toDataURL('image/png'));
+    } catch (e) { ok(url); } };
+    im.onerror = () => ok(url); im.src = url;
+  }));
+  return inked.get(url);
 }
 /**
  * Ambient animations (tiles drifting, pictures slowly zooming, logo sheens) only run while they're on screen — a home
@@ -250,7 +275,11 @@ function logoLook(p) {
 }
 async function fillArt(el) {
   const p = await tileArt(el.dataset.art); if (!p) return;
-  if (el.tagName === 'IMG') { el.src = IMG + (el.dataset.size || 'w780') + p; if (el.classList.contains('show-logo')) logoLook(p).then(l => el.classList.add('look-' + l)); }
+  if (el.tagName === 'IMG') {
+    const src = IMG + (el.dataset.size || 'w780') + p;
+    if (el.classList.contains('show-logo') && WHITE_INK.has(el.dataset.art)) { whiteInk(src).then(u => { el.src = u; el.classList.add('look-color'); }); return; }
+    el.src = src; if (el.classList.contains('show-logo')) logoLook(p).then(l => el.classList.add('look-' + l));
+  }
   else { el.style.setProperty('--logo', `url("${IMG}w300${p}")`); el.classList.add('has'); logoLook(p).then(l => el.classList.add('look-' + l)); }
 }
 const decadeLabel = (d, big) => `<span class="dlbl ${d.key}${big ? ' big' : ''}"><b>${d.label}</b>${S.lang === 'ar' ? `<small>${esc(T(d.label))}</small>` : ''}</span>`;
@@ -1494,7 +1523,7 @@ function mountShowcases(root, list) {
 }
 function mountDiscover(root) {
   root.querySelectorAll('[data-art]').forEach(el => artObserver ? artObserver.observe(el) : fillArt(el));
-  root.querySelectorAll('img[data-flogo]').forEach(im => franchiseLogo(im.dataset.flogo).then(p => { if (p) { im.src = IMG + 'w300' + p; im.closest('.show-lbl').classList.add('has-flogo'); } }));
+  root.querySelectorAll('img[data-flogo]').forEach(im => franchiseLogo(im.dataset.flogo).then(async p => { if (p) { const u = IMG + 'w300' + p; im.src = WHITE_INK.has(im.dataset.flogo) ? await whiteInk(u) : u; im.closest('.show-lbl').classList.add('has-flogo'); } }));
   fillRowArt(root);
   mountShowcases(root, []);
   loadServices().then(list => { const r = $('#services-rail', root); if (r) { r.innerHTML = servicesHTML(list); mountShowcases(r, list); } });
@@ -1544,7 +1573,7 @@ function tvCorners(me) {
   a.innerHTML = avatarHTML(me.avatar, me.avatarUrl, 46);
   if (!c) {
     c = document.createElement('div'); c.id = 'tvclock'; c.className = 'tv-corner'; document.body.appendChild(c);
-    const tick = () => { try { c.textContent = new Date().toLocaleTimeString(S.lang === 'ar' ? 'ar' : 'en-US', { hour: 'numeric', minute: '2-digit' }); } catch (e) { c.textContent = ''; } };
+    const tick = () => { try { c.textContent = clockText(Date.now(), { hour: 'numeric', minute: '2-digit' }, 'en-US'); } catch (e) { c.textContent = ''; } };
     tick(); setInterval(tick, 20000);
   }
 }
@@ -1625,9 +1654,11 @@ async function homeView(token) {
   setTimeout(handoffOffer, 1600);   // "Continue from 42:13 — from another device", once
   if (window.LumioTV && LumioTV.fastHome && LumioTV.fastHome()) { view.innerHTML = ''; return; }   // Samsung TV: the fast home (test)
   view.innerHTML = `<div class="sk" style="height:min(560px,78vh);border-radius:0"></div>${skeletonRows()}`;
-  const [trend, popM, popT, now, air, topM, topT] = await Promise.all([
+  const [trend, popM, popT, now, air, topM, topT, trendM, trendT] = await Promise.all([
     api.trending(), api.list('movie', 'popular'), api.list('tv', 'popular'), api.list('movie', 'now_playing'),
-    api.list('tv', 'on_the_air'), api.list('movie', 'top_rated'), api.list('tv', 'top_rated')]);
+    api.list('tv', 'on_the_air'), api.list('movie', 'top_rated'), api.list('tv', 'top_rated'),
+    // the first rows: this week's trending films, then series (the banner keeps both together)
+    api.trending('movie', 'week').catch(() => []), api.trending('tv', 'week').catch(() => [])]);
   if (token !== routeToken) return;
   const hero = trend.filter(x => x.backdrop_path).slice(0, 8);
   const cont = LIB.filter(isContinue).map(e => ({ id: e.id, media_type: e.type, title: e.title, poster_path: e.poster }));
@@ -1639,7 +1670,7 @@ async function homeView(token) {
     </section>
     ${rail('Continue Watching', cont, x => progressOf(libEntry(x.media_type, x.id)), true)}
     ${discoverSections()}
-    ${rail('Trending This Week', trend)}${rail('Popular Movies', popM)}${rail('Popular Shows', popT)}
+    ${rail('Trending Movies This Week', trendM.length ? trendM : trend.filter(x => x.media_type === 'movie'))}${rail('Trending Series This Week', trendT.length ? trendT : trend.filter(x => x.media_type === 'tv'))}${rail('Popular Movies', popM)}${rail('Popular Shows', popT)}
     ${rail('In Theaters', now)}${rail('Airing Now', air)}${rail('Top Rated Movies', topM)}${rail('Top Rated Shows', topT)}`;
   mountDiscover(view);
   // hero carousel
@@ -1977,7 +2008,13 @@ function dayLabel(t) {
   return key(d) === key(today) ? T('Today') : key(d) === shift(1) ? T('Tomorrow') : key(d) === shift(-1) ? T('Yesterday')
     : d.toLocaleDateString(S.lang === 'ar' ? 'ar' : undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 }
-const hhmm = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+/** A time of day to read. Arabic: 12-hour with ص / م, never AM / PM (same as the apps). Otherwise as the browser writes it. */
+function clockText(t, opts = { hour: '2-digit', minute: '2-digit' }, locale = []) {
+  const d = new Date(t);
+  if (S.lang === 'ar') { const h = d.getHours(); return `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'ص' : 'م'}`; }
+  return d.toLocaleTimeString(locale, opts);
+}
+const hhmm = t => clockText(t);
 /**
  * Channels in your playlists that should be showing this match: the broadcasters the feed lists, plus the usual
  * Arabic-region broadcaster of the competition (beIN SPORTS for the big European leagues, SSC / Thmanyah for the
@@ -3879,7 +3916,7 @@ function openPlayer() {
   // ---- seek bar
   const timeEl = $('#ptime', el);
   if (live) {
-    const clock = () => { if (PLAYER.el !== el) return clearInterval(ct); timeEl.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+    const clock = () => { if (PLAYER.el !== el) return clearInterval(ct); timeEl.textContent = clockText(Date.now()); };
     const ct = setInterval(clock, 15000); clock();
     liveGuide(r.url, el);
   } else {
@@ -4019,7 +4056,7 @@ async function liveGuide(url, el) {
   const m = String(url).match(/^(https?:\/\/[^/]+)\/live\/([^/]+)\/([^/]+)\/(\d+)/);
   if (!m || (location.protocol === 'https:' && m[1].startsWith('http:'))) return;   // browsers block http:// from a secure page
   const b64 = x => { try { return decodeURIComponent(escape(atob(x))); } catch { return x || ''; } };
-  const hm = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const hm = t => clockText(t);
   while (PLAYER.el === el) {
     try {
       const j = await getJSON(`${m[1]}/player_api.php?username=${m[2]}&password=${m[3]}&action=get_short_epg&stream_id=${m[4]}&limit=3`, 10000);

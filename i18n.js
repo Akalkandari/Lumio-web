@@ -75,6 +75,8 @@ window.LUMIO_AR = {
 "Try another type, sort or region (Settings → Region).": "جرّب نوعًا أو ترتيبًا أو منطقة أخرى (الإعدادات ← المنطقة).",
 "Try another type, sort, or a different region in Settings.": "جرّب نوعًا أو ترتيبًا آخر، أو منطقة مختلفة في الإعدادات.",
 "Trending This Week": "الرائج هذا الأسبوع",
+"Trending Movies This Week": "أفلام رائجة هذا الأسبوع",
+"Trending Series This Week": "مسلسلات رائجة هذا الأسبوع",
 "Popular Movies": "أفلام شائعة",
 "Popular Shows": "مسلسلات شائعة",
 "In Theaters": "في دور السينما",

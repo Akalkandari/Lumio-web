@@ -10545,14 +10545,16 @@ function Yu(e, t, n) {
 	};
 }
 async function Xu() {
-	let e = Y.api, [t, n, r, i, a, o, s] = await Promise.all([
+	let e = Y.api, [t, n, r, i, a, o, s, c, l] = await Promise.all([
 		e.trending(),
 		e.list("movie", "popular"),
 		e.list("tv", "popular"),
 		e.list("movie", "now_playing"),
 		e.list("tv", "on_the_air"),
 		e.list("movie", "top_rated"),
-		e.list("tv", "top_rated")
+		e.list("tv", "top_rated"),
+		e.trending("movie", "week").catch(() => []),
+		e.trending("tv", "week").catch(() => [])
 	]);
 	return {
 		hero: t.filter((e) => e.backdrop_path).slice(0, 8).map((e) => {
@@ -10566,7 +10568,8 @@ async function Xu() {
 				title: e.title,
 				poster_path: e.poster
 			}, e.type, Y.progressOf ? Y.progressOf(e) : 0))],
-			["Trending This Week", t.map((e) => Yu(e))],
+			["Trending Movies This Week", (c.length ? c : t.filter((e) => e.media_type === "movie")).map((e) => Yu(e, "movie"))],
+			["Trending Series This Week", (l.length ? l : t.filter((e) => e.media_type === "tv")).map((e) => Yu(e, "tv"))],
 			["Popular Movies", n.map((e) => Yu(e, "movie"))],
 			["Popular Shows", r.map((e) => Yu(e, "tv"))],
 			["In Theaters", i.map((e) => Yu(e, "movie"))],
@@ -10661,27 +10664,32 @@ async function id(e) {
 		n && n.label ? n.label : ""
 	].filter(Boolean).join(" · ");
 }
-async function ad(e) {
-	let t = Hu() + "w300" + e, n = Y.logoLook ? await Y.logoLook(e).catch(() => "color") : "color";
-	if (n !== "white") return {
-		url: t,
-		plate: n === "plate"
+async function ad(e, t) {
+	let n = Hu() + "w300" + e;
+	if (t && Y.WHITE_INK && Y.WHITE_INK.has(t) && Y.whiteInk) return {
+		url: await Y.whiteInk(n).catch(() => n),
+		plate: !1
 	};
-	let r = ["w", e].join(":");
-	return $u.has(r) || $u.set(r, new Promise((e) => {
-		let n = new Image();
-		n.crossOrigin = "anonymous", n.onload = () => {
+	let r = Y.logoLook ? await Y.logoLook(e).catch(() => "color") : "color";
+	if (r !== "white") return {
+		url: n,
+		plate: r === "plate"
+	};
+	let i = ["w", e].join(":");
+	return $u.has(i) || $u.set(i, new Promise((e) => {
+		let t = new Image();
+		t.crossOrigin = "anonymous", t.onload = () => {
 			try {
-				let t = document.createElement("canvas");
-				t.width = n.width, t.height = n.height;
-				let r = t.getContext("2d");
-				r.drawImage(n, 0, 0), r.globalCompositeOperation = "source-in", r.fillStyle = "#ffffff", r.fillRect(0, 0, t.width, t.height), e(t.toDataURL("image/png"));
+				let n = document.createElement("canvas");
+				n.width = t.width, n.height = t.height;
+				let r = n.getContext("2d");
+				r.drawImage(t, 0, 0), r.globalCompositeOperation = "source-in", r.fillStyle = "#ffffff", r.fillRect(0, 0, n.width, n.height), e(n.toDataURL("image/png"));
 			} catch {
-				e(t);
+				e(n);
 			}
-		}, n.onerror = () => e(t), n.src = t;
+		}, t.onerror = () => e(n), t.src = n;
 	})), {
-		url: await $u.get(r),
+		url: await $u.get(i),
 		plate: !1
 	};
 }
@@ -10892,7 +10900,10 @@ async function md(e, t) {
 		try {
 			if (e.em && (t.emoji = await ld(e.em)), e.kind === "franchise" && Y.franchiseLogo) {
 				let n = await Y.franchiseLogo(e.key).catch(() => null);
-				n && (t.nameLogo = Hu() + "w300" + n);
+				if (n) {
+					let r = Hu() + "w300" + n;
+					t.nameLogo = Y.WHITE_INK && Y.WHITE_INK.has(e.key) && Y.whiteInk ? await Y.whiteInk(r).catch(() => r) : r;
+				}
 			}
 			if (e.dec && (t.label = await cd(e.key, e.name, e.sub)), e.svc) {
 				let n = e.svc, r = Y.SHOWCASE || {}, i = n.key + "|" + Y.serviceQuery(n);
@@ -10905,7 +10916,7 @@ async function md(e, t) {
 				let [r, i] = e.art;
 				if (r === "tile" || r === "logo") {
 					let e = Y.tileArt ? await Y.tileArt(i) : null;
-					e && (r === "logo" ? t.logo = (await ad(e)).url : t.pic = Hu() + "w780" + e);
+					e && (r === "logo" ? t.logo = (await ad(e, i)).url : t.pic = Hu() + "w780" + e);
 				} else {
 					n[r] = n[r] || (Y.rowArt ? Y.rowArt(r) : Promise.resolve({}));
 					let e = (await n[r])[i];
@@ -10960,7 +10971,7 @@ async function _d(e, t) {
 	}] : [], l = Promise.resolve("");
 	n.row && Y.rowArt && e !== "discover" ? l = Y.rowArt(n.row).then((e) => e && e[t] ? Hu() + "w1280" + e[t] : "").catch(() => "") : n.franchise && Y.tileArt && (l = Y.tileArt(n.franchise.key).then((e) => e ? Hu() + "w1280" + e : "").catch(() => ""));
 	let u = Promise.resolve("");
-	return n.service && n.service.logo ? u = Promise.resolve(Hu() + "w300" + n.service.logo) : n.studio && Y.tileArt && (u = Y.tileArt(n.studio.key).then((e) => e ? ad(e).then((e) => e.url) : "").catch(() => "")), {
+	return n.service && n.service.logo ? u = Promise.resolve(Hu() + "w300" + n.service.logo) : n.studio && Y.tileArt && (u = Y.tileArt(n.studio.key).then((e) => e ? ad(e, n.studio.key).then((e) => e.url) : "").catch(() => "")), {
 		kind: e,
 		key: t,
 		info: n,
