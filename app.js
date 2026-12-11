@@ -4745,9 +4745,9 @@ function sentryEnvelope({ message, stack, name, version, origin, now, id }) {
  */
 (() => {
   const seen = new Set();
-  const send = (msg, stack) => {
+  const send = (msg, stack, name) => {
     msg = String(msg || '').slice(0, 500);
-    if (!msg || /^Script error\.?$|ResizeObserver loop|AbortError|NetworkError|Failed to fetch|Load failed|NotAllowedError/i.test(msg) || seen.has(msg) || seen.size >= 5) return;
+    if (!msg || /^Script error\.?$|ResizeObserver loop|AbortError|NetworkError|Failed to fetch|Load failed|NotAllowedError/i.test(msg + ' ' + (name || '')) || seen.has(msg) || seen.size >= 5) return;
     seen.add(msg);
     const ver = (document.querySelector('script[src*="app.js"]')?.src.match(/v=([\w]+)/) || [])[1] || '';
     fetch(`${SB_URL}/rest/v1/crash_reports`, { method: 'POST', keepalive: true,
@@ -4757,7 +4757,7 @@ function sentryEnvelope({ message, stack, name, version, origin, now, id }) {
   // the same errors (same filter, once each, at most 5 a visit) also go to Sentry
   const toSentry = (msg, stack, name) => {
     msg = String(msg || '').slice(0, 500);
-    if (!msg || /^Script error\.?$|ResizeObserver loop|AbortError|NetworkError|Failed to fetch|Load failed|NotAllowedError/i.test(msg) || toSentry.seen.has(msg) || toSentry.seen.size >= 5) return;
+    if (!msg || /^Script error\.?$|ResizeObserver loop|AbortError|NetworkError|Failed to fetch|Load failed|NotAllowedError/i.test(msg + ' ' + (name || '')) || toSentry.seen.has(msg) || toSentry.seen.size >= 5) return;
     toSentry.seen.add(msg);
     const version = (document.querySelector('script[src*="app.js"]')?.src.match(/v=([\w]+)/) || [])[1] || 'dev';
     const id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -4767,8 +4767,8 @@ function sentryEnvelope({ message, stack, name, version, origin, now, id }) {
     } catch { /* never let a report break the page */ }
   };
   toSentry.seen = new Set();
-  addEventListener('error', e => { send(e.message, e.error?.stack || `${e.filename}:${e.lineno}:${e.colno}`); toSentry(e.message, e.error?.stack || `${e.filename}:${e.lineno}:${e.colno}`, e.error?.name); });
-  addEventListener('unhandledrejection', e => { send(e.reason?.message || e.reason, e.reason?.stack); toSentry(e.reason?.message || e.reason, e.reason?.stack, e.reason?.name); });
+  addEventListener('error', e => { send(e.message, e.error?.stack || `${e.filename}:${e.lineno}:${e.colno}`, e.error?.name); toSentry(e.message, e.error?.stack || `${e.filename}:${e.lineno}:${e.colno}`, e.error?.name); });
+  addEventListener('unhandledrejection', e => { send(e.reason?.message || e.reason, e.reason?.stack, e.reason?.name); toSentry(e.reason?.message || e.reason, e.reason?.stack, e.reason?.name); });
 })();
 
 // ---- Who's watching? / Manage Profiles
