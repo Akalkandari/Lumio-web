@@ -308,6 +308,7 @@ h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--display); }
 .s-bolt { font-size: 15px; }
 .s-size { font-size: 16px; font-weight: 700; white-space: nowrap; }
 .stag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,.08); }
+.stag.best { background: var(--accent); } /* the one Play picks */
 .stag.q { background: rgba(255,255,255,.16); } .stag.hdr { background: #8A6D1F; } .stag.aud { background: #1F4E8A; } .stag.rmx { background: #5B2A86; } .stag.imax { background: #0F6B78; letter-spacing: .04em; }
 .s-line { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-size: 13px; color: rgba(255,255,255,.75); }
 .s-line > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1271,6 +1272,14 @@ img.kb.ok { opacity: 1; }
 .tp-more { color: var(--accent); font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 8px; }
 .tp-more[hidden] { display: none; }
 .tp-watch { display: flex; justify-content: center; padding: 14px 32px; }
+.tp-src { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; min-height: 20px; padding: 0 32px 6px; font-size: 13px; color: rgba(255,255,255,.85); }
+.tp-src:empty { display: none; }
+.tp-dot { width: 8px; height: 8px; border-radius: 50%; background: #8a8a99; }
+.tp-dot.busy { background: #F5B700; } .tp-dot.ok { background: #10B981; }
+.tp-srcbar { display: block; flex-basis: 100%; max-width: 260px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
+.tp-srcbar b { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width .3s ease; }
+.tp-sk-hero { height: min(560px, 58vh); border-radius: 0; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.tp-sk-body { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: -64px; padding: 0 24px; }
 .tp-play { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 380px; height: 52px; padding: 0 20px;
   border-radius: 26px; background: var(--accent); color: #fff; white-space: nowrap; overflow: hidden; transition: transform .15s, filter .15s; }
 .tp-play:hover { filter: brightness(1.08); }

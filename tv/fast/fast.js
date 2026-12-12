@@ -10258,7 +10258,7 @@ var Tu = null, Eu = null, Du = null, Ou = !1, ku = null, Au = null, ju = null, M
 			let s = [], c = [], l = [], u = [], d = [], f = [];
 			return c[0] = {}, c[0].___wrapper = !0, s[0] = this.element({ parent: e || "root" }, t), c[0].x = { transition: {
 				value: t.left,
-				duration: 260,
+				duration: 160,
 				easing: "cubic-bezier(.2,.8,.2,1)"
 			} }, c[0].y = 0, s[0].populate(c[0]), e = s[0], c[1] = {}, s[1] = this.element({ parent: e || "root" }, t), c[1].w = { transition: {
 				value: t.big ? 587 : 220,
@@ -10279,7 +10279,7 @@ var Tu = null, Eu = null, Du = null, Ou = !1, ku = null, Au = null, ju = null, M
 			function(e, t, n, r, i, a, o) {
 				t[0].set("x", { transition: {
 					value: e.left,
-					duration: 260,
+					duration: 160,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
 			},
@@ -11699,7 +11699,7 @@ var ff = 244, pf = {
 				duration: 220
 			} }, s[0].populate(l[0]), v === !0 && --y, e = s[0], l[1] = {}, s[1] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[1].content = t.title, l[1].size = 34, l[1].x = 96, l[1].y = 0, l[1].font = "lumio", l[1].color = "0xffffffff", l[1].__textnode = !0, s[1].populate(l[1]), v === !0 && --y, e = s[0], l[2] = {}, s[2] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[2].y = 60, l[2].x = { transition: {
 				value: t.offset,
-				duration: 260,
+				duration: 160,
 				easing: "cubic-bezier(.2,.8,.2,1)"
 			} }, s[2].populate(l[2]), v === !0 && --y, e = s[2], f[3] = [], p[3] = [];
 			let x, S;
@@ -12011,7 +12011,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[2].set("x", { transition: {
 					value: e.offset,
-					duration: 260,
+					duration: 160,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
 			},
@@ -12316,7 +12316,7 @@ var ff = 244, pf = {
 			let s = [], c = [], l = [], u = [], d = [], f = [];
 			return c[0] = {}, c[0].___wrapper = !0, s[0] = this.element({ parent: e || "root" }, t), c[0].x = { transition: {
 				value: t.left,
-				duration: 260,
+				duration: 160,
 				easing: "cubic-bezier(.2,.8,.2,1)"
 			} }, c[0].y = 0, s[0].populate(c[0]), e = s[0], c[1] = {}, s[1] = this.element({ parent: e || "root" }, t), c[1].w = 400, c[1].h = 225, c[1].rounded = 18, c[1].color = t.item.grad, s[1].populate(c[1]), e = s[1], c[2] = {}, s[2] = this.element({ parent: e || "root" }, t), c[2].w = 400, c[2].h = 225, c[2].rounded = 18, c[2].src = t.item.pic, c[2].alpha = .92, s[2].populate(c[2]), e = s[1], c[3] = {}, s[3] = this.element({ parent: e || "root" }, t), c[3].show = !!t.picA, c[3].w = 400, c[3].h = 225, c[3].rounded = 18, c[3].src = t.picA, c[3].alpha = { transition: {
 				value: +!!t.showA,
@@ -12343,7 +12343,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[0].set("x", { transition: {
 					value: e.left,
-					duration: 260,
+					duration: 160,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
 			},
@@ -12568,7 +12568,7 @@ var ff = 244, pf = {
 				duration: 220
 			} }, s[0].populate(l[0]), v === !0 && --y, e = s[0], l[1] = {}, s[1] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[1].content = t.title, l[1].size = 34, l[1].x = 96, l[1].y = 0, l[1].font = "lumio", l[1].color = "0xffffffff", l[1].__textnode = !0, s[1].populate(l[1]), v === !0 && --y, e = s[0], l[2] = {}, s[2] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[2].y = 60, l[2].x = { transition: {
 				value: t.offset,
-				duration: 260,
+				duration: 160,
 				easing: "cubic-bezier(.2,.8,.2,1)"
 			} }, s[2].populate(l[2]), v === !0 && --y, e = s[2], f[3] = [], p[3] = [];
 			let x, S;
@@ -12680,7 +12680,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[2].set("x", { transition: {
 					value: e.offset,
-					duration: 260,
+					duration: 160,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
 			}
@@ -12736,10 +12736,10 @@ var ff = 244, pf = {
 				duration: 200
 			} }, s[16].populate(l[16]), v === !0 && --y, e = s[16], l[17] = {}, s[17] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[17].w = 210, l[17].h = 72, l[17].rounded = 36, l[17].color = t.zone === "hero" && t.hb === 0 ? "0xffffffff" : "0xffffffe6", l[17].scale = { transition: {
 				value: t.zone === "hero" && t.hb === 0 ? 1.08 : 1,
-				duration: 150
+				duration: 60
 			} }, l[17].border = t.playBorder, s[17].populate(l[17]), v === !0 && --y, e = s[17], l[18] = {}, s[18] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[18].x = 38, l[18].y = 20, l[18].w = 32, l[18].h = 32, l[18].src = t.icPlayDark, s[18].populate(l[18]), v === !0 && --y, e = s[17], l[19] = {}, s[19] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[19].content = t.tPlay, l[19].x = 82, l[19].y = 18, l[19].size = 30, l[19].font = "lumio", l[19].color = "0x000000ff", l[19].__textnode = !0, s[19].populate(l[19]), v === !0 && --y, e = s[16], l[20] = {}, s[20] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[20].x = 232, l[20].w = 250, l[20].h = 72, l[20].rounded = 36, l[20].color = t.zone === "hero" && t.hb === 1 ? "0xffffffff" : "0xffffff33", l[20].scale = { transition: {
 				value: t.zone === "hero" && t.hb === 1 ? 1.08 : 1,
-				duration: 150
+				duration: 60
 			} }, s[20].populate(l[20]), v === !0 && --y, e = s[20], l[21] = {}, s[21] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[21].x = 36, l[21].y = 20, l[21].w = 32, l[21].h = 32, l[21].src = t.zone === "hero" && t.hb === 1 ? t.icInfoDark : t.icInfo, s[21].populate(l[21]), v === !0 && --y, e = s[20], l[22] = {}, s[22] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[22].content = t.tDetails, l[22].x = 80, l[22].y = 18, l[22].size = 30, l[22].font = "lumio", l[22].color = t.zone === "hero" && t.hb === 1 ? "0x000000ff" : "0xffffffff", l[22].__textnode = !0, s[22].populate(l[22]), v === !0 && --y, e = s[16], f[23] = [], p[23] = [];
 			let x, S;
 			u[23] = (n = [], r, i) => {
@@ -12802,7 +12802,7 @@ var ff = 244, pf = {
 			};
 			t[Symbol.for("effects")].push(E), i(E), e = s[0], l[24] = {}, s[24] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[24].y = { transition: {
 				value: t.rowsY,
-				duration: 320,
+				duration: 200,
 				easing: "cubic-bezier(.2,.8,.2,1)"
 			} }, s[24].populate(l[24]), v === !0 && --y, e = s[24], f[25] = [], p[25] = [];
 			let D, O;
@@ -13219,7 +13219,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[17].set("scale", { transition: {
 					value: e.zone === "hero" && e.hb === 0 ? 1.08 : 1,
-					duration: 150
+					duration: 60
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
@@ -13237,7 +13237,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[20].set("scale", { transition: {
 					value: e.zone === "hero" && e.hb === 1 ? 1.08 : 1,
-					duration: 150
+					duration: 60
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
@@ -13252,7 +13252,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[24].set("y", { transition: {
 					value: e.rowsY,
-					duration: 320,
+					duration: 200,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
 			},
@@ -13615,7 +13615,7 @@ var ff = 244, pf = {
 				duration: 900
 			} }, s[10].populate(l[10]), v === !0 && --y, e = s[0], l[11] = {}, s[11] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[11].w = 1500, l[11].h = 1080, l[11].color = t.shadeLeft, l[11].alpha = t.square ? .3 : 1, s[11].populate(l[11]), v === !0 && --y, e = s[0], l[12] = {}, s[12] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[12].y = 360, l[12].w = 1920, l[12].h = 720, l[12].color = t.shadeBottom, s[12].populate(l[12]), v === !0 && --y, e = s[0], l[13] = {}, s[13] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[13].w = 1920, l[13].h = 260, l[13].color = "{top: '0x000000a0', bottom: '0x00000000'}", s[13].populate(l[13]), v === !0 && --y, e = s[0], l[14] = {}, s[14] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[14].y = { transition: {
 				value: t.scrollY,
-				duration: 320,
+				duration: 200,
 				easing: "cubic-bezier(.2,.8,.2,1)"
 			} }, s[14].populate(l[14]), v === !0 && --y, e = s[14], l[15] = {}, s[15] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[15].x = 96, s[15].populate(l[15]), v === !0 && --y, e = s[15], l[16] = {}, s[16] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[16].show = !!(t.logo && t.square), l[16].y = { transition: {
 				value: t.ph ? 140 : 156,
@@ -14284,7 +14284,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[14].set("y", { transition: {
 					value: e.scrollY,
-					duration: 320,
+					duration: 200,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
 			},
@@ -14885,7 +14885,7 @@ var ff = 244, pf = {
 				easing: "cubic-bezier(.2,.8,.2,1)"
 			} }, c[2].y = 150, c[2].w = 520, c[2].h = 900, c[2].rounded = 32, c[2].color = "{top: '0x1c1c24d0', bottom: '0x14141a70'}", c[2].border = "{w: 1, color: '0xffffff22'}", c[2].clipping = !0, s[2].populate(c[2]), e = s[2], c[3] = {}, s[3] = this.element({ parent: e || "root" }, t), c[3].y = { transition: {
 				value: t.sideY,
-				duration: 220,
+				duration: 160,
 				easing: "cubic-bezier(.2,.8,.2,1)"
 			} }, s[3].populate(c[3]), e = s[3], d[4] = [], f[4] = [];
 			let h, g;
@@ -15159,7 +15159,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[3].set("y", { transition: {
 					value: e.sideY,
-					duration: 220,
+					duration: 160,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
 			},
@@ -15631,7 +15631,7 @@ var ff = 244, pf = {
 			let s = [], c = /* @__PURE__ */ "parent.rotation.rich.w.h.x.y.z.zIndex.color.src.texture.image.map.frame.fit.rtt.mount.pivot.scale.show.alpha.rounded.border.shadow.shader.clipping.clipradius.overflow.font.size.maxwidth.maxheight.maxlines.textoverflow.letterspacing.lineheight.contain.align.content.placement.inspector-data.interactive".split("."), l = [], u = [], d = [], f = [], p = {}, m = [], h, g, _, v = !1, y = 0, b = [];
 			l[0] = {}, l[0].___wrapper = !0, s[0] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[0].y = t.top, s[0].populate(l[0]), v === !0 && --y, e = s[0], l[1] = {}, s[1] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[1].content = t.title, l[1].size = 34, l[1].x = 96, l[1].y = 0, l[1].font = "lumio", l[1].color = "0xffffffff", l[1].__textnode = !0, s[1].populate(l[1]), v === !0 && --y, e = s[0], l[2] = {}, s[2] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[2].y = 58, l[2].x = { transition: {
 				value: t.offset,
-				duration: 260,
+				duration: 160,
 				easing: "cubic-bezier(.2,.8,.2,1)"
 			} }, s[2].populate(l[2]), v === !0 && --y, e = s[2], f[3] = [], p[3] = [];
 			let x, S;
@@ -15737,7 +15737,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[2].set("x", { transition: {
 					value: e.offset,
-					duration: 260,
+					duration: 160,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
 			}
@@ -16505,7 +16505,7 @@ var ff = 244, pf = {
 				bottom: t.glowBottom
 			}, s[1].populate(l[1]), v === !0 && --y, e = s[0], l[2] = {}, s[2] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[2].y = { transition: {
 				value: t.scroll,
-				duration: 280,
+				duration: 200,
 				easing: "cubic-bezier(.2,.8,.2,1)"
 			} }, s[2].populate(l[2]), v === !0 && --y, e = s[2], f[3] = [], p[3] = [];
 			let x, S;
@@ -16637,7 +16637,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[2].set("y", { transition: {
 					value: e.scroll,
-					duration: 280,
+					duration: 200,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
 			}
@@ -16806,7 +16806,7 @@ var ff = 244, pf = {
 			let s = [], c = [], l = [], u = [], d = [], f = {}, p = [], m = [];
 			c[0] = {}, c[0].___wrapper = !0, s[0] = this.element({ parent: e || "root" }, t), c[0].w = 1920, c[0].h = 1080, s[0].populate(c[0]), e = s[0], c[1] = {}, s[1] = this.element({ parent: e || "root" }, t), c[1].y = { transition: {
 				value: t.scroll,
-				duration: 320,
+				duration: 200,
 				easing: "cubic-bezier(.2,.8,.2,1)"
 			} }, s[1].populate(c[1]), e = s[1], c[2] = {}, s[2] = this.element({ parent: e || "root" }, t), c[2].show = !t.playing, c[2].w = 1920, c[2].h = t.HEAD, c[2].color = t.bg, s[2].populate(c[2]), e = s[1], c[3] = {}, s[3] = this.element({ parent: e || "root" }, t), c[3].w = 1920, c[3].h = 1080, c[3].src = t.x.hero, c[3].alpha = { transition: {
 				value: +!t.playing,
@@ -16820,9 +16820,12 @@ var ff = 244, pf = {
 			}, s[6].populate(c[6]), e = s[1], c[7] = {}, s[7] = this.element({ parent: e || "root" }, t), c[7].w = 1152, c[7].h = t.HEAD, c[7].color = {
 				left: t.shadeEnd,
 				right: t.shadeNone
-			}, s[7].populate(c[7]), e = s[1], c[8] = {}, s[8] = this.element({ parent: e || "root" }, t), c[8].x = 96, c[8].y = 290, c[8].w = 340, c[8].h = 510, c[8].rounded = 18, c[8].src = t.x.poster, s[8].populate(c[8]), e = s[1], c[9] = {}, s[9] = this.element({ parent: e || "root" }, t), c[9].show = !!t.x.logo, c[9].x = 484, c[9].y = 470 - t.logoH, c[9].w = t.logoW, c[9].h = t.logoH, c[9].src = t.x.logo, c[9]["@loaded"] = t.logoLoaded && t.logoLoaded.bind(t), s[9].populate(c[9]), e = s[1], c[10] = {}, s[10] = this.element({ parent: e || "root" }, t), c[10].show = !t.x.logo, c[10].content = t.x.name, c[10].x = 484, c[10].y = 380, c[10].size = 66, c[10].maxwidth = 1200, c[10].maxlines = 1, c[10].font = "lumio", c[10].color = "0xffffffff", c[10].__textnode = !0, s[10].populate(c[10]), e = s[1], c[11] = {}, s[11] = this.element({ parent: e || "root" }, t), c[11].show = !!t.x.tagline, c[11].content = t.x.tagline, c[11].x = 484, c[11].y = 490, c[11].size = 24, c[11].maxwidth = 1200, c[11].maxlines = 1, c[11].font = "lumio", c[11].color = "0xc4c4d0ff", c[11].__textnode = !0, s[11].populate(c[11]), e = s[1], c[12] = {}, s[12] = this.element({ parent: e || "root" }, t), c[12].x = 484, c[12].y = 536, s[12].populate(c[12]), e = s[12], d[13] = [], f[13] = [];
+			}, s[7].populate(c[7]), e = s[1], c[8] = {}, s[8] = this.element({ parent: e || "root" }, t), c[8].show = t.loading, c[8].alpha = { transition: {
+				value: t.pulse ? .55 : 1,
+				duration: 700
+			} }, s[8].populate(c[8]), e = s[8], c[9] = {}, s[9] = this.element({ parent: e || "root" }, t), c[9].x = 96, c[9].y = 290, c[9].w = 340, c[9].h = 510, c[9].rounded = 18, c[9].color = "0xffffff14", s[9].populate(c[9]), e = s[8], c[10] = {}, s[10] = this.element({ parent: e || "root" }, t), c[10].x = 484, c[10].y = 380, c[10].w = 560, c[10].h = 76, c[10].rounded = 12, c[10].color = "0xffffff14", s[10].populate(c[10]), e = s[8], c[11] = {}, s[11] = this.element({ parent: e || "root" }, t), c[11].x = 484, c[11].y = 490, c[11].w = 420, c[11].h = 24, c[11].rounded = 8, c[11].color = "0xffffff10", s[11].populate(c[11]), e = s[8], c[12] = {}, s[12] = this.element({ parent: e || "root" }, t), c[12].x = 484, c[12].y = 536, c[12].w = 360, c[12].h = 36, c[12].rounded = 8, c[12].color = "0xffffff10", s[12].populate(c[12]), e = s[8], c[13] = {}, s[13] = this.element({ parent: e || "root" }, t), c[13].x = 484, c[13].y = 590, c[13].w = 300, c[13].h = 22, c[13].rounded = 8, c[13].color = "0xffffff10", s[13].populate(c[13]), e = s[8], c[14] = {}, s[14] = this.element({ parent: e || "root" }, t), c[14].x = 484, c[14].y = 644, c[14].w = 220, c[14].h = 66, c[14].rounded = 33, c[14].color = "0xffffff1c", s[14].populate(c[14]), e = s[8], c[15] = {}, s[15] = this.element({ parent: e || "root" }, t), c[15].x = 722, c[15].y = 644, c[15].w = 66, c[15].h = 66, c[15].rounded = 33, c[15].color = "0xffffff14", s[15].populate(c[15]), e = s[8], c[16] = {}, s[16] = this.element({ parent: e || "root" }, t), c[16].x = 96, c[16].y = t.HEAD + 14, c[16].w = 1500, c[16].h = 24, c[16].rounded = 8, c[16].color = "0xffffff10", s[16].populate(c[16]), e = s[8], c[17] = {}, s[17] = this.element({ parent: e || "root" }, t), c[17].x = 96, c[17].y = t.HEAD + 52, c[17].w = 1200, c[17].h = 24, c[17].rounded = 8, c[17].color = "0xffffff10", s[17].populate(c[17]), e = s[1], c[18] = {}, s[18] = this.element({ parent: e || "root" }, t), c[18].x = 96, c[18].y = 290, c[18].w = 340, c[18].h = 510, c[18].rounded = 18, c[18].src = t.x.poster, s[18].populate(c[18]), e = s[1], c[19] = {}, s[19] = this.element({ parent: e || "root" }, t), c[19].show = !!t.x.logo, c[19].x = 484, c[19].y = 470 - t.logoH, c[19].w = t.logoW, c[19].h = t.logoH, c[19].src = t.x.logo, c[19]["@loaded"] = t.logoLoaded && t.logoLoaded.bind(t), s[19].populate(c[19]), e = s[1], c[20] = {}, s[20] = this.element({ parent: e || "root" }, t), c[20].show = !t.x.logo, c[20].content = t.x.name, c[20].x = 484, c[20].y = 380, c[20].size = 66, c[20].maxwidth = 1200, c[20].maxlines = 1, c[20].font = "lumio", c[20].color = "0xffffffff", c[20].__textnode = !0, s[20].populate(c[20]), e = s[1], c[21] = {}, s[21] = this.element({ parent: e || "root" }, t), c[21].show = !!t.x.tagline, c[21].content = t.x.tagline, c[21].x = 484, c[21].y = 490, c[21].size = 24, c[21].maxwidth = 1200, c[21].maxlines = 1, c[21].font = "lumio", c[21].color = "0xc4c4d0ff", c[21].__textnode = !0, s[21].populate(c[21]), e = s[1], c[22] = {}, s[22] = this.element({ parent: e || "root" }, t), c[22].x = 484, c[22].y = 536, s[22].populate(c[22]), e = s[22], d[23] = [], f[23] = [];
 			let h, g;
-			l[13] = (n = [], r, o) => {
+			l[23] = (n = [], r, o) => {
 				let s = a(n), l = /* @__PURE__ */ new Set(), u = s.length, d = {};
 				for (h = d.from || 0, g = ("to" in d) ? d.to : s.length; u--;) {
 					let e = s[u];
@@ -16831,89 +16834,92 @@ var ff = 244, pf = {
 				let p = o.length;
 				for (; p--;) if (l.has(o[p]) === !1) {
 					let e = o[p];
-					r[13][e] && r[13][e].destroy(), r[13][e] = null, delete r[13][e], r[14][e] && r[14][e].$componentId !== void 0 && r[14][e] && r[14][e].destroy(), r[14][e] = null, delete r[14][e], r[15][e] && r[15][e].$componentId !== void 0 && r[15][e] && r[15][e].destroy(), r[15][e] = null, delete r[15][e], r[16][e] && r[16][e].$componentId !== void 0 && r[16][e] && r[16][e].destroy(), r[16][e] = null, delete r[16][e], r[17][e] && r[17][e].$componentId !== void 0 && r[17][e] && r[17][e].destroy(), r[17][e] = null, delete r[17][e], r[18][e] && r[18][e].$componentId !== void 0 && r[18][e] && r[18][e].destroy(), r[18][e] = null, delete r[18][e], r[19][e] && r[19][e].$componentId !== void 0 && r[19][e] && r[19][e].destroy(), r[19][e] = null, delete r[19][e];
+					r[23][e] && r[23][e].destroy(), r[23][e] = null, delete r[23][e], r[24][e] && r[24][e].$componentId !== void 0 && r[24][e] && r[24][e].destroy(), r[24][e] = null, delete r[24][e], r[25][e] && r[25][e].$componentId !== void 0 && r[25][e] && r[25][e].destroy(), r[25][e] = null, delete r[25][e], r[26][e] && r[26][e].$componentId !== void 0 && r[26][e] && r[26][e].destroy(), r[26][e] = null, delete r[26][e], r[27][e] && r[27][e].$componentId !== void 0 && r[27][e] && r[27][e].destroy(), r[27][e] = null, delete r[27][e], r[28][e] && r[28][e].$componentId !== void 0 && r[28][e] && r[28][e].destroy(), r[28][e] = null, delete r[28][e], r[29][e] && r[29][e].$componentId !== void 0 && r[29][e] && r[29][e].destroy(), r[29][e] = null, delete r[29][e];
 				}
 				o.length = 0;
 				let m = s.length;
-				t !== null && t[Symbol.for("removeEffects")](f[13]);
-				let _ = new Set(f[13]);
+				t !== null && t[Symbol.for("removeEffects")](f[23]);
+				let _ = new Set(f[23]);
 				if (_.size > 0) {
 					let e = t?.[Symbol.for("effects")] || [], n = 0;
 					for (let t = 0; t < e.length; t++) _.has(e[t]) || (e[n++] = e[t]);
 					e.length = n;
 				}
-				f[13].length = 0;
+				f[23].length = 0;
 				for (let n = 0; n < m; n++) {
 					if (n < h || n >= g) continue;
 					let a = Object.create(t);
-					e = r[12], a.b = s[n], a.i = n, a.key = "" + a.b.key, o.push(a.key), e = r[12], r[13] === void 0 && (r[13] = {}), c[13] = {}, r[13][a.key] === void 0 && (r[13][a.key] = this.element({ parent: e || "root" }, t)), c[13].x = a.b.x, c[13].w = a.b.w, c[13].h = 36, c[13].rounded = 7, c[13].color = a.b.age ? "0x00000000" : "0xffffff22", r[13][a.key].nodeId === void 0 && r[13][a.key].populate(c[13]), e = r[13][a.key], r[14] === void 0 && (r[14] = {}), c[14] = {}, r[14][a.key] === void 0 && (r[14][a.key] = this.element({ parent: e || "root" }, t)), c[14].show = !!a.b.age, c[14].w = a.b.w, c[14].h = 36, c[14].rounded = 7, c[14].color = "0x00000001", c[14].border = "{w: 2, color: '0xffffffb0'}", r[14][a.key].nodeId === void 0 && r[14][a.key].populate(c[14]), e = r[13][a.key], r[15] === void 0 && (r[15] = {}), c[15] = {}, r[15][a.key] === void 0 && (r[15][a.key] = this.element({ parent: e || "root" }, t)), c[15].show = !!a.b.star, c[15].x = 10, c[15].y = 8, c[15].w = 20, c[15].h = 20, c[15].src = a.icStar, r[15][a.key].nodeId === void 0 && r[15][a.key].populate(c[15]), e = r[13][a.key], r[16] === void 0 && (r[16] = {}), c[16] = {}, r[16][a.key] === void 0 && (r[16][a.key] = this.element({ parent: e || "root" }, t)), c[16].show = !!a.b.imdb, c[16].x = 8, c[16].y = 8, c[16].w = 40, c[16].h = 20, c[16].rounded = 4, c[16].color = "0xf5c518ff", r[16][a.key].nodeId === void 0 && r[16][a.key].populate(c[16]), e = r[13][a.key], r[17] === void 0 && (r[17] = {}), c[17] = {}, r[17][a.key] === void 0 && (r[17][a.key] = this.element({ parent: e || "root" }, t)), c[17].show = !!a.b.imdb, c[17].content = "IMDb", c[17].x = 12, c[17].y = 10, c[17].size = 13, c[17].font = "lumio", c[17].color = "0x000000ff", c[17].__textnode = !0, r[17][a.key].nodeId === void 0 && r[17][a.key].populate(c[17]), e = r[13][a.key], r[18] === void 0 && (r[18] = {}), c[18] = {}, r[18][a.key] === void 0 && (r[18][a.key] = this.element({ parent: e || "root" }, t)), c[18].show = !!a.b.rt, c[18].x = 10, c[18].y = 11, c[18].w = 14, c[18].h = 14, c[18].rounded = 7, c[18].color = a.b.fresh ? "0xfa320aff" : "0x3bb54aff", r[18][a.key].nodeId === void 0 && r[18][a.key].populate(c[18]), e = r[13][a.key], r[19] === void 0 && (r[19] = {}), c[19] = {}, r[19][a.key] === void 0 && (r[19][a.key] = this.element({ parent: e || "root" }, t)), c[19].content = a.b.text, c[19].x = a.b.tx, c[19].y = 6, c[19].size = 22, c[19].font = "lumio", c[19].color = "0xffffffff", c[19].__textnode = !0, r[19][a.key].nodeId === void 0 && r[19][a.key].populate(c[19]);
+					e = r[22], a.b = s[n], a.i = n, a.key = "" + a.b.key, o.push(a.key), e = r[22], r[23] === void 0 && (r[23] = {}), c[23] = {}, r[23][a.key] === void 0 && (r[23][a.key] = this.element({ parent: e || "root" }, t)), c[23].x = a.b.x, c[23].w = a.b.w, c[23].h = 36, c[23].rounded = 7, c[23].color = a.b.age ? "0x00000000" : "0xffffff22", r[23][a.key].nodeId === void 0 && r[23][a.key].populate(c[23]), e = r[23][a.key], r[24] === void 0 && (r[24] = {}), c[24] = {}, r[24][a.key] === void 0 && (r[24][a.key] = this.element({ parent: e || "root" }, t)), c[24].show = !!a.b.age, c[24].w = a.b.w, c[24].h = 36, c[24].rounded = 7, c[24].color = "0x00000001", c[24].border = "{w: 2, color: '0xffffffb0'}", r[24][a.key].nodeId === void 0 && r[24][a.key].populate(c[24]), e = r[23][a.key], r[25] === void 0 && (r[25] = {}), c[25] = {}, r[25][a.key] === void 0 && (r[25][a.key] = this.element({ parent: e || "root" }, t)), c[25].show = !!a.b.star, c[25].x = 10, c[25].y = 8, c[25].w = 20, c[25].h = 20, c[25].src = a.icStar, r[25][a.key].nodeId === void 0 && r[25][a.key].populate(c[25]), e = r[23][a.key], r[26] === void 0 && (r[26] = {}), c[26] = {}, r[26][a.key] === void 0 && (r[26][a.key] = this.element({ parent: e || "root" }, t)), c[26].show = !!a.b.imdb, c[26].x = 8, c[26].y = 8, c[26].w = 40, c[26].h = 20, c[26].rounded = 4, c[26].color = "0xf5c518ff", r[26][a.key].nodeId === void 0 && r[26][a.key].populate(c[26]), e = r[23][a.key], r[27] === void 0 && (r[27] = {}), c[27] = {}, r[27][a.key] === void 0 && (r[27][a.key] = this.element({ parent: e || "root" }, t)), c[27].show = !!a.b.imdb, c[27].content = "IMDb", c[27].x = 12, c[27].y = 10, c[27].size = 13, c[27].font = "lumio", c[27].color = "0x000000ff", c[27].__textnode = !0, r[27][a.key].nodeId === void 0 && r[27][a.key].populate(c[27]), e = r[23][a.key], r[28] === void 0 && (r[28] = {}), c[28] = {}, r[28][a.key] === void 0 && (r[28][a.key] = this.element({ parent: e || "root" }, t)), c[28].show = !!a.b.rt, c[28].x = 10, c[28].y = 11, c[28].w = 14, c[28].h = 14, c[28].rounded = 7, c[28].color = a.b.fresh ? "0xfa320aff" : "0x3bb54aff", r[28][a.key].nodeId === void 0 && r[28][a.key].populate(c[28]), e = r[23][a.key], r[29] === void 0 && (r[29] = {}), c[29] = {}, r[29][a.key] === void 0 && (r[29][a.key] = this.element({ parent: e || "root" }, t)), c[29].content = a.b.text, c[29].x = a.b.tx, c[29].y = 6, c[29].size = 22, c[29].font = "lumio", c[29].color = "0xffffffff", c[29].__textnode = !0, r[29][a.key].nodeId === void 0 && r[29][a.key].populate(c[29]);
 					let l = () => {
-						r[13][a.key].set("x", a.b.x);
+						r[23][a.key].set("x", a.b.x);
 					};
-					i(l, null), f[13].push(l), t[Symbol.for("effects")].push(l);
+					i(l, null), f[23].push(l), t[Symbol.for("effects")].push(l);
 					let u = () => {
-						r[13][a.key].set("w", a.b.w);
+						r[23][a.key].set("w", a.b.w);
 					};
-					i(u, null), f[13].push(u), t[Symbol.for("effects")].push(u);
+					i(u, null), f[23].push(u), t[Symbol.for("effects")].push(u);
 					let d = () => {
-						r[13][a.key].set("color", a.b.age ? "0x00000000" : "0xffffff22");
+						r[23][a.key].set("color", a.b.age ? "0x00000000" : "0xffffff22");
 					};
-					i(d, null), f[13].push(d), t[Symbol.for("effects")].push(d);
+					i(d, null), f[23].push(d), t[Symbol.for("effects")].push(d);
 					let p = () => {
-						r[14][a.key].set("show", !!a.b.age);
+						r[24][a.key].set("show", !!a.b.age);
 					};
-					i(p, null), f[13].push(p), t[Symbol.for("effects")].push(p);
+					i(p, null), f[23].push(p), t[Symbol.for("effects")].push(p);
 					let m = () => {
-						r[14][a.key].set("w", a.b.w);
+						r[24][a.key].set("w", a.b.w);
 					};
-					i(m, null), f[13].push(m), t[Symbol.for("effects")].push(m);
+					i(m, null), f[23].push(m), t[Symbol.for("effects")].push(m);
 					let _ = () => {
-						r[15][a.key].set("show", !!a.b.star);
+						r[25][a.key].set("show", !!a.b.star);
 					};
-					i(_, null), f[13].push(_), t[Symbol.for("effects")].push(_);
+					i(_, null), f[23].push(_), t[Symbol.for("effects")].push(_);
 					let v = () => {
-						r[15][a.key].set("src", a.icStar);
+						r[25][a.key].set("src", a.icStar);
 					};
-					i(v, null), f[13].push(v), t[Symbol.for("effects")].push(v);
+					i(v, null), f[23].push(v), t[Symbol.for("effects")].push(v);
 					let y = () => {
-						r[16][a.key].set("show", !!a.b.imdb);
+						r[26][a.key].set("show", !!a.b.imdb);
 					};
-					i(y, null), f[13].push(y), t[Symbol.for("effects")].push(y);
+					i(y, null), f[23].push(y), t[Symbol.for("effects")].push(y);
 					let b = () => {
-						r[17][a.key].set("show", !!a.b.imdb);
+						r[27][a.key].set("show", !!a.b.imdb);
 					};
-					i(b, null), f[13].push(b), t[Symbol.for("effects")].push(b);
+					i(b, null), f[23].push(b), t[Symbol.for("effects")].push(b);
 					let x = () => {
-						r[18][a.key].set("show", !!a.b.rt);
+						r[28][a.key].set("show", !!a.b.rt);
 					};
-					i(x, null), f[13].push(x), t[Symbol.for("effects")].push(x);
+					i(x, null), f[23].push(x), t[Symbol.for("effects")].push(x);
 					let S = () => {
-						r[18][a.key].set("color", a.b.fresh ? "0xfa320aff" : "0x3bb54aff");
+						r[28][a.key].set("color", a.b.fresh ? "0xfa320aff" : "0x3bb54aff");
 					};
-					i(S, null), f[13].push(S), t[Symbol.for("effects")].push(S);
+					i(S, null), f[23].push(S), t[Symbol.for("effects")].push(S);
 					let C = () => {
-						r[19][a.key].set("content", a.b.text);
+						r[29][a.key].set("content", a.b.text);
 					};
-					i(C, null), f[13].push(C), t[Symbol.for("effects")].push(C);
+					i(C, null), f[23].push(C), t[Symbol.for("effects")].push(C);
 					let w = () => {
-						r[19][a.key].set("x", a.b.tx);
+						r[29][a.key].set("x", a.b.tx);
 					};
-					i(w, null), f[13].push(w), t[Symbol.for("effects")].push(w);
+					i(w, null), f[23].push(w), t[Symbol.for("effects")].push(w);
 				}
 				return f;
 			};
 			let _ = () => {
-				l[13](t.badges, s, d[13]);
+				l[23](t.badges, s, d[23]);
 			};
-			t[Symbol.for("effects")].push(_), i(_, ["badges"]), e = s[1], c[20] = {}, s[20] = this.element({ parent: e || "root" }, t), c[20].show = !!t.x.genres, c[20].content = t.x.genres, c[20].x = 484, c[20].y = 590, c[20].size = 22, c[20].maxwidth = 1200, c[20].maxlines = 1, c[20].font = "lumio", c[20].color = "0xb4b4c4ff", c[20].__textnode = !0, s[20].populate(c[20]), e = s[1], c[21] = {}, s[21] = this.element({ parent: e || "root" }, t), c[21].x = 484, c[21].y = 644, s[21].populate(c[21]), e = s[21], c[22] = {}, s[22] = this.element({ parent: e || "root" }, t), c[22].w = t.playW, c[22].h = 66, c[22].rounded = 33, c[22].color = "0xffffffff", c[22].scale = { transition: {
+			t[Symbol.for("effects")].push(_), i(_, ["badges"]), e = s[1], c[30] = {}, s[30] = this.element({ parent: e || "root" }, t), c[30].show = !!t.x.genres, c[30].content = t.x.genres, c[30].x = 484, c[30].y = 590, c[30].size = 22, c[30].maxwidth = 1200, c[30].maxlines = 1, c[30].font = "lumio", c[30].color = "0xb4b4c4ff", c[30].__textnode = !0, s[30].populate(c[30]), e = s[1], c[31] = {}, s[31] = this.element({ parent: e || "root" }, t), c[31].show = !t.loading && !!t.src, c[31].x = 484, c[31].y = 732, s[31].populate(c[31]), e = s[31], c[32] = {}, s[32] = this.element({ parent: e || "root" }, t), c[32].y = 7, c[32].w = 12, c[32].h = 12, c[32].rounded = 6, c[32].color = t.srcDot, s[32].populate(c[32]), e = s[31], c[33] = {}, s[33] = this.element({ parent: e || "root" }, t), c[33].content = t.src, c[33].x = 24, c[33].size = 22, c[33].font = "lumio", c[33].color = "0xffffffd9", c[33].__textnode = !0, s[33].populate(c[33]), e = s[31], c[34] = {}, s[34] = this.element({ parent: e || "root" }, t), c[34].show = t.srcBusy, c[34].y = 36, c[34].w = 360, c[34].h = 4, c[34].rounded = 2, c[34].color = "0xffffff1a", s[34].populate(c[34]), e = s[31], c[35] = {}, s[35] = this.element({ parent: e || "root" }, t), c[35].show = t.srcBusy, c[35].y = 36, c[35].w = { transition: {
+				value: Math.max(4, Math.round(360 * t.srcPct)),
+				duration: 300
+			} }, c[35].h = 4, c[35].rounded = 2, c[35].color = t.accent, s[35].populate(c[35]), e = s[1], c[36] = {}, s[36] = this.element({ parent: e || "root" }, t), c[36].show = !t.loading, c[36].x = 484, c[36].y = 644, s[36].populate(c[36]), e = s[36], c[37] = {}, s[37] = this.element({ parent: e || "root" }, t), c[37].w = t.playW, c[37].h = 66, c[37].rounded = 33, c[37].color = "0xffffffff", c[37].scale = { transition: {
 				value: t.zone === "btns" && t.bi === 0 ? 1.06 : 1,
-				duration: 160
-			} }, s[22].populate(c[22]), e = s[22], c[23] = {}, s[23] = this.element({ parent: e || "root" }, t), c[23].x = 22, c[23].y = 15, c[23].w = 36, c[23].h = 36, c[23].src = t.icPlay, s[23].populate(c[23]), e = s[22], c[24] = {}, s[24] = this.element({ parent: e || "root" }, t), c[24].content = t.x.play, c[24].x = 66, c[24].y = 17, c[24].size = 27, c[24].font = "lumio", c[24].color = "0x000000ff", c[24]["@loaded"] = t.playLoaded && t.playLoaded.bind(t), c[24].__textnode = !0, s[24].populate(c[24]), e = s[21], c[25] = {}, s[25] = this.element({ parent: e || "root" }, t), c[25].show = t.zone === "btns" && t.bi === 0, c[25].x = "-6", c[25].y = "-6", c[25].w = t.playW + 12, c[25].h = 78, c[25].rounded = 39, c[25].color = "0x00000001", c[25].border = "{w: 4, color: '0xffffffff'}", s[25].populate(c[25]), e = s[21], c[26] = {}, s[26] = this.element({ parent: e || "root" }, t), c[26].x = t.playW + 18, c[26].w = 66, c[26].h = 66, c[26].rounded = 33, c[26].color = t.zone === "btns" && t.bi === 1 ? "0xffffffff" : "0xffffff2e", s[26].populate(c[26]), e = s[26], c[27] = {}, s[27] = this.element({ parent: e || "root" }, t), c[27].x = 15, c[27].y = 15, c[27].w = 36, c[27].h = 36, c[27].src = t.zone === "btns" && t.bi === 1 ? t.icListDark : t.icList, s[27].populate(c[27]), e = s[21], c[28] = {}, s[28] = this.element({ parent: e || "root" }, t), c[28].show = !!t.x.trailer, c[28].x = t.playW + 102, c[28].w = t.trW, c[28].h = 66, c[28].rounded = 33, c[28].color = t.zone === "btns" && t.bi === 2 ? "0xffffffff" : "0xffffff2e", s[28].populate(c[28]), e = s[28], c[29] = {}, s[29] = this.element({ parent: e || "root" }, t), c[29].x = 20, c[29].y = 15, c[29].w = 36, c[29].h = 36, c[29].src = t.zone === "btns" && t.bi === 2 ? t.icTrDark : t.icTr, s[29].populate(c[29]), e = s[28], c[30] = {}, s[30] = this.element({ parent: e || "root" }, t), c[30].content = t.tTrailer, c[30].x = 64, c[30].y = 17, c[30].size = 27, c[30].font = "lumio", c[30].color = t.zone === "btns" && t.bi === 2 ? "0x000000ff" : "0xffffffff", c[30]["@loaded"] = t.trLoaded && t.trLoaded.bind(t), c[30].__textnode = !0, s[30].populate(c[30]), e = s[21], c[31] = {}, s[31] = this.element({ parent: e || "root" }, t), c[31].x = t.playW + 102 + (t.x.trailer ? t.trW + 18 : 0), c[31].w = t.srcW, c[31].h = 66, c[31].rounded = 33, c[31].color = t.zone === "btns" && t.bi === t.srcAt ? "0xffffffff" : "0xffffff2e", s[31].populate(c[31]), e = s[31], c[32] = {}, s[32] = this.element({ parent: e || "root" }, t), c[32].content = t.tSources, c[32].x = 26, c[32].y = 17, c[32].size = 27, c[32].font = "lumio", c[32].color = t.zone === "btns" && t.bi === t.srcAt ? "0x000000ff" : "0xffffffff", c[32]["@loaded"] = t.srcLoaded && t.srcLoaded.bind(t), c[32].__textnode = !0, s[32].populate(c[32]), e = s[1], c[33] = {}, s[33] = this.element({ parent: e || "root" }, t), c[33].content = t.x.overview, c[33].x = 96, c[33].y = t.HEAD + 10, c[33].size = 26, c[33].maxwidth = 1500, c[33].maxlines = 3, c[33].lineheight = 38, c[33].font = "lumio", c[33].color = "0xc4c4d0ff", c[33].__textnode = !0, s[33].populate(c[33]), e = s[1], c[34] = {}, s[34] = this.element({ parent: e || "root" }, t), c[34].show = t.seasons.length > 1, c[34].y = t.seasonsY, c[34].w = 1920, c[34].h = 70, c[34].clipping = !0, s[34].populate(c[34]), e = s[34], c[35] = {}, s[35] = this.element({ parent: e || "root" }, t), c[35].x = { transition: {
+				duration: 60
+			} }, s[37].populate(c[37]), e = s[37], c[38] = {}, s[38] = this.element({ parent: e || "root" }, t), c[38].x = 22, c[38].y = 15, c[38].w = 36, c[38].h = 36, c[38].src = t.icPlay, s[38].populate(c[38]), e = s[37], c[39] = {}, s[39] = this.element({ parent: e || "root" }, t), c[39].content = t.x.play, c[39].x = 66, c[39].y = 17, c[39].size = 27, c[39].font = "lumio", c[39].color = "0x000000ff", c[39]["@loaded"] = t.playLoaded && t.playLoaded.bind(t), c[39].__textnode = !0, s[39].populate(c[39]), e = s[36], c[40] = {}, s[40] = this.element({ parent: e || "root" }, t), c[40].show = t.zone === "btns" && t.bi === 0, c[40].x = "-6", c[40].y = "-6", c[40].w = t.playW + 12, c[40].h = 78, c[40].rounded = 39, c[40].color = "0x00000001", c[40].border = "{w: 4, color: '0xffffffff'}", s[40].populate(c[40]), e = s[36], c[41] = {}, s[41] = this.element({ parent: e || "root" }, t), c[41].x = t.playW + 18, c[41].w = 66, c[41].h = 66, c[41].rounded = 33, c[41].color = t.zone === "btns" && t.bi === 1 ? "0xffffffff" : "0xffffff2e", s[41].populate(c[41]), e = s[41], c[42] = {}, s[42] = this.element({ parent: e || "root" }, t), c[42].x = 15, c[42].y = 15, c[42].w = 36, c[42].h = 36, c[42].src = t.zone === "btns" && t.bi === 1 ? t.icListDark : t.icList, s[42].populate(c[42]), e = s[36], c[43] = {}, s[43] = this.element({ parent: e || "root" }, t), c[43].show = !!t.x.trailer, c[43].x = t.playW + 102, c[43].w = t.trW, c[43].h = 66, c[43].rounded = 33, c[43].color = t.zone === "btns" && t.bi === 2 ? "0xffffffff" : "0xffffff2e", s[43].populate(c[43]), e = s[43], c[44] = {}, s[44] = this.element({ parent: e || "root" }, t), c[44].x = 20, c[44].y = 15, c[44].w = 36, c[44].h = 36, c[44].src = t.zone === "btns" && t.bi === 2 ? t.icTrDark : t.icTr, s[44].populate(c[44]), e = s[43], c[45] = {}, s[45] = this.element({ parent: e || "root" }, t), c[45].content = t.tTrailer, c[45].x = 64, c[45].y = 17, c[45].size = 27, c[45].font = "lumio", c[45].color = t.zone === "btns" && t.bi === 2 ? "0x000000ff" : "0xffffffff", c[45]["@loaded"] = t.trLoaded && t.trLoaded.bind(t), c[45].__textnode = !0, s[45].populate(c[45]), e = s[36], c[46] = {}, s[46] = this.element({ parent: e || "root" }, t), c[46].x = t.playW + 102 + (t.x.trailer ? t.trW + 18 : 0), c[46].w = t.srcW, c[46].h = 66, c[46].rounded = 33, c[46].color = t.zone === "btns" && t.bi === t.srcAt ? "0xffffffff" : "0xffffff2e", s[46].populate(c[46]), e = s[46], c[47] = {}, s[47] = this.element({ parent: e || "root" }, t), c[47].content = t.tSources, c[47].x = 26, c[47].y = 17, c[47].size = 27, c[47].font = "lumio", c[47].color = t.zone === "btns" && t.bi === t.srcAt ? "0x000000ff" : "0xffffffff", c[47]["@loaded"] = t.srcLoaded && t.srcLoaded.bind(t), c[47].__textnode = !0, s[47].populate(c[47]), e = s[1], c[48] = {}, s[48] = this.element({ parent: e || "root" }, t), c[48].content = t.x.overview, c[48].x = 96, c[48].y = t.HEAD + 10, c[48].size = 26, c[48].maxwidth = 1500, c[48].maxlines = 3, c[48].lineheight = 38, c[48].font = "lumio", c[48].color = "0xc4c4d0ff", c[48].__textnode = !0, s[48].populate(c[48]), e = s[1], c[49] = {}, s[49] = this.element({ parent: e || "root" }, t), c[49].show = t.seasons.length > 1, c[49].y = t.seasonsY, c[49].w = 1920, c[49].h = 70, c[49].clipping = !0, s[49].populate(c[49]), e = s[49], c[50] = {}, s[50] = this.element({ parent: e || "root" }, t), c[50].x = { transition: {
 				value: t.seasonsX,
-				duration: 220
-			} }, s[35].populate(c[35]), e = s[35], d[36] = [], f[36] = [];
+				duration: 160
+			} }, s[50].populate(c[50]), e = s[50], d[51] = [], f[51] = [];
 			let v, y;
-			l[36] = (n = [], r, o) => {
+			l[51] = (n = [], r, o) => {
 				let s = a(n), l = /* @__PURE__ */ new Set(), u = s.length, d = {};
 				for (v = d.from || 0, y = ("to" in d) ? d.to : s.length; u--;) {
 					let e = s[u];
@@ -16922,47 +16928,47 @@ var ff = 244, pf = {
 				let p = o.length;
 				for (; p--;) if (l.has(o[p]) === !1) {
 					let e = o[p];
-					r[36][e] && r[36][e].destroy(), r[36][e] = null, delete r[36][e], r[37][e] && r[37][e].$componentId !== void 0 && r[37][e] && r[37][e].destroy(), r[37][e] = null, delete r[37][e];
+					r[51][e] && r[51][e].destroy(), r[51][e] = null, delete r[51][e], r[52][e] && r[52][e].$componentId !== void 0 && r[52][e] && r[52][e].destroy(), r[52][e] = null, delete r[52][e];
 				}
 				o.length = 0;
 				let m = s.length;
-				t !== null && t[Symbol.for("removeEffects")](f[36]);
-				let h = new Set(f[36]);
+				t !== null && t[Symbol.for("removeEffects")](f[51]);
+				let h = new Set(f[51]);
 				if (h.size > 0) {
 					let e = t?.[Symbol.for("effects")] || [], n = 0;
 					for (let t = 0; t < e.length; t++) h.has(e[t]) || (e[n++] = e[t]);
 					e.length = n;
 				}
-				f[36].length = 0;
+				f[51].length = 0;
 				for (let n = 0; n < m; n++) {
 					if (n < v || n >= y) continue;
 					let a = Object.create(t);
-					e = r[35], a.s = s[n], a.i = n, a.key = "" + a.s.key, o.push(a.key), e = r[35], r[36] === void 0 && (r[36] = {}), c[36] = {}, r[36][a.key] === void 0 && (r[36][a.key] = this.element({ parent: e || "root" }, t)), c[36].x = a.s.x, c[36].w = a.s.w, c[36].h = 56, c[36].rounded = 28, c[36].color = a.s.focused ? "0xffffffff" : a.s.on ? a.accent : "0xffffff1f", r[36][a.key].nodeId === void 0 && r[36][a.key].populate(c[36]), e = r[36][a.key], r[37] === void 0 && (r[37] = {}), c[37] = {}, r[37][a.key] === void 0 && (r[37][a.key] = this.element({ parent: e || "root" }, t)), c[37].content = a.s.name, c[37].y = 14, c[37].size = 24, c[37].maxwidth = a.s.w, c[37].align = "center", c[37].font = "lumio", c[37].color = a.s.focused ? "0x000000ff" : "0xffffffff", c[37].__textnode = !0, r[37][a.key].nodeId === void 0 && r[37][a.key].populate(c[37]);
+					e = r[50], a.s = s[n], a.i = n, a.key = "" + a.s.key, o.push(a.key), e = r[50], r[51] === void 0 && (r[51] = {}), c[51] = {}, r[51][a.key] === void 0 && (r[51][a.key] = this.element({ parent: e || "root" }, t)), c[51].x = a.s.x, c[51].w = a.s.w, c[51].h = 56, c[51].rounded = 28, c[51].color = a.s.focused ? "0xffffffff" : a.s.on ? a.accent : "0xffffff1f", r[51][a.key].nodeId === void 0 && r[51][a.key].populate(c[51]), e = r[51][a.key], r[52] === void 0 && (r[52] = {}), c[52] = {}, r[52][a.key] === void 0 && (r[52][a.key] = this.element({ parent: e || "root" }, t)), c[52].content = a.s.name, c[52].y = 14, c[52].size = 24, c[52].maxwidth = a.s.w, c[52].align = "center", c[52].font = "lumio", c[52].color = a.s.focused ? "0x000000ff" : "0xffffffff", c[52].__textnode = !0, r[52][a.key].nodeId === void 0 && r[52][a.key].populate(c[52]);
 					let l = () => {
-						r[36][a.key].set("x", a.s.x);
+						r[51][a.key].set("x", a.s.x);
 					};
-					i(l, null), f[36].push(l), t[Symbol.for("effects")].push(l);
+					i(l, null), f[51].push(l), t[Symbol.for("effects")].push(l);
 					let u = () => {
-						r[36][a.key].set("w", a.s.w);
+						r[51][a.key].set("w", a.s.w);
 					};
-					i(u, null), f[36].push(u), t[Symbol.for("effects")].push(u);
+					i(u, null), f[51].push(u), t[Symbol.for("effects")].push(u);
 					let d = () => {
-						r[37][a.key].set("content", a.s.name);
+						r[52][a.key].set("content", a.s.name);
 					};
-					i(d, null), f[36].push(d), t[Symbol.for("effects")].push(d);
+					i(d, null), f[51].push(d), t[Symbol.for("effects")].push(d);
 					let p = () => {
-						r[37][a.key].set("maxwidth", a.s.w);
+						r[52][a.key].set("maxwidth", a.s.w);
 					};
-					i(p, null), f[36].push(p), t[Symbol.for("effects")].push(p);
+					i(p, null), f[51].push(p), t[Symbol.for("effects")].push(p);
 					let m = () => {
-						r[37][a.key].set("color", a.s.focused ? "0x000000ff" : "0xffffffff");
+						r[52][a.key].set("color", a.s.focused ? "0x000000ff" : "0xffffffff");
 					};
-					i(m, null), f[36].push(m), t[Symbol.for("effects")].push(m);
+					i(m, null), f[51].push(m), t[Symbol.for("effects")].push(m);
 				}
 				return f;
 			};
 			let b = () => {
-				l[36](t.seasons, s, d[36]);
+				l[51](t.seasons, s, d[51]);
 			};
 			t[Symbol.for("effects")].push(b), i(b, ["seasons"]);
 			let x = () => {
@@ -16970,12 +16976,12 @@ var ff = 244, pf = {
 				for (let e = 0; e < t.seasons.length; e++) {
 					if (e < v || e >= y) continue;
 					let n = {};
-					n.i = e, n.s = t.seasons[e], n.key = n.s.key, s[36][n.key].set("color", n.s.focused ? "0xffffffff" : n.s.on ? t.accent : "0xffffff1f");
+					n.i = e, n.s = t.seasons[e], n.key = n.s.key, s[51][n.key].set("color", n.s.focused ? "0xffffffff" : n.s.on ? t.accent : "0xffffff1f");
 				}
 			};
-			t[Symbol.for("effects")].push(x), i(x), e = s[1], c[38] = {}, s[38] = this.element({ parent: e || "root" }, t), c[38].y = t.epsY, s[38].populate(c[38]), e = s[38], d[39] = [], f[39] = [];
+			t[Symbol.for("effects")].push(x), i(x), e = s[1], c[53] = {}, s[53] = this.element({ parent: e || "root" }, t), c[53].y = t.epsY, s[53].populate(c[53]), e = s[53], d[54] = [], f[54] = [];
 			let S, C;
-			l[39] = (n = [], r, o) => {
+			l[54] = (n = [], r, o) => {
 				let s = a(n), l = /* @__PURE__ */ new Set(), u = s.length, d = {};
 				for (S = d.from || 0, C = ("to" in d) ? d.to : s.length; u--;) {
 					let e = s[u];
@@ -16984,87 +16990,87 @@ var ff = 244, pf = {
 				let p = o.length;
 				for (; p--;) if (l.has(o[p]) === !1) {
 					let e = o[p];
-					r[39][e] && r[39][e].destroy(), r[39][e] = null, delete r[39][e], r[40][e] && r[40][e].$componentId !== void 0 && r[40][e] && r[40][e].destroy(), r[40][e] = null, delete r[40][e], r[41][e] && r[41][e].$componentId !== void 0 && r[41][e] && r[41][e].destroy(), r[41][e] = null, delete r[41][e], r[42][e] && r[42][e].$componentId !== void 0 && r[42][e] && r[42][e].destroy(), r[42][e] = null, delete r[42][e], r[43][e] && r[43][e].$componentId !== void 0 && r[43][e] && r[43][e].destroy(), r[43][e] = null, delete r[43][e], r[44][e] && r[44][e].$componentId !== void 0 && r[44][e] && r[44][e].destroy(), r[44][e] = null, delete r[44][e], r[45][e] && r[45][e].$componentId !== void 0 && r[45][e] && r[45][e].destroy(), r[45][e] = null, delete r[45][e], r[46][e] && r[46][e].$componentId !== void 0 && r[46][e] && r[46][e].destroy(), r[46][e] = null, delete r[46][e], r[47][e] && r[47][e].$componentId !== void 0 && r[47][e] && r[47][e].destroy(), r[47][e] = null, delete r[47][e], r[48][e] && r[48][e].$componentId !== void 0 && r[48][e] && r[48][e].destroy(), r[48][e] = null, delete r[48][e], r[49][e] && r[49][e].$componentId !== void 0 && r[49][e] && r[49][e].destroy(), r[49][e] = null, delete r[49][e];
+					r[54][e] && r[54][e].destroy(), r[54][e] = null, delete r[54][e], r[55][e] && r[55][e].$componentId !== void 0 && r[55][e] && r[55][e].destroy(), r[55][e] = null, delete r[55][e], r[56][e] && r[56][e].$componentId !== void 0 && r[56][e] && r[56][e].destroy(), r[56][e] = null, delete r[56][e], r[57][e] && r[57][e].$componentId !== void 0 && r[57][e] && r[57][e].destroy(), r[57][e] = null, delete r[57][e], r[58][e] && r[58][e].$componentId !== void 0 && r[58][e] && r[58][e].destroy(), r[58][e] = null, delete r[58][e], r[59][e] && r[59][e].$componentId !== void 0 && r[59][e] && r[59][e].destroy(), r[59][e] = null, delete r[59][e], r[60][e] && r[60][e].$componentId !== void 0 && r[60][e] && r[60][e].destroy(), r[60][e] = null, delete r[60][e], r[61][e] && r[61][e].$componentId !== void 0 && r[61][e] && r[61][e].destroy(), r[61][e] = null, delete r[61][e], r[62][e] && r[62][e].$componentId !== void 0 && r[62][e] && r[62][e].destroy(), r[62][e] = null, delete r[62][e], r[63][e] && r[63][e].$componentId !== void 0 && r[63][e] && r[63][e].destroy(), r[63][e] = null, delete r[63][e], r[64][e] && r[64][e].$componentId !== void 0 && r[64][e] && r[64][e].destroy(), r[64][e] = null, delete r[64][e];
 				}
 				o.length = 0;
 				let m = s.length;
-				t !== null && t[Symbol.for("removeEffects")](f[39]);
-				let h = new Set(f[39]);
+				t !== null && t[Symbol.for("removeEffects")](f[54]);
+				let h = new Set(f[54]);
 				if (h.size > 0) {
 					let e = t?.[Symbol.for("effects")] || [], n = 0;
 					for (let t = 0; t < e.length; t++) h.has(e[t]) || (e[n++] = e[t]);
 					e.length = n;
 				}
-				f[39].length = 0;
+				f[54].length = 0;
 				for (let n = 0; n < m; n++) {
 					if (n < S || n >= C) continue;
 					let a = Object.create(t);
-					e = r[38], a.e = s[n], a.i = n, a.key = "" + a.e.key, o.push(a.key), e = r[38], r[39] === void 0 && (r[39] = {}), c[39] = {}, r[39][a.key] === void 0 && (r[39][a.key] = this.element({ parent: e || "root" }, t)), c[39].x = a.e.x, c[39].y = a.e.y, c[39].w = a.EP_W, c[39].h = a.EP_H - 20, c[39].rounded = 18, c[39].color = "0xffffff0d", r[39][a.key].nodeId === void 0 && r[39][a.key].populate(c[39]), e = r[39][a.key], r[40] === void 0 && (r[40] = {}), c[40] = {}, r[40][a.key] === void 0 && (r[40][a.key] = this.element({ parent: e || "root" }, t)), c[40].x = 12, c[40].y = 12, c[40].w = 284, c[40].h = 160, c[40].rounded = 12, c[40].color = "0x1c1c24ff", r[40][a.key].nodeId === void 0 && r[40][a.key].populate(c[40]), e = r[40][a.key], r[41] === void 0 && (r[41] = {}), c[41] = {}, r[41][a.key] === void 0 && (r[41][a.key] = this.element({ parent: e || "root" }, t)), c[41].show = !!a.e.still, c[41].w = 284, c[41].h = 160, c[41].rounded = 12, c[41].src = a.e.still, r[41][a.key].nodeId === void 0 && r[41][a.key].populate(c[41]), e = r[40][a.key], r[42] === void 0 && (r[42] = {}), c[42] = {}, r[42][a.key] === void 0 && (r[42][a.key] = this.element({ parent: e || "root" }, t)), c[42].show = !!a.e.hidden, c[42].x = 118, c[42].y = 56, c[42].w = 48, c[42].h = 48, c[42].src = a.icHidden, r[42][a.key].nodeId === void 0 && r[42][a.key].populate(c[42]), e = r[40][a.key], r[43] === void 0 && (r[43] = {}), c[43] = {}, r[43][a.key] === void 0 && (r[43][a.key] = this.element({ parent: e || "root" }, t)), c[43].show = a.e.p > 0, c[43].x = 10, c[43].y = 146, c[43].w = 264, c[43].h = 6, c[43].rounded = 3, c[43].color = "0xffffff55", r[43][a.key].nodeId === void 0 && r[43][a.key].populate(c[43]), e = r[40][a.key], r[44] === void 0 && (r[44] = {}), c[44] = {}, r[44][a.key] === void 0 && (r[44][a.key] = this.element({ parent: e || "root" }, t)), c[44].show = a.e.p > 0, c[44].x = 10, c[44].y = 146, c[44].w = Math.max(10, Math.round(264 * a.e.p)), c[44].h = 6, c[44].rounded = 3, c[44].color = a.accent, r[44][a.key].nodeId === void 0 && r[44][a.key].populate(c[44]), e = r[40][a.key], r[45] === void 0 && (r[45] = {}), c[45] = {}, r[45][a.key] === void 0 && (r[45][a.key] = this.element({ parent: e || "root" }, t)), c[45].show = !!a.e.seen, c[45].x = 244, c[45].y = 8, c[45].w = 32, c[45].h = 32, c[45].rounded = 16, c[45].color = "0x22c55eff", r[45][a.key].nodeId === void 0 && r[45][a.key].populate(c[45]), e = r[45][a.key], r[46] === void 0 && (r[46] = {}), c[46] = {}, r[46][a.key] === void 0 && (r[46][a.key] = this.element({ parent: e || "root" }, t)), c[46].x = 6, c[46].y = 6, c[46].w = 20, c[46].h = 20, c[46].src = a.icCheck, r[46][a.key].nodeId === void 0 && r[46][a.key].populate(c[46]), e = r[39][a.key], r[47] === void 0 && (r[47] = {}), c[47] = {}, r[47][a.key] === void 0 && (r[47][a.key] = this.element({ parent: e || "root" }, t)), c[47].content = a.e.title, c[47].x = 318, c[47].y = 26, c[47].size = 27, c[47].maxwidth = 510, c[47].maxlines = 2, c[47].font = "lumio", c[47].color = "0xffffffff", c[47].__textnode = !0, r[47][a.key].nodeId === void 0 && r[47][a.key].populate(c[47]), e = r[39][a.key], r[48] === void 0 && (r[48] = {}), c[48] = {}, r[48][a.key] === void 0 && (r[48][a.key] = this.element({ parent: e || "root" }, t)), c[48].content = a.e.sub, c[48].x = 318, c[48].y = 104, c[48].size = 21, c[48].maxwidth = 510, c[48].maxlines = 1, c[48].font = "lumio", c[48].color = "0x9a9aaaff", c[48].__textnode = !0, r[48][a.key].nodeId === void 0 && r[48][a.key].populate(c[48]), e = r[39][a.key], r[49] === void 0 && (r[49] = {}), c[49] = {}, r[49][a.key] === void 0 && (r[49][a.key] = this.element({ parent: e || "root" }, t)), c[49].show = !!a.e.left, c[49].content = a.e.left, c[49].x = 318, c[49].y = 136, c[49].size = 21, c[49].maxwidth = 510, c[49].maxlines = 1, c[49].font = "lumio", c[49].color = a.accent, c[49].__textnode = !0, r[49][a.key].nodeId === void 0 && r[49][a.key].populate(c[49]);
+					e = r[53], a.e = s[n], a.i = n, a.key = "" + a.e.key, o.push(a.key), e = r[53], r[54] === void 0 && (r[54] = {}), c[54] = {}, r[54][a.key] === void 0 && (r[54][a.key] = this.element({ parent: e || "root" }, t)), c[54].x = a.e.x, c[54].y = a.e.y, c[54].w = a.EP_W, c[54].h = a.EP_H - 20, c[54].rounded = 18, c[54].color = "0xffffff0d", r[54][a.key].nodeId === void 0 && r[54][a.key].populate(c[54]), e = r[54][a.key], r[55] === void 0 && (r[55] = {}), c[55] = {}, r[55][a.key] === void 0 && (r[55][a.key] = this.element({ parent: e || "root" }, t)), c[55].x = 12, c[55].y = 12, c[55].w = 284, c[55].h = 160, c[55].rounded = 12, c[55].color = "0x1c1c24ff", r[55][a.key].nodeId === void 0 && r[55][a.key].populate(c[55]), e = r[55][a.key], r[56] === void 0 && (r[56] = {}), c[56] = {}, r[56][a.key] === void 0 && (r[56][a.key] = this.element({ parent: e || "root" }, t)), c[56].show = !!a.e.still, c[56].w = 284, c[56].h = 160, c[56].rounded = 12, c[56].src = a.e.still, r[56][a.key].nodeId === void 0 && r[56][a.key].populate(c[56]), e = r[55][a.key], r[57] === void 0 && (r[57] = {}), c[57] = {}, r[57][a.key] === void 0 && (r[57][a.key] = this.element({ parent: e || "root" }, t)), c[57].show = !!a.e.hidden, c[57].x = 118, c[57].y = 56, c[57].w = 48, c[57].h = 48, c[57].src = a.icHidden, r[57][a.key].nodeId === void 0 && r[57][a.key].populate(c[57]), e = r[55][a.key], r[58] === void 0 && (r[58] = {}), c[58] = {}, r[58][a.key] === void 0 && (r[58][a.key] = this.element({ parent: e || "root" }, t)), c[58].show = a.e.p > 0, c[58].x = 10, c[58].y = 146, c[58].w = 264, c[58].h = 6, c[58].rounded = 3, c[58].color = "0xffffff55", r[58][a.key].nodeId === void 0 && r[58][a.key].populate(c[58]), e = r[55][a.key], r[59] === void 0 && (r[59] = {}), c[59] = {}, r[59][a.key] === void 0 && (r[59][a.key] = this.element({ parent: e || "root" }, t)), c[59].show = a.e.p > 0, c[59].x = 10, c[59].y = 146, c[59].w = Math.max(10, Math.round(264 * a.e.p)), c[59].h = 6, c[59].rounded = 3, c[59].color = a.accent, r[59][a.key].nodeId === void 0 && r[59][a.key].populate(c[59]), e = r[55][a.key], r[60] === void 0 && (r[60] = {}), c[60] = {}, r[60][a.key] === void 0 && (r[60][a.key] = this.element({ parent: e || "root" }, t)), c[60].show = !!a.e.seen, c[60].x = 244, c[60].y = 8, c[60].w = 32, c[60].h = 32, c[60].rounded = 16, c[60].color = "0x22c55eff", r[60][a.key].nodeId === void 0 && r[60][a.key].populate(c[60]), e = r[60][a.key], r[61] === void 0 && (r[61] = {}), c[61] = {}, r[61][a.key] === void 0 && (r[61][a.key] = this.element({ parent: e || "root" }, t)), c[61].x = 6, c[61].y = 6, c[61].w = 20, c[61].h = 20, c[61].src = a.icCheck, r[61][a.key].nodeId === void 0 && r[61][a.key].populate(c[61]), e = r[54][a.key], r[62] === void 0 && (r[62] = {}), c[62] = {}, r[62][a.key] === void 0 && (r[62][a.key] = this.element({ parent: e || "root" }, t)), c[62].content = a.e.title, c[62].x = 318, c[62].y = 26, c[62].size = 27, c[62].maxwidth = 510, c[62].maxlines = 2, c[62].font = "lumio", c[62].color = "0xffffffff", c[62].__textnode = !0, r[62][a.key].nodeId === void 0 && r[62][a.key].populate(c[62]), e = r[54][a.key], r[63] === void 0 && (r[63] = {}), c[63] = {}, r[63][a.key] === void 0 && (r[63][a.key] = this.element({ parent: e || "root" }, t)), c[63].content = a.e.sub, c[63].x = 318, c[63].y = 104, c[63].size = 21, c[63].maxwidth = 510, c[63].maxlines = 1, c[63].font = "lumio", c[63].color = "0x9a9aaaff", c[63].__textnode = !0, r[63][a.key].nodeId === void 0 && r[63][a.key].populate(c[63]), e = r[54][a.key], r[64] === void 0 && (r[64] = {}), c[64] = {}, r[64][a.key] === void 0 && (r[64][a.key] = this.element({ parent: e || "root" }, t)), c[64].show = !!a.e.left, c[64].content = a.e.left, c[64].x = 318, c[64].y = 136, c[64].size = 21, c[64].maxwidth = 510, c[64].maxlines = 1, c[64].font = "lumio", c[64].color = a.accent, c[64].__textnode = !0, r[64][a.key].nodeId === void 0 && r[64][a.key].populate(c[64]);
 					let l = () => {
-						r[39][a.key].set("x", a.e.x);
+						r[54][a.key].set("x", a.e.x);
 					};
-					i(l, null), f[39].push(l), t[Symbol.for("effects")].push(l);
+					i(l, null), f[54].push(l), t[Symbol.for("effects")].push(l);
 					let u = () => {
-						r[39][a.key].set("y", a.e.y);
+						r[54][a.key].set("y", a.e.y);
 					};
-					i(u, null), f[39].push(u), t[Symbol.for("effects")].push(u);
+					i(u, null), f[54].push(u), t[Symbol.for("effects")].push(u);
 					let d = () => {
-						r[41][a.key].set("show", !!a.e.still);
+						r[56][a.key].set("show", !!a.e.still);
 					};
-					i(d, null), f[39].push(d), t[Symbol.for("effects")].push(d);
+					i(d, null), f[54].push(d), t[Symbol.for("effects")].push(d);
 					let p = () => {
-						r[41][a.key].set("src", a.e.still);
+						r[56][a.key].set("src", a.e.still);
 					};
-					i(p, null), f[39].push(p), t[Symbol.for("effects")].push(p);
+					i(p, null), f[54].push(p), t[Symbol.for("effects")].push(p);
 					let m = () => {
-						r[42][a.key].set("show", !!a.e.hidden);
+						r[57][a.key].set("show", !!a.e.hidden);
 					};
-					i(m, null), f[39].push(m), t[Symbol.for("effects")].push(m);
+					i(m, null), f[54].push(m), t[Symbol.for("effects")].push(m);
 					let h = () => {
-						r[42][a.key].set("src", a.icHidden);
+						r[57][a.key].set("src", a.icHidden);
 					};
-					i(h, null), f[39].push(h), t[Symbol.for("effects")].push(h);
+					i(h, null), f[54].push(h), t[Symbol.for("effects")].push(h);
 					let g = () => {
-						r[43][a.key].set("show", a.e.p > 0);
+						r[58][a.key].set("show", a.e.p > 0);
 					};
-					i(g, null), f[39].push(g), t[Symbol.for("effects")].push(g);
+					i(g, null), f[54].push(g), t[Symbol.for("effects")].push(g);
 					let _ = () => {
-						r[44][a.key].set("show", a.e.p > 0);
+						r[59][a.key].set("show", a.e.p > 0);
 					};
-					i(_, null), f[39].push(_), t[Symbol.for("effects")].push(_);
+					i(_, null), f[54].push(_), t[Symbol.for("effects")].push(_);
 					let v = () => {
-						r[44][a.key].set("w", Math.max(10, Math.round(264 * a.e.p)));
+						r[59][a.key].set("w", Math.max(10, Math.round(264 * a.e.p)));
 					};
-					i(v, null), f[39].push(v), t[Symbol.for("effects")].push(v);
+					i(v, null), f[54].push(v), t[Symbol.for("effects")].push(v);
 					let y = () => {
-						r[45][a.key].set("show", !!a.e.seen);
+						r[60][a.key].set("show", !!a.e.seen);
 					};
-					i(y, null), f[39].push(y), t[Symbol.for("effects")].push(y);
+					i(y, null), f[54].push(y), t[Symbol.for("effects")].push(y);
 					let b = () => {
-						r[46][a.key].set("src", a.icCheck);
+						r[61][a.key].set("src", a.icCheck);
 					};
-					i(b, null), f[39].push(b), t[Symbol.for("effects")].push(b);
+					i(b, null), f[54].push(b), t[Symbol.for("effects")].push(b);
 					let x = () => {
-						r[47][a.key].set("content", a.e.title);
+						r[62][a.key].set("content", a.e.title);
 					};
-					i(x, null), f[39].push(x), t[Symbol.for("effects")].push(x);
+					i(x, null), f[54].push(x), t[Symbol.for("effects")].push(x);
 					let w = () => {
-						r[48][a.key].set("content", a.e.sub);
+						r[63][a.key].set("content", a.e.sub);
 					};
-					i(w, null), f[39].push(w), t[Symbol.for("effects")].push(w);
+					i(w, null), f[54].push(w), t[Symbol.for("effects")].push(w);
 					let T = () => {
-						r[49][a.key].set("show", !!a.e.left);
+						r[64][a.key].set("show", !!a.e.left);
 					};
-					i(T, null), f[39].push(T), t[Symbol.for("effects")].push(T);
+					i(T, null), f[54].push(T), t[Symbol.for("effects")].push(T);
 					let E = () => {
-						r[49][a.key].set("content", a.e.left);
+						r[64][a.key].set("content", a.e.left);
 					};
-					i(E, null), f[39].push(E), t[Symbol.for("effects")].push(E);
+					i(E, null), f[54].push(E), t[Symbol.for("effects")].push(E);
 				}
 				return f;
 			};
 			let w = () => {
-				l[39](t.eps, s, d[39]);
+				l[54](t.eps, s, d[54]);
 			};
 			t[Symbol.for("effects")].push(w), i(w, ["eps"]);
 			let T = () => {
@@ -17072,7 +17078,7 @@ var ff = 244, pf = {
 				for (let e = 0; e < t.eps.length; e++) {
 					if (e < S || e >= C) continue;
 					let n = {};
-					n.i = e, n.e = t.eps[e], n.key = n.e.key, s[39][n.key].set("w", t.EP_W);
+					n.i = e, n.e = t.eps[e], n.key = n.e.key, s[54][n.key].set("w", t.EP_W);
 				}
 			};
 			t[Symbol.for("effects")].push(T), i(T);
@@ -17081,7 +17087,7 @@ var ff = 244, pf = {
 				for (let e = 0; e < t.eps.length; e++) {
 					if (e < S || e >= C) continue;
 					let n = {};
-					n.i = e, n.e = t.eps[e], n.key = n.e.key, s[39][n.key].set("h", t.EP_H - 20);
+					n.i = e, n.e = t.eps[e], n.key = n.e.key, s[54][n.key].set("h", t.EP_H - 20);
 				}
 			};
 			t[Symbol.for("effects")].push(E), i(E);
@@ -17090,7 +17096,7 @@ var ff = 244, pf = {
 				for (let e = 0; e < t.eps.length; e++) {
 					if (e < S || e >= C) continue;
 					let n = {};
-					n.i = e, n.e = t.eps[e], n.key = n.e.key, s[44][n.key].set("color", t.accent);
+					n.i = e, n.e = t.eps[e], n.key = n.e.key, s[59][n.key].set("color", t.accent);
 				}
 			};
 			t[Symbol.for("effects")].push(D), i(D);
@@ -17099,16 +17105,16 @@ var ff = 244, pf = {
 				for (let e = 0; e < t.eps.length; e++) {
 					if (e < S || e >= C) continue;
 					let n = {};
-					n.i = e, n.e = t.eps[e], n.key = n.e.key, s[49][n.key].set("color", t.accent);
+					n.i = e, n.e = t.eps[e], n.key = n.e.key, s[64][n.key].set("color", t.accent);
 				}
 			};
-			t[Symbol.for("effects")].push(O), i(O), e = s[38], c[50] = {}, s[50] = this.element({ parent: e || "root" }, t), c[50].show = t.zone === "eps", c[50].x = 96 + t.ei % 2 * (t.EP_W + 24) - 5, c[50].y = Math.floor(t.ei / 2) * t.EP_H - 5, c[50].w = t.EP_W + 10, c[50].h = t.EP_H - 10, c[50].rounded = 22, c[50].color = "0xffffff14", c[50].border = "{w: 4, color: '0xffffffff'}", s[50].populate(c[50]), e = s[1], c[51] = {}, s[51] = this.element({ parent: e || "root" }, t), c[51].show = t.parts.length > 0, c[51].content = t.partsTitle, c[51].x = 96, c[51].y = t.partsY, c[51].size = 34, c[51].maxwidth = 1500, c[51].maxlines = 1, c[51].font = "lumio", c[51].color = "0xffffffff", c[51].__textnode = !0, s[51].populate(c[51]), e = s[1], c[52] = {}, s[52] = this.element({ parent: e || "root" }, t), c[52].y = t.partsY + 60, c[52].x = { transition: {
+			t[Symbol.for("effects")].push(O), i(O), e = s[53], c[65] = {}, s[65] = this.element({ parent: e || "root" }, t), c[65].show = t.zone === "eps", c[65].x = 96 + t.ei % 2 * (t.EP_W + 24) - 5, c[65].y = Math.floor(t.ei / 2) * t.EP_H - 5, c[65].w = t.EP_W + 10, c[65].h = t.EP_H - 10, c[65].rounded = 22, c[65].color = "0xffffff14", c[65].border = "{w: 4, color: '0xffffffff'}", s[65].populate(c[65]), e = s[1], c[66] = {}, s[66] = this.element({ parent: e || "root" }, t), c[66].show = t.parts.length > 0, c[66].content = t.partsTitle, c[66].x = 96, c[66].y = t.partsY, c[66].size = 34, c[66].maxwidth = 1500, c[66].maxlines = 1, c[66].font = "lumio", c[66].color = "0xffffffff", c[66].__textnode = !0, s[66].populate(c[66]), e = s[1], c[67] = {}, s[67] = this.element({ parent: e || "root" }, t), c[67].y = t.partsY + 60, c[67].x = { transition: {
 				value: t.partsX,
-				duration: 260,
+				duration: 160,
 				easing: "cubic-bezier(.2,.8,.2,1)"
-			} }, s[52].populate(c[52]), e = s[52], d[53] = [], f[53] = [];
+			} }, s[67].populate(c[67]), e = s[67], d[68] = [], f[68] = [];
 			let k, A;
-			l[53] = (n = [], r, o) => {
+			l[68] = (n = [], r, o) => {
 				let s = a(n), l = /* @__PURE__ */ new Set(), u = s.length, d = {};
 				for (k = d.from || 0, A = ("to" in d) ? d.to : s.length; u--;) {
 					let e = s[u];
@@ -17117,39 +17123,39 @@ var ff = 244, pf = {
 				let p = o.length;
 				for (; p--;) if (l.has(o[p]) === !1) {
 					let e = o[p];
-					r[53][e] && r[53][e].destroy(), r[53][e] = null, delete r[53][e], r[54][e] && r[54][e].$componentId !== void 0 && r[54][e] && r[54][e].destroy(), r[54][e] = null, delete r[54][e], r[55][e] && r[55][e].$componentId !== void 0 && r[55][e] && r[55][e].destroy(), r[55][e] = null, delete r[55][e], r[56][e] && r[56][e].$componentId !== void 0 && r[56][e] && r[56][e].destroy(), r[56][e] = null, delete r[56][e];
+					r[68][e] && r[68][e].destroy(), r[68][e] = null, delete r[68][e], r[69][e] && r[69][e].$componentId !== void 0 && r[69][e] && r[69][e].destroy(), r[69][e] = null, delete r[69][e], r[70][e] && r[70][e].$componentId !== void 0 && r[70][e] && r[70][e].destroy(), r[70][e] = null, delete r[70][e], r[71][e] && r[71][e].$componentId !== void 0 && r[71][e] && r[71][e].destroy(), r[71][e] = null, delete r[71][e];
 				}
 				o.length = 0;
 				let m = s.length;
-				t !== null && t[Symbol.for("removeEffects")](f[53]);
-				let h = new Set(f[53]);
+				t !== null && t[Symbol.for("removeEffects")](f[68]);
+				let h = new Set(f[68]);
 				if (h.size > 0) {
 					let e = t?.[Symbol.for("effects")] || [], n = 0;
 					for (let t = 0; t < e.length; t++) h.has(e[t]) || (e[n++] = e[t]);
 					e.length = n;
 				}
-				f[53].length = 0;
+				f[68].length = 0;
 				for (let n = 0; n < m; n++) {
 					if (n < k || n >= A) continue;
 					let a = Object.create(t);
-					e = r[52], a.p = s[n], a.i = n, a.key = "" + a.p.key, o.push(a.key), e = r[52], r[53] === void 0 && (r[53] = {}), c[53] = {}, r[53][a.key] === void 0 && (r[53][a.key] = this.element({ parent: e || "root" }, t)), c[53].x = a.p.x, c[53].w = a.PART_W, r[53][a.key].nodeId === void 0 && r[53][a.key].populate(c[53]), e = r[53][a.key], r[54] === void 0 && (r[54] = {}), c[54] = {}, r[54][a.key] === void 0 && (r[54][a.key] = this.element({ parent: e || "root" }, t)), c[54].w = a.PART_W, c[54].h = a.PART_H, c[54].rounded = 14, c[54].color = "0x1c1c24ff", r[54][a.key].nodeId === void 0 && r[54][a.key].populate(c[54]), e = r[54][a.key], r[55] === void 0 && (r[55] = {}), c[55] = {}, r[55][a.key] === void 0 && (r[55][a.key] = this.element({ parent: e || "root" }, t)), c[55].show = !!a.p.poster, c[55].w = a.PART_W, c[55].h = a.PART_H, c[55].rounded = 14, c[55].src = a.p.poster, r[55][a.key].nodeId === void 0 && r[55][a.key].populate(c[55]), e = r[53][a.key], r[56] === void 0 && (r[56] = {}), c[56] = {}, r[56][a.key] === void 0 && (r[56][a.key] = this.element({ parent: e || "root" }, t)), c[56].content = a.p.here ? a.tHere : a.p.year, c[56].y = a.PART_H + 10, c[56].size = 21, c[56].maxwidth = a.PART_W, c[56].maxlines = 1, c[56].font = "lumio", c[56].color = a.p.here ? a.accent : "0x9a9aaaff", c[56].__textnode = !0, r[56][a.key].nodeId === void 0 && r[56][a.key].populate(c[56]);
+					e = r[67], a.p = s[n], a.i = n, a.key = "" + a.p.key, o.push(a.key), e = r[67], r[68] === void 0 && (r[68] = {}), c[68] = {}, r[68][a.key] === void 0 && (r[68][a.key] = this.element({ parent: e || "root" }, t)), c[68].x = a.p.x, c[68].w = a.PART_W, r[68][a.key].nodeId === void 0 && r[68][a.key].populate(c[68]), e = r[68][a.key], r[69] === void 0 && (r[69] = {}), c[69] = {}, r[69][a.key] === void 0 && (r[69][a.key] = this.element({ parent: e || "root" }, t)), c[69].w = a.PART_W, c[69].h = a.PART_H, c[69].rounded = 14, c[69].color = "0x1c1c24ff", r[69][a.key].nodeId === void 0 && r[69][a.key].populate(c[69]), e = r[69][a.key], r[70] === void 0 && (r[70] = {}), c[70] = {}, r[70][a.key] === void 0 && (r[70][a.key] = this.element({ parent: e || "root" }, t)), c[70].show = !!a.p.poster, c[70].w = a.PART_W, c[70].h = a.PART_H, c[70].rounded = 14, c[70].src = a.p.poster, r[70][a.key].nodeId === void 0 && r[70][a.key].populate(c[70]), e = r[68][a.key], r[71] === void 0 && (r[71] = {}), c[71] = {}, r[71][a.key] === void 0 && (r[71][a.key] = this.element({ parent: e || "root" }, t)), c[71].content = a.p.here ? a.tHere : a.p.year, c[71].y = a.PART_H + 10, c[71].size = 21, c[71].maxwidth = a.PART_W, c[71].maxlines = 1, c[71].font = "lumio", c[71].color = a.p.here ? a.accent : "0x9a9aaaff", c[71].__textnode = !0, r[71][a.key].nodeId === void 0 && r[71][a.key].populate(c[71]);
 					let l = () => {
-						r[53][a.key].set("x", a.p.x);
+						r[68][a.key].set("x", a.p.x);
 					};
-					i(l, null), f[53].push(l), t[Symbol.for("effects")].push(l);
+					i(l, null), f[68].push(l), t[Symbol.for("effects")].push(l);
 					let u = () => {
-						r[55][a.key].set("show", !!a.p.poster);
+						r[70][a.key].set("show", !!a.p.poster);
 					};
-					i(u, null), f[53].push(u), t[Symbol.for("effects")].push(u);
+					i(u, null), f[68].push(u), t[Symbol.for("effects")].push(u);
 					let d = () => {
-						r[55][a.key].set("src", a.p.poster);
+						r[70][a.key].set("src", a.p.poster);
 					};
-					i(d, null), f[53].push(d), t[Symbol.for("effects")].push(d);
+					i(d, null), f[68].push(d), t[Symbol.for("effects")].push(d);
 				}
 				return f;
 			};
 			let j = () => {
-				l[53](t.parts, s, d[53]);
+				l[68](t.parts, s, d[68]);
 			};
 			t[Symbol.for("effects")].push(j), i(j, ["parts"]);
 			let M = () => {
@@ -17157,7 +17163,7 @@ var ff = 244, pf = {
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < k || e >= A) continue;
 					let n = {};
-					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[53][n.key].set("w", t.PART_W);
+					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[68][n.key].set("w", t.PART_W);
 				}
 			};
 			t[Symbol.for("effects")].push(M), i(M);
@@ -17166,7 +17172,7 @@ var ff = 244, pf = {
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < k || e >= A) continue;
 					let n = {};
-					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[54][n.key].set("w", t.PART_W);
+					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[69][n.key].set("w", t.PART_W);
 				}
 			};
 			t[Symbol.for("effects")].push(N), i(N);
@@ -17175,7 +17181,7 @@ var ff = 244, pf = {
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < k || e >= A) continue;
 					let n = {};
-					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[54][n.key].set("h", t.PART_H);
+					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[69][n.key].set("h", t.PART_H);
 				}
 			};
 			t[Symbol.for("effects")].push(P), i(P);
@@ -17184,7 +17190,7 @@ var ff = 244, pf = {
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < k || e >= A) continue;
 					let n = {};
-					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[55][n.key].set("w", t.PART_W);
+					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[70][n.key].set("w", t.PART_W);
 				}
 			};
 			t[Symbol.for("effects")].push(F), i(F);
@@ -17193,7 +17199,7 @@ var ff = 244, pf = {
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < k || e >= A) continue;
 					let n = {};
-					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[55][n.key].set("h", t.PART_H);
+					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[70][n.key].set("h", t.PART_H);
 				}
 			};
 			t[Symbol.for("effects")].push(I), i(I);
@@ -17202,7 +17208,7 @@ var ff = 244, pf = {
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < k || e >= A) continue;
 					let n = {};
-					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[56][n.key].set("content", n.p.here ? t.tHere : n.p.year);
+					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[71][n.key].set("content", n.p.here ? t.tHere : n.p.year);
 				}
 			};
 			t[Symbol.for("effects")].push(L), i(L);
@@ -17211,7 +17217,7 @@ var ff = 244, pf = {
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < k || e >= A) continue;
 					let n = {};
-					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[56][n.key].set("y", t.PART_H + 10);
+					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[71][n.key].set("y", t.PART_H + 10);
 				}
 			};
 			t[Symbol.for("effects")].push(ee), i(ee);
@@ -17220,7 +17226,7 @@ var ff = 244, pf = {
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < k || e >= A) continue;
 					let n = {};
-					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[56][n.key].set("maxwidth", t.PART_W);
+					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[71][n.key].set("maxwidth", t.PART_W);
 				}
 			};
 			t[Symbol.for("effects")].push(te), i(te);
@@ -17229,16 +17235,16 @@ var ff = 244, pf = {
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < k || e >= A) continue;
 					let n = {};
-					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[56][n.key].set("color", n.p.here ? t.accent : "0x9a9aaaff");
+					n.i = e, n.p = t.parts[e], n.key = n.p.key, s[71][n.key].set("color", n.p.here ? t.accent : "0x9a9aaaff");
 				}
 			};
-			t[Symbol.for("effects")].push(R), i(R), e = s[52], c[57] = {}, s[57] = this.element({ parent: e || "root" }, t), c[57].show = t.zone === "parts", c[57].x = 96 + t.pi * t.PART_STEP - 6, c[57].y = "-6", c[57].w = t.PART_W + 12, c[57].h = t.PART_H + 12, c[57].rounded = 18, c[57].color = "0x00000001", c[57].border = "{w: 4, color: '0xffffffff'}", s[57].populate(c[57]), e = s[1], c[58] = {}, s[58] = this.element({ parent: e || "root" }, t), c[58].show = t.cast.length > 0, c[58].content = t.tCast, c[58].x = 96, c[58].y = t.castY, c[58].size = 34, c[58].font = "lumio", c[58].color = "0xffffffff", c[58].__textnode = !0, s[58].populate(c[58]), e = s[1], c[59] = {}, s[59] = this.element({ parent: e || "root" }, t), c[59].y = t.castY + 60, c[59].x = { transition: {
+			t[Symbol.for("effects")].push(R), i(R), e = s[67], c[72] = {}, s[72] = this.element({ parent: e || "root" }, t), c[72].show = t.zone === "parts", c[72].x = 96 + t.pi * t.PART_STEP - 6, c[72].y = "-6", c[72].w = t.PART_W + 12, c[72].h = t.PART_H + 12, c[72].rounded = 18, c[72].color = "0x00000001", c[72].border = "{w: 4, color: '0xffffffff'}", s[72].populate(c[72]), e = s[1], c[73] = {}, s[73] = this.element({ parent: e || "root" }, t), c[73].show = t.cast.length > 0, c[73].content = t.tCast, c[73].x = 96, c[73].y = t.castY, c[73].size = 34, c[73].font = "lumio", c[73].color = "0xffffffff", c[73].__textnode = !0, s[73].populate(c[73]), e = s[1], c[74] = {}, s[74] = this.element({ parent: e || "root" }, t), c[74].y = t.castY + 60, c[74].x = { transition: {
 				value: t.castX,
-				duration: 260,
+				duration: 160,
 				easing: "cubic-bezier(.2,.8,.2,1)"
-			} }, s[59].populate(c[59]), e = s[59], d[60] = [], f[60] = [];
+			} }, s[74].populate(c[74]), e = s[74], d[75] = [], f[75] = [];
 			let z, ne;
-			l[60] = (n = [], r, o) => {
+			l[75] = (n = [], r, o) => {
 				let s = a(n), l = /* @__PURE__ */ new Set(), u = s.length, d = {};
 				for (z = d.from || 0, ne = ("to" in d) ? d.to : s.length; u--;) {
 					let e = s[u];
@@ -17247,52 +17253,52 @@ var ff = 244, pf = {
 				let p = o.length;
 				for (; p--;) if (l.has(o[p]) === !1) {
 					let e = o[p];
-					r[60][e] && r[60][e].destroy(), r[60][e] = null, delete r[60][e], r[61][e] && r[61][e].$componentId !== void 0 && r[61][e] && r[61][e].destroy(), r[61][e] = null, delete r[61][e], r[62][e] && r[62][e].$componentId !== void 0 && r[62][e] && r[62][e].destroy(), r[62][e] = null, delete r[62][e], r[63][e] && r[63][e].$componentId !== void 0 && r[63][e] && r[63][e].destroy(), r[63][e] = null, delete r[63][e], r[64][e] && r[64][e].$componentId !== void 0 && r[64][e] && r[64][e].destroy(), r[64][e] = null, delete r[64][e];
+					r[75][e] && r[75][e].destroy(), r[75][e] = null, delete r[75][e], r[76][e] && r[76][e].$componentId !== void 0 && r[76][e] && r[76][e].destroy(), r[76][e] = null, delete r[76][e], r[77][e] && r[77][e].$componentId !== void 0 && r[77][e] && r[77][e].destroy(), r[77][e] = null, delete r[77][e], r[78][e] && r[78][e].$componentId !== void 0 && r[78][e] && r[78][e].destroy(), r[78][e] = null, delete r[78][e], r[79][e] && r[79][e].$componentId !== void 0 && r[79][e] && r[79][e].destroy(), r[79][e] = null, delete r[79][e];
 				}
 				o.length = 0;
 				let m = s.length;
-				t !== null && t[Symbol.for("removeEffects")](f[60]);
-				let h = new Set(f[60]);
+				t !== null && t[Symbol.for("removeEffects")](f[75]);
+				let h = new Set(f[75]);
 				if (h.size > 0) {
 					let e = t?.[Symbol.for("effects")] || [], n = 0;
 					for (let t = 0; t < e.length; t++) h.has(e[t]) || (e[n++] = e[t]);
 					e.length = n;
 				}
-				f[60].length = 0;
+				f[75].length = 0;
 				for (let n = 0; n < m; n++) {
 					if (n < z || n >= ne) continue;
 					let a = Object.create(t);
-					e = r[59], a.c = s[n], a.i = n, a.key = "" + a.c.key, o.push(a.key), e = r[59], r[60] === void 0 && (r[60] = {}), c[60] = {}, r[60][a.key] === void 0 && (r[60][a.key] = this.element({ parent: e || "root" }, t)), c[60].x = a.c.x, c[60].w = 160, r[60][a.key].nodeId === void 0 && r[60][a.key].populate(c[60]), e = r[60][a.key], r[61] === void 0 && (r[61] = {}), c[61] = {}, r[61][a.key] === void 0 && (r[61][a.key] = this.element({ parent: e || "root" }, t)), c[61].x = 8, c[61].w = 144, c[61].h = 144, c[61].rounded = 72, c[61].color = "0x1c1c24ff", r[61][a.key].nodeId === void 0 && r[61][a.key].populate(c[61]), e = r[61][a.key], r[62] === void 0 && (r[62] = {}), c[62] = {}, r[62][a.key] === void 0 && (r[62][a.key] = this.element({ parent: e || "root" }, t)), c[62].show = !!a.c.pic, c[62].w = 144, c[62].h = 144, c[62].rounded = 72, c[62].src = a.c.pic, r[62][a.key].nodeId === void 0 && r[62][a.key].populate(c[62]), e = r[60][a.key], r[63] === void 0 && (r[63] = {}), c[63] = {}, r[63][a.key] === void 0 && (r[63][a.key] = this.element({ parent: e || "root" }, t)), c[63].content = a.c.name, c[63].y = 158, c[63].size = 21, c[63].maxwidth = 160, c[63].maxlines = 1, c[63].align = "center", c[63].font = "lumio", c[63].color = "0xdcdce6ff", c[63].__textnode = !0, r[63][a.key].nodeId === void 0 && r[63][a.key].populate(c[63]), e = r[60][a.key], r[64] === void 0 && (r[64] = {}), c[64] = {}, r[64][a.key] === void 0 && (r[64][a.key] = this.element({ parent: e || "root" }, t)), c[64].content = a.c.role, c[64].y = 186, c[64].size = 18, c[64].maxwidth = 160, c[64].maxlines = 1, c[64].align = "center", c[64].font = "lumio", c[64].color = "0x8a8a9aff", c[64].__textnode = !0, r[64][a.key].nodeId === void 0 && r[64][a.key].populate(c[64]);
+					e = r[74], a.c = s[n], a.i = n, a.key = "" + a.c.key, o.push(a.key), e = r[74], r[75] === void 0 && (r[75] = {}), c[75] = {}, r[75][a.key] === void 0 && (r[75][a.key] = this.element({ parent: e || "root" }, t)), c[75].x = a.c.x, c[75].w = 160, r[75][a.key].nodeId === void 0 && r[75][a.key].populate(c[75]), e = r[75][a.key], r[76] === void 0 && (r[76] = {}), c[76] = {}, r[76][a.key] === void 0 && (r[76][a.key] = this.element({ parent: e || "root" }, t)), c[76].x = 8, c[76].w = 144, c[76].h = 144, c[76].rounded = 72, c[76].color = "0x1c1c24ff", r[76][a.key].nodeId === void 0 && r[76][a.key].populate(c[76]), e = r[76][a.key], r[77] === void 0 && (r[77] = {}), c[77] = {}, r[77][a.key] === void 0 && (r[77][a.key] = this.element({ parent: e || "root" }, t)), c[77].show = !!a.c.pic, c[77].w = 144, c[77].h = 144, c[77].rounded = 72, c[77].src = a.c.pic, r[77][a.key].nodeId === void 0 && r[77][a.key].populate(c[77]), e = r[75][a.key], r[78] === void 0 && (r[78] = {}), c[78] = {}, r[78][a.key] === void 0 && (r[78][a.key] = this.element({ parent: e || "root" }, t)), c[78].content = a.c.name, c[78].y = 158, c[78].size = 21, c[78].maxwidth = 160, c[78].maxlines = 1, c[78].align = "center", c[78].font = "lumio", c[78].color = "0xdcdce6ff", c[78].__textnode = !0, r[78][a.key].nodeId === void 0 && r[78][a.key].populate(c[78]), e = r[75][a.key], r[79] === void 0 && (r[79] = {}), c[79] = {}, r[79][a.key] === void 0 && (r[79][a.key] = this.element({ parent: e || "root" }, t)), c[79].content = a.c.role, c[79].y = 186, c[79].size = 18, c[79].maxwidth = 160, c[79].maxlines = 1, c[79].align = "center", c[79].font = "lumio", c[79].color = "0x8a8a9aff", c[79].__textnode = !0, r[79][a.key].nodeId === void 0 && r[79][a.key].populate(c[79]);
 					let l = () => {
-						r[60][a.key].set("x", a.c.x);
+						r[75][a.key].set("x", a.c.x);
 					};
-					i(l, null), f[60].push(l), t[Symbol.for("effects")].push(l);
+					i(l, null), f[75].push(l), t[Symbol.for("effects")].push(l);
 					let u = () => {
-						r[62][a.key].set("show", !!a.c.pic);
+						r[77][a.key].set("show", !!a.c.pic);
 					};
-					i(u, null), f[60].push(u), t[Symbol.for("effects")].push(u);
+					i(u, null), f[75].push(u), t[Symbol.for("effects")].push(u);
 					let d = () => {
-						r[62][a.key].set("src", a.c.pic);
+						r[77][a.key].set("src", a.c.pic);
 					};
-					i(d, null), f[60].push(d), t[Symbol.for("effects")].push(d);
+					i(d, null), f[75].push(d), t[Symbol.for("effects")].push(d);
 					let p = () => {
-						r[63][a.key].set("content", a.c.name);
+						r[78][a.key].set("content", a.c.name);
 					};
-					i(p, null), f[60].push(p), t[Symbol.for("effects")].push(p);
+					i(p, null), f[75].push(p), t[Symbol.for("effects")].push(p);
 					let m = () => {
-						r[64][a.key].set("content", a.c.role);
+						r[79][a.key].set("content", a.c.role);
 					};
-					i(m, null), f[60].push(m), t[Symbol.for("effects")].push(m);
+					i(m, null), f[75].push(m), t[Symbol.for("effects")].push(m);
 				}
 				return f;
 			};
 			let re = () => {
-				l[60](t.cast, s, d[60]);
+				l[75](t.cast, s, d[75]);
 			};
-			return t[Symbol.for("effects")].push(re), i(re, ["cast"]), e = s[59], c[65] = {}, s[65] = this.element({ parent: e || "root" }, t), c[65].show = t.zone === "cast", c[65].x = 96 + t.ki * t.CAST_STEP + 2, c[65].y = "-6", c[65].w = 156, c[65].h = 156, c[65].rounded = 78, c[65].color = "0x00000001", c[65].border = "{w: 4, color: '0xffffffff'}", s[65].populate(c[65]), {
+			return t[Symbol.for("effects")].push(re), i(re, ["cast"]), e = s[74], c[80] = {}, s[80] = this.element({ parent: e || "root" }, t), c[80].show = t.zone === "cast", c[80].x = 96 + t.ki * t.CAST_STEP + 2, c[80].y = "-6", c[80].w = 156, c[80].h = 156, c[80].rounded = 78, c[80].color = "0x00000001", c[80].border = "{w: 4, color: '0xffffffff'}", s[80].populate(c[80]), {
 				elms: s,
 				cleanup: () => {
-					e = null, d[13].length = 0, _ = null, l[13]([], s, d[13]), l[13] = null, d[36].length = 0, b = null, l[36]([], s, d[36]), l[36] = null, x = null, d[39].length = 0, w = null, l[39]([], s, d[39]), l[39] = null, T = null, E = null, D = null, O = null, d[53].length = 0, j = null, l[53]([], s, d[53]), l[53] = null, M = null, N = null, P = null, F = null, I = null, L = null, ee = null, te = null, R = null, d[60].length = 0, re = null, l[60]([], s, d[60]), l[60] = null, t = null, m.length = 0, s.length = 0, r.length = 0, c.length = 0, l.length = 0, u.length = 0, p.length = 0;
+					e = null, d[23].length = 0, _ = null, l[23]([], s, d[23]), l[23] = null, d[51].length = 0, b = null, l[51]([], s, d[51]), l[51] = null, x = null, d[54].length = 0, w = null, l[54]([], s, d[54]), l[54] = null, T = null, E = null, D = null, O = null, d[68].length = 0, j = null, l[68]([], s, d[68]), l[68] = null, M = null, N = null, P = null, F = null, I = null, L = null, ee = null, te = null, R = null, d[75].length = 0, re = null, l[75]([], s, d[75]), l[75] = null, t = null, m.length = 0, s.length = 0, r.length = 0, c.length = 0, l.length = 0, u.length = 0, p.length = 0;
 				},
 				skips: p
 			};
@@ -17301,7 +17307,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[1].set("y", { transition: {
 					value: e.scroll,
-					duration: 320,
+					duration: 200,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
 			},
@@ -17351,198 +17357,240 @@ var ff = 244, pf = {
 				});
 			},
 			function(e, t, n, r, i, a, o) {
-				t[8].set("src", e.x.poster);
+				t[8].set("show", e.loading);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("show", !!e.x.logo);
+				t[8].set("alpha", { transition: {
+					value: e.pulse ? .55 : 1,
+					duration: 700
+				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("y", 470 - e.logoH);
+				t[16].set("y", e.HEAD + 14);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("w", e.logoW);
+				t[17].set("y", e.HEAD + 52);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("h", e.logoH);
+				t[18].set("src", e.x.poster);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("src", e.x.logo);
+				t[19].set("show", !!e.x.logo);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[10].set("show", !e.x.logo);
+				t[19].set("y", 470 - e.logoH);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[10].set("content", e.x.name);
+				t[19].set("w", e.logoW);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[11].set("show", !!e.x.tagline);
+				t[19].set("h", e.logoH);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[11].set("content", e.x.tagline);
+				t[19].set("src", e.x.logo);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[20].set("show", !!e.x.genres);
+				t[20].set("show", !e.x.logo);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[20].set("content", e.x.genres);
+				t[20].set("content", e.x.name);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[22].set("w", e.playW);
+				t[21].set("show", !!e.x.tagline);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[22].set("scale", { transition: {
+				t[21].set("content", e.x.tagline);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[30].set("show", !!e.x.genres);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[30].set("content", e.x.genres);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[31].set("show", !e.loading && !!e.src);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[32].set("color", e.srcDot);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[33].set("content", e.src);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[34].set("show", e.srcBusy);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[35].set("show", e.srcBusy);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[35].set("w", { transition: {
+					value: Math.max(4, Math.round(360 * e.srcPct)),
+					duration: 300
+				} });
+			},
+			function(e, t, n, r, i, a, o) {
+				t[35].set("color", e.accent);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[36].set("show", !e.loading);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[37].set("w", e.playW);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[37].set("scale", { transition: {
 					value: e.zone === "btns" && e.bi === 0 ? 1.06 : 1,
+					duration: 60
+				} });
+			},
+			function(e, t, n, r, i, a, o) {
+				t[38].set("src", e.icPlay);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[39].set("content", e.x.play);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[40].set("show", e.zone === "btns" && e.bi === 0);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[40].set("w", e.playW + 12);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[41].set("x", e.playW + 18);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[41].set("color", e.zone === "btns" && e.bi === 1 ? "0xffffffff" : "0xffffff2e");
+			},
+			function(e, t, n, r, i, a, o) {
+				t[42].set("src", e.zone === "btns" && e.bi === 1 ? e.icListDark : e.icList);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[43].set("show", !!e.x.trailer);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[43].set("x", e.playW + 102);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[43].set("w", e.trW);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[43].set("color", e.zone === "btns" && e.bi === 2 ? "0xffffffff" : "0xffffff2e");
+			},
+			function(e, t, n, r, i, a, o) {
+				t[44].set("src", e.zone === "btns" && e.bi === 2 ? e.icTrDark : e.icTr);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[45].set("content", e.tTrailer);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[45].set("color", e.zone === "btns" && e.bi === 2 ? "0x000000ff" : "0xffffffff");
+			},
+			function(e, t, n, r, i, a, o) {
+				t[46].set("x", e.playW + 102 + (e.x.trailer ? e.trW + 18 : 0));
+			},
+			function(e, t, n, r, i, a, o) {
+				t[46].set("w", e.srcW);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[46].set("color", e.zone === "btns" && e.bi === e.srcAt ? "0xffffffff" : "0xffffff2e");
+			},
+			function(e, t, n, r, i, a, o) {
+				t[47].set("content", e.tSources);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[47].set("color", e.zone === "btns" && e.bi === e.srcAt ? "0x000000ff" : "0xffffffff");
+			},
+			function(e, t, n, r, i, a, o) {
+				t[48].set("content", e.x.overview);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[48].set("y", e.HEAD + 10);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[49].set("show", e.seasons.length > 1);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[49].set("y", e.seasonsY);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[50].set("x", { transition: {
+					value: e.seasonsX,
 					duration: 160
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[23].set("src", e.icPlay);
+				t[53].set("y", e.epsY);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[24].set("content", e.x.play);
+				t[65].set("show", e.zone === "eps");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[25].set("show", e.zone === "btns" && e.bi === 0);
+				t[65].set("x", 96 + e.ei % 2 * (e.EP_W + 24) - 5);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[25].set("w", e.playW + 12);
+				t[65].set("y", Math.floor(e.ei / 2) * e.EP_H - 5);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[26].set("x", e.playW + 18);
+				t[65].set("w", e.EP_W + 10);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[26].set("color", e.zone === "btns" && e.bi === 1 ? "0xffffffff" : "0xffffff2e");
+				t[65].set("h", e.EP_H - 10);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[27].set("src", e.zone === "btns" && e.bi === 1 ? e.icListDark : e.icList);
+				t[66].set("show", e.parts.length > 0);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[28].set("show", !!e.x.trailer);
+				t[66].set("content", e.partsTitle);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[28].set("x", e.playW + 102);
+				t[66].set("y", e.partsY);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[28].set("w", e.trW);
+				t[67].set("y", e.partsY + 60);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[28].set("color", e.zone === "btns" && e.bi === 2 ? "0xffffffff" : "0xffffff2e");
-			},
-			function(e, t, n, r, i, a, o) {
-				t[29].set("src", e.zone === "btns" && e.bi === 2 ? e.icTrDark : e.icTr);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[30].set("content", e.tTrailer);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[30].set("color", e.zone === "btns" && e.bi === 2 ? "0x000000ff" : "0xffffffff");
-			},
-			function(e, t, n, r, i, a, o) {
-				t[31].set("x", e.playW + 102 + (e.x.trailer ? e.trW + 18 : 0));
-			},
-			function(e, t, n, r, i, a, o) {
-				t[31].set("w", e.srcW);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[31].set("color", e.zone === "btns" && e.bi === e.srcAt ? "0xffffffff" : "0xffffff2e");
-			},
-			function(e, t, n, r, i, a, o) {
-				t[32].set("content", e.tSources);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[32].set("color", e.zone === "btns" && e.bi === e.srcAt ? "0x000000ff" : "0xffffffff");
-			},
-			function(e, t, n, r, i, a, o) {
-				t[33].set("content", e.x.overview);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[33].set("y", e.HEAD + 10);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[34].set("show", e.seasons.length > 1);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[34].set("y", e.seasonsY);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[35].set("x", { transition: {
-					value: e.seasonsX,
-					duration: 220
-				} });
-			},
-			function(e, t, n, r, i, a, o) {
-				t[38].set("y", e.epsY);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[50].set("show", e.zone === "eps");
-			},
-			function(e, t, n, r, i, a, o) {
-				t[50].set("x", 96 + e.ei % 2 * (e.EP_W + 24) - 5);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[50].set("y", Math.floor(e.ei / 2) * e.EP_H - 5);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[50].set("w", e.EP_W + 10);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[50].set("h", e.EP_H - 10);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[51].set("show", e.parts.length > 0);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[51].set("content", e.partsTitle);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[51].set("y", e.partsY);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[52].set("y", e.partsY + 60);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[52].set("x", { transition: {
+				t[67].set("x", { transition: {
 					value: e.partsX,
-					duration: 260,
+					duration: 160,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[57].set("show", e.zone === "parts");
+				t[72].set("show", e.zone === "parts");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[57].set("x", 96 + e.pi * e.PART_STEP - 6);
+				t[72].set("x", 96 + e.pi * e.PART_STEP - 6);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[57].set("w", e.PART_W + 12);
+				t[72].set("w", e.PART_W + 12);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[57].set("h", e.PART_H + 12);
+				t[72].set("h", e.PART_H + 12);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[58].set("show", e.cast.length > 0);
+				t[73].set("show", e.cast.length > 0);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[58].set("content", e.tCast);
+				t[73].set("content", e.tCast);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[58].set("y", e.castY);
+				t[73].set("y", e.castY);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[59].set("y", e.castY + 60);
+				t[74].set("y", e.castY + 60);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[59].set("x", { transition: {
+				t[74].set("x", { transition: {
 					value: e.castX,
-					duration: 260,
+					duration: 160,
 					easing: "cubic-bezier(.2,.8,.2,1)"
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[65].set("show", e.zone === "cast");
+				t[80].set("show", e.zone === "cast");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[65].set("x", 96 + e.ki * e.CAST_STEP + 2);
+				t[80].set("x", 96 + e.ki * e.CAST_STEP + 2);
 			}
 		],
 		context: {},
@@ -17593,6 +17641,12 @@ var ff = 244, pf = {
 			ki: 0,
 			scroll: 0,
 			playing: !1,
+			loading: !1,
+			pulse: !1,
+			src: "",
+			srcDot: "#F5B700",
+			srcBusy: !1,
+			srcPct: 0,
 			logoW: 600,
 			logoH: 150,
 			playW: 220,
@@ -17621,21 +17675,49 @@ var ff = 244, pf = {
 		return this.x && this.x.trailer, this.x.trailer ? 3 : 2;
 	} },
 	hooks: { ready() {
-		window.LumioFast && (window.LumioFast.title = this), Z("play", 36, "#000000").then((e) => this.icPlay = e), Z("star", 20, "#F5C518").then((e) => this.icStar = e), Z("smartDisplay", 36, "#ffffff").then((e) => this.icTr = e), Z("smartDisplay", 36, "#000000").then((e) => this.icTrDark = e), Z("check", 20, "#ffffff").then((e) => this.icCheck = e), Z("eyeoff", 48, "#8a8a9a").then((e) => this.icHidden = e);
+		window.LumioFast && (window.LumioFast.title = this), addEventListener("lumio:sources", (e) => {
+			this.srcKey && e.detail === this.srcKey && this.drawSrc();
+		}), Z("play", 36, "#000000").then((e) => this.icPlay = e), Z("star", 20, "#F5C518").then((e) => this.icStar = e), Z("smartDisplay", 36, "#ffffff").then((e) => this.icTr = e), Z("smartDisplay", 36, "#000000").then((e) => this.icTrDark = e), Z("check", 20, "#ffffff").then((e) => this.icCheck = e), Z("eyeoff", 48, "#8a8a9a").then((e) => this.icHidden = e);
 	} },
 	methods: {
 		async open(e, t) {
 			let n = ++bp;
-			window.LumioFast.trailerOff(), this.playing = !1, this.zone = "btns", this.bi = 0, this.si = 0, this.ei = 0, this.ki = 0, this.scroll = 0, this.castX = 0, this.seasonsX = 0, this.eps = [], this.list = [], this.parts = [], this.partList = [], this.partsTitle = "", this.pi = 0, this.partsX = 0, this.$focus();
+			window.LumioFast.trailerOff(), this.playing = !1, this.zone = "btns", this.bi = 0, this.si = 0, this.ei = 0, this.ki = 0, this.scroll = 0, this.castX = 0, this.seasonsX = 0, this.eps = [], this.list = [], this.parts = [], this.partList = [], this.partsTitle = "", this.pi = 0, this.partsX = 0, this.$focus(), this.x = {
+				hero: "",
+				poster: "",
+				logo: "",
+				name: "",
+				tagline: "",
+				genres: "",
+				overview: "",
+				play: "",
+				trailer: "",
+				cast: []
+			}, this.badges = [], this.cast = [], this.seasons = [], this.srcKey = "", this.src = "", this.loading = !0, this.breathe(n);
 			let r = await Qd(e, t).catch(() => null);
-			if (n === bp) {
-				if (!r) return Y.toast && Y.toast("Couldn't load this title"), history.back();
-				this.x = r, this.listIcons(), this.drawBadges(""), cf(e, t).then((e) => {
-					n === bp && e && this.drawBadges(e);
-				}), this.lay(), this.drawCast(), e === "tv" ? this.season(r.season) : sf(r.d).then((e) => {
-					n === bp && e && (this.partsTitle = e.title, this.partList = e.list, this.pi = Math.max(0, e.list.findIndex((e) => e.here)), this.lay(), this.drawParts());
-				}), this.trailer(), typeof Y.prewarm == "function" && Y.prewarm(e, t, r.ps || void 0, r.pe || void 0, !0);
+			if (n !== bp) return;
+			if (this.loading = !1, !r) return Y.toast && Y.toast("Couldn't load this title"), history.back();
+			this.x = r, this.listIcons(), this.drawBadges(""), cf(e, t).then((e) => {
+				n === bp && e && this.drawBadges(e);
+			}), this.lay(), this.drawCast(), e === "tv" ? this.season(r.season) : sf(r.d).then((e) => {
+				n === bp && e && (this.partsTitle = e.title, this.partList = e.list, this.pi = Math.max(0, e.list.findIndex((e) => e.here)), this.lay(), this.drawParts());
+			}), this.trailer();
+			let i = r.d && (r.d.imdb_id || r.d.external_ids && r.d.external_ids.imdb_id);
+			this.srcKey = i && typeof Y.srcKey == "function" ? Y.srcKey(e, i, r.ps || void 0, r.pe || void 0) : "", this.drawSrc(), typeof Y.prewarm == "function" && Y.prewarm(e, t, r.ps || void 0, r.pe || void 0, !0);
+		},
+		breathe(e) {
+			clearInterval(this.breathing), this.breathing = setInterval(() => {
+				e !== bp || !this.loading ? (clearInterval(this.breathing), this.pulse = !1) : this.pulse = !this.pulse;
+			}, 700);
+		},
+		drawSrc() {
+			let e = this.srcKey && Y.SRC ? Y.SRC.get(this.srcKey) : null;
+			if (!e) {
+				this.src = "";
+				return;
 			}
+			let [t, n] = Y.srcWords(e);
+			this.srcBusy = t && e.addons > 0, this.srcPct = e.addons ? e.answered / e.addons : 0, this.srcDot = t ? "#F5B700" : e.found ? "#10B981" : "#8a8a99", this.src = X(n).replace("{n}", String(e.found));
 		},
 		async refresh() {
 			let e = this.x;
@@ -17928,10 +18010,10 @@ var ff = 244, pf = {
 			let s = [], c = [], l = [], u = [], d = [], f = {}, p = [], m = [];
 			c[0] = {}, c[0].___wrapper = !0, s[0] = this.element({ parent: e || "root" }, t), c[0].w = 1920, c[0].h = 1080, c[0].alpha = { transition: {
 				value: +!!t.shown,
-				duration: 220
+				duration: t.shown ? 0 : 220
 			} }, s[0].populate(c[0]), e = s[0], c[1] = {}, s[1] = this.element({ parent: e || "root" }, t), c[1].w = 1920, c[1].h = 220, c[1].color = "{top: '0x0000008c', bottom: '0x00000000'}", s[1].populate(c[1]), e = s[0], c[2] = {}, s[2] = this.element({ parent: e || "root" }, t), c[2].y = 560, c[2].w = 1920, c[2].h = 280, c[2].color = "{top: '0x00000000', bottom: '0x0000008c'}", s[2].populate(c[2]), e = s[0], c[3] = {}, s[3] = this.element({ parent: e || "root" }, t), c[3].y = 840, c[3].w = 1920, c[3].h = 240, c[3].color = "{top: '0x0000008c', bottom: '0x000000eb'}", s[3].populate(c[3]), e = s[0], c[4] = {}, s[4] = this.element({ parent: e || "root" }, t), c[4].x = 80, c[4].y = 44, c[4].w = 96, c[4].h = 96, c[4].rounded = 48, c[4].color = t.zone === "top" && t.ti === 0 ? t.accent : "0x00000000", c[4].scale = { transition: {
 				value: t.zone === "top" && t.ti === 0 ? 1.1 : 1,
-				duration: 160
+				duration: 60
 			} }, s[4].populate(c[4]), e = s[4], c[5] = {}, s[5] = this.element({ parent: e || "root" }, t), c[5].x = 22, c[5].y = 22, c[5].w = 52, c[5].h = 52, c[5].src = t.icBack, s[5].populate(c[5]), e = s[0], c[6] = {}, s[6] = this.element({ parent: e || "root" }, t), c[6].x = t.tagsX, c[6].y = 70, s[6].populate(c[6]), e = s[6], d[7] = [], f[7] = [];
 			let h, g;
 			l[7] = (n = [], r, o) => {
@@ -17987,20 +18069,20 @@ var ff = 244, pf = {
 			};
 			t[Symbol.for("effects")].push(_), i(_, ["tags"]), e = s[0], c[9] = {}, s[9] = this.element({ parent: e || "root" }, t), c[9].show = t.party, c[9].x = 1744, c[9].y = 44, c[9].w = 96, c[9].h = 96, c[9].rounded = 48, c[9].color = t.zone === "top" && t.ti === 1 ? t.accent : "0x00000000", c[9].scale = { transition: {
 				value: t.zone === "top" && t.ti === 1 ? 1.1 : 1,
-				duration: 160
+				duration: 60
 			} }, s[9].populate(c[9]), e = s[9], c[10] = {}, s[10] = this.element({ parent: e || "root" }, t), c[10].x = 22, c[10].y = 22, c[10].w = 52, c[10].h = 52, c[10].src = t.icParty, s[10].populate(c[10]), e = s[0], c[11] = {}, s[11] = this.element({ parent: e || "root" }, t), c[11].x = 652, c[11].y = 486, c[11].w = 108, c[11].h = 108, c[11].rounded = 54, c[11].color = t.zone === "mid" && t.mi === 0 ? t.accent : "0x00000000", c[11].scale = { transition: {
 				value: t.zone === "mid" && t.mi === 0 ? 1.1 : 1,
-				duration: 160
+				duration: 60
 			} }, s[11].populate(c[11]), e = s[11], c[12] = {}, s[12] = this.element({ parent: e || "root" }, t), c[12].x = 22, c[12].y = 22, c[12].w = 64, c[12].h = 64, c[12].src = t.icLeft, s[12].populate(c[12]), e = s[0], c[13] = {}, s[13] = this.element({ parent: e || "root" }, t), c[13].x = 888, c[13].y = 468, c[13].w = 144, c[13].h = 144, c[13].rounded = 72, c[13].color = t.zone === "mid" && t.mi === 1 ? t.accent : "0x00000061", c[13].scale = { transition: {
 				value: t.zone === "mid" && t.mi === 1 ? 1.1 : 1,
-				duration: 160
+				duration: 60
 			} }, s[13].populate(c[13]), e = s[13], c[14] = {}, s[14] = this.element({ parent: e || "root" }, t), c[14].x = 0, c[14].y = 0, c[14].w = 144, c[14].h = 144, c[14].rounded = 72, c[14].color = "0x00000001", c[14].border = "{w: 3, color: '0xffffff40'}", s[14].populate(c[14]), e = s[13], c[15] = {}, s[15] = this.element({ parent: e || "root" }, t), c[15].x = 36, c[15].y = 36, c[15].w = 72, c[15].h = 72, c[15].src = t.paused ? t.icPlay : t.icPause, s[15].populate(c[15]), e = s[0], c[16] = {}, s[16] = this.element({ parent: e || "root" }, t), c[16].show = t.loading, c[16].x = 870, c[16].y = 450, c[16].w = 180, c[16].h = 180, c[16].pivot = .5, c[16].src = t.icRing, c[16].rotation = { transition: {
 				value: t.spin,
 				duration: 1e3,
 				easing: "linear"
 			} }, s[16].populate(c[16]), e = s[0], c[17] = {}, s[17] = this.element({ parent: e || "root" }, t), c[17].x = 1160, c[17].y = 486, c[17].w = 108, c[17].h = 108, c[17].rounded = 54, c[17].color = t.zone === "mid" && t.mi === 2 ? t.accent : "0x00000000", c[17].scale = { transition: {
 				value: t.zone === "mid" && t.mi === 2 ? 1.1 : 1,
-				duration: 160
+				duration: 60
 			} }, s[17].populate(c[17]), e = s[17], c[18] = {}, s[18] = this.element({ parent: e || "root" }, t), c[18].x = 22, c[18].y = 22, c[18].w = 64, c[18].h = 64, c[18].src = t.icRight, s[18].populate(c[18]), e = s[0], c[19] = {}, s[19] = this.element({ parent: e || "root" }, t), c[19].show = t.live, c[19].x = 96, c[19].y = 772, c[19].w = 92, c[19].h = 40, c[19].rounded = 10, c[19].color = "0xe11d48ff", s[19].populate(c[19]), e = s[19], c[20] = {}, s[20] = this.element({ parent: e || "root" }, t), c[20].content = t.tLive, c[20].y = 8, c[20].size = 22, c[20].maxwidth = 92, c[20].align = "center", c[20].font = "lumio", c[20].color = "0xffffffff", c[20].__textnode = !0, s[20].populate(c[20]), e = s[0], c[21] = {}, s[21] = this.element({ parent: e || "root" }, t), c[21].content = t.title, c[21].x = t.live ? 206 : 96, c[21].y = 764, c[21].size = 48, c[21].maxwidth = 1500, c[21].maxlines = 1, c[21].font = "lumio", c[21].color = "0xffffffff", c[21].__textnode = !0, s[21].populate(c[21]), e = s[0], c[22] = {}, s[22] = this.element({ parent: e || "root" }, t), c[22].show = !!t.meta, c[22].content = t.meta, c[22].x = 96, c[22].y = 828, c[22].size = 30, c[22].maxwidth = 1500, c[22].maxlines = 1, c[22].font = "lumio", c[22].color = "0xffffffb8", c[22].__textnode = !0, s[22].populate(c[22]), e = s[0], c[23] = {}, s[23] = this.element({ parent: e || "root" }, t), c[23].show = !t.live, c[23].x = t.BAR_X, c[23].y = 890, c[23].w = t.BAR_W, c[23].h = t.zone === "seek" ? 12 : 8, c[23].rounded = 6, c[23].color = "0xffffff38", s[23].populate(c[23]), e = s[23], c[24] = {}, s[24] = this.element({ parent: e || "root" }, t), c[24].w = Math.max(0, Math.round(t.BAR_W * t.frac)), c[24].h = t.zone === "seek" ? 12 : 8, c[24].rounded = 6, c[24].color = t.accent, s[24].populate(c[24]), e = s[23], c[25] = {}, s[25] = this.element({ parent: e || "root" }, t), c[25].show = t.zone === "seek", c[25].x = Math.round(t.BAR_W * t.frac) - 16, c[25].y = "-10", c[25].w = 32, c[25].h = 32, c[25].rounded = 16, c[25].color = "0xffffffff", s[25].populate(c[25]), e = s[23], c[26] = {}, s[26] = this.element({ parent: e || "root" }, t), c[26].show = t.scrubbing && !!t.pic, c[26].x = t.picX - 4, c[26].y = "-306", c[26].w = 392, c[26].h = 224, c[26].rounded = 16, c[26].color = "0xffffffd9", s[26].populate(c[26]), e = s[26], c[27] = {}, s[27] = this.element({ parent: e || "root" }, t), c[27].x = 4, c[27].y = 4, c[27].w = 384, c[27].h = 216, c[27].rounded = 12, c[27].src = t.pic, s[27].populate(c[27]), e = s[23], c[28] = {}, s[28] = this.element({ parent: e || "root" }, t), c[28].show = t.scrubbing, c[28].x = Math.round(t.BAR_W * t.frac) - 80, c[28].y = "-74", c[28].w = 160, c[28].h = 52, c[28].rounded = 26, c[28].color = "0x000000c8", s[28].populate(c[28]), e = s[28], c[29] = {}, s[29] = this.element({ parent: e || "root" }, t), c[29].content = t.scrubText, c[29].y = 12, c[29].size = 26, c[29].maxwidth = 160, c[29].align = "center", c[29].font = "lumio", c[29].color = "0xffffffff", c[29].__textnode = !0, s[29].populate(c[29]), e = s[0], c[30] = {}, s[30] = this.element({ parent: e || "root" }, t), c[30].x = 80, c[30].y = 928, s[30].populate(c[30]), e = s[30], d[31] = [], f[31] = [];
 			let v, y;
 			l[31] = (n = [], r, o) => {
@@ -18075,7 +18157,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[0].set("alpha", { transition: {
 					value: +!!e.shown,
-					duration: 220
+					duration: e.shown ? 0 : 220
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
@@ -18084,7 +18166,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[4].set("scale", { transition: {
 					value: e.zone === "top" && e.ti === 0 ? 1.1 : 1,
-					duration: 160
+					duration: 60
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
@@ -18102,7 +18184,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[9].set("scale", { transition: {
 					value: e.zone === "top" && e.ti === 1 ? 1.1 : 1,
-					duration: 160
+					duration: 60
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
@@ -18114,7 +18196,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[11].set("scale", { transition: {
 					value: e.zone === "mid" && e.mi === 0 ? 1.1 : 1,
-					duration: 160
+					duration: 60
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
@@ -18126,7 +18208,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[13].set("scale", { transition: {
 					value: e.zone === "mid" && e.mi === 1 ? 1.1 : 1,
-					duration: 160
+					duration: 60
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
@@ -18151,7 +18233,7 @@ var ff = 244, pf = {
 			function(e, t, n, r, i, a, o) {
 				t[17].set("scale", { transition: {
 					value: e.zone === "mid" && e.mi === 2 ? 1.1 : 1,
-					duration: 160
+					duration: 60
 				} });
 			},
 			function(e, t, n, r, i, a, o) {

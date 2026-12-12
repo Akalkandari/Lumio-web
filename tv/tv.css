@@ -20,7 +20,7 @@ html.tv #view { padding-top: 76px; }
 
 /* The highlight: a clear white ring on whatever the remote is on; posters and profiles grow a little */
 html.tv :focus { outline: 4px solid #fff; outline-offset: 3px; }
-html.tv .poster:focus, html.tv .ptile:focus { outline: none; transform: scale(1.07); transition: transform .15s; }
+html.tv .poster:focus, html.tv .ptile:focus { outline: none; transform: scale(1.07); transition: transform .06s; }
 html.tv .poster:focus img, html.tv .ptile:focus .pav { box-shadow: 0 0 0 4px #fff, 0 10px 30px rgba(0, 0, 0, .6); }
 html.tv .btn:focus, html.tv .chip:focus, html.tv .sbtn:focus { outline-offset: 4px; }
 
@@ -63,7 +63,7 @@ html.tv .glass-nav .nav-item:focus { outline: none; background: none; box-shadow
 /* ── Cards in rows (services, discover, franchises, posters, cast, episodes): the highlight is drawn inside the card,
    so the row's edges never cut it off ── */
 html.tv .tile:focus, html.tv .cast:focus, html.tv .ep:focus, html.tv .card:focus, html.tv .hub-card:focus { outline: 4px solid #fff; outline-offset: -4px; }
-html.tv .tile:focus { transform: scale(1.03); transition: transform .15s; }
+html.tv .tile:focus { transform: scale(1.03); transition: transform .06s; }
 
 /* ── Home: the banner fills most of the screen, the picture sharp and the whole width ── */
 html.tv .hero { height: calc(74 * var(--vh)); }
@@ -168,7 +168,7 @@ html.tv .poster .art .tvx-yt.on { opacity: 1; }
 /* ── Settings: the list on the left, the open page on the right ── */
 html.tv .tvset { display: grid; grid-template-columns: 360px 1fr; gap: 44px; padding: 16px 64px 40px; min-height: calc(100 * var(--vh) - 76px); }
 html.tv .tvset-nav { display: grid; align-content: start; gap: 2px; position: sticky; top: 96px; }
-html.tv .tvset-row { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 16px; text-align: start; transition: background .15s; }
+html.tv .tvset-row { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 16px; text-align: start; transition: none; }
 html.tv .tvset-row > div { min-width: 0; flex: 1; }
 html.tv .tvset-row b { display: block; font-size: 17px; font-weight: 600; }
 html.tv .tvset-row small { display: block; font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }

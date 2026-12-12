@@ -1280,15 +1280,33 @@ function srcInfo(st) {
     file: st.details.split('\n').map(x => x.trim()).find(x => x && !x.startsWith('👤')) || null,
   };
 }
+/**
+ * How the search for a title's sources is going, for the line under Play (as in the apps): "Finding sources… 3 found"
+ * while add-ons are still answering, then "12 sources ready". The last 20 searches are kept; each change is announced
+ * with a 'lumio:sources' event (its detail is the search's key).
+ */
+/* source-count helpers: begin */
+const SRC = new Map();
+const srcKey = (type, imdb, season, episode) => [type, imdb, season ?? '', episode ?? ''].join(':');
+function srcNote(key, change) {
+  const p = change(SRC.get(key)); if (!p) return;
+  SRC.delete(key); SRC.set(key, p);
+  while (SRC.size > 20) SRC.delete(SRC.keys().next().value);
+  if (typeof dispatchEvent === 'function') dispatchEvent(new CustomEvent('lumio:sources', { detail: key }));
+}
+const srcWords = p => p.answered < p.addons ? [true, 'Finding sources… {n} found'] : !p.found ? [false, 'No sources found'] : p.found === 1 ? [false, '1 source ready'] : [false, '{n} sources ready'];
+/* source-count helpers: end */
 async function getStreams(type, imdb, season, episode) {
   const st = type === 'tv' ? 'series' : 'movie';
   const id = season != null ? `${imdb}:${season}:${episode}` : imdb;
-  const lists = await Promise.all(S.addons.filter(a => supports(a, 'stream')).map(a =>
+  const asked = S.addons.filter(a => supports(a, 'stream')), key = srcKey(type, imdb, season, episode);
+  srcNote(key, () => ({ addons: asked.length, answered: 0, found: 0 }));
+  const lists = await Promise.all(asked.map(a =>
     getJSON(`${addonBase(a)}/stream/${st}/${id}.json`).then(r => (r.streams || []).filter(x => x.url).map(x => {
       const label = (x.name || a.name).replace(/\n/g, ' '), details = [x.title, x.description].filter(Boolean).join('\n');
       const all = label + ' ' + details;
       return { addon: a.name, label, details, url: x.url, file: String(x.behaviorHints?.filename || ''), q: quality(all), h: hdr(all), a: audioTag(all), gb: sizeGb(all), imax: imax(all) };
-    })).catch(() => [])));
+    })).catch(() => []).then(list => { srcNote(key, p => p && { ...p, answered: Math.min(p.addons, p.answered + 1), found: p.found + list.length }); return list; })));
   // Best picture first, then the richest sound, then the biggest file (more bitrate at the same resolution)
   const rank = s => ({ '4K': 0, '1080p': 1, '720p': 2 }[s.q] ?? 3) * 100 + ({ 'Dolby Vision': 0, 'HDR10+': 1, HDR: 2 }[s.h] ?? 3) * 10 + (s.a ? AUDIO_RANK.indexOf(s.a) : 7);
   return lists.flat().sort((a, b) => rank(a) - rank(b) || b.gb - a.gb);
@@ -2498,7 +2516,12 @@ const epRating = ep => ep && ep.vote_average > 0 && (ep.vote_count || 0) >= 5 ? 
  * pinned at the top.
  */
 async function detailsView(type, id, token) {
-  view.innerHTML = `<div class="sk" style="height:min(640px,62vh);border-radius:0"></div>`;
+  // placeholder shapes where the picture, logo, story, Play and the buttons will be, until the title arrives
+  view.innerHTML = `<div class="tp-sk" aria-hidden="true"><div class="sk tp-sk-hero"></div><div class="tp-sk-body">
+    <div class="sk" style="width:min(320px,62%);height:44px"></div><div class="sk" style="width:200px;height:14px"></div>
+    <div class="sk" style="width:min(360px,84%);height:12px;margin-top:10px"></div><div class="sk" style="width:min(300px,70%);height:12px"></div>
+    <div class="sk" style="width:220px;height:52px;border-radius:999px;margin-top:12px"></div>
+    <div style="display:flex;gap:22px;margin-top:8px">${'<div class="sk" style="width:44px;height:44px;border-radius:50%"></div>'.repeat(4)}</div></div></div>`;
   if (await lockGate(type, id, token)) return;
   if (window.LumioTV && LumioTV.fastTitle && LumioTV.fastTitle(type, id)) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
   const d = await api.details(type, id);
@@ -2534,6 +2557,7 @@ async function detailsView(type, id, token) {
     <div class="tp-story">${(d.genres || []).length ? `<div class="tp-genres">${esc(d.genres.map(g => g.name).join('  ·  '))}</div>` : ''}
       ${d.overview ? `<p class="tp-ov" id="tp-ov">${esc(d.overview)}</p><button class="tp-more" id="tp-more" hidden>${esc(T('Show more'))}</button>` : ''}</div>
     <div class="tp-watch"><a class="tp-play" id="d-play" href="${playHref}" title="${esc(T('Hold or right-click to choose the source yourself'))}">${ic('play')}<b>${esc(playLabel)}</b>${left ? `<span>·  ${left} ${esc(T('min left'))}</span>` : ''}</a></div>
+    <div class="tp-src" id="d-src" aria-live="polite"></div>
     <div class="tp-acts">${act('wl', e?.watch ? 'bookmark' : 'bookmarkO', 'My List', e?.watch)}${trKey ? act('d-tr', 'smartDisplay', 'Trailer') : ''}${canCast ? act('d-tv', 'cast', 'Cast', false, 'to TV') : ''}${act('d-dl', 'download', 'Download')}${act('d-share', 'share', 'Share')}</div>
     <div id="tp-parts"></div>
     ${type === 'tv' ? `<h2 class="tp-h">${esc(T('Episodes'))}</h2>${seasons.length > 1 ? `<div class="tp-seasons" id="seasons">${seasons.map(s => `<button class="tp-pill ${s.season_number === season ? 'on' : ''}" data-n="${s.season_number}">${esc(s.name)}</button>`).join('')}</div>` : ''}
@@ -2596,6 +2620,16 @@ async function detailsView(type, id, token) {
   addEventListener('resize', reshape);
   // Watch: the best stream straight away; hold / right-click: the sources list
   tapOrHold($('#d-play'), () => quickPlay(type, id, ps, pe), () => { location.hash = playHref; });
+  // Instant: the sources are looked up while you read the page (Play then uses that look-up), counting up as each add-on answers
+  const imdbT = d.imdb_id || d.external_ids?.imdb_id;
+  if (imdbT && S.addons.some(a => supports(a, 'stream'))) {
+    const key = srcKey(type, imdbT, ps, pe);
+    const drawSrc = () => { const box = $('#d-src'); if (!box) { removeEventListener('lumio:sources', onSrc); return; } const p = SRC.get(key); box.innerHTML = p ? srcLine(p) : ''; };
+    const onSrc = ev => { if (ev.detail === key) drawSrc(); };
+    addEventListener('lumio:sources', onSrc);
+    drawSrc();
+    setTimeout(() => { if (token === routeToken) streamsFor(type, id, ps, pe).catch(() => {}); }, 700);
+  }
   $('#d-dl').onclick = () => downloadSheet(type, id, type === 'tv' ? season : null);
   if ($('#d-tv')) $('#d-tv').onclick = () => playOnTv({ type, id, title: name, season: ps, episode: pe });
   $('#d-share').onclick = () => shareTitle(name, type, id);
@@ -2686,7 +2720,7 @@ async function streamsView(type, id, season, episode, token) {
     const line = [n.codec, n.channels && `${n.channels} ch`, n.multi && T('Multi audio'), n.seeds && `${n.seeds} ${T('seeds')}`].filter(Boolean).join('  ·  ');
     const mkv = /\.(mkv|avi)(\?|$)/i.test(s.url) || /\bmkv\b/i.test(s.details);
     return `<button class="source fly" style="animation-delay:${Math.min(i, 10) * 25}ms" data-i="${streams.indexOf(s)}">
-      <div class="s-top">${n.instant ? '<span class="s-bolt">⚡</span>' : ''}<span class="s-tags">${s.q ? tag(s.q, 'q') : ''}${s.imax ? tag('IMAX', 'imax') : ''}${s.h ? tag(s.h, 'hdr') : ''}${s.a ? tag(s.a, 'aud') : ''}${n.source ? tag(n.source, n.source === 'Remux' ? 'rmx' : '') : ''}</span>${n.size ? `<b class="s-size">${esc(n.size)}</b>` : ''}</div>
+      <div class="s-top">${n.instant ? '<span class="s-bolt">⚡</span>' : ''}<span class="s-tags">${s === streams[0] ? tag('Best', 'best') : ''}${s.q ? tag(s.q, 'q') : ''}${s.imax ? tag('IMAX', 'imax') : ''}${s.h ? tag(s.h, 'hdr') : ''}${s.a ? tag(s.a, 'aud') : ''}${n.source ? tag(n.source, n.source === 'Remux' ? 'rmx' : '') : ''}</span>${n.size ? `<b class="s-size">${esc(n.size)}</b>` : ''}</div>
       <div class="s-line"><span>${esc(line || s.label)}</span>${n.flags.length ? `<span class="s-flags">${n.flags.slice(0, 5).join(' ')}${n.flags.length > 5 ? ` +${n.flags.length - 5}` : ''}</span>` : ''}</div>
       <div class="s-from">${esc([s.addon, n.site].filter(Boolean).join('  ·  '))}${n.file ? `<span>${esc(n.file)}</span>` : ''}</div>
       ${mkv ? `<div class="warn">${T('MKV file: Safari may not play it. Use “Open in…” in the player for Infuse or VLC.')}</div>` : ''}</button>`;
@@ -2973,8 +3007,7 @@ async function quickPlay(type, id, season, episode) {
     $('#qp-t', card).textContent = titleOf(d) + (season != null ? `  ·  S${season} • E${episode}` : '');
     const imdb = d.imdb_id || d.external_ids?.imdb_id;
     if (!imdb || !S.addons.some(a => supports(a, 'stream'))) return manual();
-    // the Samsung TV uses (or waits for) the look-up already made while you were on the title
-    const ranked = window.LumioTV ? (await streamsFor(type, id, season, episode)).ranked : rankStreams(await getStreams(type, imdb, season, episode), d.original_language), best = ranked[0];
+    const ranked = (await streamsFor(type, id, season, episode)).ranked, best = ranked[0];   // the look-up already made while you were on the title
     tvPickReport(ranked, d.original_language, `${type} ${id}${season != null ? ` S${season}E${episode}` : ''}`);
     if (my !== QP) return;
     if (!best) return manual('No stream found — choose one yourself');
@@ -2983,6 +3016,12 @@ async function quickPlay(type, id, season, episode) {
       traits: playTraits(best), tags: streamTags(best),
       alts: [...new Map(ranked.filter(x => x.url !== best.url && !((isIOS() || SAFARI) && containerOf(x) === 'mkv')).map(x => [x.url, { url: x.url, addon: x.addon, traits: playTraits(x), tags: streamTags(x) }])).values()].slice(0, 3) });
   } catch { manual(); }
+}
+/** The line under Play: a dot (looking / ready / none), the count, and a thin bar while add-ons are still answering. */
+function srcLine(p) {
+  const [busy, words] = srcWords(p);
+  return `<span class="tp-dot ${busy ? 'busy' : p.found ? 'ok' : ''}"></span><span>${esc(T(words).replace('{n}', p.found))}</span>` +
+    (busy && p.addons ? `<i class="tp-srcbar"><b style="width:${Math.round(100 * p.answered / p.addons)}%"></b></i>` : '');
 }
 /** Click = [tap]; touch-and-hold or right-click = [hold] (used for Play buttons and episodes). */
 function tapOrHold(el, tap, hold) {

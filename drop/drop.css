@@ -84,6 +84,39 @@ button { font: inherit; }
 .receipt .card { width: 300px; height: 452px; transform: rotateY(180deg); }
 @media (prefers-reduced-motion: reduce) { .card, .stub { transition: none; } }
 
+/* just paid: a gold WELCOME stamp lands on the receipt, sparks fly, then the heading and seat number come in */
+.welcome { position: absolute; top: 40%; inset-inline-end: 16px; padding: 4px 14px; border: 3px solid currentColor; border-radius: 8px; outline: 1.5px solid currentColor; outline-offset: 3px; color: rgba(168,118,28,.85); font-family: "Lumio Word", sans-serif; font-weight: 800; font-size: 22px; letter-spacing: .14em; transform: rotate(-12deg); mix-blend-mode: multiply; pointer-events: none; }
+[dir="rtl"] .welcome { font-family: "Tajawal", sans-serif; font-size: 28px; letter-spacing: 0; transform: rotate(12deg); }
+.cheer .welcome { animation: land .45s cubic-bezier(.2,1.5,.4,1) 1.35s both; }
+[dir="rtl"] .cheer .welcome { animation-name: land-rtl; }
+@keyframes land { from { opacity: 0; transform: rotate(-12deg) scale(2.6); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
+@keyframes land-rtl { from { opacity: 0; transform: rotate(12deg) scale(2.6); } to { opacity: 1; transform: rotate(12deg) scale(1); } }
+.sparks { position: absolute; top: calc(40% + 18px); inset-inline-end: 80px; width: 0; height: 0; pointer-events: none; }
+.sparks i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #f2c14e; box-shadow: 0 0 8px #ffd77a; opacity: 0; animation: spark .7s ease-out 1.55s both; }
+@keyframes spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-78px) scale(.4); } }
+.cheer .top h1, .cheer .top p { animation: rise .5s ease 1.6s both; }
+.cheer .bottom { animation: rise .5s ease 2.4s both; }
+.seatn { font-variant-numeric: tabular-nums; color: #f2c14e; }
+@media (prefers-reduced-motion: reduce) { .cheer .welcome, .cheer .top h1, .cheer .top p, .cheer .bottom { animation: none; } .sparks { display: none; } }
+
+/* open: the title and clock step back; the live seats left glow */
+.top h1.quiet { font-size: 20px; font-weight: 700; color: #a8998a; margin-top: 18px; }
+.top p.quiet { font-size: 12px; color: #8a7c6e; }
+.live { margin-top: 14px; width: 100%; padding: 14px 16px; border-radius: 16px; text-align: start; background: rgba(232,40,59,.10); border: 1px solid rgba(232,40,59,.45); box-shadow: 0 0 36px rgba(232,40,59,.22); }
+.live-tag { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #ff8f99; }
+.live-tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: live 1.4s ease infinite; }
+@keyframes live { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(232,40,59,.7); } 50% { opacity: .6; box-shadow: 0 0 0 8px rgba(232,40,59,0); } }
+.live-n { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+.live-n b { display: inline-block; font-size: 40px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 18px rgba(255,90,107,.45); }
+.live-n b.tick { animation: tick .35s ease; }
+@keyframes tick { from { transform: translateY(-6px); opacity: .4; } to { transform: none; opacity: 1; } }
+.live-n span { font-size: 14px; }
+.live .bar { height: 8px; border-radius: 8px; background: rgba(255,255,255,.08); margin-top: 10px; }
+.live .bar i { border-radius: 8px; background: linear-gradient(90deg, #e8283b, #ff5a6b); }
+.live-sub { margin-top: 6px; font-size: 11px; color: #a8998a; }
+.stage.open .p-bot .price { font-size: 22px; }
+@media (prefers-reduced-motion: reduce) { .live-tag i, .live-n b.tick { animation: none; } }
+
 .bottom { width: 100%; }
 .btn { display: block; width: 100%; min-height: 54px; border: 0; border-radius: 14px; background: var(--red); color: #fff; font-weight: 800; font-size: 16px; cursor: pointer; box-shadow: 0 10px 30px rgba(232,40,59,.35); transition: transform .15s ease; }
 .btn:active { transform: scale(.97); } .btn:disabled { opacity: .6; cursor: default; }

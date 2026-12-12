@@ -37,6 +37,8 @@ const DICT = {
     renew_miss: 'Miss it and seat {s} goes back to the next drop.', renew_btn: 'Renew · 15 KD', renew_note: 'Same ticket, same tear, and a new receipt.',
     done_h: "You're in. Seat {s} is yours.", done_sub: 'Lumio Premium runs until {date}.',
     save: 'Save receipt', saved: 'Saved', watch: 'Start watching',
+    stamp_in: 'WELCOME', share: 'Share', share_text: "I just got seat {s} in Lumio's drop.", copied: 'Link copied',
+    live: 'LIVE', seats_word: 'seats left', taken: '{n} of {t} taken',
     confirming: 'Confirming your payment…', confirm_slow: "Your payment is being confirmed. If it doesn't show in a minute, check again.",
     check_again: 'Check again', failed: "The payment didn't go through. Your seat is still held for a few minutes: try again.",
     no_seat: 'Paid, but the last seat went first. We will refund you in full.',
@@ -85,6 +87,8 @@ const DICT = {
     busy: 'في ناس وايد الحين. جرّب بعد شوي.',
     premium_title: 'عضوية\nبريميوم', second_line: 'Lumio Premium', stub_premium: 'بريميوم', stub_renewal: 'تجديد',
     opens_soon: 'يفتح قريب', no: 'رقم {s}', seat_line: 'مقعد {s} · 3 شهور', seat_more: 'مقعد {s} · 3 شهور زيادة', renewal: 'تجديد',
+    stamp_in: 'حيّاك', share: 'شارك', share_text: 'حجزت مقعد {s} في دروب لوميو.', copied: 'انتسخ الرابط',
+    live: 'مباشر', seats_word: 'مقعد باقي', taken: 'انحجز {n} من {t}',
     receipt: 'إيصال', r_number: 'رقم الإيصال', r_date: 'التاريخ', r_paid: 'طريقة الدفع', r_seat: 'المقعد', r_ref: 'مرجع البنك',
     r_billed: 'باسم', r_seller: 'البائع', r_item: 'لوميو بريميوم · 3 شهور', r_total: 'المجموع المدفوع',
     r_kept: 'نسخة محفوظة في حسابك في لوميو', seat_of: '{s} من 2,000 · {drop}', drop_word: 'الدروب',
@@ -267,7 +271,9 @@ function back(r) {
     <div style="border-top:1px dashed #b9a98f;padding-top:8px;display:flex;justify-content:space-between;font-size:12px"><span>${esc(T(L, 'r_item'))}<br><span style="color:var(--muted)">${esc(period)}</span></span><b style="color:var(--price);white-space:nowrap">${esc(kd(f.amount_fils || 15000, L))}</b></div>
     <div class="tot"><span>${esc(T(L, 'r_total'))}</span><b>${esc(kd(f.amount_fils || 15000, L))}</b></div>
     ${r.refunded_at ? '' : `<div style="font-size:9px;color:var(--muted);text-align:center;margin-top:auto">${esc(T(L, 'r_kept'))}</div>`}
-  </div><div class="zig"></div>`;
+  </div><div class="zig"></div>
+  <div class="welcome" aria-hidden="true">${esc(T(L, 'stamp_in'))}</div>
+  ${S.cheer ? `<div class="sparks" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg"></i>`).join('')}</div>` : ''}`;
 }
 function boxes(ms) {
   const c = countdown(ms), L = S.lang;
@@ -290,7 +296,7 @@ function render() {
   S.ticks = ['before', 'open', 'soldout', 'renew'].includes(screen) && S.phase === 'idle';
   const stage = $('stage');
   stage.className = 'stage' + (screen === 'soldout' ? ' soldout' : '') + (S.phase === 'tearing' ? ' tearing' : '') +
-    (S.phase === 'receipt' || S.phase === 'shown' ? ' receipt' : '');
+    (S.phase === 'receipt' || S.phase === 'shown' ? ' receipt' : '') + (screen === 'open' ? ' open' : '') + (S.cheer && screen === 'done' ? ' cheer' : '');
   const drop = dropName(d.name, L), next = st.next ? dropName(st.next.name, L) : '';
   let top = '', bottom = '', ft;
   const msg = (S.err ? `<p class="err" role="alert">${esc(S.err)}</p>` : '') + (S.note ? `<p class="note">${esc(S.note)}</p>` : '');
@@ -308,9 +314,17 @@ function render() {
   } else if (screen === 'open') {
     const held = me && me.held;
     const pct = d.seats ? Math.round(100 * (d.seats - d.left) / d.seats) : 0;
-    top = `<h1>${esc(T(L, 'open_h', { drop }))}</h1><p>${esc(T(L, 'open_sub'))}</p>
-      <div class="row"><span>${esc(T(L, 'seats_left', { n: '§' })).replace('§', `<b>${Number(d.left).toLocaleString('en')}</b>`)}</span><span>${esc(T(L, 'closes_in', { t: '§' })).replace('§', `<b>${esc(closesText(Date.parse(d.closes_at) - now))}</b>`)}</span></div>
-      <div class="bar"><i style="width:${pct}%"></i></div>
+    const left = Number(d.left) || 0, fmt = (n) => Number(n).toLocaleString('en');
+    const ticked = S.lastLeft != null && S.lastLeft !== left; S.lastLeft = left;
+    // quiet title and clock; the seats left are what you look at (they tick down as people pay)
+    top = `<h1 class="quiet">${esc(T(L, 'open_h', { drop }))}</h1>
+      <p class="quiet">${esc(T(L, 'closes_in', { t: closesText(Date.parse(d.closes_at) - now) }))}</p>
+      <div class="live" role="status" aria-label="${esc(T(L, 'seats_left', { n: fmt(left) }))}">
+        <div class="live-tag" aria-hidden="true"><i></i>${esc(T(L, 'live'))}</div>
+        <div class="live-n" aria-hidden="true"><b class="${ticked ? 'tick' : ''}">${fmt(left)}</b><span>${esc(T(L, 'seats_word'))}</span></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="live-sub" aria-hidden="true">${esc(T(L, 'taken', { n: fmt((d.seats || 0) - left), t: fmt(d.seats || 0) }))}</div>
+      </div>
       ${SESSION ? `<div class="chip">${esc(T(L, 'signed_as', { e: '§' })).replace('§', `<b dir="ltr">${esc(mask(SESSION.email))}</b>`)}</div>` : ''}`;
     ft = { tag: drop, seatText: esc(T(L, 'seat_line', { s: '§' })).replace('§', `<b>${held ? seat4(held.seat_no) : '····'}</b>`), stub: T(L, 'stub_premium'), stubSmall: held ? T(L, 'no', { s: seat4(held.seat_no) }) : '' };
     const label = S.phase === 'paying' ? T(L, 'opening_bank') : SESSION ? T(L, 'pay_seat') : T(L, 'take_seat');
@@ -335,9 +349,9 @@ function render() {
     const r = S.receipt, f = (r && r.fields) || {}, m = me && me.member;
     const s = seat4(f.seat_no || (m && m.seat_no));
     top = f.state === 'paid_no_seat' ? `<h1>${esc(T(L, 'no_seat'))}</h1>`
-      : `<h1>${esc(T(L, 'done_h', { s }))}</h1><p>${esc(T(L, 'done_sub', { date: kwDate((m && m.ends_at) || f.period_to, L, true) }))}</p>`;
+      : `<h1>${esc(T(L, 'done_h', { s: '§' })).replace('§', `<b class="seatn" data-n="${s}">${s}</b>`)}</h1><p>${esc(T(L, 'done_sub', { date: kwDate((m && m.ends_at) || f.period_to, L, true) }))}</p>`;
     ft = { tag: dropName(f.drop_name, L), seatText: esc(T(L, 'seat_line', { s: '§' })).replace('§', `<b>${s}</b>`), stub: T(L, f.kind === 'renewal' ? 'stub_renewal' : 'stub_premium'), stubSmall: T(L, 'no', { s }) };
-    bottom = `<div class="btns"><button class="btn ghost" id="save">${esc(S.saved ? T(L, 'saved') : T(L, 'save'))}</button><a class="btn" href="../">${esc(T(L, 'watch'))}</a></div>` +
+    bottom = `<div class="btns"><button class="btn ghost" id="share">${esc(T(L, 'share'))}</button><button class="btn ghost" id="save">${esc(S.saved ? T(L, 'saved') : T(L, 'save'))}</button></div><a class="btn" href="../" style="margin-top:10px">${esc(T(L, 'watch'))}</a>` +
       (me && me.tester ? `<button class="link" id="reset">${esc(T(L, 'reset_test'))}</button>` : '');
   }
   if (S.phase === 'confirming') { top = `<h1>${esc(T(L, 'confirming'))}</h1>`; bottom = ''; }
@@ -350,6 +364,29 @@ function render() {
   const held = screen === 'open' && me && me.held;
   if (held && $('hold')) $('hold').textContent = T(L, 'held', { s: seat4(held.seat_no), t: holdLeft(held.held_until) });
   if (fresh) wire(screen);
+  if (S.cheer && screen === 'done' && !S.counted) { S.counted = true; countSeat(); }
+}
+
+// just paid: the stamp lands on the receipt, then the seat number counts up to theirs
+const STILL = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countSeat() {
+  const el = document.querySelector('.seatn'); if (!el) return;
+  const to = Number(el.dataset.n) || 0, pad = el.dataset.n.length;
+  if (STILL || !to) return;
+  el.textContent = '0'.repeat(pad);
+  const t0 = performance.now() + 1500, ms = 900;
+  const step = (t) => {
+    const k = Math.min(1, Math.max(0, (t - t0) / ms)), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = String(Math.round(to * e)).padStart(pad, '0');
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+async function shareSeat() {
+  const L = S.lang, el = document.querySelector('.seatn'), text = T(L, 'share_text', { s: el ? el.dataset.n : '' });
+  const url = location.origin + location.pathname;
+  if (navigator.share) { try { await navigator.share({ title: 'Lumio', text, url }); } catch { /* closed */ } return; }
+  try { await navigator.clipboard.writeText(`${text} ${url}`); S.note = T(L, 'copied'); render(); } catch { /* no clipboard */ }
 }
 
 function wire(screen) {
@@ -361,6 +398,7 @@ function wire(screen) {
     if (screen === 'before' || screen === 'soon' || screen === 'soldout') return SESSION ? remind() : openSheet('remind');
   };
   if ($('save')) $('save').onclick = saveReceipt;
+  if ($('share')) $('share').onclick = shareSeat;
   if ($('recheck')) $('recheck').onclick = () => confirmOrder(S.order);
   if ($('reset')) $('reset').onclick = resetTest;
 }
@@ -475,7 +513,7 @@ async function confirmOrder(order) {
         await new Promise((ok) => setTimeout(ok, 700));
         S.phase = 'tearing'; render();
         await new Promise((ok) => setTimeout(ok, 1000));
-        S.phase = 'receipt'; render();
+        S.cheer = true; S.phase = 'receipt'; render();
         return;
       }
     } catch { /* try again */ }
@@ -505,6 +543,9 @@ async function saveReceipt() {
   g.fillStyle = '#1b1511'; g.fillRect(80, y, W - 160, 3);
   g.font = font(800, 24); g.fillText(T(L, 'r_total'), x, y + 46);
   g.fillStyle = '#c8152a'; g.font = font(800, 32); g.textAlign = rtl ? 'left' : 'right'; g.fillText(kd(f.amount_fils || 15000, L), rtl ? 80 : W - 80, y + 48);
+  g.save(); g.translate(W / 2 + (rtl ? -110 : 110), 420); g.rotate((rtl ? 12 : -12) * Math.PI / 180);
+  g.globalAlpha = .8; g.strokeStyle = g.fillStyle = '#a8761c'; g.lineWidth = 5; g.textAlign = 'center'; g.font = font(800, rtl ? 46 : 36);
+  g.strokeRect(-130, -42, 260, 84); g.lineWidth = 2; g.strokeRect(-138, -50, 276, 100); g.fillText(T(L, 'stamp_in'), 0, rtl ? 16 : 13); g.restore();
   const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
   const file = new File([blob], `${r.number}.png`, { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: r.number }); } catch { return; } }
