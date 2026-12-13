@@ -413,3 +413,16 @@ html.tv .p-seek .tv-scrub { position: absolute; top: 50%; pointer-events: none; 
 html.tv .p-seek .tv-scrub i { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px #fff; }
 html.tv .p-seek .tv-scrub b { position: absolute; left: 0; bottom: 22px; transform: translateX(-50%); padding: 6px 12px; border-radius: 10px; background: rgba(10,10,14,.88); border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: 20px; font-weight: 600; white-space: nowrap; }
 html.tv .p-seek.scrubbing .th { opacity: .35; }
+/* Sources page on the TV: the hero top-left, the dock along the bottom, a clear white highlight that fills cards and rows */
+html.tv .srx { min-height: calc(100 * var(--vh)); }
+html.tv .srx .srx-top { top: 28px; }
+html.tv .srx .srx-hero { padding-top: 84px; }
+html.tv .srx .srx-dock { margin-bottom: 28px; }
+html.tv .srx-play:focus { outline: none; transform: scale(1.05); box-shadow: 0 0 0 4px #fff, 0 10px 30px rgba(229,33,46,.45); }
+html.tv .srx-card:focus { outline: none; transform: scale(1.06); box-shadow: 0 0 0 3px #fff; }
+html.tv .srx-row:focus { outline: none; background: #fff; color: #141019; }
+html.tv .srx-row:focus .srx-what em, html.tv .srx-row:focus .srx-what small { color: #4a4552; }
+html.tv .srx-step:focus { outline: none; background: #fff; color: #000; }
+html.tv .srx-extra { display: none; }
+html.tv .srx.wide .srx-top { inset-inline-start: var(--pad); }
+html.tv .srx-cards { padding-block: 10px; }

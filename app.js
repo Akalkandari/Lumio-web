@@ -1181,6 +1181,8 @@ function screenProfile() {
     maxHeight: tv ? (uhd === false ? 1080 : 2160) : Math.round(short * (window.devicePixelRatio || 1)),
     hdr10: tv ? tvHdr !== false : hdrScreen,
     dv: !tv && apple && hdrScreen,
+    hdr10plus: tv && tvHdr !== false,   // Samsung TVs show HDR10+; browsers play it as HDR10
+    dvDisc: false,
   });
 }
 function streamScore(s, orig) {
@@ -2714,51 +2716,148 @@ async function shareTitle(name, type, id) {
 }
 
 // ============================================================================ streams
+/* ---- Sources page helpers (as in the apps): servers grouped into versions of the film, each with colour tags and a
+   line on how it plays on this screen. */
+/* source-versions: begin */
+const SRX_TAG = { // a colour tag: gradient top, bottom, ink, stroke icon
+  DV: ['#a98cff', '#6a43e0', '#fff', 'M2 12c3-5 7-7 10-7s7 2 10 7c-3 5-7 7-10 7s-7-2-10-7zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6'],
+  'HDR10+': ['#ffe28f', '#e8a636', '#2b1a00', 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'],
+  HDR10: ['#f3d58f', '#c9973c', '#2b1a00', 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'],
+  Atmos: ['#c4e5ff', '#5aa9f5', '#04203f', 'M4 19a8 8 0 0 1 16 0zM8 8a6 6 0 0 1 8 0M5.5 5a10 10 0 0 1 13 0'],
+  'DTS:X': ['#b3f3e3', '#2fb592', '#032b22', 'M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4'],
+  TrueHD: ['#ffd3e2', '#e2648f', '#3a0a1d', 'M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4'],
+  IMAX: ['#c2f6fb', '#2fbfd0', '#032a30', 'M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5'],
+  Disc: ['#ebe8f0', '#a9a4b4', '#1b1820', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 10a2 2 0 1 0 0 4a2 2 0 1 0 0-4'],
+};
+const SRX_FIT = { best: ['Best for you', 1], perfect: ['Perfect here', 1], more: ['More picture', 1], lighter: ['Lighter', 1], heavy: ['Heavy on data', 0], hdr10: ['Plays as HDR10', 0], nohdr: ['Plays without HDR', 0], wrong: ['Wrong colours here', 0] };
+const srxHdr = s => ({ 'Dolby Vision': 'DV', 'HDR10+': 'HDR10+', HDR: 'HDR10', HDR10: 'HDR10' })[s.h] || '';
+const srxDisc = s => /\bREMUX\b|BDREMUX/i.test(s.label + ' ' + s.details);
+const srxSound = s => ({ 'Dolby Atmos': 'Atmos', 'DTS:X': 'DTS:X', 'Dolby TrueHD': 'TrueHD' })[s.a] || null;
+const srxRes = s => s.q || 'SD';
+const SRX_ORDER = ['4K', '1080p', '720p'];
+/** [ranked] = servers best first; [scr] = what this screen shows (screenProfile). */
+function srxVersions(ranked, scr) {
+  if (!ranked.length) return [];
+  const top = ranked[0], groups = new Map();
+  for (const s of ranked) {
+    const k = [srxRes(s), srxHdr(s), srxDisc(s) ? 'disc' : '', s.imax ? 'imax' : ''].join('|');
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(s);
+  }
+  return [...groups.values()].map(list => {
+    const b = list[0];
+    return { res: srxRes(b), tags: [srxHdr(b) || null, srxSound(b), b.imax ? 'IMAX' : null, srxDisc(b) ? 'Disc' : null].filter(Boolean), streams: list, fit: srxFit(b, top, list.includes(top), scr) };
+  });
+}
+function srxFit(b, top, isBest, scr) {
+  if (isBest) return 'best';
+  const h = srxHdr(b), up = (b.label + ' ' + b.details).toUpperCase();
+  if (h === 'DV') {
+    const withHdr = /HDR10\+?|\bHDR\b/.test(up.replace(/DOLBY VISION/g, ' ').replace(/\bDV\b|DOVI/g, ' '));
+    if (srxDisc(b)) { if (!scr.dvDisc) return scr.hdr10 || scr.dv ? 'hdr10' : 'nohdr'; }
+    else if (!withHdr) { if (!scr.dv) return 'wrong'; }
+    else if (!scr.dv) return scr.hdr10 ? 'hdr10' : 'nohdr';
+  } else if (h === 'HDR10+') { if (!scr.hdr10plus) return scr.hdr10 ? 'hdr10' : 'nohdr'; }
+  else if (h === 'HDR10') { if (!scr.hdr10) return 'nohdr'; }
+  const size = (srcInfo(b).size || '').replace(',', '.'), gb = b.gb || parseFloat(size) * (/TB/i.test(size) ? 1024 : /MB/i.test(size) ? 1 / 1024 : 1);
+  if (scr.phone && gb > 20) return 'heavy';
+  if (b.imax) return 'more';
+  const r = x => { const i = SRX_ORDER.indexOf(srxRes(x)); return i < 0 ? 9 : i; };
+  if (r(b) > r(top)) return 'lighter';
+  return 'perfect';
+}
+const srxClock = ms => { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60, p = n => String(n).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(x)}` : `${m}:${p(x)}`; };
+/* source-versions: end */
+const srxTag = t => { const [a, b, ink, d] = SRX_TAG[t] || SRX_TAG.Disc; return `<span class="srx-tag" style="background:linear-gradient(180deg,${a},${b});color:${ink}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><bdi>${esc(t)}</bdi></span>`; };
+const srxBadge = (d, tint, label) => `<span class="srx-badge"><svg viewBox="0 0 24 24" fill="none" stroke="${tint}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><bdi>${esc(label)}</bdi></span>`;
+const SRX_SCREEN = 'M3 5h18v12H3zM8 21h8M12 17v4', SRX_LANG = 'M4 5h16v11H9l-5 4zM8 10h8';
+const srxLang = code => { if (!code || code === 'xx') return null; try { return new Intl.DisplayNames([S.lang === 'ar' ? 'ar' : 'en'], { type: 'language' }).of(code); } catch { return null; } };
+
 async function streamsView(type, id, season, episode, token) {
   if (await lockGate(type, id, token)) return;
   const d = await api.details(type, id);
   if (token !== routeToken) return;
   const imdb = d.imdb_id || d.external_ids?.imdb_id;
-  const meta = [(d.genres || []).slice(0, 2).map(g => T(g.name)).join(' • '), yearOf(d)].filter(Boolean).join('  •  ');
-  // Premium two-pane (wide screens): the title's artwork and logo on the left, compact sources on the right
-  view.innerHTML = `<a class="icon-btn back" href="#" data-act="back" aria-label="Back">${ic('back')}</a>
-    <div class="src-page"><div class="src-bg">${img(d.backdrop_path && IMG + (innerWidth >= 900 ? 'original' : 'w1280') + d.backdrop_path)}</div>
-      <div class="src-head gutter">${titleArt(pickLogo(d.images?.logos), titleOf(d), 's-logo')}
-        ${meta ? `<div class="src-meta">${esc(meta)}</div>` : ''}${season != null ? `<div class="dim">${T('Season')} ${season} • ${T('Episode')} ${episode}</div>` : ''}
-        <div class="row-btns" style="padding-top:14px"><button class="btn outline" id="purl">${ic('link')}${T("Play link")}</button>
-          <label class="btn outline" style="cursor:pointer">${ic('folder')}${T("Local file")}<input type="file" accept="video/*" id="pfile" hidden></label></div></div>
-      <div class="src-list gutter"><div class="chips" id="sfil"></div><div class="list" id="slist">${Array.from({ length: 6 }, () => '<div class="sk" style="height:84px;border-radius:16px"></div>').join('')}</div></div></div>`;
+  const wide = !!window.LumioTV || innerWidth >= 900, scr = screenProfile();
+  const e = libEntry(type, id), resume = e && resuming(e) && (type !== 'tv' || (e.season === season && e.episode === episode)) ? e : null;
+  const bg = wide ? d.backdrop_path && IMG + (innerWidth >= 1400 ? 'original' : 'w1280') + d.backdrop_path : d.poster_path && IMG + 'w780' + d.poster_path;
+  const lang = srxLang(d.original_language);
+  // The Sources page (as in the apps): the title's picture behind everything, its logo, the version picked for this
+  // screen as badges, one Play / Resume, then versions with colour tags and the servers of the chosen one
+  view.innerHTML = `<div class="srx ${wide ? 'wide' : ''}"><div class="srx-bg">${img(bg)}</div><div class="srx-shade"></div>
+    <a class="icon-btn back" href="#" data-act="back" aria-label="${esc(T('Back'))}">${ic('back')}</a>
+    <div class="srx-top"><span class="srx-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${scr.phone ? 'M7 2h10v20H7z' : SRX_SCREEN}"/></svg>${esc(T(window.LumioTV ? 'Picked for your TV' : scr.phone ? 'Picked for your phone' : 'Picked for your screen'))}</span></div>
+    <div class="srx-hero">${titleArt(pickLogo(d.images?.logos), titleOf(d), 'srx-logo')}
+      ${season != null ? `<div class="srx-ep"><button class="srx-step" data-dir="-1" aria-label="${esc(T('Previous episode'))}">${ic('back')}</button><b>${esc(T('S'))}${season} ${esc(T('E'))}${episode}<span id="xepname"></span></b><button class="srx-step next" data-dir="1" aria-label="${esc(T('Next episode'))}">${ic('back')}</button></div>` : ''}
+      <div class="srx-badges" id="xbadges"></div>
+      <button class="srx-play" id="xplay">${ic('play')}<span id="xplayl">${esc(T('Play'))}</span>${resume ? `<i class="srx-prog"><b style="width:${Math.round(100 * resume.pos / resume.dur)}%"></b></i>` : ''}</button>
+      <div class="srx-note" id="xnote"></div></div>
+    <div class="srx-dock"><div class="srx-vers"><div class="srx-head"><h2>${esc(T('Versions'))}</h2><span id="xcount"></span></div>
+        <div class="srx-cards" id="xcards"><div class="tp-src" id="d-src"></div>${'<div class="sk srx-sk"></div>'.repeat(3)}</div>
+</div>
+      <div class="srx-srv"><div class="srx-head"><h2>${esc(T('Servers'))}</h2><span id="xscount"></span></div><div id="xservers"></div></div>
+      <div class="srx-extra"><button class="btn outline" id="purl">${ic('link')}${T('Play link')}</button>
+        <label class="btn outline" style="cursor:pointer">${ic('folder')}${T('Local file')}<input type="file" accept="video/*" id="pfile" hidden></label></div></div></div>`;
   const play = (url, extra = {}) => startPlayer(Object.assign({ url, title: titleOf(d), subtitle: season != null ? `S${season} • E${episode}` : yearOf(d), type, id, imdb, season, episode, poster: d.poster_path, backdrop: d.backdrop_path }, extra));
   $('#purl').onclick = () => promptSheet('Play a link', 'https://…/video.m3u8 or .mp4', url => play(url));
-  $('#pfile').onchange = e => { const f = e.target.files[0]; if (f) play(URL.createObjectURL(f), { title: f.name, local: true }); };
-  const list = $('#slist');
-  if (!S.addons.some(a => supports(a, 'stream'))) { list.innerHTML = msg('No stream addon installed yet', 'Add one in Settings → Stream addons, or play a link / file above.', `<a class="btn acc" href="#/settings">${T("Open Settings")}</a>`); return; }
-  if (!imdb) { list.innerHTML = msg('No streams', "This title has no IMDb id, so addons can't look it up."); return; }
+  $('#pfile').onchange = ev => { const f = ev.target.files[0]; if (f) play(URL.createObjectURL(f), { title: f.name, local: true }); };
+  // the episode chip: its name, and the arrows to the next / previous episode (into the next or previous season)
+  if (season != null) {
+    api.season(id, season).then(eps => { const ep = eps.find(x => x.episode_number === episode); const n = $('#xepname'); if (ep?.name && n) n.textContent = '  ' + ep.name; }).catch(() => {});
+    view.querySelectorAll('.srx-step').forEach(b => b.onclick = async () => {
+      const dir = +b.dataset.dir, eps = (await api.season(id, season).catch(() => [])).map(x => x.episode_number).sort((x, y) => x - y), i = eps.indexOf(episode);
+      let to = i >= 0 && eps[i + dir] != null ? [season, eps[i + dir]] : null;
+      if (!to) {
+        const ss = (d.seasons || []).map(x => x.season_number).filter(n => n > 0).sort((x, y) => x - y), other = ss[ss.indexOf(season) + dir];
+        if (other != null) { const l = (await api.season(id, other).catch(() => [])).map(x => x.episode_number).sort((x, y) => x - y); const ep = dir > 0 ? l[0] : l[l.length - 1]; if (ep != null) to = [other, ep]; }
+      }
+      if (to) location.replace(`#/streams/tv/${id}/${to[0]}/${to[1]}`);
+    });
+  }
+  const cards = $('#xcards');
+  const fail = (h, m, extra) => { cards.innerHTML = msg(h, m, extra); $('#xplay').disabled = true; };
+  if (!S.addons.some(a => supports(a, 'stream'))) return fail('No stream addon installed yet', 'Add one in Settings → Stream addons, or play a link / file above.', `<a class="btn acc" href="#/settings">${T('Open Settings')}</a>`);
+  if (!imdb) return fail('No streams', "This title has no IMDb id, so addons can't look it up.");
+  // the live count while add-ons answer (the same look-up the title page started, when there was one)
+  const key = srcKey(type, imdb, season, episode), drawSrc = () => { const box = $('#d-src'), p = SRC.get(key); if (box && p) box.innerHTML = srcLine(p); };
+  const onSrc = ev => { if (ev.detail === key) drawSrc(); else if (!$('#d-src')) removeEventListener('lumio:sources', onSrc); };
+  addEventListener('lumio:sources', onSrc); drawSrc();
   const streams = rankStreams(await getStreams(type, imdb, season, episode), d.original_language);
-  if (!list.isConnected) return;
-  if (!streams.length) { list.innerHTML = msg('No streams', 'Your addons returned no streams for this title.'); return; }
-  let filter = 'All';
-  const filters = ['All', ...new Set(streams.map(s => s.addon)), ...new Set(streams.map(s => s.q).filter(Boolean)),
-    ...(streams.some(s => s.imax) ? ['IMAX'] : []), ...(streams.some(s => s.h === 'Dolby Vision') ? ['Dolby Vision'] : []), ...(streams.some(s => s.a === 'Dolby Atmos') ? ['Atmos'] : [])];
-  const tag = (t, cls = '') => `<span class="stag ${cls}">${esc(T(t))}</span>`;
-  const card = (s, i) => {
-    const n = srcInfo(s);
-    const line = [n.codec, n.channels && `${n.channels} ch`, n.multi && T('Multi audio'), n.seeds && `${n.seeds} ${T('seeds')}`].filter(Boolean).join('  ·  ');
-    const mkv = /\.(mkv|avi)(\?|$)/i.test(s.url) || /\bmkv\b/i.test(s.details);
-    return `<button class="source fly" style="animation-delay:${Math.min(i, 10) * 25}ms" data-i="${streams.indexOf(s)}">
-      <div class="s-top">${n.instant ? '<span class="s-bolt">⚡</span>' : ''}<span class="s-tags">${s === streams[0] ? tag('Best', 'best') : ''}${s.q ? tag(s.q, 'q') : ''}${s.imax ? tag('IMAX', 'imax') : ''}${s.h ? tag(s.h, 'hdr') : ''}${s.a ? tag(s.a, 'aud') : ''}${n.source ? tag(n.source, n.source === 'Remux' ? 'rmx' : '') : ''}</span>${n.size ? `<b class="s-size">${esc(n.size)}</b>` : ''}</div>
-      <div class="s-line"><span>${esc(line || s.label)}</span>${n.flags.length ? `<span class="s-flags">${n.flags.slice(0, 5).join(' ')}${n.flags.length > 5 ? ` +${n.flags.length - 5}` : ''}</span>` : ''}</div>
-      <div class="s-from">${esc([s.addon, n.site].filter(Boolean).join('  ·  '))}${n.file ? `<span>${esc(n.file)}</span>` : ''}</div>
-      ${mkv ? `<div class="warn">${T('MKV file: Safari may not play it. Use “Open in…” in the player for Infuse or VLC.')}</div>` : ''}</button>`;
-  };
+  removeEventListener('lumio:sources', onSrc);
+  if (!cards.isConnected) return;
+  if (!streams.length) return fail('No streams', 'Your addons returned no streams for this title.');
+  const versions = srxVersions(streams, scr);
+  let sel = 0;
+  const comma = S.lang === 'ar' ? '، ' : ', ';
+  const count = k => k === 1 ? `1 ${T('server')}` : `${k} ${T('servers')}`;
+  $('#xcount').textContent = count(streams.length);
+  const ios = SAFARI || isIOS();
+  const playStream = s => play(s.url, { addon: s.addon, traits: playTraits(s), tags: streamTags(s), ...(resume ? { start: resume.pos } : {}) });
   const draw = () => {
-    $('#sfil').innerHTML = filters.map(f => `<button class="chip sm ${f === filter ? 'on' : ''}">${esc(T(f))}</button>`).join('');
-    $('#sfil').querySelectorAll('.chip').forEach((b, i) => b.onclick = () => { filter = filters[i]; draw(); });
-    const shown = streams.filter(s => filter === 'All' || (filter === 'IMAX' ? s.imax : filter === 'Dolby Vision' ? s.h === filter : filter === 'Atmos' ? s.a === 'Dolby Atmos' : s.addon === filter || s.q === filter));
-    list.innerHTML = shown.map(card).join('');
-    list.querySelectorAll('.source').forEach(b => b.onclick = () => { const s = streams[+b.dataset.i]; play(s.url, { addon: s.addon, traits: playTraits(s), tags: streamTags(s) }); });
+    const v = versions[sel], b = v.streams[0], h = srxHdr(b), hName = { DV: 'Dolby Vision', 'HDR10+': 'HDR10+', HDR10: 'HDR10' }[h];
+    $('#xbadges').innerHTML = [srxBadge(SRX_SCREEN, '#fff', v.res), h ? srxBadge(SRX_TAG[h][3], SRX_TAG[h][0], hName) : '', b.a ? srxBadge(SRX_TAG.Atmos[3], '#8ec9ff', srxSound(b) || T(b.a)) : '', lang ? srxBadge(SRX_LANG, '#fff', lang) : ''].join('');
+    $('#xplayl').textContent = resume ? `${T('Resume')} ${srxClock(resume.pos)}` : [T('Play'), v.res, hName].filter(Boolean).join(' ');
+    $('#xnote').textContent = [lang && T('Original {lang}').replace('{lang}', lang), srcInfo(b).instant && T('starts instantly')].filter(Boolean).join(comma);
+    $('#xplay').onclick = () => playStream(b);
+    cards.innerHTML = versions.map((x, i) => { const [w, ok] = SRX_FIT[x.fit]; return `<button class="srx-card ${i === sel ? 'on' : ''}" data-i="${i}" aria-pressed="${i === sel}">
+      <span class="srx-tags">${x.tags.length ? x.tags.map(srxTag).join('') : `<span class="srx-plain">${esc(T('Standard picture'))}</span>`}</span>
+      <b><bdi>${esc(x.res)}</bdi></b><small class="${ok ? 'ok' : 'warn'}">${esc(T(w))}</small></button>`; }).join('');
+    cards.querySelectorAll('.srx-card').forEach(c => c.onclick = () => { const left = cards.scrollLeft; sel = +c.dataset.i; draw(); cards.scrollLeft = left; const f = cards.querySelector(`[data-i="${sel}"]`); try { f.focus({ preventScroll: true }); } catch { /* old browser */ } });
+    $('#xscount').textContent = count(v.streams.length);
+    $('#xservers').innerHTML = v.streams.map((s, i) => {
+      const n = srcInfo(s), hue = [...s.addon].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7) % 4, speed = n.instant ? (i ? 2 : 3) : +n.seeds >= 50 ? 2 : 1;
+      const line = [n.source, n.channels && `${n.channels} ch`, n.flags.slice(0, 4).join(' '), n.seeds && `${n.seeds} ${T('seeds')}`, n.instant && T('instant')].filter(Boolean).join(comma);
+      const mkv = ios && (/\.(mkv|avi)(\?|$)/i.test(s.url) || /\bmkv\b/i.test(s.details));
+      return `<button class="srx-row ${i ? '' : 'first'}" data-i="${i}"><span class="srx-av h${hue}">${esc(s.addon.slice(0, 1).toUpperCase())}</span>
+        <span class="srx-what"><span><b>${esc(s.addon)}</b>${n.size ? `<em><bdi>${esc(n.size)}</bdi></em>` : ''}</span><small>${esc(line || s.label)}</small>${mkv ? `<small class="warn">${T('MKV file: Safari may not play it. Use “Open in…” in the player for Infuse or VLC.')}</small>` : ''}</span>
+        <span class="srx-bars" role="img" aria-label="${esc(T(['', 'Slow start', 'Good speed', 'Fast here'][speed]))}">${[1, 2, 3].map(k => `<i class="${speed >= k ? 'on' : ''}"></i>`).join('')}</span>
+        ${i ? '' : `<span class="srx-first">${esc(T('First'))}</span>`}</button>`;
+    }).join('');
+    $('#xservers').querySelectorAll('.srx-row').forEach(r => r.onclick = () => playStream(v.streams[+r.dataset.i]));
   };
   draw();
+  // Samsung TV: the remote starts on Play
+  if (window.LumioTV && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('.srx'))) try { $('#xplay').focus({ preventScroll: true }); } catch { /* old browser */ }
 }
 
 // ============================================================================ scripts loaded only when needed
