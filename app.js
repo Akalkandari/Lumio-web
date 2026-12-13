@@ -2769,8 +2769,12 @@ function srxFit(b, top, isBest, scr) {
 const srxClock = ms => { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60, p = n => String(n).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(x)}` : `${m}:${p(x)}`; };
 /* source-versions: end */
 const srxTag = t => { const [a, b, ink, d] = SRX_TAG[t] || SRX_TAG.Disc; return `<span class="srx-tag" style="background:linear-gradient(180deg,${a},${b});color:${ink}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><bdi>${esc(t)}</bdi></span>`; };
-const srxBadge = (d, tint, label) => `<span class="srx-badge"><svg viewBox="0 0 24 24" fill="none" stroke="${tint}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><bdi>${esc(label)}</bdi></span>`;
-const SRX_SCREEN = 'M3 5h18v12H3zM8 21h8M12 17v4', SRX_LANG = 'M4 5h16v11H9l-5 4zM8 10h8';
+// a badge for the picked version: dark glass with the icon's own colour glowing inside ([glass] is 'r,g,b')
+const srxBadge = (d, glass, ink, label) => `<span class="srx-badge" style="--g:${glass}"><svg viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><bdi>${esc(label)}</bdi></span>`;
+const SRX_SCREEN = 'M3 5h18v12H3zM8 21h8M12 17v4';
+// the resume ring: how far in you are, drawn round the play icon
+const srxRing = done => { const c = 97.4, f = Math.max(0, Math.min(1, done || 0)) * c;
+  return `<svg class="srx-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" class="t"/><circle cx="18" cy="18" r="15.5" class="p" stroke-dasharray="${f.toFixed(1)} 200" transform="rotate(-90 18 18)"/><path d="M14.6 11.8v12.4L24.6 18z"/></svg>`; };
 const srxLang = code => { if (!code || code === 'xx') return null; try { return new Intl.DisplayNames([S.lang === 'ar' ? 'ar' : 'en'], { type: 'language' }).of(code); } catch { return null; } };
 
 async function streamsView(type, id, season, episode, token) {
@@ -2781,7 +2785,6 @@ async function streamsView(type, id, season, episode, token) {
   const wide = !!window.LumioTV || innerWidth >= 900, scr = screenProfile();
   const e = libEntry(type, id), resume = e && resuming(e) && (type !== 'tv' || (e.season === season && e.episode === episode)) ? e : null;
   const bg = wide ? d.backdrop_path && IMG + (innerWidth >= 1400 ? 'original' : 'w1280') + d.backdrop_path : d.poster_path && IMG + 'w780' + d.poster_path;
-  const lang = srxLang(d.original_language);
   // The Sources page (as in the apps): the title's picture behind everything, its logo, the version picked for this
   // screen as badges, one Play / Resume, then versions with colour tags and the servers of the chosen one
   view.innerHTML = `<div class="srx ${wide ? 'wide' : ''}"><div class="srx-bg">${img(bg)}</div><div class="srx-shade"></div>
@@ -2790,11 +2793,11 @@ async function streamsView(type, id, season, episode, token) {
     <div class="srx-hero">${titleArt(pickLogo(d.images?.logos), titleOf(d), 'srx-logo')}
       ${season != null ? `<div class="srx-ep"><button class="srx-step" data-dir="-1" aria-label="${esc(T('Previous episode'))}">${ic('back')}</button><b>${esc(T('S'))}${season} ${esc(T('E'))}${episode}<span id="xepname"></span></b><button class="srx-step next" data-dir="1" aria-label="${esc(T('Next episode'))}">${ic('back')}</button></div>` : ''}
       <div class="srx-badges" id="xbadges"></div>
-      <button class="srx-play" id="xplay">${ic('play')}<span id="xplayl">${esc(T('Play'))}</span>${resume ? `<i class="srx-prog"><b style="width:${Math.round(100 * resume.pos / resume.dur)}%"></b></i>` : ''}</button>
-      <div class="srx-note" id="xnote"></div></div>
+      <button class="srx-play${resume ? ' resume' : ''}" id="xplay">${resume ? srxRing(resume.pos / resume.dur) : ic('play')}<span id="xplayl">${esc(T('Play'))}</span>${resume ? `<span class="srx-left">${Math.max(1, Math.round((resume.dur - resume.pos) / 60000))} ${esc(T('min left'))}</span>` : ''}</button></div>
     <div class="srx-dock"><div class="srx-vers"><div class="srx-head"><h2>${esc(T('Versions'))}</h2><span id="xcount"></span></div>
         <div class="srx-cards" id="xcards"><div class="tp-src" id="d-src"></div>${'<div class="sk srx-sk"></div>'.repeat(3)}</div>
 </div>
+      <i class="srx-rule" aria-hidden="true"></i>
       <div class="srx-srv"><div class="srx-head"><h2>${esc(T('Servers'))}</h2><span id="xscount"></span></div><div id="xservers"></div></div>
       <div class="srx-extra"><button class="btn outline" id="purl">${ic('link')}${T('Play link')}</button>
         <label class="btn outline" style="cursor:pointer">${ic('folder')}${T('Local file')}<input type="file" accept="video/*" id="pfile" hidden></label></div></div></div>`;
@@ -2835,9 +2838,10 @@ async function streamsView(type, id, season, episode, token) {
   const playStream = s => play(s.url, { addon: s.addon, traits: playTraits(s), tags: streamTags(s), ...(resume ? { start: resume.pos } : {}) });
   const draw = () => {
     const v = versions[sel], b = v.streams[0], h = srxHdr(b), hName = { DV: 'Dolby Vision', 'HDR10+': 'HDR10+', HDR10: 'HDR10' }[h];
-    $('#xbadges').innerHTML = [srxBadge(SRX_SCREEN, '#fff', v.res), h ? srxBadge(SRX_TAG[h][3], SRX_TAG[h][0], hName) : '', b.a ? srxBadge(SRX_TAG.Atmos[3], '#8ec9ff', srxSound(b) || T(b.a)) : '', lang ? srxBadge(SRX_LANG, '#fff', lang) : ''].join('');
+    $('#xbadges').innerHTML = [srxBadge(SRX_SCREEN, '157,183,255', '#c9d8ff', v.res),
+      h ? (h === 'DV' ? srxBadge(SRX_TAG.DV[3], '160,125,255', '#c9b5ff', hName) : srxBadge(SRX_TAG[h][3], '240,190,80', '#ffd36b', hName)) : '',
+      b.a ? srxBadge(SRX_TAG.Atmos[3], '95,168,245', '#8fc6ff', srxSound(b) || T(b.a)) : ''].join('');
     $('#xplayl').textContent = resume ? `${T('Resume')} ${srxClock(resume.pos)}` : [T('Play'), v.res, hName].filter(Boolean).join(' ');
-    $('#xnote').textContent = [lang && T('Original {lang}').replace('{lang}', lang), srcInfo(b).instant && T('starts instantly')].filter(Boolean).join(comma);
     $('#xplay').onclick = () => playStream(b);
     cards.innerHTML = versions.map((x, i) => { const [w, ok] = SRX_FIT[x.fit]; return `<button class="srx-card ${i === sel ? 'on' : ''}" data-i="${i}" aria-pressed="${i === sel}">
       <span class="srx-tags">${x.tags.length ? x.tags.map(srxTag).join('') : `<span class="srx-plain">${esc(T('Standard picture'))}</span>`}</span>
@@ -3743,7 +3747,7 @@ function openPlayer() {
         ${live ? '<div class="p-prog" id="pprog" hidden><i></i></div>' : `<div class="p-seek" id="seek"><div class="p-strip" id="pstrip" hidden><canvas width="320" height="180"></canvas><div class="mid"><canvas width="320" height="180"></canvas><b></b><small></small></div><canvas width="320" height="180"></canvas></div><div class="tr"><div class="buf" id="sbuf"></div><div class="cur" id="scur"></div></div><div class="th" id="sth"></div></div>`}
         <div class="p-row"><div class="p-btns">${r.id && !r.local && !live ? `<button id="bsrc">${ic('srcs')}<span>${T("Sources")}</span></button>` : ''}<button id="bsub">${ic('subs')}<span>${T("Subtitles")}</span></button><button id="baud">${ic('audio')}<span>${T("Audio")}</span></button>${live ? '' : `<button id="bspd">${ic('speed')}<span>${T("Speed")}</span></button>`}
           <button id="bsize">${ic('aspect')}<span>${T("Size")}</span></button>${live ? '' : `<button id="bscn">${ic('eyeOff')}<span>${T("Scenes")}</span></button>`}<button id="bopen">${ic('open')}<span>${T("Open in…")}</span></button><button id="bfull">${ic('full')}<span>${T("Full screen")}</span></button></div>
-          <span class="p-clock" id="ptime">${live ? '' : '0:00 / 0:00'}</span></div></div>
+          <span class="p-clocks"><span class="p-clock" id="ptime">${live ? '' : '0:00 / 0:00'}</span>${live ? '' : '<small class="p-ends" id="pends"></small>'}</span></div></div>
     </div>`;
   document.body.appendChild(el); document.body.style.overflow = 'hidden';
   // the Samsung TV app plays through Samsung's own player (web/tv/tv.js), which stands in for the video element
@@ -4137,13 +4141,16 @@ function openPlayer() {
     const ct = setInterval(clock, 15000); clock();
     liveGuide(r.url, el);
   } else {
-  const seek = $('#seek', el), scur = $('#scur', el), sbuf = $('#sbuf', el), sth = $('#sth', el);
+  const seek = $('#seek', el), scur = $('#scur', el), sbuf = $('#sbuf', el), sth = $('#sth', el), endsEl = $('#pends', el);
   let scrubbing = false;
   const paint = frac => { scur.style.width = frac * 100 + '%'; sth.style.left = frac * 100 + '%'; };
   const tick = () => {
     if (!PLAYER.el || PLAYER.el !== el) return;
     const d = isFinite(v.duration) ? v.duration : 0;
     if (!scrubbing && d) { paint(v.currentTime / d); timeEl.textContent = `${fmt(v.currentTime * 1000)} / ${fmt(d * 1000)}`; }
+    // when it will finish, by the clock on the wall (at the speed you're watching)
+    if (d && endsEl) { const txt = T('Ends at {time}').replace('{time}', clockText(Date.now() + (d - v.currentTime) * 1000 / (v.playbackRate || 1), { hour: 'numeric', minute: '2-digit' }));
+      if (endsEl.textContent !== txt) endsEl.textContent = txt; }
     if (d && v.buffered.length) sbuf.style.width = (v.buffered.end(v.buffered.length - 1) / d) * 100 + '%';
     requestAnimationFrame(tick);
   };
@@ -4954,7 +4961,7 @@ function profilesView(managing = false) {
   const w = document.createElement('div'); w.className = 'welcome profiles' + (again ? ' again' : '');
   // On phones the logo sits at the top and the rest in a panel docked at the bottom, like the sign-in screen
   w.innerHTML = `<div class="pbox"><div class="ptop">${lumioLogo()}</div><div class="ppanel">
-    <h1 class="who">${T(managing ? 'Manage Profiles' : "Who's watching? 👀")}</h1>
+    <h1 class="who">${managing ? '' : '<span class="who-eyes" aria-hidden="true">👀</span>'}<span>${T(managing ? 'Manage Profiles' : "Who's watching?")}</span></h1>
     <div class="pgrid">${list.map((p, i) => `<button class="ptile ${managing ? 'managing' : ''}" data-id="${esc(p.id)}" style="animation-delay:${i * 70}ms">
         <span class="pav">${avatarHTML(p.avatar, p.avatarUrl, 96)}${p.pinHash && !managing ? `<span class="plock">${ic('lock')}</span>` : ''}${managing ? '<span class="pen">✏️</span>' : ''}</span>
         <span class="pname">${esc(p.name || T('Profile'))}</span></button>`).join('')}

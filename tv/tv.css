@@ -217,7 +217,7 @@ html.tv .p-btns button { height: 46px; padding: 0 18px; gap: 8px; border-radius:
 html.tv .p-btns button span { max-width: none; }
 html.tv .p-btns button svg { width: 24px; height: 24px; }
 html.tv .p-btns button:focus { background: #fff; color: #000; outline: none; }
-html.tv .p-clock { font-size: 18px; }
+html.tv .p-clock { font-size: 18px; } html.tv .p-ends { font-size: 14px; }
 html.tv .p-ic.big { width: 64px; height: 64px; }
 html.tv .p-pwrap, html.tv .p-play { width: 88px; height: 88px; }
 html.tv .p-play { border: 0; box-shadow: none; background: rgba(0, 0, 0, .45); }

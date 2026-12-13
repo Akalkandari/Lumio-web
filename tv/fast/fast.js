@@ -18145,7 +18145,7 @@ var ff = 244, pf = {
 					n.i = e, n.b = t.pills[e], n.key = n.b.key, s[31][n.key].set("color", n.b.focused ? t.accent : "0x00000000");
 				}
 			};
-			return t[Symbol.for("effects")].push(x), i(x), e = s[0], c[34] = {}, s[34] = this.element({ parent: e || "root" }, t), c[34].content = t.clock, c[34].x = 1824, c[34].y = 954, c[34].size = 34, c[34].mount = "{x: 1}", c[34].font = "lumio", c[34].color = "0xffffffe6", c[34].__textnode = !0, s[34].populate(c[34]), {
+			return t[Symbol.for("effects")].push(x), i(x), e = s[0], c[34] = {}, s[34] = this.element({ parent: e || "root" }, t), c[34].content = t.clock, c[34].x = 1824, c[34].y = t.ends ? 934 : 954, c[34].size = 34, c[34].mount = "{x: 1}", c[34].font = "lumio", c[34].color = "0xffffffe6", c[34].__textnode = !0, s[34].populate(c[34]), e = s[0], c[35] = {}, s[35] = this.element({ parent: e || "root" }, t), c[35].show = !!t.ends, c[35].content = t.ends, c[35].x = 1824, c[35].y = 978, c[35].size = 24, c[35].mount = "{x: 1}", c[35].font = "lumio", c[35].color = "0xffffff99", c[35].__textnode = !0, s[35].populate(c[35]), {
 				elms: s,
 				cleanup: () => {
 					e = null, d[7].length = 0, _ = null, l[7]([], s, d[7]), l[7] = null, d[31].length = 0, b = null, l[31]([], s, d[31]), l[31] = null, x = null, t = null, m.length = 0, s.length = 0, r.length = 0, c.length = 0, l.length = 0, u.length = 0, p.length = 0;
@@ -18304,6 +18304,15 @@ var ff = 244, pf = {
 			},
 			function(e, t, n, r, i, a, o) {
 				t[34].set("content", e.clock);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[34].set("y", e.ends ? 934 : 954);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[35].set("show", !!e.ends);
+			},
+			function(e, t, n, r, i, a, o) {
+				t[35].set("content", e.ends);
 			}
 		],
 		context: {},
@@ -18330,6 +18339,8 @@ var ff = 244, pf = {
 			spin: 0,
 			pos: 0,
 			dur: 0,
+			rate: 1,
+			tick: 0,
 			scrubTo: null,
 			pic: "",
 			hideT: 0,
@@ -18371,6 +18382,18 @@ var ff = 244, pf = {
 				return `${e.getHours()}:${String(e.getMinutes()).padStart(2, "0")}`;
 			}
 			return `${Dp(this.scrubTo == null ? this.pos : this.scrubTo)} / ${Dp(this.dur)}`;
+		},
+		ends() {
+			if (this.live, this.dur, this.tick, this.pos, this.rate, this.live || !(this.dur > 0) || this.tick < 0) return "";
+			let e = Date.now() + (this.dur - this.pos) * 1e3 / (this.rate || 1);
+			try {
+				return X("Ends at {time}").replace("{time}", Y.clockText(e, {
+					hour: "numeric",
+					minute: "2-digit"
+				}));
+			} catch {
+				return "";
+			}
 		}
 	},
 	hooks: { ready() {
@@ -18380,9 +18403,11 @@ var ff = 244, pf = {
 			if (!this.shown) return;
 			let e = Op().v, t = Op().el;
 			if (!e || !t) return;
-			this.pos = e.currentTime || 0, this.dur = isFinite(e.duration) ? e.duration : 0, this.paused = !!e.paused, this.loading = t.classList.contains("loading"), this.loading && (this.spin += 90);
-			let n = kp("#pmeta");
-			n && n.textContent !== this.meta && (this.meta = n.textContent);
+			this.pos = e.currentTime || 0, this.dur = isFinite(e.duration) ? e.duration : 0, this.rate = e.playbackRate || 1;
+			let n = Math.floor(Date.now() / 15e3);
+			n !== this.tick && (this.tick = n), this.paused = !!e.paused, this.loading = t.classList.contains("loading"), this.loading && (this.spin += 90);
+			let r = kp("#pmeta");
+			r && r.textContent !== this.meta && (this.meta = r.textContent);
 		}, 250);
 	} },
 	methods: {

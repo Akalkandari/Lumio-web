@@ -462,6 +462,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .p-btns button:hover, .p-btns button:focus-visible { background: var(--accent); gap: 8px; outline: none; }
 .p-btns button:hover span, .p-btns button:focus-visible span { max-width: 140px; }
 .p-clock { font-size: 14px; font-weight: 500; color: rgba(255,255,255,.9); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.p-clocks { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.p-ends { font-size: 12px; font-weight: 500; color: rgba(255,255,255,.6); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .spinner { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 3px solid rgba(255,255,255,.2); border-top-color: #fff; animation: spin .9s linear infinite; pointer-events: none; }
 .flash { position: absolute; top: 50%; transform: translateY(-50%); padding: 22px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; justify-items: center; font-weight: 700; animation: flash .65s ease-out both; pointer-events: none; }
 .flash svg { width: 34px; height: 34px; }
@@ -586,7 +588,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 /* ---------------- Who's watching? */
 .welcome.profiles { background: var(--bg); overflow-y: auto; align-items: start; }
 .pbox, .ebox { position: relative; width: min(680px, 100%); display: grid; justify-items: center; gap: 22px; padding-block: 48px 32px; text-align: center; animation: fade .4s; }
-.who { font-size: 26px; font-weight: 700; }
+.who { font-size: 26px; font-weight: 700; display: grid; justify-items: center; gap: 4px; width: 100%; margin: 0; text-align: center; }
+.who-eyes { font-size: 1.15em; line-height: 1; }
 .pgrid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px 22px; }
 .ptile { width: 104px; display: grid; justify-items: center; gap: 10px; animation: popIn .55s cubic-bezier(.3,1.5,.5,1) both; }
 .ptile:active .pav { transform: scale(.9); }
@@ -1509,9 +1512,11 @@ body:has(.glass-nav.island) #view:not(.no-nav) { padding-bottom: calc(var(--nav-
 [dir=rtl] .srx-step.next svg { transform: none; }
 .srx-step:hover, .srx-step:focus-visible { background: rgba(255,255,255,.2); outline: none; }
 .srx-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-height: 30px; }
-.srx-badge { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-radius: 15px; font-size: 12.5px; font-weight: 600;
-  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.14); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
-.srx-badge svg { width: 14px; height: 14px; }
+.srx-badge { --g: 255,255,255; display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px 0 11px; border-radius: 11px; font-size: 13px; font-weight: 700; color: #fff;
+  background: radial-gradient(140% 170% at 0% 0%, rgba(var(--g),.55), rgba(var(--g),.22) 50%, rgba(var(--g),.08)), linear-gradient(180deg, rgba(16,13,22,.74), rgba(6,5,10,.84));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), inset 0 0 0 1px rgba(var(--g),.55), 0 8px 20px rgba(0,0,0,.45);
+  -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); }
+.srx-badge svg { width: 15px; height: 15px; flex: none; filter: drop-shadow(0 0 5px rgba(var(--g),.75)); }
 .srx-play { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 400px;
   height: 54px; border-radius: 27px; background: #E5212E; color: #fff; font: 700 17px var(--font); box-shadow: 0 10px 30px rgba(229,33,46,.35); transition: transform .15s, filter .15s; }
 .srx-play svg { width: 24px; height: 24px; }
@@ -1519,9 +1524,18 @@ body:has(.glass-nav.island) #view:not(.no-nav) { padding-bottom: calc(var(--nav-
 .srx-play:active { transform: scale(.98); }
 .srx-play:disabled { opacity: .45; box-shadow: none; }
 .srx-play:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.srx-prog { position: absolute; inset-inline: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.28); }
-.srx-prog b { display: block; height: 100%; background: #fff; }
-.srx-note { min-height: 18px; font-size: 13px; color: rgba(255,255,255,.72); }
+/* Resume: a progress ring round the play icon and a pill with the minutes left */
+.srx-play.resume { gap: 10px; height: 60px; padding: 0 12px; }
+.srx-ring { width: 36px; height: 36px; flex: none; }
+.srx-ring .t { fill: rgba(0,0,0,.2); stroke: rgba(255,255,255,.3); stroke-width: 3; }
+.srx-ring .p { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(255,255,255,.85)); }
+.srx-ring path { fill: #fff; }
+.srx-left { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(20,4,8,.28); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+/* a thin rule between versions and servers: fades in and out, gold in the middle with a small diamond */
+.srx-rule { position: relative; display: block; height: 1px; margin: 16px var(--pad) 0;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.16) 18%, rgba(242,193,78,.7) 50%, rgba(255,255,255,.16) 82%, rgba(255,255,255,0)); }
+.srx-rule::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 1px; background: #F2C14E;
+  transform: translate(-50%,-50%) rotate(45deg); box-shadow: 0 0 10px 2px rgba(242,193,78,.55); }
 .srx-dock { position: relative; margin: 0 auto; max-width: 900px; padding: 18px 0 calc(24px + var(--safe-b)); border-radius: 26px 26px 0 0;
   background: rgba(20,16,25,.9); border-top: 1px solid rgba(255,255,255,.1); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
 .srx-dock::after { content: ''; position: absolute; inset-inline: 0; top: 100%; height: 240px; background: rgb(18,15,23); }
@@ -1550,6 +1564,7 @@ body:has(.glass-nav.island) #view:not(.no-nav) { padding-bottom: calc(var(--nav-
 .srx-extra { display: flex; gap: 8px; flex-wrap: wrap; padding: 16px var(--pad) 4px; }
 .srx-extra .btn { height: 38px; font-size: 13px; }
 .srx-srv { padding-top: 14px; }
+.srx-hero .srx-play { margin-top: 6px; }
 .srx-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px var(--pad); text-align: start; color: #fff; border-top: 1px solid rgba(255,255,255,.06); }
 .srx-row:hover { background: rgba(255,255,255,.05); }
 .srx-row:focus-visible { outline: none; background: rgba(255,255,255,.14); }
@@ -1579,12 +1594,16 @@ body:has(.glass-nav.island) #view:not(.no-nav) { padding-bottom: calc(var(--nav-
 .srx.wide .srx-hero h1.srx-logo { font-size: 52px; }
 .srx.wide .srx-ep { height: 42px; } .srx.wide .srx-ep b { font-size: 15px; }
 .srx.wide .srx-badge { height: 34px; font-size: 14px; padding: 0 13px; } .srx.wide .srx-badge svg { width: 16px; height: 16px; }
-.srx.wide .srx-play { height: 58px; font-size: 18px; }
-.srx.wide .srx-note { font-size: 14px; }
-.srx.wide .srx-play { width: auto; min-width: 280px; padding: 0 30px; }
+
+.srx.wide .srx-play { width: auto; min-width: 0; height: 52px; padding: 0 28px 0 22px; font-size: 17px; }
+.srx.wide .srx-play.resume { padding: 0 10px 0 8px; }
 .srx.wide .srx-dock { margin: auto var(--pad) 24px; max-width: none; width: calc(100% - 2 * var(--pad)); border-radius: 24px; border: 1px solid rgba(255,255,255,.1);
-  display: grid; grid-template-columns: minmax(0, 1fr) 380px; padding: 18px 0 14px; }
-.srx.wide .srx-srv { grid-column: 2; grid-row: 1 / span 2; padding-top: 0; border-inline-start: 1px solid rgba(255,255,255,.08); }
+  display: grid; grid-template-columns: minmax(0, 1fr) 1px 380px; padding: 18px 0 14px; }
+.srx.wide .srx-rule { grid-column: 2; grid-row: 1 / span 2; width: 1px; height: auto; margin: 6px 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.16) 18%, rgba(242,193,78,.7) 50%, rgba(255,255,255,.16) 82%, rgba(255,255,255,0)); }
+.srx.wide .srx-srv { grid-column: 3; grid-row: 1 / span 2; padding-top: 0; }
+.srx.wide .srx-cards { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+[dir=rtl] .srx.wide .srx-cards { -webkit-mask-image: linear-gradient(-90deg, #000 88%, transparent); mask-image: linear-gradient(-90deg, #000 88%, transparent); }
 .srx.wide .srx-extra { grid-column: 1; grid-row: 2; align-self: end; }
 .srx.wide #xservers { max-height: 260px; overflow-y: auto; scrollbar-width: thin; }
 @media (prefers-reduced-motion: reduce) { .srx-play, .srx-card { transition: none; } }
