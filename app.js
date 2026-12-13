@@ -1165,25 +1165,50 @@ function containerOf(s) {
 }
 /** How much this browser wants a source for its file type (Apple: MKV only as a last resort, MP4 / HLS first). */
 const containerScore = (s, apple) => !apple ? 0 : ({ mkv: -3000, mp4: 300, hls: 300 }[containerOf(s)] ?? 0);
+/**
+ * What the screen in front of you can show (as in the apps), read once: a Samsung TV says it itself (4K panel, HDR);
+ * a browser through CSS (an HDR display) and its size. Only Apple's browsers play Dolby Vision.
+ */
+function screenProfile() {
+  if (screenProfile.v) return screenProfile.v;
+  const call = (f) => { try { return f(); } catch { return undefined; } };
+  const W = window.webapis || {}, tv = !!window.LumioTV, mq = (q) => typeof matchMedia === 'function' && matchMedia(q).matches;
+  const apple = (typeof isIOS === 'function' && isIOS()) || (typeof SAFARI !== 'undefined' && SAFARI), hdrScreen = mq('(dynamic-range: high)');
+  const short = typeof screen === 'object' ? Math.min(screen.width, screen.height) : 1080;
+  const uhd = tv ? call(() => W.productinfo.isUdPanelSupported()) : undefined, tvHdr = tv ? call(() => W.avinfo.isHdrTvSupport()) : undefined;
+  return (screenProfile.v = {
+    phone: !tv && mq('(pointer: coarse)') && short < 900,
+    maxHeight: tv ? (uhd === false ? 1080 : 2160) : Math.round(short * (window.devicePixelRatio || 1)),
+    hdr10: tv ? tvHdr !== false : hdrScreen,
+    dv: !tv && apple && hdrScreen,
+  });
+}
 function streamScore(s, orig) {
   const text = (s.label + ' ' + s.details), up = text.toUpperCase(), words = new Set(up.split(/[^A-Z0-9-]+/));
   const langs = new Set(Object.entries(LANG_WORDS).filter(([, ws]) => ws.some(w => words.has(w))).map(([l]) => l));
   for (const f of text.match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu) || []) if (FLAG_LANG[f]) langs.add(FLAG_LANG[f]);
-  const multi = /\b(MULTI|DUAL)\b/.test(up), o = (orig || 'en').toLowerCase();
+  const multi = /\b(MULTI|DUAL)\b/.test(up), o = (orig && orig !== 'xx' ? orig : 'en').toLowerCase(), scr = screenProfile();
   let sc = 0;
-  if (langs.size && !langs.has(o) && !langs.has('en') && !multi) sc -= 2000;
+  // the original sound first; for a film made in another language an English-only copy is a dub too (above other dubs)
+  if (langs.size && !langs.has(o) && !multi) sc -= o !== 'en' && langs.has('en') ? 350 : 2000;
+  if (o !== 'en' && langs.has(o)) sc += 40;
   if (/\b(DUB|DUBBED|DUBBING|DUBLADO|LEKTOR)\b/.test(up) && !langs.has(o) && !multi) sc -= 600;
   if (/\[(RD|TB|AD|PM|DL|ED|OC|PK)\+]/.test(s.label) || s.label.includes('⚡')) sc += 400;
-  // the Samsung TV app: a 4K TV with Samsung's own player, so the sharpest copy it can play comes first
-  sc += (window.LumioTV ? { '4K': 560, '1080p': 300, '720p': 120 } : { '4K': 260, '1080p': 200, '720p': 110 })[s.q] ?? 70;
-  if (window.LumioTV && s.h === 'HDR10+') sc += 30;                // Samsung's own HDR
+  // as sharp as this screen shows: the Samsung TV app on a 4K TV puts the sharpest copy first (an HD Samsung TV: 1080p);
+  // a phone or an HD screen gets a good 1080p (as sharp there, lighter, starts faster)
+  sc += (window.LumioTV ? (scr.maxHeight >= 2000 ? { '4K': 560, '1080p': 300, '720p': 120 } : { '1080p': 560, '4K': 300, '720p': 160 })
+    : scr.phone ? { '1080p': 260, '4K': 225, '720p': 150 } : scr.maxHeight >= 2000 ? { '4K': 260, '1080p': 200, '720p': 110 } : { '1080p': 260, '4K': 215, '720p': 120 })[s.q] ?? 70;
+  if (window.LumioTV && scr.hdr10 && s.h === 'HDR10+') sc += 30;   // Samsung's own HDR
   // HDR before SDR at the same size; a Dolby Vision copy that also carries HDR10 after a plain HDR10 one (the TV plays
   // only its HDR10 part, and disc copies of it — profile 7 — can stall there)
-  if (window.LumioTV && s.h) sc += s.h !== 'Dolby Vision' ? 120 : /HDR/.test(up) ? 40 : 0;
+  if (window.LumioTV && s.h && scr.hdr10) sc += s.h !== 'Dolby Vision' ? 120 : /HDR/.test(up) ? 40 : 0;
   if (/\b(CAM|HDCAM|TS|TELESYNC|HDTS|TC)\b/.test(up)) sc -= 900;
   // Samsung TVs don't play Dolby Vision: a Dolby Vision-only copy shows purple and green there (one that also carries
   // HDR10 plays as HDR10)
-  if (s.h === 'Dolby Vision') sc += /HDR/.test(up) ? (window.LumioTV ? 0 : 25) : window.LumioTV ? -1500 : 0; else if (s.h) sc += 20;
+  // Browsers: only Apple's play Dolby Vision (iPhone, iPad, Mac with an HDR screen); elsewhere a Dolby Vision-only copy
+  // shows green and purple too, and HDR suits only an HDR screen
+  if (s.h === 'Dolby Vision') sc += window.LumioTV ? (/HDR/.test(up) ? 0 : -1500) : scr.dv ? 60 : /HDR/.test(up) ? (scr.hdr10 ? 30 : -10) : -1500;
+  else if (s.h) sc += window.LumioTV ? 20 : scr.hdr10 ? 40 : -10;
   // Samsung: a whole-disc copy (REMUX, 60-100 Mbit/s) or a very large file stalls over Wi-Fi in the TV's player
   if (window.LumioTV && (/\bREMUX\b/.test(up) || (s.gb || 0) > 45)) sc -= 200;
   // Samsung: Dolby Vision in an MP4 (e.g. WEB-DL.DV.HDR10+.MP4): every crash the TV reported on 5 December was one —
@@ -1199,7 +1224,8 @@ function streamScore(s, orig) {
   if (dts || truehd) sc -= window.LumioTV ? 450 : 700;
   else if (dolby) sc += SAFARI || window.LumioTV ? 10 : -700;   // Safari and Samsung TVs play Dolby sound
   if (/\bAAC\b|\bOPUS\b|\bMP3\b/.test(up)) sc += 60;
-  sc += Math.min(s.gb || 0, 60) / 6;
+  // size: on a TV a bigger file is more detail; on a phone past ~15 GB it's only slower to start and heavier on data
+  sc += scr.phone ? Math.min(s.gb || 0, 12) / 3 - Math.max(0, (s.gb || 0) - 15) * 1.5 : Math.min(s.gb || 0, 60) / 6;
   const seeds = +((text.match(/👤\s*(\d+)/) || [])[1] ?? NaN);
   if (!isNaN(seeds)) sc += Math.min(seeds, 200) / 20 - (seeds === 0 ? 120 : 0);
   return sc;
@@ -4083,6 +4109,16 @@ function openPlayer() {
   };
   addEventListener('keydown', onKey);
   el.addEventListener('mousemove', () => showUI());
+
+  // ---- The film's own sound: a copy with several languages often lists a dub first, so the original-language track
+  // is turned on when the copy has one (Safari and the Samsung TV show the tracks; other browsers play the first)
+  if (!live && r.id) v.addEventListener('loadedmetadata', () => setTimeout(async () => {
+    const at = v.audioTracks; if (!at || at.length < 2 || PLAYER.el !== el) return;
+    const d = await api.details(r.type === 'tv' ? 'tv' : 'movie', r.id).catch(() => null), want = d && d.original_language;
+    if (!want || want === 'xx' || PLAYER.el !== el) return;
+    const i = Array.from(at).findIndex(t => langIs(t.language, want));
+    if (i >= 0 && !at[i].enabled) for (let j = 0; j < at.length; j++) at[j].enabled = j === i;
+  }, 300), { once: true });
 
   // ---- Subtitles in your language, ready by themselves (Arabic by default — Settings → Subtitles)
   if (!live) v.addEventListener('loadedmetadata', () => setTimeout(autoSubs, 400), { once: true });

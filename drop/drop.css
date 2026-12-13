@@ -85,13 +85,15 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) { .card, .stub { transition: none; } }
 
 /* just paid: a gold WELCOME stamp lands on the receipt, sparks fly, then the heading and seat number come in */
-.welcome { position: absolute; top: 40%; inset-inline-end: 16px; padding: 4px 14px; border: 3px solid currentColor; border-radius: 8px; outline: 1.5px solid currentColor; outline-offset: 3px; color: rgba(168,118,28,.85); font-family: "Lumio Word", sans-serif; font-weight: 800; font-size: 22px; letter-spacing: .14em; transform: rotate(-12deg); mix-blend-mode: multiply; pointer-events: none; }
-[dir="rtl"] .welcome { font-family: "Tajawal", sans-serif; font-size: 28px; letter-spacing: 0; transform: rotate(12deg); }
+.welcome { position: absolute; top: 41%; right: 14px; padding: 4px 12px; border: 3px solid currentColor; border-radius: 8px; outline: 1.5px solid currentColor; outline-offset: 3px; color: rgba(160,108,18,.95); font-family: "Lumio Word", sans-serif; font-weight: 800; font-size: 20px; letter-spacing: .12em; transform: rotate(-12deg); mix-blend-mode: multiply; pointer-events: none; }
+/* Arabic: in the clear space between the values (left) and the labels (right edge), on the "Billed to" row */
+[dir="rtl"] .welcome { top: 44%; right: 50px; font-family: "Tajawal", sans-serif; font-size: 28px; letter-spacing: 0; transform: rotate(12deg); }
 .cheer .welcome { animation: land .45s cubic-bezier(.2,1.5,.4,1) 1.35s both; }
 [dir="rtl"] .cheer .welcome { animation-name: land-rtl; }
 @keyframes land { from { opacity: 0; transform: rotate(-12deg) scale(2.6); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
 @keyframes land-rtl { from { opacity: 0; transform: rotate(12deg) scale(2.6); } to { opacity: 1; transform: rotate(12deg) scale(1); } }
-.sparks { position: absolute; top: calc(40% + 18px); inset-inline-end: 80px; width: 0; height: 0; pointer-events: none; }
+.sparks { position: absolute; top: calc(41% + 18px); right: 90px; width: 0; height: 0; pointer-events: none; }
+[dir="rtl"] .sparks { top: calc(44% + 20px); right: 105px; }
 .sparks i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #f2c14e; box-shadow: 0 0 8px #ffd77a; opacity: 0; animation: spark .7s ease-out 1.55s both; }
 @keyframes spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-78px) scale(.4); } }
 .cheer .top h1, .cheer .top p { animation: rise .5s ease 1.6s both; }
