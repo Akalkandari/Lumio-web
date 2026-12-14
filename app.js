@@ -841,9 +841,14 @@ function iconURL(key, size = 180) {
   return c.toDataURL('image/png');
 }
 const titleHex = () => { const t = TITLES.find(x => x[0] === S.titleColor) || TITLES[0]; return t[2] || getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#FFFFFF'; };
+// text on the theme colour: white, or near-black when white would be hard to read (Gold, Sunset, Emerald…)
+const inkOn = hex => { const c = parseInt(String(hex || '').replace('#', '').slice(0, 6), 16) || 0;
+  const [r, g, b] = [16, 8, 0].map(s => { const v = (c >> s & 255) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+  return .2126 * r + .7152 * g + .0722 * b > .2 ? '#111114' : '#fff'; };
 function applyTheme() {
   const a = ACCENTS.find(x => x[0] === S.accent);
   document.documentElement.style.setProperty('--accent', a ? a[2] : S.customAccent);
+  document.documentElement.style.setProperty('--on-accent', inkOn(a ? a[2] : S.customAccent));
   document.documentElement.style.setProperty('--title', titleHex());
   const root = document.documentElement.classList;
   // the chosen Arabic and English fonts (Appearance); subtitles use their own choice, else the text font
@@ -5366,7 +5371,7 @@ function appearanceView() {
   const cinemaOn = S.accent === 'cinema' && S.titleColor === 'cinema' && S.arabicFont === 'kufi' && S.englishFont === 'poster' && S.iconColor === 'cinema';
   const arF = AR_FONTS.find(f => f[0] === arFontKey(S.arabicFont)), enF = EN_FONTS.find(f => f[0] === enFontKey(S.englishFont));
   view.innerHTML = `<a class="icon-btn back" href="#" data-act="back" aria-label="Back">${ic('back')}</a>
-  <h1 class="page-title gutter" style="padding-inline-start:64px">${T("Appearance")}</h1><div class="gutter">
+  <h1 class="page-title gutter" style="padding-inline-start:64px">${T("Appearance")}</h1><div class="gutter set-page">
     <div class="card ap-preview"><img src="${iconURL(S.iconColor || 'classic', 112)}" alt=""><div><h2>${S.lang === 'ar' ? 'السينما الليلة' : T('Tonight at the movies')}</h2><div class="bar"></div>
       <span class="pill">${T('Play')}</span><span class="pill alt">${T('Details')}</span></div></div>
     <div style="padding-top:12px"><button class="ap-cinema ${cinemaOn ? 'on' : ''}" id="apcin"><span style="font-size:30px">🎞️</span><div><b>${T("Classic cinema look")}</b><small class="dim">${T("Red titles, poster-style headings, red theme and icon — in one tap")}</small></div></button></div>
