@@ -477,28 +477,47 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .mark-chip button { padding: 6px 10px; border-radius: 14px; font-weight: 700; }
 .p-err { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.75); z-index: 6; padding: 24px; text-align: center; }
 .p-err > div { max-width: 420px; display: grid; gap: 12px; justify-items: center; }
-::cue { background: rgba(0,0,0,.6); color: #fff; font-family: var(--font); }
+::cue { background: rgba(0,0,0,.6); color: #fff; font-family: var(--subfont, var(--font)); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
 /* ---------------- Arabic */
-/* Classic Ruqʿah lettering for Arabic (Aref Ruqaa, SIL Open Font License). Arabic-only subset,
-   so English movie titles keep the regular system font. */
-@font-face { font-family: "Lumio Ruqaa"; src: url("fonts/ArefRuqaa-Regular-arabic.ttf") format("truetype"); font-weight: 400 500; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
-@font-face { font-family: "Lumio Ruqaa"; src: url("fonts/ArefRuqaa-Bold-arabic.ttf") format("truetype"); font-weight: 600 900; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
-/* Classic cinema: Rakkas, lettering inspired by old Egyptian film posters; Clear: Tajawal (both OFL, Arabic-only subsets) */
-@font-face { font-family: "Lumio Cinema"; src: url("fonts/Rakkas-Regular-arabic.ttf") format("truetype"); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
-@font-face { font-family: "Lumio Clear"; src: url("fonts/Tajawal-Regular-arabic.ttf") format("truetype"); font-weight: 100 450; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
-@font-face { font-family: "Lumio Clear"; src: url("fonts/Tajawal-Medium-arabic.ttf") format("truetype"); font-weight: 451 599; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
-@font-face { font-family: "Lumio Clear"; src: url("fonts/Tajawal-Bold-arabic.ttf") format("truetype"); font-weight: 600 749; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
-@font-face { font-family: "Lumio Clear"; src: url("fonts/Tajawal-ExtraBold-arabic.ttf") format("truetype"); font-weight: 750 1000; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
-/* Arabic font (Settings → Appearance): cinema (default) = poster headings + clear text; clear; ruqaa */
-[dir=rtl] { --font: "Lumio Clear", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; --display: "Lumio Cinema", "Lumio Clear", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif; }
-[dir=rtl]:not(.af-clear):not(.af-ruqaa) :is(h1, h2, h3) { font-synthesis: none; letter-spacing: 0; }
-[dir=rtl].af-clear { --display: "Lumio Clear", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif; }
-[dir=rtl].af-ruqaa { --font: "Lumio Ruqaa", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; --display: "Lumio Ruqaa", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif; }
+/* Lumio's fonts (Settings → Appearance; tools/make_fonts.py; all SIL Open Font License). Arabic fonts hold only Arabic
+   letters and English fonts only Latin ones, so a page mixes them: Arabic words in the Arabic font, English titles in
+   the English one. applyTheme() puts the chosen pair into --font (text) and --display (headings). */
+@font-face { font-family: "Lumio F plex"; src: url("fonts/Lumio-plex-400.ttf") format("truetype"); font-weight: 1 450; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F plex"; src: url("fonts/Lumio-plex-500.ttf") format("truetype"); font-weight: 451 600; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F plex"; src: url("fonts/Lumio-plex-700.ttf") format("truetype"); font-weight: 601 1000; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F kufi"; src: url("fonts/Lumio-kufi-400.ttf") format("truetype"); font-weight: 1 450; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F kufi"; src: url("fonts/Lumio-kufi-500.ttf") format("truetype"); font-weight: 451 600; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F kufi"; src: url("fonts/Lumio-kufi-700.ttf") format("truetype"); font-weight: 601 1000; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F almarai"; src: url("fonts/Lumio-almarai-400.ttf") format("truetype"); font-weight: 1 550; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F almarai"; src: url("fonts/Lumio-almarai-700.ttf") format("truetype"); font-weight: 551 750; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F almarai"; src: url("fonts/Lumio-almarai-800.ttf") format("truetype"); font-weight: 751 1000; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F readex"; src: url("fonts/Lumio-readex-400.ttf") format("truetype"); font-weight: 1 450; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F readex"; src: url("fonts/Lumio-readex-500.ttf") format("truetype"); font-weight: 451 600; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F readex"; src: url("fonts/Lumio-readex-700.ttf") format("truetype"); font-weight: 601 1000; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F alex"; src: url("fonts/Lumio-alex-400.ttf") format("truetype"); font-weight: 1 450; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F alex"; src: url("fonts/Lumio-alex-500.ttf") format("truetype"); font-weight: 451 600; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F alex"; src: url("fonts/Lumio-alex-700.ttf") format("truetype"); font-weight: 601 1000; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Lumio F inter"; src: url("fonts/Lumio-inter-400.ttf") format("truetype"); font-weight: 1 450; font-display: swap; unicode-range: U+0000-024F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD; }
+@font-face { font-family: "Lumio F inter"; src: url("fonts/Lumio-inter-500.ttf") format("truetype"); font-weight: 451 600; font-display: swap; unicode-range: U+0000-024F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD; }
+@font-face { font-family: "Lumio F inter"; src: url("fonts/Lumio-inter-700.ttf") format("truetype"); font-weight: 601 1000; font-display: swap; unicode-range: U+0000-024F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD; }
+@font-face { font-family: "Lumio F playfair"; src: url("fonts/Lumio-playfair-700.ttf") format("truetype"); font-weight: 1 1000; font-display: swap; unicode-range: U+0000-024F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD; }
+@font-face { font-family: "Lumio F atkinson"; src: url("fonts/Lumio-atkinson-400.ttf") format("truetype"); font-weight: 1 550; font-display: swap; unicode-range: U+0000-024F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD; }
+@font-face { font-family: "Lumio F atkinson"; src: url("fonts/Lumio-atkinson-700.ttf") format("truetype"); font-weight: 551 1000; font-display: swap; unicode-range: U+0000-024F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD; }
+@font-face { font-family: "Lumio F bebas"; src: url("fonts/Lumio-bebas-400.ttf") format("truetype"); font-weight: 1 1000; font-display: swap; unicode-range: U+0000-024F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD; }
+@font-face { font-family: "Lumio F nunito"; src: url("fonts/Lumio-nunito-400.ttf") format("truetype"); font-weight: 1 450; font-display: swap; unicode-range: U+0000-024F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD; }
+@font-face { font-family: "Lumio F nunito"; src: url("fonts/Lumio-nunito-500.ttf") format("truetype"); font-weight: 451 600; font-display: swap; unicode-range: U+0000-024F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD; }
+@font-face { font-family: "Lumio F nunito"; src: url("fonts/Lumio-nunito-700.ttf") format("truetype"); font-weight: 601 1000; font-display: swap; unicode-range: U+0000-024F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD; }
+@font-face { font-family: "Lumio F sora"; src: url("fonts/Lumio-sora-400.ttf") format("truetype"); font-weight: 1 450; font-display: swap; unicode-range: U+0000-024F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD; }
+@font-face { font-family: "Lumio F sora"; src: url("fonts/Lumio-sora-500.ttf") format("truetype"); font-weight: 451 600; font-display: swap; unicode-range: U+0000-024F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD; }
+@font-face { font-family: "Lumio F sora"; src: url("fonts/Lumio-sora-700.ttf") format("truetype"); font-weight: 601 1000; font-display: swap; unicode-range: U+0000-024F, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FFFD; }
+:is(h1, h2, h3) { font-synthesis: none; }
+/* Movie poster: tall capital headings (Bebas Neue has one weight), a little larger and spaced */
+html.ef-poster :is(h1, h2, h3) { font-weight: 400 !important; letter-spacing: .03em; font-size-adjust: cap-height .78; }
 [dir=rtl] body { font-size: 16px; }
 [dir=rtl] input, [dir=rtl] button { font-family: var(--font); }
 [dir=rtl] .tile, [dir=rtl] .ep, [dir=rtl] .stream, [dir=rtl] .opt { text-align: right; }
@@ -766,7 +785,13 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .ap-font { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 14px; background: var(--s2, #1E1E28); border: 2px solid rgba(255,255,255,.08); text-align: start; width: 100%; }
 .ap-font.on { border-color: var(--accent); }
 .ap-font svg { width: 22px; height: 22px; flex: none; color: var(--accent); }
-.ap-font .smp { font-size: 22px; display: block; direction: rtl; }
+.ap-font .smp { font-size: 22px; display: block; }
+.ap-pick { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; margin-top: 12px; border-radius: 14px; background: var(--s2, #1E1E28); border: 2px solid rgba(255,255,255,.08); text-align: start; }
+.ap-pick > div { flex: 1; min-width: 0; }
+.ap-pick b { display: block; font-size: 20px; }
+.ap-pick small { color: var(--dim); }
+.ap-pick svg { width: 20px; height: 20px; flex: none; color: var(--dim); transform: scaleX(-1); }
+[dir=rtl] .ap-pick svg { transform: none; }
 .ap-icons { display: flex; flex-wrap: wrap; gap: 14px; padding-top: 14px; }
 .ap-icon { width: 64px; display: grid; justify-items: center; gap: 4px; font-size: 11px; color: var(--dim); }
 .ap-icon img { width: 58px; height: 58px; border-radius: 16px; transition: transform .3s cubic-bezier(.3,1.6,.5,1), box-shadow .3s; }
@@ -1561,8 +1586,6 @@ body:has(.glass-nav.island) #view:not(.no-nav) { padding-bottom: calc(var(--nav-
 .srx-card small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .srx-card small.ok { color: #4ade80; } .srx-card small.warn { color: #fbbf24; }
 .srx-card.on small.ok { color: #15803d; } .srx-card.on small.warn { color: #b45309; }
-.srx-extra { display: flex; gap: 8px; flex-wrap: wrap; padding: 16px var(--pad) 4px; }
-.srx-extra .btn { height: 38px; font-size: 13px; }
 .srx-srv { padding-top: 14px; }
 .srx-hero .srx-play { margin-top: 6px; }
 .srx-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px var(--pad); text-align: start; color: #fff; border-top: 1px solid rgba(255,255,255,.06); }
@@ -1599,11 +1622,10 @@ body:has(.glass-nav.island) #view:not(.no-nav) { padding-bottom: calc(var(--nav-
 .srx.wide .srx-play.resume { padding: 0 10px 0 8px; }
 .srx.wide .srx-dock { margin: auto var(--pad) 24px; max-width: none; width: calc(100% - 2 * var(--pad)); border-radius: 24px; border: 1px solid rgba(255,255,255,.1);
   display: grid; grid-template-columns: minmax(0, 1fr) 1px 380px; padding: 18px 0 14px; }
-.srx.wide .srx-rule { grid-column: 2; grid-row: 1 / span 2; width: 1px; height: auto; margin: 6px 0;
+.srx.wide .srx-rule { grid-column: 2; grid-row: 1; width: 1px; height: auto; margin: 6px 0;
   background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.16) 18%, rgba(242,193,78,.7) 50%, rgba(255,255,255,.16) 82%, rgba(255,255,255,0)); }
-.srx.wide .srx-srv { grid-column: 3; grid-row: 1 / span 2; padding-top: 0; }
+.srx.wide .srx-srv { grid-column: 3; grid-row: 1; padding-top: 0; }
 .srx.wide .srx-cards { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
 [dir=rtl] .srx.wide .srx-cards { -webkit-mask-image: linear-gradient(-90deg, #000 88%, transparent); mask-image: linear-gradient(-90deg, #000 88%, transparent); }
-.srx.wide .srx-extra { grid-column: 1; grid-row: 2; align-self: end; }
 .srx.wide #xservers { max-height: 260px; overflow-y: auto; scrollbar-width: thin; }
 @media (prefers-reduced-motion: reduce) { .srx-play, .srx-card { transition: none; } }

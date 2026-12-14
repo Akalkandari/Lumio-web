@@ -100,11 +100,11 @@ html.tv .tp-h, html.tv .tp-seasons, html.tv .tp-search, html.tv .tp-eps, html.tv
 
 /* ════════════════════════════════════════ Round 3: a real TV layout (1280 x 720), like Lumio on Android TV ════════ */
 
-/* The type: Roboto (Android TV's own), for Latin letters; Arabic keeps the font chosen in Appearance */
+/* The type: the English and Arabic fonts chosen in Appearance (Roboto stays as a stand-in while they load) */
 @font-face { font-family: "Lumio TV"; src: url("../fonts/Roboto-latin-tv.ttf") format("truetype"); font-weight: 400 800; font-display: swap;
   unicode-range: U+0020-007E, U+00A0-017F, U+2013-2026, U+20AC, U+2122, U+2190-2192, U+2212, U+2605; }
-html.tv body, html.tv button, html.tv input, html.tv select, html.tv textarea { font-family: "Lumio TV", var(--font); }
-html.tv :is(h1, h2, h3) { font-family: "Lumio TV", var(--display); }
+html.tv body, html.tv button, html.tv input, html.tv select, html.tv textarea { font-family: var(--font); }
+html.tv :is(h1, h2, h3) { font-family: var(--display); }
 html.tv body { font-size: 16px; }
 html.tv { --pad: 64px; --poster: 164px; }
 /* the highlight on buttons: a white ring with a dark gap, seen on light and dark buttons alike */
@@ -419,10 +419,13 @@ html.tv .srx .srx-top { top: 28px; }
 html.tv .srx .srx-hero { padding-top: 84px; }
 html.tv .srx .srx-dock { margin-bottom: 28px; }
 html.tv .srx-play:focus { outline: none; transform: scale(1.05); box-shadow: 0 0 0 4px #fff, 0 10px 30px rgba(229,33,46,.45); }
-html.tv .srx-card:focus { outline: none; transform: scale(1.06); box-shadow: 0 0 0 3px #fff; }
+html.tv .srx-card:focus { outline: none; transform: scale(1.06); box-shadow: 0 0 0 2px #0b0b0f, 0 0 0 5px #fff; }
 html.tv .srx-row:focus { outline: none; background: #fff; color: #141019; }
 html.tv .srx-row:focus .srx-what em, html.tv .srx-row:focus .srx-what small { color: #4a4552; }
 html.tv .srx-step:focus { outline: none; background: #fff; color: #000; }
-html.tv .srx-extra { display: none; }
 html.tv .srx.wide .srx-top { inset-inline-start: var(--pad); }
 html.tv .srx-cards { padding-block: 10px; }
+/* Appearance: a clear highlight on the font rows and on the app icon you're on */
+html.tv .ap-pick:focus { outline: none; border-color: #fff; box-shadow: 0 0 0 3px rgba(0,0,0,.7), 0 0 0 6px #fff; }
+html.tv .ap-icon:focus { outline: none; color: #fff; }
+html.tv .ap-icon:focus img { transform: scale(1.12); box-shadow: 0 0 0 3px #000, 0 0 0 6px #fff, 0 10px 26px rgba(0,0,0,.6); }

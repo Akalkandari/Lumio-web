@@ -48,9 +48,31 @@ const ACCENTS = [
 ];
 // Settings → Appearance (same choices as the phone and TV apps; saved in your account)
 const TITLES = [['white', 'White', '#FFFFFF'], ['cinema', 'Cinema red', '#E3262F'], ['gold', 'Classic gold', '#F5C451'], ['cream', 'Cream', '#F3E5C0'], ['accent', 'Theme colour', null]];
-const ICONS = [['classic', 'Classic', '#8A9B35', '#2E3A0E'], ['cinema', 'Cinema red', '#E3262F', '#5A0B0F'], ['violet', 'Violet', '#7C5CFF', '#2A1A66'],
-  ['ocean', 'Ocean', '#2D8CFF', '#0A2A5C'], ['emerald', 'Emerald', '#10B981', '#064E3B'], ['gold', 'Gold', '#F5B700', '#5C4300'], ['midnight', 'Midnight', '#3A3A46', '#0B0B0F']];
-const AR_FONTS = [['cinema', 'Classic cinema', 'سينما زمان', "'Lumio Cinema'"], ['clear', 'Easy to read', 'واضح ومريح', "'Lumio Clear'"], ['ruqaa', 'Ruqʿah', 'خط الرقعة', "'Lumio Ruqaa'"]];
+// App icons: all black (the Midnight night); a colour changes only the dots: [key, name, dots light, dots deep, leading dot]
+const ICONS = [['classic', 'Classic', '#C9DA52', '#6B7A1C'], ['cinema', 'Cinema red', '#FF4552', '#A50E1B', '#F5C451'], ['violet', 'Violet', '#B39DFF', '#5B3BE0'],
+  ['ocean', 'Ocean', '#6CB8FF', '#1D5FC8'], ['emerald', 'Emerald', '#4BE3AE', '#0B8F62'], ['gold', 'Gold', '#FFD860', '#C08A00'], ['midnight', 'Midnight', '#FF4552', '#A50E1B']];
+// Appearance fonts (same keys as the apps; files from tools/make_fonts.py). Arabic: [key, what it's like, its name, font].
+const AR_FONTS = [['plex', 'Crisp at every size', 'حاد وواضح', 'plex'], ['kufi', 'Strong, square letters, easy to read from the sofa', 'كوفي حديث', 'kufi'],
+  ['almarai', 'Familiar from apps across the Gulf', 'خليجي', 'almarai'], ['readex', 'Open letters with room to breathe', 'واسع ومريح', 'readex'], ['alex', 'Geometric, with character', 'أنيق', 'alex']];
+// English: [key, name, what it's like, text font, headings font]
+const EN_FONTS = [['premium', 'Premium', 'Elegant serif headings over clean text', 'inter', 'playfair'],
+  ['clear', 'Clear & visible', 'Every letter unmistakable, even far away', 'atkinson', 'atkinson'],
+  ['poster', 'Movie poster', 'Tall capital headings like a cinema sign', 'inter', 'bebas'],
+  ['rounded', 'Rounded & friendly', 'Soft round letters, warm and family-friendly', 'nunito', 'nunito'],
+  ['wide', 'Modern & wide', 'Wide, futuristic letters with lots of air', 'sora', 'sora']];
+const arFontKey = k => AR_FONTS.some(f => f[0] === k) ? k : 'plex';
+const enFontKey = k => EN_FONTS.some(f => f[0] === k) ? k : 'premium';
+// Subtitle fonts: Standard (the device's), or one of the text fonts above
+const SUB_FONTS = [['standard', 'Standard', null], ['plex', 'Sharp & clear', 'plex'], ['kufi', 'Modern Kufi', 'kufi'], ['almarai', 'Gulf', 'almarai'],
+  ['readex', 'Wide & roomy', 'readex'], ['alex', 'Stylish', 'alex'], ['inter', 'Premium', 'inter'], ['atkinson', 'Clear & visible', 'atkinson'],
+  ['nunito', 'Rounded & friendly', 'nunito'], ['sora', 'Modern & wide', 'sora']];
+const SYS_FONTS = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif";
+/** The font stacks for the chosen pair: in Arabic the Arabic font first (its letters only), then the English one. */
+function fontStacks() {
+  const ar = AR_FONTS.find(f => f[0] === arFontKey(S.arabicFont)), en = EN_FONTS.find(f => f[0] === enFontKey(S.englishFont));
+  const first = S.lang === 'ar' ? `"Lumio F ${ar[3]}", ` : '';
+  return { text: `${first}"Lumio F ${en[3]}", ${SYS_FONTS}`, head: `${first}"Lumio F ${en[4]}", "Lumio F ${en[3]}", ${SYS_FONTS}` };
+}
 const SERVICES = [
   ['netflix', 'Netflix', ['netflix'], 8, '#E50914', '#5A0408', 'heartbeat'],
   ['disney', 'Disney+', ['disney plus', 'disney+'], 337, '#1B3FD1', '#0A1A5C', 'orbit'],
@@ -475,7 +497,7 @@ function fromApp(a) {
   return {
     tmdbKey: a.tmdbKey || '', region: a.region || 'US',
     accent: ver < 4 && a.accentPreset === 'custom' && isOliveHex(longToHex(a.customAccent ?? 0xFF7C5CFF)) ? 'midnight' : (a.accentPreset || 'midnight'), customAccent: longToHex(a.customAccent ?? 0xFF7C5CFF), amoled: !!a.amoled,
-    titleColor: a.titleColor || 'white', arabicFont: a.arabicFont || 'cinema', iconColor: iconColor || 'midnight',
+    titleColor: a.titleColor || 'white', arabicFont: arFontKey(a.arabicFont), englishFont: enFontKey(a.englishFont), subFont: a.subtitleFont || 'standard', iconColor: iconColor || 'midnight',
     bgTheme: a.bgTheme || 'dark', antiSpoiler: !!a.antiSpoiler, navStyle: a.navStyle === 'compact' || a.navStyle === 'adaptive' ? 'compact' : 'standard',
     intro: a.introAnimation !== false, introSound: a.introSound !== false,
     skipIntro: (a.skipIntro || 'BUTTON').toLowerCase(), skipRecap: (a.skipRecap || 'BUTTON').toLowerCase(), skipCredits: (a.skipCredits || 'BUTTON').toLowerCase(),
@@ -490,7 +512,7 @@ function fromApp(a) {
 function toApp(w, base) {
   return Object.assign({}, base, {
     tmdbKey: w.tmdbKey, region: w.region, accentPreset: w.accent, customAccent: hexToLong(w.customAccent), amoled: !!w.amoled,
-    titleColor: w.titleColor || 'white', arabicFont: w.arabicFont || 'cinema', iconColor: w.iconColor || 'midnight',
+    titleColor: w.titleColor || 'white', arabicFont: arFontKey(w.arabicFont), englishFont: enFontKey(w.englishFont), subtitleFont: w.subFont || 'standard', iconColor: w.iconColor || 'midnight',
     bgTheme: w.bgTheme || 'dark', antiSpoiler: !!w.antiSpoiler, navStyle: w.navStyle === 'compact' ? 'compact' : (base && base.navStyle === 'adaptive' ? 'adaptive' : 'standard'),
     introAnimation: w.intro !== false, introSound: w.introSound !== false,
     skipIntro: w.skipIntro.toUpperCase(), skipRecap: w.skipRecap.toUpperCase(), skipCredits: w.skipCredits.toUpperCase(), skipNudity: !!w.skipNudity,
@@ -807,13 +829,15 @@ function mixHex(a, b, t) {
   const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16)), pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16));
   return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
 }
+// the mark in each icon colour (tools/brand/brand.py); every icon is black, only the dots change
+const MARKS = Object.fromEntries(ICONS.map(([k]) => { const im = new Image(); im.onload = () => { if (document.querySelector('.ap-icons')) appearanceView(); }; im.src = `icons/mark-${k}.png?v=dots1`; return [k, im]; }));
 function iconURL(key, size = 180) {
-  const p = ICONS.find(x => x[0] === key) || ICONS[0];
   const c = document.createElement('canvas'); c.width = c.height = size;
   const g = c.getContext('2d'), gr = g.createRadialGradient(size / 2, size * 0.42, 0, size / 2, size * 0.42, size * 0.8);
-  gr.addColorStop(0, mixHex(p[2], p[3], 0.45)); gr.addColorStop(0.6, p[3]); gr.addColorStop(1, mixHex(p[3], '#000000', 0.55));
+  gr.addColorStop(0, mixHex('#3A3A46', '#0B0B0F', 0.45)); gr.addColorStop(0.6, '#0B0B0F'); gr.addColorStop(1, mixHex('#0B0B0F', '#000000', 0.55));
   g.fillStyle = gr; g.fillRect(0, 0, size, size);
-  if (MARK_IMG.complete && MARK_IMG.naturalWidth) g.drawImage(MARK_IMG, 0, 0, size, size);
+  const m = MARKS[key] && MARKS[key].complete && MARKS[key].naturalWidth ? MARKS[key] : MARK_IMG;
+  if (m.complete && m.naturalWidth) g.drawImage(m, 0, 0, size, size);
   return c.toDataURL('image/png');
 }
 const titleHex = () => { const t = TITLES.find(x => x[0] === S.titleColor) || TITLES[0]; return t[2] || getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#FFFFFF'; };
@@ -822,7 +846,12 @@ function applyTheme() {
   document.documentElement.style.setProperty('--accent', a ? a[2] : S.customAccent);
   document.documentElement.style.setProperty('--title', titleHex());
   const root = document.documentElement.classList;
-  root.toggle('af-clear', S.arabicFont === 'clear'); root.toggle('af-ruqaa', S.arabicFont === 'ruqaa');
+  // the chosen Arabic and English fonts (Appearance); subtitles use their own choice, else the text font
+  const fs = fontStacks(), subF = SUB_FONTS.find(f => f[0] === S.subFont);
+  document.documentElement.style.setProperty('--font', fs.text);
+  document.documentElement.style.setProperty('--display', fs.head);
+  document.documentElement.style.setProperty('--subfont', subF && subF[2] ? `"Lumio F ${subF[2]}", ${fs.text}` : fs.text);
+  root.toggle('ef-poster', enFontKey(S.englishFont) === 'poster');
   // App icon colour: browser tab icon + iPhone home-screen icon (for new "Add to Home Screen")
   if (S.iconColor && S.iconColor !== 'midnight') {
     for (const [rel, size] of [['icon', 64], ['apple-touch-icon', 180]]) {
@@ -2799,11 +2828,8 @@ async function streamsView(type, id, season, episode, token) {
 </div>
       <i class="srx-rule" aria-hidden="true"></i>
       <div class="srx-srv"><div class="srx-head"><h2>${esc(T('Servers'))}</h2><span id="xscount"></span></div><div id="xservers"></div></div>
-      <div class="srx-extra"><button class="btn outline" id="purl">${ic('link')}${T('Play link')}</button>
-        <label class="btn outline" style="cursor:pointer">${ic('folder')}${T('Local file')}<input type="file" accept="video/*" id="pfile" hidden></label></div></div></div>`;
+</div></div>`;
   const play = (url, extra = {}) => startPlayer(Object.assign({ url, title: titleOf(d), subtitle: season != null ? `S${season} • E${episode}` : yearOf(d), type, id, imdb, season, episode, poster: d.poster_path, backdrop: d.backdrop_path }, extra));
-  $('#purl').onclick = () => promptSheet('Play a link', 'https://…/video.m3u8 or .mp4', url => play(url));
-  $('#pfile').onchange = ev => { const f = ev.target.files[0]; if (f) play(URL.createObjectURL(f), { title: f.name, local: true }); };
   // the episode chip: its name, and the arrows to the next / previous episode (into the next or previous season)
   if (season != null) {
     api.season(id, season).then(eps => { const ep = eps.find(x => x.episode_number === episode); const n = $('#xepname'); if (ep?.name && n) n.textContent = '  ' + ep.name; }).catch(() => {});
@@ -3997,6 +4023,7 @@ function openPlayer() {
     opts.push({ t: 'Subtitles sooner', s: delayText(st.subDelay || 0), icon: 'rew', keep: true, fn: () => { shiftSubs(-250); subtitlesSheet(); } });
     opts.push({ t: 'Subtitles later', s: delayText(st.subDelay || 0), icon: 'fwd', keep: true, fn: () => { shiftSubs(250); subtitlesSheet(); } });
     opts.push({ t: `${T('Subtitle size')}: ${Math.round(S.subScale * 100)}%`, s: 'Tap to cycle', icon: 'subs', keep: true, fn: () => { S.subScale = S.subScale >= 2 ? .6 : Math.round((S.subScale + .2) * 10) / 10; saveSettings(); subtitlesSheet(); } });
+    opts.push({ t: `${T('Subtitle font')}: ${T((SUB_FONTS.find(f => f[0] === S.subFont) || SUB_FONTS[0])[1])}`, icon: 'subs', keep: true, fn: () => subFontSheet(subtitlesSheet) });
     sheet('Subtitles', opts);
   }
   async function onlineSubs() {
@@ -5321,15 +5348,28 @@ function addFromPhone(box) {
   })();
 }
 
+/** A sheet of fonts, each name shown in its own font; [list] is [key, name, sample, font file key]. */
+function fontSheet(title, list, current, onPick) {
+  const root = sheet(title, list.map(([k, n, smp]) => ({ t: n, s: smp, on: k === current, fn: () => onPick(k) })));
+  root.querySelectorAll('.opt').forEach((b, i) => { const f = list[i][3]; if (f) b.style.fontFamily = `"Lumio F ${f}", ${fontStacks().text}`; });
+  return root;
+}
+/** Subtitle font: Standard (the device's own) or one of Lumio's text fonts; [back] reopens the sheet it came from. */
+function subFontSheet(back) {
+  fontSheet('Subtitle font', SUB_FONTS.map(([k, n, f]) => [k, n, f && /plex|kufi|almarai|readex|alex/.test(f) ? 'عند منو الريموت؟' : (f ? "Who's watching?" : ''), f]), S.subFont || 'standard',
+    k => { S.subFont = k; saveSettings(); applyTheme(); if (back) setTimeout(back, 0); });
+}
+
 /** Settings → Appearance: theme colour, AMOLED, title colour, Arabic font, app icon colour (synced with the apps). */
 function appearanceView() {
   const sw = (id, on) => `<button class="switch ${on ? 'on' : ''}" id="${id}" role="switch" aria-checked="${!!on}"></button>`;
-  const cinemaOn = S.accent === 'cinema' && S.titleColor === 'cinema' && S.arabicFont === 'cinema' && S.iconColor === 'cinema';
+  const cinemaOn = S.accent === 'cinema' && S.titleColor === 'cinema' && S.arabicFont === 'kufi' && S.englishFont === 'poster' && S.iconColor === 'cinema';
+  const arF = AR_FONTS.find(f => f[0] === arFontKey(S.arabicFont)), enF = EN_FONTS.find(f => f[0] === enFontKey(S.englishFont));
   view.innerHTML = `<a class="icon-btn back" href="#" data-act="back" aria-label="Back">${ic('back')}</a>
   <h1 class="page-title gutter" style="padding-inline-start:64px">${T("Appearance")}</h1><div class="gutter">
     <div class="card ap-preview"><img src="${iconURL(S.iconColor || 'classic', 112)}" alt=""><div><h2>${S.lang === 'ar' ? 'السينما الليلة' : T('Tonight at the movies')}</h2><div class="bar"></div>
       <span class="pill">${T('Play')}</span><span class="pill alt">${T('Details')}</span></div></div>
-    <div style="padding-top:12px"><button class="ap-cinema ${cinemaOn ? 'on' : ''}" id="apcin"><span style="font-size:30px">🎞️</span><div><b>${T("Classic cinema look")}</b><small class="dim">${T("Red titles, film-poster Arabic lettering, red theme and icon — in one tap")}</small></div></button></div>
+    <div style="padding-top:12px"><button class="ap-cinema ${cinemaOn ? 'on' : ''}" id="apcin"><span style="font-size:30px">🎞️</span><div><b>${T("Classic cinema look")}</b><small class="dim">${T("Red titles, poster-style headings, red theme and icon — in one tap")}</small></div></button></div>
     <div class="card" style="margin-top:12px"><div class="set-row" style="display:block"><b>${T("Theme colour")}</b><small class="dim">${T("Buttons, highlights, the navigation pill and progress bars")}</small>
       <div class="colors" style="padding-top:14px">${ACCENTS.map(([k, n, c]) => `<button class="dot ${S.accent === k ? 'on' : ''}" data-acc="${k}"><i style="background:${c}">${ic('check')}</i>${T(n)}</button>`).join('')}
         <button class="dot custom ${S.accent === 'custom' ? 'on' : ''}" data-acc="custom"><i><span style="background:${esc(S.customAccent)}">${ic('check')}</span></i>${T("Custom")}</button></div>
@@ -5349,13 +5389,19 @@ function appearanceView() {
     <div class="card"><div class="set-row" style="display:block"><b>${T("Title colour")}</b><small class="dim">${T("Page titles and section headings")}</small>
       <div class="colors" style="padding-top:14px">${TITLES.map(([k, n, c]) => `<button class="dot ${S.titleColor === k ? 'on' : ''}" data-title="${k}"><i style="background:${c || 'var(--accent)'}">${ic('check')}</i>${T(n)}</button>`).join('')}</div></div></div>
     <div class="card"><div class="set-row" style="display:block"><b>${T("Arabic font")}</b><small class="dim">${T("Used when the app is in Arabic. Movie titles stay in English letters.")}</small>
-      <div class="ap-fonts">${AR_FONTS.map(([k, n, smp, fam]) => `<button class="ap-font ${S.arabicFont === k ? 'on' : ''}" data-font="${k}"><div style="flex:1"><b>${T(n)}</b><span class="smp" style="font-family:${fam};${k === 'cinema' ? 'color:var(--title)' : ''}">${smp} · أفلام ومسلسلات</span></div>${S.arabicFont === k ? ic('check') : ''}</button>`).join('')}</div></div></div>
+      <button class="ap-pick" id="apar"><div><b style="font-family:'Lumio F ${arF[3]}', ${SYS_FONTS}">${arF[2]}</b><small>${T(arF[1])}</small></div>${ic('back')}</button></div></div>
+    <div class="card"><div class="set-row" style="display:block"><b>${T("English font")}</b><small class="dim">${T("Used when the app is in English")}</small>
+      <button class="ap-pick" id="apen"><div><b style="font-family:'Lumio F ${enF[4]}', ${SYS_FONTS}${enF[0] === 'poster' ? ';letter-spacing:.03em;font-weight:400' : ''}">${T(enF[1])}</b><small>${T(enF[2])}</small></div>${ic('back')}</button></div></div>
     <div class="card"><div class="set-row" style="display:block"><b>${T("App icon")}</b><small class="dim">${T("Changes the browser and new Home Screen icon; the phone and TV apps follow too")}</small>
       <div class="ap-icons">${ICONS.map(([k, n]) => `<button class="ap-icon ${S.iconColor === k ? 'on' : ''}" data-icon="${k}"><img src="${iconURL(k, 116)}" alt="">${T(n)}</button>`).join('')}</div></div></div>
     <p class="dim" style="font-size:12px;padding:16px 0 40px">${T("Saved in your account — your phone, TV and the website all follow these choices.")}</p>
   </div>`;
   const set = patch => { Object.assign(S, patch); saveSettings(); appearanceView(); };
-  $('#apcin').onclick = () => set({ accent: 'cinema', titleColor: 'cinema', arabicFont: 'cinema', iconColor: 'cinema' });
+  $('#apcin').onclick = () => set({ accent: 'cinema', titleColor: 'cinema', arabicFont: 'kufi', englishFont: 'poster', iconColor: 'cinema' });
+  $('#apar').onclick = () => fontSheet('Arabic font', AR_FONTS.map(([k, n, ar, f]) => [k, ar, T(n), f]), arFontKey(S.arabicFont), k => set({ arabicFont: k }));
+  $('#apen').onclick = () => { const root = fontSheet('English font', EN_FONTS.map(([k, n, about, f]) => [k, n, about, f]), enFontKey(S.englishFont), k => set({ englishFont: k }));
+    // the name in each font's headings style (serif for Premium, tall capitals for Movie poster)
+    root.querySelectorAll('.opt > div').forEach((d, i) => { const h = EN_FONTS[i][4]; d.firstChild && d.firstChild.nodeType === 3 && d.insertBefore(Object.assign(document.createElement('b'), { textContent: d.firstChild.textContent, style: `display:block;font-family:"Lumio F ${h}";font-size:${h === 'bebas' ? 24 : 18}px;font-weight:${h === 'bebas' ? 400 : 700};letter-spacing:${h === 'bebas' ? '.03em' : '0'}` }), d.firstChild) && d.firstChild.nextSibling.remove(); }); };
   $('#amoled').onclick = () => set({ amoled: !S.amoled });
   $('#antisp').onclick = () => set({ antiSpoiler: !S.antiSpoiler });
   view.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { set({ navStyle: b.dataset.nav }); $('#nav')?.classList.toggle('compact', S.navStyle === 'compact'); });
@@ -5367,7 +5413,6 @@ function appearanceView() {
   $('#custc')?.addEventListener('change', () => appearanceView());
   view.querySelectorAll('[data-title]').forEach(b => b.onclick = () => set({ titleColor: b.dataset.title }));
   view.querySelectorAll('[data-trl]').forEach(b => b.onclick = () => set({ trailers: b.dataset.trl }));
-  view.querySelectorAll('[data-font]').forEach(b => b.onclick = () => set({ arabicFont: b.dataset.font }));
   view.querySelectorAll('[data-icon]').forEach(b => b.onclick = () => set({ iconColor: b.dataset.icon }));
 }
 
