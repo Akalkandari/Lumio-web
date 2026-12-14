@@ -11092,11 +11092,11 @@ function wd() {
 	})), t.push({
 		k: "add",
 		group: X("My playlists"),
-		label: X("Add playlist"),
+		label: X("Add a TV subscription"),
 		em: "➕",
 		c1: "#2A2A34",
 		c2: "#15151B",
-		count: "M3U · Xtream"
+		count: X("Playlist link or login")
 	}), (Y.TV_COUNTRIES || []).forEach((e) => t.push({
 		k: "free:" + e.key,
 		scene: "tv_" + e.key,
@@ -13864,7 +13864,7 @@ var ff = 244, pf = {
 					n.index = e, n.item = t.items[e], n.key = n.item.k, s[27][n.key][Symbol.for("props")].logo = n.index === t.gi ? t.cardLogo : "";
 				}
 			};
-			t[Symbol.for("effects")].push(z), i(z), e = s[24], l[28] = {}, s[28] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[28].show = !!t.empty, l[28].content = t.empty, l[28].y = 40, l[28].size = 30, l[28].font = "lumio", l[28].color = "0xd0d0dcff", l[28].__textnode = !0, s[28].populate(l[28]), v === !0 && --y, e = s[14], l[29] = {}, s[29] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[29].show = !!t.rowsMode, l[29].y = t.gridAt, s[29].populate(l[29]), v === !0 && --y, e = s[29], f[30] = [], p[30] = [];
+			t[Symbol.for("effects")].push(z), i(z), e = s[24], l[28] = {}, s[28] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[28].show = !!t.empty, l[28].content = t.empty, l[28].y = 40, l[28].size = 30, l[28].maxwidth = 1500, l[28].lineheight = 46, l[28].font = "lumio", l[28].color = "0xd0d0dcff", l[28].__textnode = !0, s[28].populate(l[28]), v === !0 && --y, e = s[14], l[29] = {}, s[29] = this.element({ parent: e || "root" }, v === !0 ? _ : t), l[29].show = !!t.rowsMode, l[29].y = t.gridAt, s[29].populate(l[29]), v === !0 && --y, e = s[29], f[30] = [], p[30] = [];
 			let ne, re;
 			u[30] = (o = [], s, u) => {
 				let f = a(o), x = /* @__PURE__ */ new Set(), S = f.length, C = {};
@@ -14601,7 +14601,7 @@ var ff = 244, pf = {
 			}
 			this.rowsMode = !1;
 			let n = Id(t);
-			this.items = n, this.empty = n.length ? "" : X("Nothing here yet"), Cd(n).then((n) => {
+			this.items = n, this.empty = n.length ? "" : t === "watchlist" ? X("Save films and shows for later") + "\n" + X("Open any title and choose My List. It waits here, and on your phone and the website.") : t === "continue" ? X("Pick up right where you stopped") + "\n" + X("Anything you start shows up here, even if you switch from your phone to the TV.") : X("Nothing here yet"), Cd(n).then((n) => {
 				if (e !== Pf || t !== this.libTab) return;
 				let r = new Map(n.filter((e) => e.imdb || e.rt).map((e) => [e.k, Object.assign(e, { k: e.k + "*" })]));
 				r.size && (this.items = this.items.map((e) => r.get(e.k) || e));
@@ -17663,6 +17663,7 @@ var ff = 244, pf = {
 			srcDot: "#F5B700",
 			srcBusy: !1,
 			srcPct: 0,
+			tipUntil: 0,
 			logoW: 600,
 			logoH: 150,
 			playW: 220,
@@ -17713,13 +17714,20 @@ var ff = 244, pf = {
 			let r = await Qd(e, t).catch(() => null);
 			if (n !== bp) return;
 			if (this.loading = !1, !r) return Y.toast && Y.toast("Couldn't load this title"), history.back();
-			this.x = r, this.listIcons(), this.drawBadges(""), cf(e, t).then((e) => {
+			this.x = r;
+			let i = !0;
+			try {
+				i = localStorage.getItem("lumio.tip.play") === "true", i || localStorage.setItem("lumio.tip.play", "true");
+			} catch {}
+			i || (this.tipUntil = Date.now() + 9e3, setTimeout(() => {
+				n === bp && this.drawSrc();
+			}, 9100)), this.listIcons(), this.drawBadges(""), cf(e, t).then((e) => {
 				n === bp && e && this.drawBadges(e);
 			}), this.lay(), this.drawCast(), e === "tv" ? this.season(r.season) : sf(r.d).then((e) => {
 				n === bp && e && (this.partsTitle = e.title, this.partList = e.list, this.pi = Math.max(0, e.list.findIndex((e) => e.here)), this.lay(), this.drawParts());
 			}), this.trailer();
-			let i = r.d && (r.d.imdb_id || r.d.external_ids && r.d.external_ids.imdb_id);
-			this.srcKey = i && typeof Y.srcKey == "function" ? Y.srcKey(e, i, r.ps || void 0, r.pe || void 0) : "", this.drawSrc(), typeof Y.prewarm == "function" && Y.prewarm(e, t, r.ps || void 0, r.pe || void 0, !0);
+			let a = r.d && (r.d.imdb_id || r.d.external_ids && r.d.external_ids.imdb_id);
+			this.srcKey = a && typeof Y.srcKey == "function" ? Y.srcKey(e, a, r.ps || void 0, r.pe || void 0) : "", this.drawSrc(), typeof Y.prewarm == "function" && Y.prewarm(e, t, r.ps || void 0, r.pe || void 0, !0);
 		},
 		breathe(e) {
 			clearInterval(this.breathing), this.breathing = setInterval(() => {
@@ -17727,6 +17735,10 @@ var ff = 244, pf = {
 			}, 700);
 		},
 		drawSrc() {
+			if (this.tipUntil && Date.now() < this.tipUntil) {
+				this.srcBusy = !1, this.srcDot = "#A99CFF", this.src = X("Press OK and it plays the best quality this TV can show. To choose yourself, hold OK on Play.");
+				return;
+			}
 			let e = this.srcKey && Y.SRC ? Y.SRC.get(this.srcKey) : null;
 			if (!e) {
 				this.src = "";

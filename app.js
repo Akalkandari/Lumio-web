@@ -905,6 +905,41 @@ const titleOf = x => x.title || x.name || '';
 const fmt = ms => { const t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`; };
 const langName = c => { if (!c || c === 'und') return null; try { return new Intl.DisplayNames(['en'], { type: 'language' }).of(c) || c; } catch { return c; } };
 let toastTimer;
+/**
+ * "Removed from …" with Undo for 6 seconds (a line along its bottom counts down). Undo puts the library entry back as
+ * it was before ([was] = snap() taken before the change, progress included) and redraws the page.
+ * TV: Undo is picked, so one OK undoes; an arrow goes back to where you were.
+ */
+const snap = (type, id) => { const e = libEntry(type, id); return e ? JSON.parse(JSON.stringify(e)) : null; };
+let undoBox = null;
+function undoToast(msg, type, id, was) {
+  undoBox?.remove();
+  const b = document.createElement('div'), back = document.activeElement;
+  b.className = 'undo-toast'; b.setAttribute('role', 'status');
+  b.innerHTML = `${ic('check')}<span>${esc(T(msg))}</span><button type="button">${ic('replay')}${esc(T('Undo'))}</button><i></i>`;
+  document.body.appendChild(b); undoBox = b;
+  const btn = $('button', b);
+  let timer;
+  const close = refocus => { clearTimeout(timer); document.removeEventListener('keydown', key, true); b.classList.add('out'); setTimeout(() => b.remove(), 250); if (undoBox === b) undoBox = null; if (refocus && back?.isConnected) back.focus(); };
+  function key(e) { if (document.activeElement === btn && /^Arrow/.test(e.key)) { e.preventDefault(); e.stopPropagation(); close(true); } }
+  btn.onclick = () => { if (was) updateLib(type, id, () => was); close(false); route(); };
+  timer = setTimeout(() => close(!!window.LumioTV && document.activeElement === btn), 6000);
+  if (window.LumioTV) { btn.focus(); document.addEventListener('keydown', key, true); }
+}
+/** "You're offline" at the top while there's no connection (Try again checks; it goes by itself when it's back). */
+function offlineBar() {
+  let bar = $('.off-bar');
+  if (navigator.onLine !== false) { bar?.remove(); return; }
+  if (bar) return;
+  bar = document.createElement('div'); bar.className = 'off-bar'; bar.setAttribute('role', 'status');
+  bar.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.64 7c-.45-.34-4.93-4-11.64-4-1.5 0-2.89.19-4.15.48L18.18 13.8 23.64 7zm-6.6 8.22L3.27 1.44 2 2.72l2.05 2.06C1.91 5.76.59 6.82.36 7l11.63 14.49.01.01.01-.01 3.9-4.86 3.32 3.32 1.27-1.27-3.46-3.46z"/></svg>
+    <div><b>${T("You're offline")}</b><small>${T('Check your Wi-Fi or mobile data. Downloads still play.')}</small></div><button type="button">${T('Try again')}</button>`;
+  $('button', bar).onclick = () => { if (navigator.onLine !== false) { bar.remove(); route(); } else { bar.classList.remove('shake'); void bar.offsetWidth; bar.classList.add('shake'); } };
+  document.body.appendChild(bar);
+}
+addEventListener('offline', offlineBar);
+addEventListener('online', () => { if ($('.off-bar')) { offlineBar(); route(); } });
+if (navigator.onLine === false) setTimeout(offlineBar, 1500);
 function toast(msg) { const t = $('#toast'); t.textContent = T(msg); t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200); }
 
 async function getJSON(url, timeout = 15000) {
@@ -1687,9 +1722,8 @@ function renderNav(active) {
     navIsland(true);
   }
   nav.classList.toggle('compact', S.navStyle === 'compact');   // Settings → Appearance → Navigation bar
-  // names under the icons (TV: on the tab the remote is on); the page leaves room for the taller bar
+  // names under the icons (TV: beside the icon of the tab the remote is on)
   nav.classList.toggle('labels', S.navLabels !== false);
-  document.documentElement.classList.toggle('nav-labels', S.navLabels !== false && !window.LumioTV);
   nav.querySelectorAll('.nav-item').forEach(a => { const on = a.dataset.k === active; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   nav.classList.toggle('hidden', !active);
   document.documentElement.classList.toggle('nav-off', !active);
@@ -1757,7 +1791,7 @@ async function route() {
       default: location.replace('#/home'); return;
     }
   } catch (e) {
-    if (token === routeToken) view.innerHTML = msg("Couldn't load", e.message || 'Network error', `<button class="btn acc" data-act="retry">${T("Retry")}</button>`);
+    if (token === routeToken) view.innerHTML = msg("Couldn't load this page", navigator.onLine === false ? "You're offline. Check your Wi-Fi or mobile data." : 'Check your connection, then try again.', `<button class="btn acc" data-act="retry">${ic('replay')}${T('Try again')}</button>`);
   }
   requestAnimationFrame(() => window.scrollTo(0, scrollMemo[hash] || 0));
 }
@@ -1991,7 +2025,7 @@ async function upcomingView(token) {
   const groups = upGroups(items, today);
   view.innerHTML = head + (groups.length
     ? groups.map(g => `<div class="rail-title gutter">${esc(T(g.bucket))}</div><div class="gutter"><div class="grid">${g.items.map((x, i) => upCard(x, i, today)).join('')}</div></div>`).join('')
-    : failed === wanted.length ? msg("Couldn't load", 'Check your connection and try again.', `<button class="btn acc" data-act="retry">${esc(T('Retry'))}</button>`) : empty());
+    : failed === wanted.length ? msg("Couldn't load this page", 'Check your connection, then try again.', `<button class="btn acc" data-act="retry">${ic('replay')}${esc(T('Try again'))}</button>`) : empty());
 }
 
 // ============================================================================ catalog
@@ -2886,7 +2920,7 @@ async function streamsView(type, id, season, episode, token) {
   }
   const cards = $('#xcards');
   const fail = (h, m, extra) => { cards.innerHTML = msg(h, m, extra); $('#xplay').disabled = true; };
-  if (!S.addons.some(a => supports(a, 'stream'))) return fail('No stream addon installed yet', 'Add one in Settings → Stream addons, or play a link / file above.', `<a class="btn acc" href="#/settings">${T('Open Settings')}</a>`);
+  if (!S.addons.some(a => supports(a, 'stream'))) return fail('No sources installed yet', 'Add one in Settings → Sources.', `<a class="btn acc" href="#/settings/addons">${T('Check my sources')}</a>`);
   if (!imdb) return fail('No streams', "This title has no IMDb id, so addons can't look it up.");
   // the live count while add-ons answer (the same look-up the title page started, when there was one)
   const key = srcKey(type, imdb, season, episode), drawSrc = () => { const box = $('#d-src'), p = SRC.get(key); if (box && p) box.innerHTML = srcLine(p); };
@@ -2895,7 +2929,7 @@ async function streamsView(type, id, season, episode, token) {
   const streams = rankStreams(await getStreams(type, imdb, season, episode), d.original_language);
   removeEventListener('lumio:sources', onSrc);
   if (!cards.isConnected) return;
-  if (!streams.length) return fail('No streams', 'Your addons returned no streams for this title.');
+  if (!streams.length) return fail('No copies yet', 'Your sources have nothing for this title right now. New releases often appear within a day or two.', `<div class="row-btns" style="justify-content:center"><button class="btn white" data-act="retry">${ic('replay')}${T('Try again')}</button><a class="btn tonal" href="#/settings/addons">${T('Check my sources')}</a></div>`);
   const versions = srxVersions(streams, scr);
   let sel = 0;
   const comma = S.lang === 'ar' ? '، ' : ', ';
@@ -3911,12 +3945,13 @@ function openPlayer() {
     }
     const mkv = /\.(mkv|avi)(\?|$)/i.test(r.url);
     const box = document.createElement('div'); box.className = 'p-err';
-    const srcBtn = r.id && !r.local && !live ? `<button class="btn ${window.LumioTV ? 'white' : 'tonal'}" id="esrc">${ic('srcs')}${T("Sources")}</button>` : '';
-    box.innerHTML = `<div><h3>${T("Can't play this here")}</h3><p class="dim">${window.LumioTV ? T("This copy won't play on this TV. Pick another one from Sources.") : mkv ? "Safari can't play MKV files. Open it in Infuse or VLC instead (both free on the App Store)." : 'This source failed to load in Safari. Try another source, or open it in another player.'}</p>
+    const srcBtn = r.id && !r.local && !live ? `<button class="btn ${window.LumioTV ? 'white' : 'tonal'}" id="esrc">${ic('srcs')}${T("Choose a version myself")}</button>` : '';
+    box.innerHTML = `<div><span class="err-ic">${ic('replay')}</span><h3>${T("This copy didn't play")}</h3><p class="dim">${window.LumioTV ? T("This copy won't play on this TV. Pick another one from Sources.") : mkv ? "Safari can't play MKV files. Open it in Infuse or VLC instead (both free on the App Store)." : 'This source failed to load in Safari. Try another source, or open it in another player.'}</p>
       <div class="row-btns" style="justify-content:center">${window.LumioTV ? '' : `<button class="btn white" id="eopen">${ic('open')}${T("Open in…")}</button>`}${srcBtn}<button class="btn tonal" id="eclose">${T("Close")}</button></div></div>`;
     el.appendChild(box); loading(false);
     $('#eopen', box) && ($('#eopen', box).onclick = openIn); $('#eclose', box).onclick = () => closePlayer();
     $('#esrc', box) && ($('#esrc', box).onclick = () => { box.remove(); sourcesSheet(); });
+    if (window.LumioTV) ($('#esrc', box) || $('#eclose', box)).focus();   // the fix is already picked
   });
 
   // ---- buttons
@@ -4439,6 +4474,32 @@ function askSure(title, msg, yes) {
     $('[data-a="1"]', bg).focus();
   });
 }
+/**
+ * Delete account: what goes, then type DELETE (Arabic: حذف) before "Delete forever" lights up. Resolves true to go on.
+ */
+function typedDelete() {
+  return new Promise(resolve => {
+    closePop();
+    const word = T('DELETE');
+    const bg = document.createElement('div'); bg.className = 'pop-bg';
+    bg.innerHTML = `<div class="pop sure del-pop" role="alertdialog" aria-labelledby="del-h"><span class="del-ic">${ic('del')}</span><h3 id="del-h">${T('Delete your account?')}</h3>
+      <p class="dim">${T("This erases everything below on every device, at once. It can't be undone.")}</p>
+      <ul class="del-list">${['All profiles and their pictures', 'Your library, watch history and progress', 'Sources, playlists and settings'].map(x => `<li>${ic('close')}${T(x)}</li>`).join('')}</ul>
+      <label class="del-lbl" for="del-in">${T('To confirm, type')} <b>${esc(word)}</b></label>
+      <input class="field" id="del-in" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <div class="row-btns"><button class="btn tonal" data-a="0">${T('Cancel')}</button><button class="btn del-go" data-a="1" disabled>${ic('del')}${T('Delete forever')}</button></div>
+      <small class="dim del-note">${T("Lumio checks it's really you before anything is deleted.")}</small></div>`;
+    document.body.appendChild(bg);
+    const inp = $('#del-in', bg), go = $('.del-go', bg);
+    const ok = () => inp.value.trim().toUpperCase() === word.toUpperCase();
+    inp.oninput = () => { go.disabled = !ok(); bg.querySelector('.del-pop').classList.toggle('ready', ok()); };
+    const end = v => { bg.remove(); document.removeEventListener('keydown', key); resolve(v); };
+    const key = e => { if (e.key === 'Escape') end(false); if (e.key === 'Enter' && ok() && document.activeElement === inp) end(true); };
+    document.addEventListener('keydown', key);
+    bg.onclick = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) end(b.dataset.a === '1'); else if (e.target === bg) end(false); };
+    inp.focus();
+  });
+}
 /** 4-digit PIN pad. setNew → enter + confirm, resolves with the PIN; otherwise resolves true once `check(pin)` passes. */
 function pinPad({ title, setNew, check }) {
   return new Promise(resolve => {
@@ -4525,8 +4586,8 @@ function openPosterMenu(p) {
       { icon: 'speed', t: 'Play manually', s: 'Choose the source yourself', fn: () => unlockThen(type, id, title, () => { location.hash = `#/streams/${type}/${id}/${e.season ?? (type === 'tv' ? 1 : '-')}/${e.episode ?? (type === 'tv' ? 1 : '-')}`; }) },
       // a locked title asks for its PIN first and then crumbles in the row; otherwise it crumbles in the lifted menu
       e.pin && !unlocked.has(lockKey(type, id))
-        ? { icon: 'remove', t: 'Remove from Continue Watching', danger: true, fn: () => unlockThen(type, id, title, () => { clearCont(); conts().forEach(x => dissolve(x, () => dropPoster(x))); toast('Removed from Continue Watching'); }) }
-        : { icon: 'remove', t: 'Remove from Continue Watching', danger: true, crumble: true, fn: () => { clearCont(); conts().forEach(dropPoster); toast('Removed from Continue Watching'); } },
+        ? { icon: 'remove', t: 'Remove from Continue Watching', danger: true, fn: () => unlockThen(type, id, title, () => { const was = snap(type, id); clearCont(); conts().forEach(x => dissolve(x, () => dropPoster(x))); undoToast('Removed from Continue Watching', type, id, was); }) }
+        : { icon: 'remove', t: 'Remove from Continue Watching', danger: true, crumble: true, fn: () => { const was = snap(type, id); clearCont(); conts().forEach(dropPoster); undoToast('Removed from Continue Watching', type, id, was); } },
       e.pin
         ? { icon: 'unlock', t: 'Unlock this title', fn: async () => { if (await verifyPin(type, id, title)) { updateLib(type, id, cur => { delete cur.pin; return cur; }); unlocked.delete(lockKey(type, id)); refreshBadges(type, id); toast('Title unlocked'); } } }
         : { icon: 'lock', t: 'Lock this title', s: 'Needs your 4-digit PIN to open', fn: async () => { const pin = await pinPad({ title, setNew: true }); if (!pin) return; const h = await pinHash(type, id, pin); updateLib(type, id, cur => Object.assign(base(cur), { pin: h })); refreshBadges(type, id); toast('Title locked'); } },
@@ -4538,12 +4599,12 @@ function openPosterMenu(p) {
     opts = [
       { icon: 'play', t: 'Play', s: type === 'tv' ? `S${s0} • E${e0}` : '', fn: () => unlockThen(type, id, title, () => quickPlay(type, id, s0, e0)) },
       { icon: 'speed', t: 'Play manually', s: 'Choose the source yourself', fn: () => unlockThen(type, id, title, () => { location.hash = `#/streams/${type}/${id}/${s0 ?? '-'}/${e0 ?? '-'}`; }) },
-      { icon: inLib ? 'bookmark' : 'bookmarkO', t: inLib ? 'Remove from Library' : 'Add to Library', fn: () => { if (!inLib) flyTo(p, '★', '#FFC94D'); updateLib(type, id, cur => Object.assign(base(cur), inLib ? { watch: false } : { watch: true, noUp: false })); toast(inLib ? 'Removed from Library' : 'Added to Library'); } },
+      { icon: inLib ? 'bookmark' : 'bookmarkO', t: inLib ? 'Remove from Library' : 'Add to Library', fn: () => { if (!inLib) flyTo(p, '★', '#FFC94D'); const was = snap(type, id); updateLib(type, id, cur => Object.assign(base(cur), inLib ? { watch: false } : { watch: true, noUp: false })); if (inLib) { if (!from && /^#\/library(\/watchlist)?$/.test(location.hash)) leave(); undoToast('Removed from My List', type, id, was); } else toast('Added to Library'); } },
       { icon: 'checkC', t: watched ? 'Mark as unwatched' : 'Mark as watched', fn: () => { updateLib(type, id, cur => Object.assign(base(cur), { watched: !watched })); refreshBadges(type, id); toast(watched ? 'Marked as unwatched' : 'Marked as watched'); } },
     ];
     // Library → History: out of History (and Continue Watching); My List, ticks and locks stay — same as the apps
     if (from === 'history' && e) opts.push({ icon: 'remove', t: 'Remove from History', fn: () => unlockThen(type, id, title, () => {
-      updateLib(type, id, cur => Object.assign(cur, { pos: 0, dur: 0, newEp: false, next: false })); leave(); toast('Removed from History');
+      const was = snap(type, id); updateLib(type, id, cur => Object.assign(cur, { pos: 0, dur: 0, newEp: false, next: false })); leave(); undoToast('Removed from History', type, id, was);
     }) });
   }
   popup(header, opts);
@@ -4940,7 +5001,7 @@ async function signOut() {
 
 /** Delete account: everything in it, on every device, for good (Lumio's server checks it's really you). */
 async function deleteAccount() {
-  if (!await askSure('Delete your account?', 'This deletes your Lumio account and everything saved in it — profiles, library, watch history, add-ons and settings — on every device. It can\'t be undone.', 'Delete forever')) return;
+  if (!await typedDelete()) return;
   try {
     const r = await fetch(`${SB_URL}/functions/v1/delete-account`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + await sbToken(), 'Content-Type': 'application/json' }, body: '{}' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -5184,12 +5245,13 @@ function settingsView(page) {
     // Profile tab: just you — picture, name, email, Switch profile and Sign out (syncing happens on its own), then the settings
     view.innerHTML = `<div class="me-head gutter"><span class="me-av">${avatarHTML(p.avatar, p.avatarUrl, 104)}</span>
         <h1>${esc(p.name)}</h1><small class="dim">${esc(SESSION?.email || '')}</small>
-        <div class="row-btns"><button class="btn tonal" id="me-switch">${ic('user')}${T('Switch profile')}</button>${SESSION ? `<button class="btn outline" id="me-out">${ic('logout')}${T('Sign out')}</button>` : ''}</div>${SESSION ? `<button class="danger-link" id="me-del">${T('Delete account')}</button>` : ''}</div>
+        <div class="row-btns"><button class="btn tonal" id="me-switch">${ic('user')}${T('Switch profile')}</button>${SESSION ? `<button class="btn outline" id="me-out">${ic('logout')}${T('Sign out')}</button>` : ''}</div></div>
       <div class="gutter hub-wrap">
       <div class="hub-l">${T('General')}</div>
       <div class="card hub">${go('party')}${row('#/appearance', 'palette', '#A855F7', 'Appearance', T('Theme, title colour, Arabic font and app icon'))}${go('language')}${go('content')}${go('addons')}${go('playback')}${standalone ? '' : go('install')}</div>
       <div class="hub-l">${T('About')}</div>
       <div class="card hub">${go('about')}</div>
+      ${SESSION ? `<div class="hub-l">${T('Account')}</div><div class="card hub"><button class="hub-row del-row" id="me-del" type="button"><span class="hub-ic" style="--t:#FF5A5F">${ic('del')}</span><div><b>${T('Delete account')}</b></div></button></div>` : ''}
       <div style="height:30px"></div></div>`;
     $('#me-switch').onclick = () => profilesView();
     $('#me-del') && ($('#me-del').onclick = deleteAccount);

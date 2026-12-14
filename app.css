@@ -1378,14 +1378,19 @@ img.kb.ok { opacity: 1; }
 .glass-nav.compact .nav-item svg { width: 22px; height: 22px; }
 .glass-nav.compact .nav-me .av { width: 22px !important; height: 22px !important; }
 .glass-nav.compact .nav-lamp { width: 64px; margin-left: -32px; }
-/* names under the icons (Settings → Appearance → Navigation bar) */
+/* names under the icons (Settings → Appearance → Navigation bar): a slimmer bar, each name right under its icon */
 .nav-lbl { display: none; }
-.glass-nav.labels .nav-item { flex-direction: column; gap: 3px; height: 58px; line-height: 1; }
+.glass-nav.labels { padding: 4px; }
+.glass-nav.labels .nav-item { flex-direction: column; gap: 3px; width: 52px; height: 50px; line-height: 1; }
+.glass-nav.labels .nav-item svg { width: 22px; height: 22px; }
+.glass-nav.labels .nav-me .av { width: 22px !important; height: 22px !important; }
 .glass-nav.labels .nav-lbl { display: block; font: 500 10.5px/1 var(--font); white-space: nowrap; }
 .glass-nav.labels .nav-item.on .nav-lbl { font-weight: 700; }
-.glass-nav.compact.labels .nav-item { height: 50px; gap: 2px; }
+.glass-nav.compact.labels { padding: 3px; }
+.glass-nav.compact.labels .nav-item { width: 46px; height: 42px; gap: 2px; }
+.glass-nav.compact.labels .nav-item svg { width: 20px; height: 20px; }
+.glass-nav.compact.labels .nav-me .av { width: 20px !important; height: 20px !important; }
 .glass-nav.compact.labels .nav-lbl { font-size: 9.5px; }
-html.nav-labels { --nav-h: 76px; }
 body:has(.glass-nav.island) #view:not(.no-nav) { padding-bottom: calc(var(--nav-h) + 104px + var(--safe-b)); }
 
 /* ---------------- Live TV (as in the phone app): your lists as rows, each with its picture on its colours */
@@ -1688,3 +1693,44 @@ body:has(.glass-nav.island) #view:not(.no-nav) { padding-bottom: calc(var(--nav-
 .lt-sub-opt b { font-size: 14px; }
 .lt-sub-opt small { color: var(--dim); font-size: 12px; line-height: 1.35; }
 .lt-sub-note { display: block; margin-top: 10px; font-size: 12px; color: var(--dim); }
+/* "Removed from …" with Undo (6 s, the line counts down) */
+.undo-toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 30px + var(--safe-b)); transform: translateX(-50%); z-index: 450; width: min(420px, calc(100vw - 28px)); display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 18px; background: #F3F0FF; color: #16131F; box-shadow: 0 14px 40px rgba(0,0,0,.55); overflow: hidden; animation: undoIn .3s cubic-bezier(.2,.9,.2,1) both; }
+.undo-toast > svg { width: 22px; height: 22px; flex: none; }
+.undo-toast span { flex: 1; font-weight: 700; font-size: 15px; }
+.undo-toast button { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px; border-radius: 19px; background: #16131F; color: #fff; font-weight: 800; font-size: 14px; }
+.undo-toast button svg { width: 18px; height: 18px; }
+.undo-toast i { position: absolute; inset-inline-start: 0; bottom: 0; height: 3px; width: 100%; background: #4B3FC4; transform-origin: left; animation: undoTime 6s linear forwards; }
+[dir=rtl] .undo-toast i { transform-origin: right; }
+.undo-toast.out { opacity: 0; transition: opacity .2s; }
+@keyframes undoIn { from { opacity: 0; transform: translate(-50%, 16px); } }
+@keyframes undoTime { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .undo-toast { animation: none; } }
+/* Delete account: the last row of Settings, then type DELETE (حذف) to confirm */
+.hub-row.del-row { width: 100%; text-align: start; }
+.hub-row.del-row b { color: #FF5A5F; }
+.del-pop { max-width: 420px; text-align: start; }
+.del-ic { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; background: rgba(255,90,95,.16); color: #FF5A5F; }
+.del-ic svg { width: 28px; height: 28px; }
+.del-pop h3 { margin-top: 12px; }
+.del-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: #D8D4E2; }
+.del-list li { display: flex; align-items: center; gap: 8px; }
+.del-list svg { width: 16px; height: 16px; color: #FF5A5F; flex: none; }
+.del-lbl { display: block; margin-top: 14px; font-size: 14px; color: #D8D4E2; }
+.del-lbl b { color: #fff; }
+.del-pop .field { width: 100%; box-sizing: border-box; height: 48px; margin-top: 8px; font-size: 17px; font-weight: 700; letter-spacing: 1px; }
+.del-pop.ready .field { border-color: #FF5A5F; }
+.del-go { background: rgba(255,90,95,.18); color: rgba(255,255,255,.45); }
+.del-go:not([disabled]) { background: #FF5A5F; color: #fff; }
+.del-go svg { width: 18px; height: 18px; }
+.del-note { display: block; margin-top: 10px; font-size: 12px; text-align: center; }
+/* "You're offline" (top), and the player's error icon */
+.off-bar { position: fixed; top: calc(10px + var(--safe-t)); left: 50%; transform: translateX(-50%); z-index: 460; width: min(460px, calc(100vw - 24px)); display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border-radius: 18px; background: #2A1416; border: 1px solid rgba(255,90,95,.35); box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: undoIn .3s ease-out both; }
+.off-bar svg { width: 24px; height: 24px; color: #FF5A5F; flex: none; }
+.off-bar div { flex: 1; min-width: 0; }
+.off-bar b { display: block; font-size: 15px; }
+.off-bar small { display: block; font-size: 13px; color: #D8B9BB; margin-top: 2px; }
+.off-bar button { height: 36px; padding: 0 14px; border-radius: 18px; background: #fff; color: #0B0B0F; font-weight: 800; font-size: 13px; }
+.off-bar.shake { animation: offShake .35s; }
+@keyframes offShake { 25% { transform: translateX(calc(-50% - 6px)); } 75% { transform: translateX(calc(-50% + 6px)); } }
+.err-ic { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 20px; background: rgba(245,183,0,.15); color: #F5B700; }
+.err-ic svg { width: 32px; height: 32px; }
