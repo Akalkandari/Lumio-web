@@ -498,7 +498,7 @@ function fromApp(a) {
     tmdbKey: a.tmdbKey || '', region: a.region || 'US',
     accent: ver < 4 && a.accentPreset === 'custom' && isOliveHex(longToHex(a.customAccent ?? 0xFF7C5CFF)) ? 'midnight' : (a.accentPreset || 'midnight'), customAccent: longToHex(a.customAccent ?? 0xFF7C5CFF), amoled: !!a.amoled,
     titleColor: a.titleColor || 'white', arabicFont: arFontKey(a.arabicFont), englishFont: enFontKey(a.englishFont), subFont: a.subtitleFont || 'standard', iconColor: iconColor || 'midnight',
-    bgTheme: a.bgTheme || 'dark', antiSpoiler: !!a.antiSpoiler, navStyle: a.navStyle === 'compact' || a.navStyle === 'adaptive' ? 'compact' : 'standard',
+    bgTheme: a.bgTheme || 'dark', antiSpoiler: !!a.antiSpoiler, navStyle: a.navStyle === 'compact' || a.navStyle === 'adaptive' ? 'compact' : 'standard', navLabels: a.navLabels !== false,
     intro: a.introAnimation !== false, introSound: a.introSound !== false,
     skipIntro: (a.skipIntro || 'BUTTON').toLowerCase(), skipRecap: (a.skipRecap || 'BUTTON').toLowerCase(), skipCredits: (a.skipCredits || 'BUTTON').toLowerCase(),
     skipNudity: !!a.skipNudity, subLang, trailers: a.trailerPreviews || 'sound', subScale: a.subtitleScale ?? 1, subBg: a.subtitleBackground ?? true,
@@ -513,7 +513,7 @@ function toApp(w, base) {
   return Object.assign({}, base, {
     tmdbKey: w.tmdbKey, region: w.region, accentPreset: w.accent, customAccent: hexToLong(w.customAccent), amoled: !!w.amoled,
     titleColor: w.titleColor || 'white', arabicFont: arFontKey(w.arabicFont), englishFont: enFontKey(w.englishFont), subtitleFont: w.subFont || 'standard', iconColor: w.iconColor || 'midnight',
-    bgTheme: w.bgTheme || 'dark', antiSpoiler: !!w.antiSpoiler, navStyle: w.navStyle === 'compact' ? 'compact' : (base && base.navStyle === 'adaptive' ? 'adaptive' : 'standard'),
+    bgTheme: w.bgTheme || 'dark', antiSpoiler: !!w.antiSpoiler, navStyle: w.navStyle === 'compact' ? 'compact' : (base && base.navStyle === 'adaptive' ? 'adaptive' : 'standard'), navLabels: w.navLabels !== false,
     introAnimation: w.intro !== false, introSound: w.introSound !== false,
     skipIntro: w.skipIntro.toUpperCase(), skipRecap: w.skipRecap.toUpperCase(), skipCredits: w.skipCredits.toUpperCase(), skipNudity: !!w.skipNudity,
     subtitleLanguage: w.subLang, trailerPreviews: w.trailers || 'sound', subtitleScale: w.subScale, subtitleBackground: w.subBg, autoPlayNext: w.autoNext, language: w.lang,
@@ -1658,6 +1658,10 @@ const view = $('#view');
 let routeToken = 0;
 const TABS = [['home', 'Home', 'home'], ['livetv', 'Live TV', 'livetv'], ['soccer', 'Soccer', 'soccer'], ['search', 'Search', 'search'], ['library', 'Library', 'library'], ['settings', 'Profile', 'avatar']];
 const scrollMemo = {};
+// the country your titles are for, in your language (old TVs without Intl.DisplayNames: its code)
+const regionName = r => { try { return new Intl.DisplayNames([S.lang === 'ar' ? 'ar' : 'en'], { type: 'region' }).of(r) || r; } catch (e) { return r; } };
+// a tab's name in the bar: Arabic uses the short "nav" words that fit under an icon (مباشر, كورة, حسابي)
+const navName = l => (S.lang === 'ar' && window.LUMIO_AR && (window.LUMIO_AR[l + '|nav'] || window.LUMIO_AR[l])) || l;
 /**
  * Bottom bar: a lamp on the bar's top edge shines down on the open tab (theme colour) and glides to the next one.
  * Built once and updated in place, so the lamp can slide instead of jumping.
@@ -1672,7 +1676,7 @@ function renderNav(active) {
     // the island (what's playing on your TV / Chromecast) opens above the tabs, like the apps' bar
     // Samsung TV: the bar of Lumio for Android TV — Settings as a gear in the bar, your picture on its own at the top left
     const tvBar = !!window.LumioTV;
-    nav.innerHTML = `<div class="nav-island" id="nav-island"><div></div></div><div class="nav-row"><i class="nav-lamp" aria-hidden="true"></i>` + TABS.map(([k, l, i]) => `<a class="nav-item ${i === 'avatar' && !tvBar ? 'nav-me' : ''}" data-k="${k}" href="#/${k}" aria-label="${T(i === 'avatar' && tvBar ? 'Settings' : l)}" title="${T(i === 'avatar' && tvBar ? 'Settings' : l)}">${i === 'avatar' ? (tvBar ? ic('gear') : avatarHTML(me.avatar, me.avatarUrl, 26)) : ic(i)}</a>`).join('') + '</div>';
+    nav.innerHTML = `<div class="nav-island" id="nav-island"><div></div></div><div class="nav-row"><i class="nav-lamp" aria-hidden="true"></i>` + TABS.map(([k, l, i]) => `<a class="nav-item ${i === 'avatar' && !tvBar ? 'nav-me' : ''}" data-k="${k}" href="#/${k}" aria-label="${T(i === 'avatar' && tvBar ? 'Settings' : l)}" title="${T(i === 'avatar' && tvBar ? 'Settings' : l)}">${i === 'avatar' ? (tvBar ? ic('gear') : avatarHTML(me.avatar, me.avatarUrl, 26)) : ic(i)}<span class="nav-lbl" aria-hidden="true">${navName(i === 'avatar' && tvBar ? 'Settings' : l)}</span></a>`).join('') + '</div>';
     if (tvBar) tvCorners(me);
     // TV: the lamp follows the remote along the bar, and goes back to the open tab when it leaves
     if (tvBar && !nav.dataset.lampFocus) {
@@ -1683,6 +1687,9 @@ function renderNav(active) {
     navIsland(true);
   }
   nav.classList.toggle('compact', S.navStyle === 'compact');   // Settings → Appearance → Navigation bar
+  // names under the icons (TV: on the tab the remote is on); the page leaves room for the taller bar
+  nav.classList.toggle('labels', S.navLabels !== false);
+  document.documentElement.classList.toggle('nav-labels', S.navLabels !== false && !window.LumioTV);
   nav.querySelectorAll('.nav-item').forEach(a => { const on = a.dataset.k === active; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   nav.classList.toggle('hidden', !active);
   document.documentElement.classList.toggle('nav-off', !active);
@@ -1879,7 +1886,8 @@ function searchView() {
       bindChips(out);
       const res = await api.search(q).catch(() => []);
       if (my !== n) return;
-      out.innerHTML = suggest(q, res) + (res.length ? `<div class="gutter" style="padding-top:12px"><div class="grid">${res.map(posterCard).join('')}</div></div>` : msg('No results', 'Try a different title.'));
+      out.innerHTML = suggest(q, res) + (res.length ? `<div class="gutter" style="padding-top:12px"><div class="grid">${res.map(posterCard).join('')}</div></div>`
+        : `<div class="msg"><h3>${esc(T('Nothing called'))} “<bdi>${esc(q)}</bdi>”</h3><p>${esc(T("Check the spelling, use fewer words, or search the English title. You can also search an actor's name."))}</p></div><div id="strend">${trendHTML(searchTrending || [])}</div>`);
       bindChips(out);
     }, 300);
   };
@@ -1902,7 +1910,20 @@ function libraryView(tab = 'watchlist', token) {
   const list = tab === 'continue' ? LIB.filter(isContinue) : tab === 'history' ? LIB.filter(e => e.pos > 0) : LIB.filter(e => e.watch);
   view.innerHTML = `${libraryHead(tab)}
     ${list.length ? `<div class="gutter" style="padding-top:12px"><div class="grid">${list.map((e, i) => posterCard({ id: e.id, media_type: e.type, title: e.title, poster_path: e.poster }, i, tab === 'watchlist' ? 0 : progressOf(e), tab === 'continue', tab === 'history' ? 'history' : '')).join('')}</div></div>`
-      : msg('Nothing here yet', tab === 'watchlist' ? 'Tap the bookmark on any title to save it.' : 'Start watching something!')}`;
+      : libEmpty(tab)}`;
+  if (!list.length && tab === 'watchlist') api.trending('all', 'week').then(r => {
+    const box = $('#lib-pop'), pop = (r || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv').slice(0, 12);
+    if (box && box.isConnected && pop.length) { box.innerHTML = pop.map(posterCard).join(''); box.closest('.lib-pop').hidden = false; }
+  }).catch(() => {});
+}
+/** An empty Watchlist or Continue Watching says what goes there (Watchlist: and offers this week's popular titles). */
+function libEmpty(tab) {
+  if (tab === 'watchlist') return `<div class="msg lib-empty"><span class="lib-art">${ic('bookmark')}</span><h3>${T('Save films and shows for later')}</h3>
+    <p>${T('Tap the bookmark on any title and it waits here, on your phone, TV and the website.')}</p></div>
+    <div class="lib-pop" hidden><h2 class="srch-h2 gutter">${T("Start with what's popular this week")}</h2><div class="rail gutter" id="lib-pop"></div></div>`;
+  if (tab === 'continue') return `<div class="msg lib-empty"><span class="lib-art">${ic('history')}</span><h3>${T('Pick up right where you stopped')}</h3>
+    <p>${T('Anything you start shows up here, even if you switch from your phone to the TV.')}</p><a class="btn acc" href="#/search">${ic('search')}${T('Find something to watch')}</a></div>`;
+  return msg('Nothing here yet', 'Start watching something!');
 }
 
 // ---------------------------------------------------------------------------- Library → Coming up
@@ -2297,17 +2318,22 @@ async function liveTvView(token) {
   const emoji = e => `<span class="lt-emo">${e}</span>`;
   view.innerHTML = `<div class="lt"><h1 class="lt-title gutter">${T('Live TV')}</h1>
     ${favs.length || recents.length ? `<div class="lt-list gutter">${favs.length ? row('#/tv/my/fav', '#E11D48', '#3A0614', ic('heart'), T('Favourites'), favs.length) : ''}${recents.length ? row('#/tv/my/recent', '#0E7490', '#071A2E', ic('history'), T('Recently watched'), recents.length) : ''}</div>` : ''}
-    <h2 class="lt-sec gutter">${T('My playlists')}</h2>
+    ${(S.iptv || []).length ? `<h2 class="lt-sec gutter">${T('My playlists')}</h2>` : ''}
     <div class="lt-list gutter">${(S.iptv || []).map((p, i) => row(`#/tv/src/${p.id}`, cols[i % 4][0], cols[i % 4][1], emoji(p.kind === 'xtream' ? '🔐' : '📃'), p.name, null,
       `<span class="lt-x" data-del="${esc(p.id)}" role="button" aria-label="${esc(T('Remove'))}">${ic('close')}</span>`)).join('')}
-      <button class="lt-row fly" id="add-pl"><span class="lt-ic lt-add">${ic('plus')}</span><b>${T('Add playlist')}</b><span class="lt-n">M3U · Xtream</span></button></div>
+</div>
+    <div class="lt-sub gutter"><div class="lt-sub-card"><b class="lt-sub-h">${T('Have a TV subscription?')}</b><small>${T('Watch its channels here, with the guide.')}</small>
+      <div class="lt-sub-opts"><button class="lt-sub-opt" id="add-pl" type="button">${ic('link')}<b>${T('Playlist link')}</b><small>${T('A web address your provider sent (M3U)')}</small></button>
+        <button class="lt-sub-opt" id="add-xt" type="button">${ic('lock')}<b>${T('Login')}</b><small>${T('Server, username and password (Xtream Codes)')}</small></button></div>
+      <small class="lt-sub-note">${T('Not sure which? Look in the email or message from your provider.')}</small></div></div>
     <h2 class="lt-sec gutter">${T('Countries')}</h2>
     <div class="lt-list gutter">${TV_COUNTRIES.map(c => row(`#/tv/free/${c.key}`, c.c1, c.c2, emoji(c.emoji), T(c.name), null)).join('')}</div>
     <h2 class="lt-sec gutter">${T('Categories')}</h2>
     <div class="lt-list gutter">${TV_CATS.map(c => row(`#/tv/free/${c.key}`, c.c1, c.c2, emoji(c.emoji), T(c.name), null)).join('')}</div>
     <p class="gutter dim small-note">${T('Free channels come from iptv-org, an open list of streams the broadcasters publish themselves. Some may be offline or blocked outside their country.')}</p></div>`;
   view.querySelectorAll('.lt-row.fly').forEach((r, i) => r.style.animationDelay = Math.min(i, 14) * 25 + 'ms');
-  $('#add-pl').onclick = addPlaylistSheet;
+  $('#add-pl').onclick = () => addPlaylistSheet(false);
+  $('#add-xt').onclick = () => addPlaylistSheet(true);
   view.querySelectorAll('[data-del]').forEach(x => x.onclick = e => { e.preventDefault(); e.stopPropagation();
     const p = (S.iptv || []).find(q => q.id === x.dataset.del); if (!p || !confirm(`${T('Remove this playlist from your account?')}\n${p.name}`)) return;
     S.iptv = S.iptv.filter(q => q.id !== p.id); saveSettings(); liveTvView(token); });
@@ -2368,8 +2394,8 @@ async function channelsView(kind, key, token) {
 }
 
 /** Add an M3U link or an Xtream Codes login (checked before saving; synced to all your devices). */
-function addPlaylistSheet() {
-  let xt = false;
+function addPlaylistSheet(xtream = false) {
+  let xt = !!xtream;
   const bg = document.createElement('div'); bg.className = 'pop-bg';
   const draw = () => {
     bg.innerHTML = `<div class="pop add-pl-pop" role="dialog"><h3>${T('Add playlist')}</h3>
@@ -2682,6 +2708,16 @@ async function detailsView(type, id, token) {
   addEventListener('resize', reshape);
   // Watch: the best stream straight away; hold / right-click: the sources list
   tapOrHold($('#d-play'), () => quickPlay(type, id, ps, pe), () => { location.hash = playHref; });
+  // the first title page you open: one tip about Play, then never again (TV: it goes when you press a button)
+  if (!raw.get('lumio.tip.play', false)) {
+    raw.set('lumio.tip.play', true);
+    const tip = document.createElement('div'), tv = !!window.LumioTV;
+    tip.className = 'tp-tip'; tip.setAttribute('role', 'note');
+    tip.innerHTML = `<b>${T('Lumio picks the copy for you')}</b><span>${T(tv ? 'Press OK and it plays the best quality this TV can show. To choose yourself, hold OK on Play.' : 'Press Play and it plays the best quality this screen can show. To choose yourself, hold Play.')}</span>${tv ? '' : `<button type="button">${T('Got it')}</button>`}`;
+    $('.tp-watch')?.appendChild(tip);
+    const gone = () => { document.removeEventListener('keydown', gone); tip.classList.add('out'); setTimeout(() => tip.remove(), 250); };
+    if (tv) setTimeout(() => document.addEventListener('keydown', gone), 400); else $('button', tip).onclick = gone;
+  }
   // Instant: the sources are looked up while you read the page (Play then uses that look-up), counting up as each add-on answers
   const imdbT = d.imdb_id || d.external_ids?.imdb_id;
   if (imdbT && S.addons.some(a => supports(a, 'stream'))) {
@@ -5024,6 +5060,43 @@ function enterProfile(id) {
   document.querySelectorAll('.welcome').forEach(x => x.remove());
   if (PENDING_PARTY) { const c = PENDING_PARTY; PENDING_PARTY = null; location.hash = '#/party/' + c; return; }
   if (location.hash !== '#/home') location.hash = '#/home'; else route();
+  setTimeout(welcomeOnce, 600);
+}
+
+/**
+ * First run: a short welcome, once for each profile on this device, and only for a profile that has nothing saved or
+ * watched yet (people who already use Lumio don't need it). Phone: a card at the bottom; TV: the whole screen.
+ */
+function welcomeOnce() {
+  const key = `lumio.welcomed.${SESSION?.uid}.${PROFILE_ID}`;
+  if (raw.get(key, false) || $('.wx')) return;
+  raw.set(key, true);
+  if (LIB.length) return;
+  const tv = !!window.LumioTV, me = activeProfile();
+  const pts = [['play', "Press Play. That's it.", tv ? 'Lumio picks the best copy for this TV and starts it.' : 'Lumio picks the best copy for this screen and starts it.'],
+    ['bookmark', 'Save it for later', tv ? 'Choose My List on any title. It waits in Library on every screen.' : 'Tap the bookmark on any title. It waits in Library on every screen.'],
+    tv ? ['group', 'Watch together', 'Start a watch party from the player and invite family.'] : ['cast', 'Watch on the big screen', 'Send it to your TV, or watch together with family.']];
+  const w = document.createElement('div');
+  w.className = 'wx';
+  const close = () => { document.removeEventListener('keydown', back); w.classList.add('out'); setTimeout(() => w.remove(), 300); };
+  function back(e) { if (e.key === 'Escape' || e.key === 'Backspace' || e.keyCode === 10009) { e.preventDefault(); close(); } }
+  document.addEventListener('keydown', back);
+  w.onclick = e => { if (e.target === w) close(); };
+  const draw = () => {
+    w.innerHTML = `<div class="wx-card" role="dialog" aria-modal="true" aria-labelledby="wx-h">
+      <button class="wx-lang" type="button" lang="${S.lang === 'ar' ? 'en' : 'ar'}">${S.lang === 'ar' ? 'English' : 'العربية'}</button>
+      <img class="wx-mark" src="${iconURL(S.iconColor || 'midnight', 112)}" alt="">
+      <h1 id="wx-h">${T('Welcome,')} <bdi>${esc(me?.name || '')}</bdi></h1>
+      <p class="wx-sub">${T("Three things, then it's movie time.")}</p>
+      <ul class="wx-pts">${pts.map(([i, h, s]) => `<li><span class="wx-ic">${ic(i)}</span><div><b>${T(h)}</b><small>${T(s)}</small></div></li>`).join('')}</ul>
+      <button class="tp-play wx-go" type="button">${ic('play')}<b>${T('Start watching')}</b></button>
+      <small class="wx-note">${T('Shows once for each profile.')}</small></div>`;
+    $('.wx-go', w).onclick = close;
+    $('.wx-lang', w).onclick = () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; saveSettings(); applyLang(); renderNav(null); route(); draw(); $('.wx-go', w).focus(); };
+  };
+  draw();
+  document.body.appendChild(w);
+  setTimeout(() => $('.wx-go', w)?.focus(), 50);
 }
 
 // ---- Edit / add profile
@@ -5094,7 +5167,7 @@ const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.p
 const isIOSSafari = () => isIOS() && /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(navigator.userAgent);
 const SET_PAGES = {
   account: ['Account', 'user', '#3B82F6'], party: ['Watch party', 'group', '#EC4899'], language: ['Language', 'lang', '#0EA5E9'],
-  content: ['Catalog & region', 'movie', '#F59E0B'], addons: ['Stream addons', 'ext', '#8B5CF6'], playback: ['Playback', 'playC', '#22C55E'],
+  content: ['Titles & region', 'movie', '#F59E0B'], addons: ['Sources', 'ext', '#8B5CF6'], playback: ['Playback', 'playC', '#22C55E'],
   install: ['Install the app', 'phone', '#14B8A6'], about: ['About Lumio', 'info', '#64748B'],
 };
 function settingsView(page) {
@@ -5196,8 +5269,8 @@ function settingsSummary(k) {
     case 'account': return T('Profile and sign out');
     case 'party': return PARTY.code ? `${T('In party')} ${PARTY.code}` : T('Watch together in sync, chat and reactions');
     case 'language': return S.lang === 'ar' ? 'العربية' : 'English';
-    case 'content': return `TMDB · ${T('region')} ${S.region}`;
-    case 'addons': return `${S.addons.filter(a => a.enabled !== false).length}/${S.addons.length} ${T('on')} · ${T('Configure, order and switch off')}`;
+    case 'content': return `${T('Your country:')} ${regionName(S.region)}`;
+    case 'addons': return `${S.addons.filter(a => a.enabled !== false).length} ${T('of')} ${S.addons.length} ${T('on')} · ${T('Where Lumio looks for a copy to play')}`;
     case 'playback': return T('Player, subtitles, skipping and auto-play');
     case 'install': return T(isIOS() ? 'One tap, then confirm in Settings' : 'Add Lumio to your Home Screen');
     default: return T('Version and this browser');
@@ -5219,7 +5292,7 @@ function settingsPage(page, standalone) {
     case 'content': return `<div class="card">
       <div class="set-row" style="display:block"><b>${T("Streaming region")}</b><small>${T("Which country's Netflix, Disney+, Prime Video… catalogs to show")} (US, KW, SA, AE, GB…)</small><input class="field" id="region" style="margin-top:8px" maxlength="2" value="${esc(S.region)}"></div>
       <div class="set-row" style="display:block"><b>${T("TMDB API key")}</b><small>${T(S.tmdbKey ? 'Using your own key. Clear the field and save to go back to the built-in key.' : 'Built-in key is active. Paste your own key only if you want to override it.')}</small><input class="field" id="tmdbKey" style="margin-top:8px" type="password" autocomplete="off" value="${esc(S.tmdbKey)}"></div></div>`;
-    case 'addons': return `<div class="card"><form class="set-row" style="display:grid;gap:10px" id="addf"><small style="margin:0">${T("Paste a Stremio-compatible addon manifest URL (…/manifest.json). Only install sources you have the right to stream.")}</small>
+    case 'addons': return `<div class="card"><form class="set-row" style="display:grid;gap:10px" id="addf"><small style="margin:0">${T("Paste the link of a source you trust (it ends in manifest.json). Only add sources you have the right to stream.")}</small>
       <input class="field" id="addu" type="url" placeholder="https://…/manifest.json" autocomplete="off"><button class="btn acc" type="submit" style="justify-self:start">${T("Install addon")}</button>
       ${window.LumioTV ? `<button class="btn" type="button" id="addphone" style="justify-self:start">${ic('phone')}${T('Add with your phone')}</button>` : ''}</form><div id="addph"></div></div>
       <p class="dim" style="font-size:12px;margin:12px 4px">${T("Addons at the top are asked first. Switch one off to keep it without using it.")}</p>
@@ -5384,7 +5457,8 @@ function appearanceView() {
         <span class="sw" style="background:${scene ? `url('${scenePath(k, true, S.amoled, true)}') center/cover, ${bg}` : glows.map(([c, x, y, r, a]) => `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${c === 'accent' ? 'var(--accent)' : c}${c === 'accent' ? '' : Math.round(Math.min(.6, a * 1.6) * 255).toString(16).padStart(2, '0')}, transparent ${Math.round(r * 70)}%)`).concat([bg]).join(', ')}">
           <i style="background:${s1}"></i><i style="background:${s2};width:70%"></i>${ic('check')}</span><b>${T(n)}</b><small class="dim">${T(about)}</small></button>`).join('')}</div></div></div>
     <div class="card"><div class="set-row" style="display:block"><b>${T("Navigation bar")}</b><small class="dim">${T("Either size grows to show what's going on (casting, a film on your TV, downloads), like the iPhone's island. Tap it for the controls.")}</small>
-      <div class="chips" style="padding-top:12px">${[['standard', 'Standard'], ['compact', 'Compact']].map(([k, n]) => `<button class="chip ${(S.navStyle || 'standard') === k ? 'on' : ''}" data-nav="${k}">${T(n)}</button>`).join('')}</div></div></div>
+      <div class="chips" style="padding-top:12px">${[['standard', 'Standard'], ['compact', 'Compact']].map(([k, n]) => `<button class="chip ${(S.navStyle || 'standard') === k ? 'on' : ''}" data-nav="${k}">${T(n)}</button>`).join('')}</div></div>
+      <div class="set-row"><div><b>${T("Names in the navigation bar")}</b><small>${T(window.LumioTV ? "Show the name of the page the remote is on" : "A small name under each icon")}</small></div>${sw('navlbl', S.navLabels !== false)}</div></div>
     <div class="card"><div class="set-row"><div><b>${T("AMOLED black")}</b><small>${T("Pure black under any background, for OLED screens")}</small></div>${sw('amoled', S.amoled)}</div></div>
     <div class="card"><div class="set-row"><div><b>${T("Startup animation")}</b><small>${T("Lumio's dots appear one by one when it opens (any key or tap skips it)")}</small></div>${sw('apintro', S.intro !== false)}</div>
       ${S.intro !== false ? `<div class="set-row"><div><b>${T("Startup sound")}</b><small>${T("Soft and short; plays at your media volume and never over your music")}</small></div>${sw('apintros', S.introSound !== false)}</div>` : ''}</div>
@@ -5408,6 +5482,7 @@ function appearanceView() {
     // the name in each font's headings style (serif for Premium, tall capitals for Movie poster)
     root.querySelectorAll('.opt > div').forEach((d, i) => { const h = EN_FONTS[i][4]; d.firstChild && d.firstChild.nodeType === 3 && d.insertBefore(Object.assign(document.createElement('b'), { textContent: d.firstChild.textContent, style: `display:block;font-family:"Lumio F ${h}";font-size:${h === 'bebas' ? 24 : 18}px;font-weight:${h === 'bebas' ? 400 : 700};letter-spacing:${h === 'bebas' ? '.03em' : '0'}` }), d.firstChild) && d.firstChild.nextSibling.remove(); }); };
   $('#amoled').onclick = () => set({ amoled: !S.amoled });
+  $('#navlbl').onclick = () => set({ navLabels: S.navLabels === false });
   $('#antisp').onclick = () => set({ antiSpoiler: !S.antiSpoiler });
   view.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { set({ navStyle: b.dataset.nav }); $('#nav')?.classList.toggle('compact', S.navStyle === 'compact'); });
   view.querySelectorAll('[data-bgt]').forEach(b => b.onclick = () => set({ bgTheme: b.dataset.bgt }));

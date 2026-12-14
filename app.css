@@ -1378,6 +1378,14 @@ img.kb.ok { opacity: 1; }
 .glass-nav.compact .nav-item svg { width: 22px; height: 22px; }
 .glass-nav.compact .nav-me .av { width: 22px !important; height: 22px !important; }
 .glass-nav.compact .nav-lamp { width: 64px; margin-left: -32px; }
+/* names under the icons (Settings → Appearance → Navigation bar) */
+.nav-lbl { display: none; }
+.glass-nav.labels .nav-item { flex-direction: column; gap: 3px; height: 58px; line-height: 1; }
+.glass-nav.labels .nav-lbl { display: block; font: 500 10.5px/1 var(--font); white-space: nowrap; }
+.glass-nav.labels .nav-item.on .nav-lbl { font-weight: 700; }
+.glass-nav.compact.labels .nav-item { height: 50px; gap: 2px; }
+.glass-nav.compact.labels .nav-lbl { font-size: 9.5px; }
+html.nav-labels { --nav-h: 76px; }
 body:has(.glass-nav.island) #view:not(.no-nav) { padding-bottom: calc(var(--nav-h) + 104px + var(--safe-b)); }
 
 /* ---------------- Live TV (as in the phone app): your lists as rows, each with its picture on its colours */
@@ -1632,3 +1640,51 @@ body:has(.glass-nav.island) #view:not(.no-nav) { padding-bottom: calc(var(--nav-
 [dir=rtl] .srx.wide .srx-cards { -webkit-mask-image: linear-gradient(-90deg, #000 88%, transparent); mask-image: linear-gradient(-90deg, #000 88%, transparent); }
 .srx.wide #xservers { max-height: 260px; overflow-y: auto; scrollbar-width: thin; }
 @media (prefers-reduced-motion: reduce) { .srx-play, .srx-card { transition: none; } }
+/* First run: a short welcome, once for each profile (phone: a card at the bottom; wide screens: in the middle) */
+.wx { position: fixed; inset: 0; z-index: 400; display: flex; align-items: flex-end; justify-content: center; padding: 10px 10px calc(12px + var(--safe-b)); background: linear-gradient(rgba(11,11,15,.25), rgba(11,11,15,.88) 55%); animation: wxIn .3s ease-out both; }
+.wx.out { opacity: 0; transition: opacity .25s; }
+.wx-card { position: relative; width: 100%; max-width: 440px; border-radius: 30px; padding: 26px 22px 18px; background: linear-gradient(180deg, rgba(28,26,38,.97), rgba(16,15,22,.99)); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 -10px 50px rgba(0,0,0,.6); animation: wxUp .5s cubic-bezier(.2,.9,.2,1) both; }
+.wx-mark { display: block; width: 48px; height: 48px; border-radius: 13px; }
+.wx-lang { position: absolute; top: 18px; inset-inline-end: 18px; height: 34px; padding: 0 14px; border-radius: 17px; background: rgba(255,255,255,.1); font-weight: 600; }
+.wx h1 { margin: 14px 0 4px; font-size: 30px; line-height: 1.15; color: var(--title, #fff); }
+.wx-sub { margin: 0 0 6px; color: var(--dim); }
+.wx-pts { list-style: none; margin: 0; padding: 0; }
+.wx-pts li { display: flex; gap: 14px; align-items: flex-start; padding: 13px 0; }
+.wx-pts li + li { border-top: 1px solid rgba(255,255,255,.07); }
+.wx-ic { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 24%, transparent); color: #fff; }
+.wx-ic svg { width: 22px; height: 22px; }
+.wx-pts b { display: block; font-size: 16px; }
+.wx-pts small { display: block; margin-top: 3px; font-size: 14px; line-height: 1.45; color: var(--dim); }
+.wx-go { margin-top: 12px; max-width: none; }
+.wx-note { display: block; text-align: center; margin-top: 12px; font-size: 12.5px; color: var(--dim); }
+@keyframes wxUp { from { transform: translateY(30px); opacity: 0; } }
+@keyframes wxIn { from { opacity: 0; } }
+@media (min-width: 700px) { .wx { align-items: center; } }
+/* The first title page: one tip above Play */
+.tp-watch { position: relative; }
+.tp-tip { position: absolute; left: 50%; bottom: calc(100% + 12px); transform: translateX(-50%); width: min(340px, 86vw); z-index: 5; padding: 14px 16px 10px; border-radius: 18px; background: #F3F0FF; color: #16131F; box-shadow: 0 14px 40px rgba(0,0,0,.55); text-align: start; animation: tipIn .35s cubic-bezier(.3,1.5,.5,1) .3s both; }
+.tp-tip::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 14px; height: 14px; margin-left: -7px; background: #F3F0FF; transform: rotate(45deg); border-radius: 2px; }
+.tp-tip b { display: block; font-size: 15px; }
+.tp-tip span { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.45; color: #3A3550; }
+.tp-tip button { display: block; margin: 4px 0 0; margin-inline-start: auto; padding: 8px 10px; font-weight: 800; color: #4B3FC4; }
+.tp-tip.out { opacity: 0; transition: opacity .2s; }
+@keyframes tipIn { from { opacity: 0; transform: translate(-50%, 8px) scale(.95); } }
+@media (prefers-reduced-motion: reduce) { .wx, .wx-card, .tp-tip { animation: none; } }
+/* Library: an empty Watchlist / Continue Watching says what goes there */
+.lib-empty { padding-bottom: 20px; }
+.lib-art { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; background: color-mix(in srgb, var(--accent) 26%, transparent); color: #fff; }
+.lib-art svg { width: 34px; height: 34px; }
+.lib-empty .btn { margin-top: 10px; }
+/* Live TV: "Have a TV subscription?" — a playlist link (M3U) or a login (Xtream Codes) */
+.lt-sub { padding-top: 18px; }
+.lt-sub-card { max-width: 640px; border-radius: 20px; padding: 16px; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 24%, transparent), var(--s1) 70%); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+.lt-sub-h { display: block; font-size: 17px; font-weight: 800; }
+.lt-sub-card > small { display: block; margin-top: 3px; color: var(--dim); font-size: 13px; }
+.lt-sub-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.lt-sub-opt { display: grid; gap: 4px; justify-items: start; text-align: start; padding: 12px; border-radius: 14px; background: rgba(0,0,0,.3); transition: background .2s, transform .15s; }
+.lt-sub-opt:hover { background: rgba(0,0,0,.45); }
+.lt-sub-opt:active { transform: scale(.97); }
+.lt-sub-opt svg { width: 20px; height: 20px; color: #D9D2FF; }
+.lt-sub-opt b { font-size: 14px; }
+.lt-sub-opt small { color: var(--dim); font-size: 12px; line-height: 1.35; }
+.lt-sub-note { display: block; margin-top: 10px; font-size: 12px; color: var(--dim); }

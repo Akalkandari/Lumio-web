@@ -176,7 +176,7 @@
     b.style.left = pct + '%'; b.querySelector('b').textContent = t;
     seek.classList.add('scrubbing');
   }
-  const PANELS = '.sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox';
+  const PANELS = '.sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox, .wx';
   // the Lightning page has the remote; while a film plays, only while its Lightning controls show
   const fastOn = () => { const F = window.LumioFast; return !!F && (F.playing ? F.ctl && !document.querySelector(PANELS) : F.active && !document.querySelector('.player, ' + PANELS)); };
   const fastFront = () => fastOn() && !window.LumioFast.menu;

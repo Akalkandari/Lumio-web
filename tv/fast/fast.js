@@ -19050,7 +19050,7 @@ for (let [e, t] of rm) try {
 	});
 	document.fonts.add(n), qp.lang === "ar" && await n.load();
 } catch {}
-var im = 0, am = !1, om = 0, sm = ".sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox", cm = () => $.playing ? $.ctl && !document.querySelector(sm) : $.active && !$.menu && !$.asleep && !document.querySelector(".player, " + sm);
+var im = 0, am = !1, om = 0, sm = ".sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox, .wx", cm = () => $.playing ? $.ctl && !document.querySelector(sm) : $.active && !$.menu && !$.asleep && !document.querySelector(".player, " + sm);
 addEventListener("keydown", (e) => {
 	e.keyCode === 13 && !e.fastOk && cm() && (e.stopImmediatePropagation(), e.preventDefault(), im || (im = Date.now(), am = !1, om = setTimeout(() => {
 		am = !0;
