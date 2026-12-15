@@ -5259,14 +5259,15 @@ function settingsView(page) {
       return `<button class="qs ${on ? 'on' : ''}" data-qs="${key}" style="--t:${tint}" role="switch" aria-checked="${on}"><span class="qs-top">${ic(icon)}<span class="switch ${on ? 'on' : ''}"></span></span><b>${T(title)}</b><small>${on ? T(sub) : T('Off')}</small></button>`; };
     const lab = (text, tint) => `<div class="nlab" style="--t:${tint}"><i></i>${esc(text)}</div>`;
     const teal = '#2DD4BF', pink = '#F472B6', amber = '#FBBF24', violet = '#A78BFA';
-    const pic = th[7] ? `url('${scenePath(th[0], false, S.amoled)}') center/cover` : `linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, transparent), ${th[3]})`;
     view.innerHTML = `<div class="setb gutter">
       <h1 class="setb-title">${T('Settings')}</h1>
-      <div class="setb-you">${lab(T('You'), amber)}<div class="ticket"><span class="tk-av">${avatarHTML(p.avatar, p.avatarUrl, 48)}</span>
-        <div><b>${esc(p.name)}</b><small id="tk-line">${esc(SESSION?.email || T('Not signed in'))}</small><button class="tk-switch" id="me-switch" type="button">${T('Switch profile')}</button></div>
-        <span class="tk-stub"><small>${T('Seat')}</small><b id="tk-seat">—</b><i id="tk-no"></i></span></div></div>
-      <div class="setb-prev"><div class="prev" style="--pic:${pic}"><span class="prev-chip"><i></i>${T('Live preview')}</span>
-        <span class="prev-sub ${S.subBg ? 'box' : ''}" style="font-size:${(15 * S.subScale).toFixed(1)}px">${T("It's fine, we'll finish it tomorrow.")}</span></div>
+      <div class="setb-you">${lab(T('You'), amber)}<div class="ticket"><div class="tk-paper">
+        <div class="tk-top"><span class="tk-mark"><img src="drop/mark.png" alt=""><span dir="ltr">LUMIO</span></span><span class="tk-tag" id="tk-tag"></span></div>
+        <div class="tk-mid"><span class="tk-av">${avatarHTML(p.avatar, p.avatarUrl, 46)}</span><div><b>${esc(p.name)}</b><small id="tk-line">${esc(SESSION?.email || T('Not signed in'))}</small></div><button class="tk-switch" id="me-switch" type="button">${T('Switch profile')}</button></div>
+        <div class="tk-bot" id="tk-seat">${T('Not a member yet')}</div></div>
+        <div class="tk-stub"><div class="v"><b id="tk-stub">LUMIO</b><small id="tk-no"></small></div></div></div></div>
+      <div class="setb-prev"><div class="prev"><span class="prev-chip"><i></i>${T('Live preview')}</span>
+        <span class="prev-sub ${S.subBg ? 'box' : ''}" style="font-size:${(15 * S.subScale).toFixed(1)}px">${T('Hell answers to me! For I am DOOM!')}</span></div>
         ${lab(T('Quick switches'), teal)}<div class="qsw">${qs('autoNext', 'playC', teal, 'Auto-play', 'Next episode starts')}${qs('skip', 'ffwd', teal, 'Skip intros', 'And recaps')}${qs('amoled', 'moon', violet, 'Pure black', 'No glow, true black')}${qs('subBg', 'subs', amber, 'Subtitle box', 'Behind subtitles')}</div></div>
       <div class="setb-list">
         ${lab(S.lang === 'ar' ? T('Watching|group') : 'Watching', teal)}<div class="ngroup">
@@ -5275,13 +5276,12 @@ function settingsView(page) {
           ${nrow('#/settings/playback', 'subs', teal, 'Playback', (() => { try { return new Intl.DisplayNames([S.lang === 'ar' ? 'ar' : 'en'], { type: 'language' }).of(S.subLang); } catch (e) { return S.subLang; } })())}</div>
         ${lab(T('Look'), pink)}<div class="ngroup">${nrow('#/appearance', 'palette', pink, 'Appearance', T(th[1]))}${nrow('#/settings/language', 'lang', pink, 'Language', S.lang === 'ar' ? 'العربية' : 'English')}</div>
         ${lab(T('Sources & Live TV'), amber)}<div class="ngroup">${nrow('#/settings/addons', 'ext', amber, 'Sources', `${S.addons.filter(a => a.enabled !== false).length} ${T('of')} ${S.addons.length} ${T('on')}`)}${nrow('#/settings/content', 'movie', amber, 'Titles & region', regionName(S.region))}</div>
-        ${lab(T('Account'), violet)}<div class="ngroup">${nrow('', 'user', violet, 'Profiles', '', 'me-profiles')}${nrow('#/settings/party', 'group', violet, 'Watch party', PARTY.code ? `${T('In party')} ${PARTY.code}` : '')}${standalone ? '' : nrow('#/settings/install', 'phone', violet, 'Install the app', '')}${nrow('#/settings/about', 'info', violet, 'About Lumio', '')}${SESSION ? nrow('', 'logout', 'var(--dim)', 'Sign out', '', 'me-out') : ''}</div>
-        ${SESSION ? `<div class="card hub" style="margin-top:14px"><button class="hub-row del-row" id="me-del" type="button"><span class="hub-ic" style="--t:#FF5A5F">${ic('del')}</span><div><b>${T('Delete account')}</b></div></button></div>` : ''}
+        ${lab(T('Account'), violet)}<div class="ngroup">${nrow('', 'user', violet, 'Profiles', '', 'me-profiles')}${nrow('#/settings/party', 'group', violet, 'Watch party', PARTY.code ? `${T('In party')} ${PARTY.code}` : '')}${standalone ? '' : nrow('#/settings/install', 'phone', violet, 'Install the app', '')}${nrow('#/settings/about', 'info', violet, 'About Lumio', '')}${SESSION ? nrow('', 'logout', 'var(--dim)', 'Sign out', '', 'me-out') + nrow('', 'del', '#FF5A5F', 'Delete account', '', 'me-del').replace('class="nrow"', 'class="nrow ndel"') : ''}</div>
       </div><div style="height:30px"></div></div>`;
     const tap = (el, fn) => { if (!el) return; el.onclick = fn; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } }; };
     $('#me-switch').onclick = () => profilesView();
     tap($('#me-profiles'), () => profilesView());
-    $('#me-del') && ($('#me-del').onclick = deleteAccount);
+    tap($('#me-del'), deleteAccount);
     tap($('#me-out'), async () => { if (await askSure('Sign out?', 'Your library and settings stay saved in your account.', 'Sign out')) signOut(); });
     view.querySelectorAll('[data-qs]').forEach(b => b.onclick = () => {
       const k = b.dataset.qs;
@@ -5295,10 +5295,12 @@ function settingsView(page) {
     sz.onchange = () => saveSettings();
     if (SESSION) dropSeat().then(m => {
       if (!m || !$('#tk-seat')) return;
-      const days = Math.max(0, Math.floor((Date.parse(m.ends_at) - Date.now()) / 864e5));
-      $('#tk-line').textContent = `${T('Lumio Premium')} · ` + (S.lang === 'ar' ? `متبقٍ ${days} يومًا` : `${days} days left`);
-      $('#tk-seat').textContent = Number(m.seat_no).toLocaleString('en');
-      $('#tk-no').textContent = 'No. ' + String(m.seat_no).padStart(6, '0');
+      const days = Math.max(0, Math.floor((Date.parse(m.ends_at) - Date.now()) / 864e5)), seat = String(m.seat_no).padStart(4, '0');
+      $('#tk-tag').textContent = m.drop_name || '';
+      $('#tk-line').textContent = T('Premium membership');
+      $('#tk-seat').innerHTML = `${T('Seat')} <b>${seat}</b> · ` + esc(S.lang === 'ar' ? `باقي ${days} يوم` : `${days} days left`);
+      $('#tk-stub').textContent = T('PREMIUM');
+      $('#tk-no').textContent = `${T('No.')} ${seat}`;
     });
     return;
   }

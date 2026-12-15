@@ -1461,5 +1461,9 @@ window.LUMIO_AR = {
 "Names on": "الأسماء ظاهرة",
 "Names off": "بدون أسماء",
 "Subtitle box": "خلفية الترجمة",
+"Hell answers to me! For I am DOOM!": "الجحيم يُجيبني! فأنا دووم!",
+"Premium membership": "عضوية بريميوم",
+"Not a member yet": "لست عضوًا بعد",
+"PREMIUM": "بريميوم",
 "Behind subtitles": "خلف الترجمة"
 };
