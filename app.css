@@ -897,6 +897,63 @@ img.kb.ok { opacity: 1; }
 
 /* ---------------- Settings hub (same layout as the phone & TV apps) */
 .hub-wrap { max-width: 720px; }
+/* Settings, "Souq at night": ticket, live preview, quick switches, groups with a coloured dot. Pure black (html.amoled)
+   turns every glow off: icons stay coloured, flat. Phone: one column. Wide: preview and switches left, the list right. */
+.setb { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "you" "prev" "list"; padding-top: calc(20px + var(--safe-t)); max-width: 1180px; }
+@media (min-width: 900px) { .setb { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 40px; grid-template-areas: "title you" "prev list"; align-items: start; } }
+.setb-title { grid-area: title; margin: 0; font-synthesis: style; font: italic 700 34px/1.2 "Lumio F playfair", Georgia, serif; text-shadow: 0 0 28px color-mix(in srgb, var(--accent) 45%, transparent); }
+html[lang=ar] .setb-title { font-style: normal; font-family: inherit; font-size: 30px; }
+.setb-you { grid-area: you; } .setb-prev { grid-area: prev; } .setb-list { grid-area: list; }
+@media (min-width: 900px) { .setb-you .nlab { display: none; } .setb-list > .nlab:first-child { padding-top: 14px; } }
+.nlab { display: flex; align-items: center; gap: 8px; padding: 16px 6px 8px; color: var(--dim); font-size: 13px; font-weight: 600; }
+.nlab i { width: 7px; height: 7px; border-radius: 50%; background: var(--t); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--t) 55%, transparent); }
+.ticket { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #F3E6CC; color: #2A1A12; border: 1px solid rgba(164,50,61,.25); }
+.ticket > div { flex: 1; min-width: 0; }
+.ticket b { display: block; font: 700 20px/1.2 "Lumio F playfair", Georgia, serif; }
+html[lang=ar] .ticket b { font-family: inherit; }
+.ticket small { display: block; font-size: 12px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-switch { all: unset; cursor: pointer; margin-top: 2px; font-size: 12px; font-weight: 700; color: #A4323D; }
+.tk-switch:focus-visible { outline: 2px solid #A4323D; outline-offset: 2px; border-radius: 4px; }
+.tk-stub { display: grid; justify-items: center; min-width: 64px; padding-inline-start: 12px; border-inline-start: 1px dashed rgba(42,26,18,.35); }
+.tk-stub small { color: #A4323D; font-weight: 700; opacity: 1; }
+.tk-stub b { font-family: inherit; font-size: 22px; font-weight: 800; line-height: 1.1; }
+.tk-stub i { font-style: normal; font-size: 9px; opacity: .6; }
+.prev { position: relative; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: var(--pic), var(--bg); border: 2px solid var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent), 0 0 26px color-mix(in srgb, var(--accent) 35%, transparent); margin-top: 8px; }
+.prev::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(0,0,0,.55)); }
+.prev-chip { position: absolute; top: 10px; inset-inline-start: 10px; z-index: 1; display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; background: rgba(0,0,0,.55); font-size: 11px; font-weight: 600; }
+.prev-chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.prev-sub { position: absolute; z-index: 1; left: 50%; bottom: 12px; transform: translateX(-50%); width: max-content; max-width: 90%; text-align: center; font-weight: 500; padding: 2px 6px; text-shadow: 0 0 6px #000; }
+.prev-sub.box { background: rgba(0,0,0,.72); border-radius: 4px; text-shadow: none; }
+.qsw { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (min-width: 900px) { .qsw { grid-template-columns: repeat(4, 1fr); } }
+.qs { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px; padding: 12px; border-radius: 18px; background: var(--s1); border: 1px solid rgba(255,255,255,.06); color: var(--dim); }
+.qs.on { background: color-mix(in srgb, var(--t) 10%, var(--s1)); border-color: color-mix(in srgb, var(--t) 50%, transparent); color: #fff; }
+.qs:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.qs-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.qs-top svg { width: 24px; height: 24px; }
+.qs.on .qs-top svg { color: var(--t); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--t) 60%, transparent)); }
+.qs .switch { transform: scale(.75); transform-origin: right center; pointer-events: none; }
+.qs .switch.on { background: var(--t); }
+.qs b { font-size: 14px; font-weight: 700; }
+.qs small { font-size: 12px; }
+.qs.on small { color: var(--t); }
+.ngroup { border-radius: 20px; background: var(--s1); border: 1px solid rgba(255,255,255,.06); padding: 4px 0; }
+.nrow { display: flex; align-items: center; gap: 14px; padding: 13px 14px; cursor: pointer; }
+.nrow + .nrow { border-top: 1px solid rgba(255,255,255,.05); }
+.nrow:hover, .nrow:focus-visible { background: rgba(255,255,255,.05); }
+.nrow b { flex: 1; min-width: 0; font-weight: 600; font-size: 16px; }
+.nrow small { color: var(--dim); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50%; }
+.nic { display: grid; place-items: center; color: var(--t); }
+.nic svg { width: 26px; height: 26px; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--t) 45%, transparent)); }
+.nrow.nsize { flex-wrap: wrap; cursor: default; }
+.nrow.nsize:hover { background: none; }
+.nsize input { flex-basis: 100%; margin: 4px 0 0 40px; accent-color: var(--t); }
+html.amoled .setb-title, html.amoled .ticket { text-shadow: none; }
+html.amoled .nlab i, html.amoled .prev { box-shadow: none; }
+html.amoled .nic svg, html.amoled .qs.on .qs-top svg { filter: none; }
+html.amoled .nav-lamp::before { box-shadow: none; }
+html.amoled .nav-lamp::after { display: none; }
 .hub-profile { display: flex; align-items: center; gap: 14px; padding: 16px; margin-top: 4px; }
 .hub-profile > div { flex: 1; min-width: 0; }
 .hub-profile b { display: block; font-size: 18px; font-weight: 700; }

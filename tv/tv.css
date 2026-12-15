@@ -432,7 +432,7 @@ html.tv .ap-icon:focus img { transform: scale(1.12); box-shadow: 0 0 0 3px #000,
 /* names (Appearance → Navigation bar): only the tab the remote is on shows its name, in a white pill */
 html.tv .glass-nav.labels .nav-item { flex-direction: row; height: 54px; gap: 0; }
 html.tv .glass-nav.labels .nav-lbl { display: none; }
-html.tv .glass-nav.labels { padding: 6px 8px; }
+html.tv .glass-nav.labels { padding: 6px 14px; }   /* as much room at the ends as between two icons */
 html.tv .glass-nav.labels .nav-item { width: 62px; height: 54px; }
 html.tv .glass-nav.labels .nav-item svg { width: 30px; height: 30px; }
 /* no pill: the lamp shines on it and its name shows beside the icon, in white */

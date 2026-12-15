@@ -11373,50 +11373,107 @@ async function Jd() {
 		icon: await Z(r, 40, i),
 		chev: await Z("chevR", 40, "#8a8a9a"),
 		h: 92
-	}), a = [
-		["Account", [["account", ...n.account], ["party", ...n.party]]],
-		["General", [
+	}), a = (t, n, r) => ({
+		kind: "switch",
+		k: t,
+		title: X(n),
+		sub: X(r),
+		on: !!e[t],
+		h: 96
+	}), o = "#F472B6", s = "#FBBF24", c = "#A78BFA", l = [
+		["Watching|group", [[
+			"playback",
+			n.playback[0],
+			n.playback[1],
+			"#2DD4BF"
+		]]],
+		["Look", [[
+			"appearance",
+			"Appearance",
+			"palette",
+			o
+		], [
+			"language",
+			n.language[0],
+			n.language[1],
+			o
+		]]],
+		["Sources & Live TV", [
 			[
-				"appearance",
-				"Appearance",
-				"palette",
-				"#A855F7"
+				"addons",
+				n.addons[0],
+				n.addons[1],
+				s
 			],
-			["language", ...n.language],
-			["content", ...n.content],
-			["addons", ...n.addons],
 			[
 				"playlists",
 				"Live TV playlists",
 				"livetv",
-				"#EF4444"
+				s
 			],
-			["playback", ...n.playback]
+			[
+				"content",
+				n.content[0],
+				n.content[1],
+				s
+			]
 		]],
-		["About", [["about", ...n.about]]]
-	], o = (t) => t === "appearance" ? X("Theme, title colour, Arabic font and app icon") : t === "about" ? X("Version and this TV") : t === "playlists" ? (e.iptv || []).length ? `${e.iptv.length} ${X("playlists")}` : X("Add an M3U link or Xtream login") : r(t), s = [{
-		kind: "title",
-		text: X("Settings"),
-		h: 84
-	}, {
-		kind: "profile",
-		k: "me",
-		name: t.name || "",
-		email: Y.SESSION && Y.SESSION.email || X("Not signed in"),
-		av: await od(88),
-		btn: X("Switch"),
-		h: 132,
-		parts: 2
-	}];
-	for (let [e, t] of a) {
-		s.push({
-			kind: "label",
-			text: X(e).toUpperCase(),
-			h: 62
+		["Account", [
+			[
+				"account",
+				n.account[0],
+				n.account[1],
+				c
+			],
+			[
+				"party",
+				n.party[0],
+				n.party[1],
+				c
+			],
+			[
+				"about",
+				n.about[0],
+				n.about[1],
+				c
+			]
+		]]
+	], u = (t) => t === "appearance" ? X("Theme, title colour, Arabic font and app icon") : t === "about" ? X("Version and this TV") : t === "playlists" ? (e.iptv || []).length ? `${e.iptv.length} ${X("playlists")}` : X("Add an M3U link or Xtream login") : r(t), d = (e) => ({
+		kind: "label",
+		text: (X(e) === e ? e.split("|")[0] : X(e)).toUpperCase(),
+		h: 62
+	}), f = [
+		{
+			kind: "title",
+			text: X("Settings"),
+			h: 84
+		},
+		{
+			kind: "profile",
+			k: "me",
+			name: t.name || "",
+			email: Y.SESSION && Y.SESSION.email || X("Not signed in"),
+			av: await od(88),
+			btn: X("Switch"),
+			h: 132,
+			parts: 2
+		},
+		d("Quick switches"),
+		a("autoNext", "Auto-play", "Next episode starts"),
+		a("amoled", "Pure black", "No glow, true black"),
+		a("subBg", "Subtitle box", "Behind subtitles")
+	];
+	for (let [t, n] of l) {
+		f.push(d(t)), t === "Watching|group" && f.push({
+			kind: "step",
+			k: "subScale",
+			title: X("Subtitle size"),
+			value: Math.round((e.subScale || 1) * 100) + "%",
+			h: 80
 		});
-		for (let [e, n, r, a] of t) s.push(await i(e, n, o(e), r, a));
+		for (let [e, t, r, a] of n) f.push(await i(e, t, u(e), r, a));
 	}
-	return Xd(s);
+	return Xd(f);
 }
 async function Yd(e) {
 	let t = Y.S || {}, n = Y.SET_PAGES || {}, r = (e, t) => ({

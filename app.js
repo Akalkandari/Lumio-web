@@ -374,6 +374,7 @@ function fillRowArt(root) {
 
 // ============================================================================ icons
 const P = {
+  moon: 'M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.4 5.4 0 0 1-9.84-3.4c0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z',
   user: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm0 14c-2.03 0-4.43-.82-6.14-2.88a9.947 9.947 0 0 1 12.28 0C16.43 19.18 14.03 20 12 20z',
   up: 'M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z', down: 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z',
   tune: 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
@@ -866,12 +867,12 @@ function applyTheme() {
   } else { const l = document.querySelector('link[rel="apple-touch-icon"]'); if (l) l.href = 'icons/apple-touch-icon.png'; document.querySelector('link[rel="icon"]')?.remove(); }
   document.documentElement.classList.toggle('amoled', !!S.amoled);
   // background theme (same list as the apps): page and card colours, and pools of light fixed behind the page.
-  // AMOLED black works with every background: pure black under the same light, a little softer (as the apps).
+  // Pure black (AMOLED) works with every background: pure black with no pools of light (a scene: its black version).
   const th = BG_THEMES.find(t => t[0] === bgThemeKey(S.bgTheme)) || BG_THEMES[0], am = S.amoled ? .75 : 1;
   const rs = document.documentElement.style;
   if (!S.amoled) { rs.setProperty('--bg', th[3]); rs.setProperty('--s1', th[4]); rs.setProperty('--s2', th[5]); }
   else ['--bg', '--s1', '--s2'].forEach(v => rs.removeProperty(v));
-  rs.setProperty('--glows', th[6].length ? th[6].map(([c, x, y, r, a0]) => { const a = a0 * am;
+  rs.setProperty('--glows', th[6].length && !S.amoled ? th[6].map(([c, x, y, r, a0]) => { const a = a0 * am;
     const col = c === 'accent' ? `color-mix(in srgb, var(--accent) ${Math.round(a * 100)}%, transparent)` : `${c}${Math.round(a * 255).toString(16).padStart(2, '0')}`;
     return `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${col}, transparent ${Math.round(r * 70)}%)`;
   }).join(', ') : 'none');
@@ -1750,7 +1751,9 @@ function placeLamp(nav, instant) {
   if (!on) { lamp.style.opacity = 0; return; }
   if (instant) lamp.style.transition = 'none';
   lamp.style.opacity = 1;
-  lamp.style.transform = `translateX(${on.offsetLeft + on.offsetWidth / 2}px)`;
+  // over the icon itself: with the name showing beside it (TV), the middle of the item is between icon and name
+  const icon = on.querySelector('svg, .av') || on, row = lamp.parentElement.getBoundingClientRect(), r = icon.getBoundingClientRect();
+  lamp.style.transform = `translateX(${r.left + r.width / 2 - row.left}px)`;
   nav.dataset.lit = '1';
   if (instant) { void lamp.offsetWidth; lamp.style.transition = ''; }
 }
@@ -5231,6 +5234,15 @@ const SET_PAGES = {
   content: ['Titles & region', 'movie', '#F59E0B'], addons: ['Sources', 'ext', '#8B5CF6'], playback: ['Playback', 'playC', '#22C55E'],
   install: ['Install the app', 'phone', '#14B8A6'], about: ['About Lumio', 'info', '#64748B'],
 };
+/** Your Lumio Premium seat (drop_status), or null: shown on the Settings ticket. Remembered for this visit. */
+async function dropSeat() {
+  if (dropSeat.m !== undefined) return dropSeat.m;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/drop_status`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + await sbToken(), 'Content-Type': 'application/json' }, body: '{}' });
+    dropSeat.m = r.ok ? ((await r.json())?.me?.member || null) : null;
+  } catch (e) { return null; }
+  return dropSeat.m;
+}
 function settingsView(page) {
   if (page !== undefined) SET_PAGE = page || null;
   page = SET_PAGE;
@@ -5240,22 +5252,54 @@ function settingsView(page) {
   const row = (href, icon, tint, title, sub) => `<a class="hub-row" href="${href}"><span class="hub-ic" style="--t:${tint}">${ic(icon)}</span><div><b>${esc(T(title))}</b><small>${esc(sub)}</small></div>${chev}</a>`;
   const go = k => row('#/settings/' + k, SET_PAGES[k][1], SET_PAGES[k][2], SET_PAGES[k][0], settingsSummary(k));
   if (!page || !SET_PAGES[page]) {
-    const p = activeProfile();
-    // Profile tab: you at the top (big picture, name, account), then all the settings — like Nuvio
-    // Profile tab: just you — picture, name, email, Switch profile and Sign out (syncing happens on its own), then the settings
-    view.innerHTML = `<div class="me-head gutter"><span class="me-av">${avatarHTML(p.avatar, p.avatarUrl, 104)}</span>
-        <h1>${esc(p.name)}</h1><small class="dim">${esc(SESSION?.email || '')}</small>
-        <div class="row-btns"><button class="btn tonal" id="me-switch">${ic('user')}${T('Switch profile')}</button>${SESSION ? `<button class="btn outline" id="me-out">${ic('logout')}${T('Sign out')}</button>` : ''}</div></div>
-      <div class="gutter hub-wrap">
-      <div class="hub-l">${T('General')}</div>
-      <div class="card hub">${go('party')}${row('#/appearance', 'palette', '#A855F7', 'Appearance', T('Theme, title colour, Arabic font and app icon'))}${go('language')}${go('content')}${go('addons')}${go('playback')}${standalone ? '' : go('install')}</div>
-      <div class="hub-l">${T('About')}</div>
-      <div class="card hub">${go('about')}</div>
-      ${SESSION ? `<div class="hub-l">${T('Account')}</div><div class="card hub"><button class="hub-row del-row" id="me-del" type="button"><span class="hub-ic" style="--t:#FF5A5F">${ic('del')}</span><div><b>${T('Delete account')}</b></div></button></div>` : ''}
-      <div style="height:30px"></div></div>`;
+    // Settings, "Souq at night": you as a Premium ticket, a live preview, quick switches, then groups with a coloured dot
+    const p = activeProfile(), th = BG_THEMES.find(t => t[0] === bgThemeKey(S.bgTheme)) || BG_THEMES[0];
+    const nrow = (href, icon, tint, title, val, id) => `<a class="nrow" ${href ? `href="${href}"` : `role="button" tabindex="0" id="${id}"`} style="--t:${tint}"><span class="nic">${ic(icon)}</span><b>${esc(T(title))}</b>${val ? `<small>${esc(val)}</small>` : ''}${chev}</a>`;
+    const qs = (key, icon, tint, title, sub) => { const on = key === 'skip' ? S.skipIntro === 'auto' : !!S[key];
+      return `<button class="qs ${on ? 'on' : ''}" data-qs="${key}" style="--t:${tint}" role="switch" aria-checked="${on}"><span class="qs-top">${ic(icon)}<span class="switch ${on ? 'on' : ''}"></span></span><b>${T(title)}</b><small>${on ? T(sub) : T('Off')}</small></button>`; };
+    const lab = (text, tint) => `<div class="nlab" style="--t:${tint}"><i></i>${esc(text)}</div>`;
+    const teal = '#2DD4BF', pink = '#F472B6', amber = '#FBBF24', violet = '#A78BFA';
+    const pic = th[7] ? `url('${scenePath(th[0], false, S.amoled)}') center/cover` : `linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, transparent), ${th[3]})`;
+    view.innerHTML = `<div class="setb gutter">
+      <h1 class="setb-title">${T('Settings')}</h1>
+      <div class="setb-you">${lab(T('You'), amber)}<div class="ticket"><span class="tk-av">${avatarHTML(p.avatar, p.avatarUrl, 48)}</span>
+        <div><b>${esc(p.name)}</b><small id="tk-line">${esc(SESSION?.email || T('Not signed in'))}</small><button class="tk-switch" id="me-switch" type="button">${T('Switch profile')}</button></div>
+        <span class="tk-stub"><small>${T('Seat')}</small><b id="tk-seat">—</b><i id="tk-no"></i></span></div></div>
+      <div class="setb-prev"><div class="prev" style="--pic:${pic}"><span class="prev-chip"><i></i>${T('Live preview')}</span>
+        <span class="prev-sub ${S.subBg ? 'box' : ''}" style="font-size:${(15 * S.subScale).toFixed(1)}px">${T("It's fine, we'll finish it tomorrow.")}</span></div>
+        ${lab(T('Quick switches'), teal)}<div class="qsw">${qs('autoNext', 'playC', teal, 'Auto-play', 'Next episode starts')}${qs('skip', 'ffwd', teal, 'Skip intros', 'And recaps')}${qs('amoled', 'moon', violet, 'Pure black', 'No glow, true black')}${qs('subBg', 'subs', amber, 'Subtitle box', 'Behind subtitles')}</div></div>
+      <div class="setb-list">
+        ${lab(S.lang === 'ar' ? T('Watching|group') : 'Watching', teal)}<div class="ngroup">
+          <div class="nrow nsize" style="--t:${teal}"><span class="nic">${ic('subs')}</span><b>${T('Subtitle size')}</b><small id="sz-v">${Math.round(S.subScale * 100)}%</small>
+            <input type="range" id="sz" min="0.5" max="2" step="0.1" value="${S.subScale}" aria-label="${T('Subtitle size')}"></div>
+          ${nrow('#/settings/playback', 'subs', teal, 'Playback', (() => { try { return new Intl.DisplayNames([S.lang === 'ar' ? 'ar' : 'en'], { type: 'language' }).of(S.subLang); } catch (e) { return S.subLang; } })())}</div>
+        ${lab(T('Look'), pink)}<div class="ngroup">${nrow('#/appearance', 'palette', pink, 'Appearance', T(th[1]))}${nrow('#/settings/language', 'lang', pink, 'Language', S.lang === 'ar' ? 'العربية' : 'English')}</div>
+        ${lab(T('Sources & Live TV'), amber)}<div class="ngroup">${nrow('#/settings/addons', 'ext', amber, 'Sources', `${S.addons.filter(a => a.enabled !== false).length} ${T('of')} ${S.addons.length} ${T('on')}`)}${nrow('#/settings/content', 'movie', amber, 'Titles & region', regionName(S.region))}</div>
+        ${lab(T('Account'), violet)}<div class="ngroup">${nrow('', 'user', violet, 'Profiles', '', 'me-profiles')}${nrow('#/settings/party', 'group', violet, 'Watch party', PARTY.code ? `${T('In party')} ${PARTY.code}` : '')}${standalone ? '' : nrow('#/settings/install', 'phone', violet, 'Install the app', '')}${nrow('#/settings/about', 'info', violet, 'About Lumio', '')}${SESSION ? nrow('', 'logout', 'var(--dim)', 'Sign out', '', 'me-out') : ''}</div>
+        ${SESSION ? `<div class="card hub" style="margin-top:14px"><button class="hub-row del-row" id="me-del" type="button"><span class="hub-ic" style="--t:#FF5A5F">${ic('del')}</span><div><b>${T('Delete account')}</b></div></button></div>` : ''}
+      </div><div style="height:30px"></div></div>`;
+    const tap = (el, fn) => { if (!el) return; el.onclick = fn; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } }; };
     $('#me-switch').onclick = () => profilesView();
+    tap($('#me-profiles'), () => profilesView());
     $('#me-del') && ($('#me-del').onclick = deleteAccount);
-    $('#me-out') && ($('#me-out').onclick = async () => { if (await askSure('Sign out?', 'Your library and settings stay saved in your account.', 'Sign out')) signOut(); });
+    tap($('#me-out'), async () => { if (await askSure('Sign out?', 'Your library and settings stay saved in your account.', 'Sign out')) signOut(); });
+    view.querySelectorAll('[data-qs]').forEach(b => b.onclick = () => {
+      const k = b.dataset.qs;
+      if (k === 'skip') { const m = S.skipIntro === 'auto' ? 'button' : 'auto'; S.skipIntro = m; S.skipRecap = m; }
+      else S[k] = !S[k];
+      saveSettings(); if (k === 'amoled') applyTheme(); settingsView(null);
+      view.querySelector(`[data-qs="${k}"]`)?.focus();
+    });
+    const sz = $('#sz'), sub = view.querySelector('.prev-sub');
+    sz.oninput = () => { S.subScale = +sz.value; $('#sz-v').textContent = Math.round(S.subScale * 100) + '%'; sub.style.fontSize = (15 * S.subScale).toFixed(1) + 'px'; };
+    sz.onchange = () => saveSettings();
+    if (SESSION) dropSeat().then(m => {
+      if (!m || !$('#tk-seat')) return;
+      const days = Math.max(0, Math.floor((Date.parse(m.ends_at) - Date.now()) / 864e5));
+      $('#tk-line').textContent = `${T('Lumio Premium')} · ` + (S.lang === 'ar' ? `متبقٍ ${days} يومًا` : `${days} days left`);
+      $('#tk-seat').textContent = Number(m.seat_no).toLocaleString('en');
+      $('#tk-no').textContent = 'No. ' + String(m.seat_no).padStart(6, '0');
+    });
     return;
   }
   const [title] = SET_PAGES[page];
