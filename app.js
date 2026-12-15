@@ -497,7 +497,7 @@ function fromApp(a) {
   const iconColor = ver < 3 && (a.iconColor || 'classic') === 'classic' ? 'midnight' : a.iconColor;
   return {
     tmdbKey: a.tmdbKey || '', region: a.region || 'US',
-    accent: ver < 4 && a.accentPreset === 'custom' && isOliveHex(longToHex(a.customAccent ?? 0xFF7C5CFF)) ? 'midnight' : (a.accentPreset || 'midnight'), customAccent: longToHex(a.customAccent ?? 0xFF7C5CFF), amoled: !!a.amoled,
+    accent: ver < 4 && a.accentPreset === 'custom' && isOliveHex(longToHex(a.customAccent ?? 0xFF7C5CFF)) ? 'midnight' : (a.accentPreset || 'midnight'), customAccent: longToHex(a.customAccent ?? 0xFF7C5CFF), amoled: !!a.amoled, neonGlow: !!a.neonGlow,
     titleColor: a.titleColor || 'white', arabicFont: arFontKey(a.arabicFont), englishFont: enFontKey(a.englishFont), subFont: a.subtitleFont || 'standard', iconColor: iconColor || 'midnight',
     bgTheme: a.bgTheme || 'dark', antiSpoiler: !!a.antiSpoiler, navStyle: a.navStyle === 'compact' || a.navStyle === 'adaptive' ? 'compact' : 'standard', navLabels: a.navLabels !== false,
     intro: a.introAnimation !== false, introSound: a.introSound !== false,
@@ -512,7 +512,7 @@ function fromApp(a) {
 }
 function toApp(w, base) {
   return Object.assign({}, base, {
-    tmdbKey: w.tmdbKey, region: w.region, accentPreset: w.accent, customAccent: hexToLong(w.customAccent), amoled: !!w.amoled,
+    tmdbKey: w.tmdbKey, region: w.region, accentPreset: w.accent, customAccent: hexToLong(w.customAccent), amoled: !!w.amoled, neonGlow: !!w.neonGlow,
     titleColor: w.titleColor || 'white', arabicFont: arFontKey(w.arabicFont), englishFont: enFontKey(w.englishFont), subtitleFont: w.subFont || 'standard', iconColor: w.iconColor || 'midnight',
     bgTheme: w.bgTheme || 'dark', antiSpoiler: !!w.antiSpoiler, navStyle: w.navStyle === 'compact' ? 'compact' : (base && base.navStyle === 'adaptive' ? 'adaptive' : 'standard'), navLabels: w.navLabels !== false,
     introAnimation: w.intro !== false, introSound: w.introSound !== false,
@@ -866,6 +866,8 @@ function applyTheme() {
     }
   } else { const l = document.querySelector('link[rel="apple-touch-icon"]'); if (l) l.href = 'icons/apple-touch-icon.png'; document.querySelector('link[rel="icon"]')?.remove(); }
   document.documentElement.classList.toggle('amoled', !!S.amoled);
+  // Neon glow (Appearance): Settings' icons, dots, title and preview frame glow; off = the calm look. Pure black keeps it off.
+  document.documentElement.classList.toggle('glow', !!S.neonGlow && !S.amoled);
   // background theme (same list as the apps): page and card colours, and pools of light fixed behind the page.
   // Pure black (AMOLED) works with every background: pure black with no pools of light (a scene: its black version).
   const th = BG_THEMES.find(t => t[0] === bgThemeKey(S.bgTheme)) || BG_THEMES[0], am = S.amoled ? .75 : 1;
@@ -5234,6 +5236,31 @@ const SET_PAGES = {
   content: ['Titles & region', 'movie', '#F59E0B'], addons: ['Sources', 'ext', '#8B5CF6'], playback: ['Playback', 'playC', '#22C55E'],
   install: ['Install the app', 'phone', '#14B8A6'], about: ['About Lumio', 'info', '#64748B'],
 };
+/**
+ * Is each switched-on source answering? One quiet request each (at most 6 s): a site that can't be reached is "not
+ * answering". Kept 5 minutes. Install links can carry personal keys: they're only fetched, never sent anywhere.
+ * (no-cors: the answer itself can't be read, only whether the site answered, so a CORS rule never counts as down.)
+ */
+const SRC_HEALTH = { at: 0, st: {} };
+const srcCheckable = a => a.enabled !== false && !a.builtIn && /^https?:/.test(a.url || '');
+async function srcPing(url) {
+  const c = new AbortController(), timer = setTimeout(() => c.abort(), 6000);
+  try { await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: c.signal }); return 'ok'; } catch (e) { return 'down'; } finally { clearTimeout(timer); }
+}
+async function srcHealth(force) {
+  const list = S.addons.filter(srcCheckable);
+  const fresh = Date.now() - SRC_HEALTH.at < 3e5 && list.every(a => SRC_HEALTH.st[a.url] === 'ok' || SRC_HEALTH.st[a.url] === 'down');
+  if (!list.length || (fresh && !force)) return;
+  SRC_HEALTH.at = Date.now();
+  await Promise.all(list.map(async a => { SRC_HEALTH.st[a.url] = 'checking'; SRC_HEALTH.st[a.url] = await srcPing(a.url); }));
+}
+/** The Sources row's value: how many don't answer (amber), Checking…, or how many are on. */
+function srcSummary() {
+  const list = S.addons.filter(srcCheckable), down = list.filter(a => SRC_HEALTH.st[a.url] === 'down').length;
+  if (down) return { text: `${down} ${T('not answering')}`, warn: true };
+  if (list.some(a => !SRC_HEALTH.st[a.url] || SRC_HEALTH.st[a.url] === 'checking')) return { text: T('Checking…'), warn: false };
+  return { text: `${S.addons.filter(a => a.enabled !== false).length} ${T('on')}` + (list.length ? ` · ${T('all answering')}` : ''), warn: false };
+}
 /** Your Lumio Premium seat (drop_status), or null: shown on the Settings ticket. Remembered for this visit. */
 async function dropSeat() {
   if (dropSeat.m !== undefined) return dropSeat.m;
@@ -5254,7 +5281,7 @@ function settingsView(page) {
   if (!page || !SET_PAGES[page]) {
     // Settings, "Souq at night": you as a Premium ticket, a live preview, quick switches, then groups with a coloured dot
     const p = activeProfile(), th = BG_THEMES.find(t => t[0] === bgThemeKey(S.bgTheme)) || BG_THEMES[0];
-    const nrow = (href, icon, tint, title, val, id) => `<a class="nrow" ${href ? `href="${href}"` : `role="button" tabindex="0" id="${id}"`} style="--t:${tint}"><span class="nic">${ic(icon)}</span><b>${esc(T(title))}</b>${val ? `<small>${esc(val)}</small>` : ''}${chev}</a>`;
+    const nrow = (href, icon, tint, title, val, id, hint) => `<a class="nrow" ${href ? `href="${href}"` : `role="button" tabindex="0"`} ${id ? `id="${id}"` : ''} style="--t:${tint}"><span class="nic">${ic(icon)}</span><span class="nt"><b>${esc(T(title))}</b>${hint ? `<i>${esc(T(hint))}</i>` : ''}</span>${val ? `<small>${esc(val)}</small>` : ''}${chev}</a>`;
     const qs = (key, icon, tint, title, sub) => { const on = key === 'skip' ? S.skipIntro === 'auto' : !!S[key];
       return `<button class="qs ${on ? 'on' : ''}" data-qs="${key}" style="--t:${tint}" role="switch" aria-checked="${on}"><span class="qs-top">${ic(icon)}<span class="switch ${on ? 'on' : ''}"></span></span><b>${T(title)}</b><small>${on ? T(sub) : T('Off')}</small></button>`; };
     const lab = (text, tint) => `<div class="nlab" style="--t:${tint}"><i></i>${esc(text)}</div>`;
@@ -5273,10 +5300,10 @@ function settingsView(page) {
         ${lab(S.lang === 'ar' ? T('Watching|group') : 'Watching', teal)}<div class="ngroup">
           <div class="nrow nsize" style="--t:${teal}"><span class="nic">${ic('subs')}</span><b>${T('Subtitle size')}</b><small id="sz-v">${Math.round(S.subScale * 100)}%</small>
             <input type="range" id="sz" min="0.5" max="2" step="0.1" value="${S.subScale}" aria-label="${T('Subtitle size')}"></div>
-          ${nrow('#/settings/playback', 'subs', teal, 'Playback', (() => { try { return new Intl.DisplayNames([S.lang === 'ar' ? 'ar' : 'en'], { type: 'language' }).of(S.subLang); } catch (e) { return S.subLang; } })())}</div>
-        ${lab(T('Look'), pink)}<div class="ngroup">${nrow('#/appearance', 'palette', pink, 'Appearance', T(th[1]))}${nrow('#/settings/language', 'lang', pink, 'Language', S.lang === 'ar' ? 'العربية' : 'English')}</div>
-        ${lab(T('Sources & Live TV'), amber)}<div class="ngroup">${nrow('#/settings/addons', 'ext', amber, 'Sources', `${S.addons.filter(a => a.enabled !== false).length} ${T('of')} ${S.addons.length} ${T('on')}`)}${nrow('#/settings/content', 'movie', amber, 'Titles & region', regionName(S.region))}</div>
-        ${lab(T('Account'), violet)}<div class="ngroup">${nrow('', 'user', violet, 'Profiles', '', 'me-profiles')}${nrow('#/settings/party', 'group', violet, 'Watch party', PARTY.code ? `${T('In party')} ${PARTY.code}` : '')}${standalone ? '' : nrow('#/settings/install', 'phone', violet, 'Install the app', '')}${nrow('#/settings/about', 'info', violet, 'About Lumio', '')}${SESSION ? nrow('', 'logout', 'var(--dim)', 'Sign out', '', 'me-out') + nrow('', 'del', '#FF5A5F', 'Delete account', '', 'me-del').replace('class="nrow"', 'class="nrow ndel"') : ''}</div>
+          ${nrow('#/settings/playback', 'subs', teal, 'Playback', (() => { try { return new Intl.DisplayNames([S.lang === 'ar' ? 'ar' : 'en'], { type: 'language' }).of(S.subLang); } catch (e) { return S.subLang; } })(), '', 'Player, subtitles and skipping')}</div>
+        ${lab(T('Look'), pink)}<div class="ngroup">${nrow('#/appearance', 'palette', pink, 'Appearance', T(th[1]), '', 'Background, colour, font and app icon')}${nrow('#/settings/language', 'lang', pink, 'Language', S.lang === 'ar' ? 'العربية' : 'English')}</div>
+        ${lab(T('Sources & Live TV'), amber)}<div class="ngroup">${nrow('#/settings/addons', 'ext', amber, 'Sources', srcSummary().text, 'src-row', 'Where titles play from')}${nrow('#/settings/content', 'movie', amber, 'Titles & region', regionName(S.region), '', "What's popular where you are")}</div>
+        ${lab(T('Account'), violet)}<div class="ngroup">${nrow('', 'user', violet, 'Profiles', '', 'me-profiles', 'Switch or add a profile')}${nrow('#/settings/party', 'group', violet, 'Watch party', PARTY.code ? `${T('In party')} ${PARTY.code}` : '')}${standalone ? '' : nrow('#/settings/install', 'phone', violet, 'Install the app', '')}${nrow('#/settings/about', 'info', violet, 'About Lumio', '')}${SESSION ? nrow('', 'logout', 'var(--dim)', 'Sign out', '', 'me-out') + nrow('', 'del', '#FF5A5F', 'Delete account', '', 'me-del').replace('class="nrow"', 'class="nrow ndel"') : ''}</div>
       </div><div style="height:30px"></div></div>`;
     const tap = (el, fn) => { if (!el) return; el.onclick = fn; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } }; };
     $('#me-switch').onclick = () => profilesView();
@@ -5293,6 +5320,9 @@ function settingsView(page) {
     const sz = $('#sz'), sub = view.querySelector('.prev-sub');
     sz.oninput = () => { S.subScale = +sz.value; $('#sz-v').textContent = Math.round(S.subScale * 100) + '%'; sub.style.fontSize = (15 * S.subScale).toFixed(1) + 'px'; };
     sz.onchange = () => saveSettings();
+    const srcRow = () => { const r = $('#src-row'); if (!r) return; const { text, warn } = srcSummary(); r.classList.toggle('warn', warn);
+      let v = r.querySelector('small'); if (!v) { v = document.createElement('small'); r.insertBefore(v, r.lastElementChild); } v.textContent = text; };
+    srcRow(); srcHealth().then(srcRow);
     if (SESSION) dropSeat().then(m => {
       if (!m || !$('#tk-seat')) return;
       const days = Math.max(0, Math.floor((Date.parse(m.ends_at) - Date.now()) / 864e5)), seat = String(m.seat_no).padStart(4, '0');
@@ -5404,8 +5434,9 @@ function settingsPage(page, standalone) {
       <input class="field" id="addu" type="url" placeholder="https://…/manifest.json" autocomplete="off"><button class="btn acc" type="submit" style="justify-self:start">${T("Install addon")}</button>
       ${window.LumioTV ? `<button class="btn" type="button" id="addphone" style="justify-self:start">${ic('phone')}${T('Add with your phone')}</button>` : ''}</form><div id="addph"></div></div>
       <p class="dim" style="font-size:12px;margin:12px 4px">${T("Addons at the top are asked first. Switch one off to keep it without using it.")}</p>
-      ${S.addons.map((a, i) => `<div class="card addon ${a.enabled === false ? 'off' : ''}">
+      ${S.addons.map((a, i) => `<div class="card addon ${a.enabled === false ? 'off' : ''} ${a.enabled !== false && SRC_HEALTH.st[a.url] === 'down' ? 'down' : ''}" data-ai="${i}">
         <div class="set-row"><span class="ad-logo">${a.logo ? `<img src="${esc(a.logo)}" alt="">` : ic('ext')}</span><div><b>${esc(a.name)}</b><small>${[a.builtIn ? T('Built-in') : '', a.version ? 'v' + esc(a.version) : '', (a.resources || []).map(r => T(r)).join(' · ')].filter(Boolean).join('  •  ')}</small></div>${sw('aon' + i, a.enabled !== false)}</div>
+        <div class="ad-down"><i></i><span>${T("Didn't answer just now. Its site may be down, or its link needs updating.")}</span><button class="btn sm" data-retry="${i}">${T('Try again')}</button></div>
         ${a.description ? `<p class="ad-desc">${esc(a.description)}</p>` : ''}
         <div class="ad-acts">${a.builtIn ? '' : `<button class="btn tonal sm" data-cfg="${i}">${ic('tune')}${T('Configure')}</button><button class="icon-btn" data-link="${i}" title="${T('Update link')}">${ic('link')}</button>`}
           <button class="icon-btn" data-ref="${i}" title="${T('Refresh')}">${ic('sync')}</button><span style="flex:1"></span>
@@ -5471,6 +5502,10 @@ function bindSettings(page) {
   on('#tmdbKey', 'onchange', e => { S.tmdbKey = e.target.value.trim(); saveSettings(); cache.clear(); servicesReady = null; toast('Saved'); });
   if (page !== 'addons') return;
   const keep = (old, fresh) => Object.assign(fresh, { enabled: old.enabled !== false, builtIn: !!old.builtIn });
+  // sources that don't answer get an amber note with Try again (same check as the Settings row)
+  const marks = () => view.querySelectorAll('.addon[data-ai]').forEach(c => { const a = S.addons[+c.dataset.ai]; c.classList.toggle('down', !!a && a.enabled !== false && SRC_HEALTH.st[a.url] === 'down'); });
+  if ($('#addf')) srcHealth().then(marks);
+  view.querySelectorAll('[data-retry]').forEach(b => b.onclick = async () => { const a = S.addons[+b.dataset.retry]; b.disabled = true; SRC_HEALTH.st[a.url] = await srcPing(a.url); b.disabled = false; marks(); });
   on('#addf', 'onsubmit', async e => {
     e.preventDefault(); const u = $('#addu').value.trim(); if (!u) return;
     try { const a = await fetchManifest(u); S.addons = S.addons.filter(x => x.url !== a.url).concat(a); saveSettings(); toast('Installed ' + a.name); re(); }
@@ -5567,7 +5602,8 @@ function appearanceView() {
     <div class="card"><div class="set-row" style="display:block"><b>${T("Navigation bar")}</b><small class="dim">${T("Either size grows to show what's going on (casting, a film on your TV, downloads), like the iPhone's island. Tap it for the controls.")}</small>
       <div class="chips" style="padding-top:12px">${[['standard', 'Standard'], ['compact', 'Compact']].map(([k, n]) => `<button class="chip ${(S.navStyle || 'standard') === k ? 'on' : ''}" data-nav="${k}">${T(n)}</button>`).join('')}</div></div>
       <div class="set-row"><div><b>${T("Names in the navigation bar")}</b><small>${T(window.LumioTV ? "Show the name of the page the remote is on" : "A small name under each icon")}</small></div>${sw('navlbl', S.navLabels !== false)}</div></div>
-    <div class="card"><div class="set-row"><div><b>${T("AMOLED black")}</b><small>${T("Pure black under any background, for OLED screens")}</small></div>${sw('amoled', S.amoled)}</div></div>
+    <div class="card"><div class="set-row"><div><b>${T("AMOLED black")}</b><small>${T("Pure black under any background, for OLED screens")}</small></div>${sw('amoled', S.amoled)}</div>
+      <div class="set-row ${S.amoled ? 'dis' : ''}"><div><b>${T("Neon glow")}</b><small>${T(S.amoled ? "Off while Pure black is on" : "Glowing icons and frames in Settings")}</small></div>${sw('neonglow', !!S.neonGlow && !S.amoled)}</div></div>
     <div class="card"><div class="set-row"><div><b>${T("Startup animation")}</b><small>${T("Lumio's dots appear one by one when it opens (any key or tap skips it)")}</small></div>${sw('apintro', S.intro !== false)}</div>
       ${S.intro !== false ? `<div class="set-row"><div><b>${T("Startup sound")}</b><small>${T("Soft and short; plays at your media volume and never over your music")}</small></div>${sw('apintros', S.introSound !== false)}</div>` : ''}</div>
     <div class="card"><div class="set-row" style="display:block"><b>${T("Trailers")}</b><small class="dim">${T("Trailers play by themselves at the top of a title's page")}</small>
@@ -5590,6 +5626,7 @@ function appearanceView() {
     // the name in each font's headings style (serif for Premium, tall capitals for Movie poster)
     root.querySelectorAll('.opt > div').forEach((d, i) => { const h = EN_FONTS[i][4]; d.firstChild && d.firstChild.nodeType === 3 && d.insertBefore(Object.assign(document.createElement('b'), { textContent: d.firstChild.textContent, style: `display:block;font-family:"Lumio F ${h}";font-size:${h === 'bebas' ? 24 : 18}px;font-weight:${h === 'bebas' ? 400 : 700};letter-spacing:${h === 'bebas' ? '.03em' : '0'}` }), d.firstChild) && d.firstChild.nextSibling.remove(); }); };
   $('#amoled').onclick = () => set({ amoled: !S.amoled });
+  $('#neonglow').onclick = () => { if (!S.amoled) set({ neonGlow: !S.neonGlow }); };
   $('#navlbl').onclick = () => set({ navLabels: S.navLabels === false });
   $('#antisp').onclick = () => set({ antiSpoiler: !S.antiSpoiler });
   view.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { set({ navStyle: b.dataset.nav }); $('#nav')?.classList.toggle('compact', S.navStyle === 'compact'); });
