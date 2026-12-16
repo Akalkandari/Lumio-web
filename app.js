@@ -435,6 +435,8 @@ const P = {
   volOff: 'M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a9 9 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z',
   prevT: 'M6 6h2v12H6zm3.5 6l8.5 6V6z',
   logout: 'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z',
+  bell: 'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',
+  sort: 'M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z',
   cal: 'M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM9 14H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2zm-8 4H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z',
   srcs: 'M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z',
   lang: 'M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z',
@@ -1940,20 +1942,119 @@ function searchView() {
 let searchTrending = null;   // Trending this week, once per visit to the site
 
 // ============================================================================ library
-const LIB_TABS = [['watchlist', 'Watchlist'], ['continue', 'Continue Watching'], ['upcoming', 'Coming up'], ['history', 'History']];
-const libraryHead = tab => `<h1 class="page-title gutter">${T("Library")}</h1>
-    <div class="chips gutter">${LIB_TABS.map(([k, l]) => `<a class="chip ${k === tab ? 'on' : ''}" style="display:grid;place-items:center" href="#/library/${k}">${T(l)}</a>`).join('')}</div>`;
-function libraryView(tab = 'watchlist', token) {
-  if (window.LumioTV && LumioTV.fastLibrary && LumioTV.fastLibrary(tab)) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
+// Library, in Settings' style: what you watched last leads, your four shelves as tiles, then each shelf's newest titles.
+// The shelves themselves (#/library/watchlist …) are the full lists. Same on the phone, the TV and the Samsung TV.
+const LIB_TABS = [['watchlist', 'My List'], ['continue', 'Continue watching'], ['upcoming', 'Coming up'], ['history', 'History']];
+const LIB_TINT = { watchlist: '#A78BFA', continue: '#2DD4BF', upcoming: '#FB923C', history: '#60A5FA', shelves: '#FBBF24' };
+let LIB_SORT = 'added';   // My List: newest first, or 'az'
+const libNewest = (a, b) => (b.updatedAt || 0) - (a.updatedAt || 0);
+const libSorted = list => LIB_SORT === 'az' ? list.slice().sort((a, b) => (a.title || '').localeCompare(b.title || '')) : list.slice().sort(libNewest);
+const libShelf = tab => tab === 'continue' ? LIB.filter(isContinue).sort(libNewest) : tab === 'history' ? LIB.filter(e => e.pos > 0).sort(libNewest) : libSorted(LIB.filter(e => e.watch));
+const libLab = (text, tint, more = '') => `<div class="nlab" style="--t:${tint}"><i></i>${esc(T(text))}${more}</div>`;
+const libSeeAll = (tab, tint) => `<a class="lib-all" href="#/library/${tab}" style="--t:${tint}">${T('See all')}</a>`;
+const libSortBtn = () => `<button class="lib-sort" data-act="lib-sort" aria-label="${T('Sort')}">${ic('sort')}${T(LIB_SORT === 'az' ? 'A to Z' : 'Recently added')}</button>`;
+const libHead = tab => { const [, name] = LIB_TABS.find(t => t[0] === tab) || LIB_TABS[0];
+  return `<div class="lib-head gutter"><a class="icon-btn" href="#/library" aria-label="${T('Library')}">${ic('back')}</a><h1 class="setb-title">${T(name)}</h1>${tab === 'watchlist' ? libSortBtn() : ''}</div>
+    <div class="chips gutter">${LIB_TABS.map(([k, l]) => `<a class="chip ${k === tab ? 'on' : ''}" style="display:grid;place-items:center" href="#/library/${k}">${T(l)}</a>`).join('')}</div>`; };
+/** "Watched yesterday", "Watched 3 days ago"… from when it was last watched. */
+function watchedWhen(t) {
+  const days = t ? Math.floor((Date.now() - t) / 864e5) : null;
+  if (days == null || days < 0) return T('Watched');
+  if (days === 0) return T('Watched today');
+  if (days === 1) return T('Watched yesterday');
+  if (days < 7) return S.lang === 'ar' ? `شوهد قبل ${days} أيام` : `Watched ${days} days ago`;
+  if (days < 14) return T('Watched last week');
+  return (S.lang === 'ar' ? 'شوهد ' : 'Watched ') + new Date(t).toLocaleDateString(S.lang === 'ar' ? 'ar' : 'en', { day: 'numeric', month: 'short' });
+}
+function libraryView(tab = 'home', token) {
+  if (tab === 'home') return libraryHome(token);
+  if (window.LumioTV && LumioTV.fastLibrary && LumioTV.fastLibrary(tab)) { view.innerHTML = ''; return; }   // Samsung TV: the shelves are drawn with Lightning
   if (tab === 'upcoming') return upcomingView(token);
-  const list = tab === 'continue' ? LIB.filter(isContinue) : tab === 'history' ? LIB.filter(e => e.pos > 0) : LIB.filter(e => e.watch);
-  view.innerHTML = `${libraryHead(tab)}
+  const list = libShelf(tab);
+  view.innerHTML = `${libHead(tab)}
     ${list.length ? `<div class="gutter" style="padding-top:12px"><div class="grid">${list.map((e, i) => posterCard({ id: e.id, media_type: e.type, title: e.title, poster_path: e.poster }, i, tab === 'watchlist' ? 0 : progressOf(e), tab === 'continue', tab === 'history' ? 'history' : '')).join('')}</div></div>`
       : libEmpty(tab)}`;
-  if (!list.length && tab === 'watchlist') api.trending('all', 'week').then(r => {
+  libSortWire(() => libraryView(tab, token));
+  libPopular(tab, list);
+}
+const libSortWire = again => { const b = view.querySelector('[data-act="lib-sort"]'); if (b) b.onclick = () => { LIB_SORT = LIB_SORT === 'az' ? 'added' : 'az'; again(); view.querySelector('[data-act="lib-sort"]')?.focus(); }; };
+/** An empty My List: this week's popular titles to start from. */
+function libPopular(tab, list) {
+  if (list.length || tab !== 'watchlist') return;
+  api.trending('all', 'week').then(r => {
     const box = $('#lib-pop'), pop = (r || []).filter(x => x.media_type === 'movie' || x.media_type === 'tv').slice(0, 12);
     if (box && box.isConnected && pop.length) { box.innerHTML = pop.map(posterCard).join(''); box.closest('.lib-pop').hidden = false; }
   }).catch(() => {});
+}
+/** Library's own page: Pick up where you left off, Your shelves, then Continue watching, Coming up, My List and History. */
+function libraryHome(token) {
+  const cont = libShelf('continue'), list = libShelf('watchlist'), hist = libShelf('history');
+  if (!cont.length && !list.length && !hist.length) {
+    view.innerHTML = `<div class="libx gutter"><h1 class="setb-title">${T('Library')}</h1></div>${libEmpty('watchlist')}`;
+    return libPopular('watchlist', []);
+  }
+  const top = cont[0], tint = LIB_TINT;
+  const tile = (tab, icon, n, name, sub) => `<a class="qs on lib-tile" href="#/library/${tab}" style="--t:${tint[tab]}"><span class="qs-top">${ic(icon)}<span class="lib-n" ${tab === 'upcoming' ? 'id="lib-up-n"' : ''}>${n}</span></span><b>${T(name)}</b><small ${tab === 'upcoming' ? 'id="lib-up-s"' : ''}>${esc(sub)}</small></a>`;
+  const hero = top ? (() => {
+    const pic = top.backdrop ? IMG + 'w780' + top.backdrop : top.poster ? IMG + 'w500' + top.poster : '';
+    const going = resuming(top), line = going ? contLabel(top.type, top.season, top.episode, top.pos, top.dur) : top.season != null ? `${T('Next episode')} · S${top.season} E${top.episode}` : '';
+    return `${libLab('Pick up where you left off', tint.continue)}<button class="lib-hero" data-act="lib-resume" aria-label="${esc(T('Resume') + ' ' + top.title)}">
+      ${pic ? `<img src="${esc(pic)}" alt="" fetchpriority="high" decoding="async">` : ''}<span class="lib-shine"></span>
+      <span class="prev-chip" style="--accent:${tint.continue}"><i></i>${T('Continue')}${top.season != null ? ` · S${top.season} E${top.episode}` : ''}</span>
+      <span class="lib-hero-t"><b>${esc(top.title)}</b>${line ? `<small>${esc(line)}</small>` : ''}${going ? `<span class="prog"><i style="width:${progressOf(top) * 100}%"></i></span>` : ''}</span>
+      <span class="lib-play">${ic('play')}</span></button>`;
+  })() : '';
+  const wide = (e, i) => `<a class="poster lw fly" style="animation-delay:${i * 28}ms" href="#/details/${e.type}/${e.id}" data-k="${e.type}-${e.id}" data-type="${e.type}" data-id="${e.id}" data-cont="1" data-title="${esc(e.title)}" data-poster="${esc(e.poster || '')}">
+    <div class="art">${img(e.backdrop ? IMG + 'w500' + e.backdrop : e.poster && IMG + 'w342' + e.poster, e.title)}${resuming(e) ? `<span class="prog"><i style="width:${progressOf(e) * 100}%"></i></span>` : ''}</div>
+    <div class="t">${esc(e.title)}</div><div class="y">${esc(resuming(e) ? contLabel(e.type, e.season, e.episode, e.pos, e.dur) || '' : e.season != null ? `${T('Next episode')} · S${e.season} E${e.episode}` : '')}</div></a>`;
+  const hrow = e => `<a class="poster lrow nrow" href="#/details/${e.type}/${e.id}" data-k="${e.type}-${e.id}" data-type="${e.type}" data-id="${e.id}" data-from="history" data-title="${esc(e.title)}" data-poster="${esc(e.poster || '')}" style="--t:${tint.history}">
+    <span class="lrow-pic">${e.poster ? `<img src="${IMG}w92${esc(e.poster)}" alt="" loading="lazy" decoding="async">` : ''}</span><span class="nt"><b>${esc(e.title)}</b><i>${esc(watchedWhen(e.updatedAt))}</i></span><span class="lrow-ic">${ic('checkC')}</span></a>`;
+  view.innerHTML = `<div class="libx gutter">
+    <div class="lib-top"><h1 class="setb-title">${T('Library')}</h1><div class="lib-sync">${ic('sync')}${T('Synced on your phone, TV and the website')}</div></div>
+    <div class="lib-lead">${hero}
+      ${libLab('Your shelves', tint.shelves)}<div class="qsw">${tile('watchlist', 'bookmark', list.length, 'My List', T('Saved for later'))}${tile('continue', 'playC', cont.length, 'Continue watching', T('In progress'))}${tile('upcoming', 'cal', '…', 'Coming up', T('Checking…'))}${tile('history', 'history', hist.length, 'History', T('Watched'))}</div></div>
+    <div class="lib-lists">
+      ${cont.length > 1 ? `${libLab('Continue watching', tint.continue, libSeeAll('continue', tint.continue))}<div class="rail lib-rail">${cont.slice(1, 10).map(wide).join('')}</div>` : ''}
+      <div id="lib-up" hidden></div>
+      ${libLab('My List', tint.watchlist, list.length > 1 ? libSortBtn() : '')}${list.length ? `<div class="lib-grid">${list.slice(0, 6).map((e, i) => posterCard({ id: e.id, media_type: e.type, title: e.title, poster_path: e.poster }, i)).join('')}</div>
+        ${list.length > 6 ? `<a class="ngroup lib-more" href="#/library/watchlist" style="--t:${tint.watchlist}">${T('See all')} (${list.length})<span class="chev">${S.lang === 'ar' ? '‹' : '›'}</span></a>` : ''}`
+        : `<div class="ngroup lib-none"><span style="color:${tint.watchlist}">${ic('bookmark')}</span><span>${T('Tap the bookmark on any title and it waits here, on your phone, TV and the website.')}</span></div>`}
+      ${hist.length ? `${libLab('History', tint.history, hist.length > 3 ? libSeeAll('history', tint.history) : '')}<div class="ngroup">${hist.slice(0, 3).map(hrow).join('')}</div><div class="lib-hint">${T('Only you see this. Hold a title to remove it.')}</div>` : ''}
+    </div></div>`;
+  const res = view.querySelector('[data-act="lib-resume"]');
+  if (res) res.onclick = () => resuming(top) ? unlockThen(top.type, top.id, top.title, () => playEntry(top)) : (location.hash = `#/details/${top.type}/${top.id}`);
+  libSortWire(() => libraryHome(token));
+  libUpcoming(token);
+}
+/** Library → Coming up on its own page: the soonest three, each with its day on a calendar leaf; the bell takes it off. */
+async function libUpcoming(token) {
+  const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const wanted = upCandidates(LIB, 20), items = [];
+  for (let i = 0; i < wanted.length; i += 5) {
+    const part = await Promise.all(wanted.slice(i, i + 5).map(e => upNext(e.type, e.id).then(n => upItem(e, n, today), () => null)));
+    if (token !== routeToken) return;
+    items.push(...part.filter(Boolean));
+  }
+  const soon = upGroups(items, today).flatMap(g => g.items), n = $('#lib-up-n'), sub = $('#lib-up-s'), box = $('#lib-up');
+  if (!box) return;
+  const week = soon.filter(x => upDays(x.date, today) <= 6).length;
+  n.textContent = soon.length; sub.textContent = T(!soon.length ? 'Nothing yet' : week ? (week === 1 ? 'One this week' : `${week} this week`) : 'Later');
+  if (S.lang === 'ar' && week > 1) sub.textContent = `${week} هذا الأسبوع`;
+  if (!soon.length) return;
+  const lang = S.lang === 'ar' ? 'ar' : 'en', tint = LIB_TINT.upcoming;
+  const row = x => { const d = new Date(upDay(x.date)), days = upDays(x.date, today);
+    const when = days === 0 ? T('Today') : days === 1 ? T('Tomorrow') : d.toLocaleDateString(lang, { weekday: 'long', timeZone: 'UTC' });
+    const line = x.type === 'tv' ? [x.season != null && x.episode != null ? `S${x.season} E${x.episode}` : '', when].filter(Boolean).join(' · ') : `${T('Movie')} · ${when}`;
+    return `<div class="nrow lup" style="--t:${tint}"><a class="lup-go" href="#/details/${x.type}/${x.id}"><span class="leafx"><i>${esc(d.toLocaleDateString(lang, { weekday: 'short', timeZone: 'UTC' }))}</i><b>${d.getUTCDate()}</b></span>
+      <span class="nt"><b>${esc(x.title)}</b><i>${esc(line)}</i></span></a><button class="lup-bell" data-k="${x.type}-${x.id}" aria-label="${esc(T('Remove from Coming up') + ' ' + x.title)}">${ic('bell')}</button></div>`; };
+  box.innerHTML = `${libLab('Coming up', tint, libSeeAll('upcoming', tint))}<div class="ngroup">${soon.slice(0, 3).map(row).join('')}</div><div class="lib-hint">${T('Tap the bell to take a title off Coming up.')}</div>`;
+  box.hidden = false;
+  box.querySelectorAll('.lup-bell').forEach(b => b.onclick = () => {
+    const [type, id] = b.dataset.k.split('-'), was = snap(type, +id);
+    updateLib(type, +id, cur => Object.assign(cur || {}, { noUp: true }));
+    const r = b.closest('.lup'), g = r.parentElement; r.remove(); if (!g.children.length) box.hidden = true;
+    undoToast('Removed from Coming up', type, +id, was);
+  });
 }
 /** An empty Watchlist or Continue Watching says what goes there (Watchlist: and offers this week's popular titles). */
 function libEmpty(tab) {
@@ -2017,7 +2118,7 @@ function upCard(x, i, today) {
     <div class="t">${esc(x.title)}</div><div class="y">${esc(line)}</div></a>`;
 }
 async function upcomingView(token) {
-  const head = libraryHead('upcoming'), now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const head = libHead('upcoming'), now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const wanted = upCandidates(LIB), empty = () => msg('Nothing coming up yet', 'Save a show to your watchlist and its next episode appears here, with the day it comes out.');
   if (!wanted.length) { view.innerHTML = head + empty(); return; }
   view.innerHTML = `${head}<div class="gutter" style="padding-top:12px"><div class="grid">${Array.from({ length: 6 }, () => '<div class="sk" style="aspect-ratio:2/3"></div>').join('')}</div></div>`;
@@ -4604,7 +4705,7 @@ function openPosterMenu(p) {
     opts = [
       { icon: 'play', t: 'Play', s: type === 'tv' ? `S${s0} • E${e0}` : '', fn: () => unlockThen(type, id, title, () => quickPlay(type, id, s0, e0)) },
       { icon: 'speed', t: 'Play manually', s: 'Choose the source yourself', fn: () => unlockThen(type, id, title, () => { location.hash = `#/streams/${type}/${id}/${s0 ?? '-'}/${e0 ?? '-'}`; }) },
-      { icon: inLib ? 'bookmark' : 'bookmarkO', t: inLib ? 'Remove from Library' : 'Add to Library', fn: () => { if (!inLib) flyTo(p, '★', '#FFC94D'); const was = snap(type, id); updateLib(type, id, cur => Object.assign(base(cur), inLib ? { watch: false } : { watch: true, noUp: false })); if (inLib) { if (!from && /^#\/library(\/watchlist)?$/.test(location.hash)) leave(); undoToast('Removed from My List', type, id, was); } else toast('Added to Library'); } },
+      { icon: inLib ? 'bookmark' : 'bookmarkO', t: inLib ? 'Remove from Library' : 'Add to Library', fn: () => { if (!inLib) flyTo(p, '★', '#FFC94D'); const was = snap(type, id); updateLib(type, id, cur => Object.assign(base(cur), inLib ? { watch: false } : { watch: true, noUp: false })); if (inLib) { if (!from && (/^#\/library\/watchlist$/.test(location.hash) || p.closest('.lib-grid'))) leave(); undoToast('Removed from My List', type, id, was); } else toast('Added to Library'); } },
       { icon: 'checkC', t: watched ? 'Mark as unwatched' : 'Mark as watched', fn: () => { updateLib(type, id, cur => Object.assign(base(cur), { watched: !watched })); refreshBadges(type, id); toast(watched ? 'Marked as unwatched' : 'Marked as watched'); } },
     ];
     // Library → History: out of History (and Continue Watching); My List, ticks and locks stay — same as the apps
@@ -4640,10 +4741,25 @@ const AVATARS_CLASSIC = [
   ['s:cat', '🐱', '#F4A261', '#5E2F0D'], ['s:dog', '🐶', '#D4A373', '#4A2F14'], ['s:robot', '🤖', '#00BBF9', '#003A52'], ['s:astronaut', '🧑‍🚀', '#5E60CE', '#1A1B4B'],
   ['s:ninja', '🥷', '#495057', '#121416'], ['s:wizard', '🧙', '#7209B7', '#22033A'], ['s:crown', '👑', '#FFC300', '#5C4600'], ['s:heart', '💜', '#B5179E', '#3D0636'],
 ];
+/** Lumio avatars: drawn pictures that move (av/<name>.svg), in five sets; av/<name>-s.png is a still for the pickers. */
+const AV_SETS = [
+  ['Kuwait', ['kuwait-towers', 'al-hamra', 'dhow', 'falcon', 'dallah', 'gargeean', 'liberation-tower', 'camel']],
+  ['Cozy', ['cocoa', 'cat-nap', 'reading-nook', 'snow-window', 'blanket-fort', 'knitting', 'fireplace', 'rainy-window']],
+  ['Cinema', ['popcorn', 'golden-ticket', 'clapper', 'projector', 'red-seats', '3d-glasses', 'film-reel', 'marquee']],
+  ['Heroes', ['lightning', 'fire', 'ice', 'cosmic', 'nature', 'shadow', 'speedster', 'tech']],
+  ['Premium', ['misbaha', 'pearls', 'oud', 'supercar', 'perfume', 'gold-falcon', 'yacht', 'private-jet']],
+];
+const AVATARS_LUMIO = AV_SETS.flatMap(([, l]) => l.map(n => 'l:' + n));
+const AV_LUMIO = new Set(AVATARS_LUMIO);
+/** Picture file of a Lumio avatar: svg (moving), png (still) or s (small still); null for other avatars. */
+const avatarSrc = (id, kind = 'svg') => AV_LUMIO.has(id) ? `${SITE_BASE}av/${id.slice(2)}${kind === 's' ? '-s.png' : '.' + kind}` : null;
 const AVATAR_MAP = Object.fromEntries([...AVATARS_ANIMATED, ...AVATARS_CLASSIC].map(a => [a[0], a]));
-function avatarHTML(id, url, size = 96) {
+/** A profile picture: its own link, a Lumio avatar (still = no motion), or one of the older emoji avatars. */
+function avatarHTML(id, url, size = 96, still = false) {
   const r = Math.round(size * .24);
   if (url) return `<span class="av" style="width:${size}px;height:${size}px;border-radius:${r}px"><img src="${esc(url)}" alt=""></span>`;
+  const src = avatarSrc(id, still ? (size <= 64 ? 's' : 'png') : 'svg');
+  if (src) return `<span class="av av-l" style="width:${size}px;height:${size}px;border-radius:${r}px"><img src="${src}" alt="" width="${size}" height="${size}" decoding="async"></span>`;
   const [, emoji, c1, c2, motion] = AVATAR_MAP[id] || AVATARS_ANIMATED[0];
   return `<span class="av ${motion ? 'av-anim m-' + motion : ''}" style="width:${size}px;height:${size}px;border-radius:${r}px;--c1:${c1};--c2:${c2};font-size:${Math.round(size * .52)}px"><i>${emoji}</i></span>`;
 }
@@ -5114,7 +5230,7 @@ function profilesView(managing = false) {
   });
   $('#padd', w)?.addEventListener('click', () => {
     const n = profiles().length;
-    profileEditor({ id: 'p' + Date.now().toString(36), name: '', avatar: AVATARS_ANIMATED[n % AVATARS_ANIMATED.length][0], avatarUrl: null, pinHash: null, shareAddons: true }, true);
+    profileEditor({ id: 'p' + Date.now().toString(36), name: '', avatar: AVATARS_LUMIO[(n * 9) % AVATARS_LUMIO.length], avatarUrl: null, pinHash: null, shareAddons: true }, true);
   });
   $('#pmanage', w).onclick = () => profilesView(!managing);
   $('#psignout', w)?.addEventListener('click', signOut);
@@ -5171,7 +5287,9 @@ function profileEditor(orig, isNew) {
   const d = Object.assign({}, orig);
   let confirmDelete = false;
   const w = document.createElement('div'); w.className = 'welcome profiles editor';
-  const grid = (list) => list.map(a => `<button class="avpick ${!d.avatarUrl && d.avatar === a[0] ? 'on' : ''}" data-av="${a[0]}">${avatarHTML(a[0], null, 60)}</button>`).join('');
+  // stills (forty moving pictures at once would keep the page busy); the one you pick moves
+  const grid = (list) => list.map(n => { const id = 'l:' + n, on = !d.avatarUrl && d.avatar === id;
+    return `<button class="avpick ${on ? 'on' : ''}" data-av="${id}" aria-label="${esc(n.replace(/-/g, ' '))}" aria-pressed="${on}">${avatarHTML(id, null, 60, !on)}</button>`; }).join('');
   const draw = () => {
     w.innerHTML = `<div class="ebox">
       <div class="etop"><button class="icon-btn" id="eback" aria-label="${T('Back')}">${ic('back')}</button><b>${T(isNew ? 'Add Profile' : 'Edit Profile')}</b></div>
@@ -5183,8 +5301,7 @@ function profileEditor(orig, isNew) {
       <input class="field" id="eurl" type="url" value="${esc(d.avatarUrl || '')}" placeholder="https://…/avatar.gif">
       <small class="dim">${T('Image or animated GIF link. Leave empty to use an avatar below.')}</small>
       <div class="elabel">${T('Choose an avatar')}</div>
-      <small class="dim">${T('Animated')}</small><div class="avgrid">${grid(AVATARS_ANIMATED)}</div>
-      <small class="dim">${T('Classic')}</small><div class="avgrid">${grid(AVATARS_CLASSIC)}</div>
+      ${AV_SETS.map(([name, list]) => `<small class="dim">${esc(S.lang === 'ar' ? T(name + '|avatars') : name)}</small><div class="avgrid">${grid(list)}</div>`).join('')}
       <div class="elabel">${T('Security')}</div>
       <div class="card erow"><span class="pin-ic">${ic('lock')}</span><div><b>${T('Profile PIN')}</b><small>${T(d.pinHash ? 'This profile needs a 4-digit PIN to open' : 'Anyone can open this profile')}</small></div><button class="switch ${d.pinHash ? 'on' : ''}" id="epin" role="switch" aria-checked="${!!d.pinHash}"></button></div>
       <button class="btn wgo olive" id="esave">${T('Save changes')}</button>
@@ -5282,7 +5399,8 @@ function settingsView(page) {
     // Settings, "Souq at night": you as a Premium ticket, a live preview, quick switches, then groups with a coloured dot
     const p = activeProfile(), th = BG_THEMES.find(t => t[0] === bgThemeKey(S.bgTheme)) || BG_THEMES[0];
     const nrow = (href, icon, tint, title, val, id, hint) => `<a class="nrow" ${href ? `href="${href}"` : `role="button" tabindex="0"`} ${id ? `id="${id}"` : ''} style="--t:${tint}"><span class="nic">${ic(icon)}</span><span class="nt"><b>${esc(T(title))}</b>${hint ? `<i>${esc(T(hint))}</i>` : ''}</span>${val ? `<small>${esc(val)}</small>` : ''}${chev}</a>`;
-    const qs = (key, icon, tint, title, sub) => { const on = key === 'skip' ? S.skipIntro === 'auto' : !!S[key];
+    const qs = (key, icon, tint, title, sub) => { const on = key === 'skip' ? S.skipIntro !== 'off' : !!S[key];
+      if (key === 'skip' && S.skipIntro === 'auto') sub = 'Skips by itself';   // set to Auto on the Playback page
       return `<button class="qs ${on ? 'on' : ''}" data-qs="${key}" style="--t:${tint}" role="switch" aria-checked="${on}"><span class="qs-top">${ic(icon)}<span class="switch ${on ? 'on' : ''}"></span></span><b>${T(title)}</b><small>${on ? T(sub) : T('Off')}</small></button>`; };
     const lab = (text, tint) => `<div class="nlab" style="--t:${tint}"><i></i>${esc(text)}</div>`;
     const teal = '#2DD4BF', pink = '#F472B6', amber = '#FBBF24', violet = '#A78BFA';
@@ -5295,7 +5413,7 @@ function settingsView(page) {
         <div class="tk-stub"><div class="v"><b id="tk-stub">LUMIO</b><small id="tk-no"></small></div></div></div></div>
       <div class="setb-prev"><div class="prev"><span class="prev-chip"><i></i>${T('Live preview')}</span>
         <span class="prev-sub ${S.subBg ? 'box' : ''}" style="font-size:${(15 * S.subScale).toFixed(1)}px">${T('Hell answers to me! For I am DOOM!')}</span></div>
-        ${lab(T('Quick switches'), teal)}<div class="qsw">${qs('autoNext', 'playC', teal, 'Auto-play', 'Next episode starts')}${qs('skip', 'ffwd', teal, 'Skip intros', 'And recaps')}${qs('amoled', 'moon', violet, 'Pure black', 'No glow, true black')}${qs('subBg', 'subs', amber, 'Subtitle box', 'Behind subtitles')}</div></div>
+        ${lab(T('Quick switches'), teal)}<div class="qsw">${qs('autoNext', 'playC', teal, 'Auto-play', 'Next episode starts')}${qs('skip', 'ffwd', teal, 'Skip button', 'Intro and recap')}${qs('amoled', 'moon', violet, 'Pure black', 'No glow, true black')}${qs('subBg', 'subs', amber, 'Subtitle box', 'Behind subtitles')}</div></div>
       <div class="setb-list">
         ${lab(S.lang === 'ar' ? T('Watching|group') : 'Watching', teal)}<div class="ngroup">
           <div class="nrow nsize" style="--t:${teal}"><span class="nic">${ic('subs')}</span><b>${T('Subtitle size')}</b><small id="sz-v">${Math.round(S.subScale * 100)}%</small>
@@ -5303,16 +5421,15 @@ function settingsView(page) {
           ${nrow('#/settings/playback', 'subs', teal, 'Playback', (() => { try { return new Intl.DisplayNames([S.lang === 'ar' ? 'ar' : 'en'], { type: 'language' }).of(S.subLang); } catch (e) { return S.subLang; } })(), '', 'Player, subtitles and skipping')}</div>
         ${lab(T('Look'), pink)}<div class="ngroup">${nrow('#/appearance', 'palette', pink, 'Appearance', T(th[1]), '', 'Background, colour, font and app icon')}${nrow('#/settings/language', 'lang', pink, 'Language', S.lang === 'ar' ? 'العربية' : 'English')}</div>
         ${lab(T('Sources & Live TV'), amber)}<div class="ngroup">${nrow('#/settings/addons', 'ext', amber, 'Sources', srcSummary().text, 'src-row', 'Where titles play from')}${nrow('#/settings/content', 'movie', amber, 'Titles & region', regionName(S.region), '', "What's popular where you are")}</div>
-        ${lab(T('Account'), violet)}<div class="ngroup">${nrow('', 'user', violet, 'Profiles', '', 'me-profiles', 'Switch or add a profile')}${nrow('#/settings/party', 'group', violet, 'Watch party', PARTY.code ? `${T('In party')} ${PARTY.code}` : '')}${standalone ? '' : nrow('#/settings/install', 'phone', violet, 'Install the app', '')}${nrow('#/settings/about', 'info', violet, 'About Lumio', '')}${SESSION ? nrow('', 'logout', 'var(--dim)', 'Sign out', '', 'me-out') + nrow('', 'del', '#FF5A5F', 'Delete account', '', 'me-del').replace('class="nrow"', 'class="nrow ndel"') : ''}</div>
+        ${lab(T('Account'), violet)}<div class="ngroup">${nrow('', 'user', violet, 'Profiles', '', 'me-profiles', 'Switch or add a profile')}${SESSION ? nrow('#/settings/account', 'user', violet, 'Account', '', '', 'Email, sign out and delete account') : ''}${nrow('#/settings/party', 'group', violet, 'Watch party', PARTY.code ? `${T('In party')} ${PARTY.code}` : '')}${standalone ? '' : nrow('#/settings/install', 'phone', violet, 'Install the app', '')}${nrow('#/settings/about', 'info', violet, 'About Lumio', '')}${SESSION ? nrow('', 'logout', 'var(--dim)', 'Sign out', '', 'me-out') : ''}</div>
       </div><div style="height:30px"></div></div>`;
     const tap = (el, fn) => { if (!el) return; el.onclick = fn; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } }; };
     $('#me-switch').onclick = () => profilesView();
     tap($('#me-profiles'), () => profilesView());
-    tap($('#me-del'), deleteAccount);
     tap($('#me-out'), async () => { if (await askSure('Sign out?', 'Your library and settings stay saved in your account.', 'Sign out')) signOut(); });
     view.querySelectorAll('[data-qs]').forEach(b => b.onclick = () => {
       const k = b.dataset.qs;
-      if (k === 'skip') { const m = S.skipIntro === 'auto' ? 'button' : 'auto'; S.skipIntro = m; S.skipRecap = m; }
+      if (k === 'skip') { const m = S.skipIntro === 'off' ? 'button' : 'off'; S.skipIntro = m; S.skipRecap = m; }   // on: a Skip intro / Skip recap button in the player
       else S[k] = !S[k];
       saveSettings(); if (k === 'amoled') applyTheme(); settingsView(null);
       view.querySelector(`[data-qs="${k}"]`)?.focus();

@@ -10645,24 +10645,24 @@ function od(e = 96) {
 	let r = new Promise((n) => {
 		let r = document.createElement("canvas");
 		r.width = r.height = e;
-		let i = r.getContext("2d"), a = () => rd(r).then(n);
-		if (t && t.avatarUrl) {
-			let n = new Image();
-			n.crossOrigin = "anonymous", n.onload = () => {
+		let i = r.getContext("2d"), a = () => rd(r).then(n), o = t && (t.avatarUrl || (J.avatarSrc ? J.avatarSrc(t.avatar, "png") : null));
+		if (o) {
+			let t = new Image();
+			t.crossOrigin = "anonymous", t.onload = () => {
 				try {
-					i.drawImage(n, 0, 0, e, e);
+					i.drawImage(t, 0, 0, e, e);
 				} catch {}
 				a();
-			}, n.onerror = a, n.src = t.avatarUrl;
+			}, t.onerror = a, t.src = o;
 			return;
 		}
-		let o = J.AVATAR_MAP || {}, s = t && o[t.avatar] || (J.AVATARS_ANIMATED || [])[0] || [
+		let s = J.AVATAR_MAP || {}, c = t && s[t.avatar] || (J.AVATARS_ANIMATED || [])[0] || [
 			"",
 			"🙂",
 			"#3A2D8F",
 			"#120B3D"
-		], c = i.createLinearGradient(0, 0, e, e);
-		c.addColorStop(0, s[2]), c.addColorStop(1, s[3]), i.fillStyle = c, i.fillRect(0, 0, e, e), i.font = Math.round(e * .56) + "px sans-serif", i.textAlign = "center", i.textBaseline = "middle", i.fillText(s[1], e / 2, e / 2 + e * .04), a();
+		], l = i.createLinearGradient(0, 0, e, e);
+		l.addColorStop(0, c[2]), l.addColorStop(1, c[3]), i.fillStyle = l, i.fillRect(0, 0, e, e), i.font = Math.round(e * .56) + "px sans-serif", i.textAlign = "center", i.textBaseline = "middle", i.fillText(c[1], e / 2, e / 2 + e * .04), a();
 	});
 	return X.set(n, r), r;
 }
@@ -11205,8 +11205,8 @@ function Md(e) {
 	])];
 }
 var Nd = [
-	["watchlist", "Watchlist"],
-	["continue", "Continue Watching"],
+	["watchlist", "My List"],
+	["continue", "Continue watching"],
 	["upcoming", "Coming up"],
 	["history", "History"]
 ], Pd = () => Nd.map(([e, t]) => ({
@@ -11221,8 +11221,7 @@ var Nd = [
 	backdrop_path: e.backdrop || null
 }, e.type, t);
 function Id(e) {
-	let t = J.LIB || [];
-	return (e === "continue" ? t.filter(J.isContinue) : e === "history" ? t.filter((e) => e.pos > 0) : t.filter((e) => e.watch)).filter((e) => e.poster).map((t) => Fd(t, e === "watchlist" ? 0 : J.progressOf(t)));
+	return (J.libShelf ? J.libShelf(e) : []).filter((e) => e.poster).map((t) => Fd(t, e === "watchlist" ? 0 : J.progressOf(t)));
 }
 async function Ld() {
 	let e = /* @__PURE__ */ new Date(), t = `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`, n = J.upCandidates(J.LIB || []), r = [];
@@ -11417,7 +11416,7 @@ async function Zd() {
 		icon: await Z("subs", 40, n),
 		value: Math.round((e.subScale || 1) * 100) + "%",
 		h: 84
-	}, await c("playback", t.playback[0], "subs", n, "Player, subtitles and skipping", u)), f.push(l(1), await c("appearance", "Appearance", "palette", r, "Background, colour, font and app icon", Y(((J.BG_THEMES || []).find((t) => t[0] === (J.bgThemeKey || ((e) => e))(e.bgTheme)) || [, ""])[1])), await c("language", t.language[0], "lang", r, "", e.lang === "ar" ? "العربية" : "English")), f.push(l(2), await c("addons", t.addons[0], "ext", i, "Where titles play from", d.text, d.warn), await c("playlists", "Live TV playlists", "livetv", i, "Your TV subscription's channels", (e.iptv || []).length ? `${e.iptv.length} ${Y("playlists")}` : ""), await c("content", t.content[0], "movie", i, "What's popular where you are", J.regionName ? J.regionName(e.region) : e.region)), f.push(l(3), await c("profiles", "Profiles", "user", a, "Switch or add a profile", ""), await c("account", t.account[0], "user", a, "Email, password and sign-in", ""), await c("party", t.party[0], "group", a, "", ""), await c("about", t.about[0], "info", a, "Version and this TV", "")), J.SESSION && f.push(await c("signout", "Sign out", "logout", "#8a8a9a", "", ""), Object.assign(await c("delete", "Delete account", "del", "#FF5A5F", "", ""), { danger: !0 }));
+	}, await c("playback", t.playback[0], "subs", n, "Player, subtitles and skipping", u)), f.push(l(1), await c("appearance", "Appearance", "palette", r, "Background, colour, font and app icon", Y(((J.BG_THEMES || []).find((t) => t[0] === (J.bgThemeKey || ((e) => e))(e.bgTheme)) || [, ""])[1])), await c("language", t.language[0], "lang", r, "", e.lang === "ar" ? "العربية" : "English")), f.push(l(2), await c("addons", t.addons[0], "ext", i, "Where titles play from", d.text, d.warn), await c("playlists", "Live TV playlists", "livetv", i, "Your TV subscription's channels", (e.iptv || []).length ? `${e.iptv.length} ${Y("playlists")}` : ""), await c("content", t.content[0], "movie", i, "What's popular where you are", J.regionName ? J.regionName(e.region) : e.region)), f.push(l(3), await c("profiles", "Profiles", "user", a, "Switch or add a profile", ""), await c("account", t.account[0], "user", a, "Email, sign out and delete account", ""), await c("party", t.party[0], "group", a, "", ""), await c("about", t.about[0], "info", a, "Version and this TV", "")), J.SESSION && f.push(await c("signout", "Sign out", "logout", "#8a8a9a", "", ""));
 	let p = cf(f, Jd.listTop + 10, Jd.listX, Jd.listW), m = await Promise.all([
 		[
 			"autoNext",
@@ -11430,8 +11429,8 @@ async function Zd() {
 			"skip",
 			"ffwd",
 			n,
-			"Skip intros",
-			"And recaps"
+			"Skip button",
+			e.skipIntro === "auto" ? "Skips by itself" : "Intro and recap"
 		],
 		[
 			"amoled",
@@ -11448,14 +11447,14 @@ async function Zd() {
 			"Behind subtitles"
 		]
 	].map(async ([t, n, r, i, a], o) => {
-		let s = t === "skip" ? e.skipIntro === "auto" : !!e[t];
+		let s = t === "skip" ? e.skipIntro !== "off" : !!e[t];
 		return {
 			k: t,
 			on: s,
 			tint: r,
 			x: Jd.leftX + o * (Jd.tileW + Jd.tileGap),
 			src: await of(n, r, Y(i), Y(s ? a : "Off"), s),
-			key: t + s + e.lang + Qd()
+			key: t + s + (t === "skip" ? e.skipIntro : "") + e.lang + Qd()
 		};
 	})), h = Jd.listX, g = await Promise.all(Yd.map(async ([e, t], n) => ({
 		g: n,
@@ -11715,7 +11714,7 @@ function lf(e, t) {
 			if (n.lang === t) return;
 			n.lang = t, J.saveSettings(), setTimeout(() => location.reload(), 300);
 		} else if (e === "skip") {
-			let e = t ? "auto" : "button";
+			let e = t ? "button" : "off";
 			n.skipIntro = e, n.skipRecap = e, J.saveSettings();
 		} else n[e] = t, J.saveSettings();
 	}
@@ -17330,9 +17329,7 @@ var Cf = 244, wf = {
 						this.hubAt = this.fi, J.addPlaylistSheet && J.addPlaylistSheet();
 						return;
 					}
-					return e.k === "profiles" ? (this.hubAt = this.fi, window.LumioFast.hide(), J.profilesView()) : e.k === "signout" ? (this.hubAt = this.fi, this.ask("Sign out?", "Your library and settings stay saved in your account.", "Sign out", () => J.signOut())) : e.k === "delete" ? (this.hubAt = this.fi, window.LumioFast.hide(), Promise.resolve(J.deleteAccount()).catch(() => {}).then(() => {
-						J.SESSION && window.LumioFast.showSettings(!1);
-					})) : this.go("#/settings/" + e.k);
+					return e.k === "profiles" ? (this.hubAt = this.fi, window.LumioFast.hide(), J.profilesView()) : e.k === "signout" ? (this.hubAt = this.fi, this.ask("Sign out?", "Your library and settings stay saved in your account.", "Sign out", () => J.signOut())) : this.go("#/settings/" + e.k);
 				}
 				if (e.kind === "switch") return this.set(e.k, !e.on);
 				if (e.kind === "chips") return this.set(e.k, e.opts[this.ci].v);
