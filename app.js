@@ -1884,7 +1884,7 @@ async function homeView(token) {
 // ============================================================================ search
 function searchView() {
   if (window.LumioTV && LumioTV.fastSearch && LumioTV.fastSearch()) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
-  view.innerHTML = `<div class="search gutter"><form id="qf" role="search"><label>${ic('search')}<input id="q" type="search" placeholder="${T('Search movies & shows')}" autocomplete="off" enterkeyhint="search"></label></form></div><div id="results"></div>`;
+  view.innerHTML = `<div class="gutter pg-top"><h1 class="setb-title">${T('Search')}</h1><div class="lib-sync">${ic('search')}${T('Movies, series and actors')}</div></div><div class="search gutter"><form id="qf" role="search"><label>${ic('search')}<input id="q" type="search" placeholder="${T('Search movies & shows')}" autocomplete="off" enterkeyhint="search"></label></form></div><div id="results"></div>`;
   const input = $('#q'), out = $('#results');
   // Recent searches (spec: docs/superpowers/specs/2026-12-09-search-recent-and-trending-design.md): kept when you press
   // Enter / search or open a result; hold (or right-click) one for Remove / Clear all
@@ -1894,18 +1894,21 @@ function searchView() {
   const chips = (list) => list.map((r) => `<button class="srch-chip" type="button" data-q="${esc(r.q)}">${ic('history')}<span>${esc(r.q)}</span></button>`).join('');
   const bindChips = (root) => root.querySelectorAll('.srch-chip').forEach((b) => tapOrHold(b, () => { input.value = b.dataset.q; keep(b.dataset.q); run(); },
     () => sheet(b.dataset.q, [{ t: 'Remove from recent', icon: 'close', fn: () => forget(b.dataset.q) }, { t: 'Clear all searches', icon: 'history', fn: forgetAll }])));
-  const trendHTML = (list) => list.length ? `<h2 class="srch-h2 gutter">${esc(T('Trending this week'))}</h2><div class="srch-trend gutter">${list.map((x, i) =>
-    `<a class="srch-tr" href="#/details/${x.media_type}/${x.id}" data-k="${x.media_type}-${x.id}"><b>${i + 1}</b>${x.poster_path ? `<img src="${IMG}w92${x.poster_path}" alt="" loading="lazy">` : '<i></i>'}
-      <span><span class="t">${esc(titleOf(x))}</span><small>${esc(T(x.media_type === 'tv' ? 'Series' : 'Movie'))}${yearOf(x) ? ' · ' + yearOf(x) : ''}</small></span></a>`).join('')}</div>` : '';
+  let trendAll = false;
+  const trendHTML = (list) => list.length ? `<div class="gutter pg-sec">${libLab('Trending this week', '#FF5C9A', list.length > 5 ? `<button class="lib-all" type="button" id="strall" style="--t:#FF5C9A">${T(trendAll ? 'Show less' : 'Top 10')}</button>` : '')}
+    <div class="ngroup srch-rank">${list.slice(0, trendAll ? 10 : 5).map((x, i) =>
+    `<a class="nrow srch-r" href="#/details/${x.media_type}/${x.id}" data-k="${x.media_type}-${x.id}" style="--t:#FF5C9A"><b class="${i < 3 ? 'top' : ''}">${i + 1}</b>${x.poster_path ? `<img src="${IMG}w92${x.poster_path}" alt="" loading="lazy" decoding="async">` : '<i></i>'}
+      <span class="nt"><b>${esc(titleOf(x))}</b><i>${esc(T(x.media_type === 'tv' ? 'Series' : 'Movie'))}${yearOf(x) ? ' · ' + yearOf(x) : ''}</i></span><span class="chev">${S.lang === 'ar' ? '‹' : '›'}</span></a>`).join('')}</div></div>` : '';
+  const bindTrend = () => { const b = $('#strall'); if (b) b.onclick = () => { trendAll = !trendAll; const box = $('#strend'); if (box) { box.innerHTML = trendHTML(searchTrending || []); bindTrend(); } }; };
   const empty = () => {
     const recent = searchShown(S.recentSearches);
-    out.innerHTML = (recent.length ? `<div class="srch-head gutter"><h2 class="srch-h2">${esc(T('Recent'))}</h2><button class="srch-clear" type="button" id="sclear">${esc(T('Clear all'))}</button></div>
-      <div class="srch-chips gutter">${chips(recent)}</div>` : '') + `<div id="strend">${trendHTML(searchTrending || [])}</div>` + discoverSections();
-    mountDiscover(out); bindChips(out);
+    out.innerHTML = (recent.length ? `<div class="gutter pg-sec">${libLab('Recent', '#60A5FA', `<button class="lib-all" type="button" id="sclear" style="--t:#60A5FA">${esc(T('Clear all'))}</button>`)}</div>
+      <div class="srch-chips gutter">${chips(recent)}</div>` : '') + `<div id="strend">${trendHTML(searchTrending || [])}</div><div class="gutter pg-sec">${libLab('Browse', '#FBBF24')}</div>` + discoverSections();
+    mountDiscover(out); bindChips(out); bindTrend();
     $('#sclear')?.addEventListener('click', forgetAll);
     if (!searchTrending) api.trending('all', 'week').then((r) => {
       searchTrending = (r || []).filter((x) => x.media_type === 'movie' || x.media_type === 'tv').slice(0, 10);
-      const box = $('#strend'); if (box && box.isConnected && !input.value.trim()) box.innerHTML = trendHTML(searchTrending);
+      const box = $('#strend'); if (box && box.isConnected && !input.value.trim()) { box.innerHTML = trendHTML(searchTrending); bindTrend(); }
     }).catch(() => {});
   };
   // while typing: your matching past searches, then a few titles, then the posters
@@ -2372,6 +2375,7 @@ function matchTile(m, teams) {
     <span class="mt-when">${esc(when)} · ${esc(S.lang === 'ar' ? m.league.ar : m.league.name)}</span></button>`;
 }
 let soccerLeague = null;
+const soccerOpen = new Set();   // the Soccer groups opened with Show all
 /** The Soccer tab's body: competition chips, then Live now, Today, My teams, Tomorrow, Coming up and Results. */
 async function mountSoccer(box) {
   const draw = list => {
@@ -2380,18 +2384,34 @@ async function mountSoccer(box) {
     const leagues = LEAGUES.filter(lg => list.some(m => m.league.key === lg.key)), live = list.filter(m => m.live).length;
     const pill = $('#sc-live'); if (pill) pill.innerHTML = live ? `<span class="mt-live"><i></i>${live}</span>` : '';
     const teams = S.teams || [], ids = new Set(teams.map(x => String(x.id)));
-    const rows = soccerRows(shown);
-    const matchRow = ([title, ms]) => `<h2 class="sc-h gutter">${esc(T(title))}</h2><div class="rail gutter sc-rail">${ms.slice(0, 40).map(m => matchTile(m, ids)).join('')}</div>`;
-    const teamsRow = `<h2 class="sc-h gutter">${esc(T('My teams'))}</h2><div class="rail gutter sc-rail">${teams.map(tm => {
-        const next = list.filter(m => (m.home.id === String(tm.id) || m.away.id === String(tm.id)) && !m.finished).sort((a, b) => a.start - b.start)[0];
-        const other = next && (next.home.id === String(tm.id) ? next.away : next.home);
-        const sub = next ? (next.live ? `${T('Live now')} ${next.home.score}-${next.away.score}` : `${dayLabel(next.start)} ${kickoff(next.start)} · ${T('vs')} ${other.short || other.name}`) : T('No matches in the next few days');
-        return `<button class="mt" data-team="${esc(tm.id)}"><span class="mt-card mt-team" style="--h:${teamColor(tm.color, tm.id)}">${tm.logo ? `<img src="${esc(tm.logo)}" alt="" loading="lazy" data-err="hide">` : `<b>${esc(String(tm.name).slice(0, 3).toUpperCase())}</b>`}
-          ${next?.live ? `<span class="mt-live"><i></i>${esc(next.clock)}</span>` : ''}</span><span class="mt-teams"><b>${esc(tm.name)}</b></span><span class="mt-when">${esc(sub)}</span></button>`;
-      }).join('')}<button class="mt" id="sc-add"><span class="mt-card mt-plus">${ic('plus')}</span><span class="mt-teams"><b>${T('Add')}</b></span><span class="mt-when">${T(teams.length ? 'Follow another team' : 'Follow a team for reminders')}</span></button></div>`;
-    box.innerHTML = `${leagues.length > 1 ? `<div class="chips gutter sc-chips"><button class="chip sm ${!soccerLeague ? 'on' : ''}" data-l="">${T('All competitions')}</button>${leagues.map(lg => `<button class="chip sm ${soccerLeague === lg.key ? 'on' : ''}" data-l="${lg.key}">${esc(S.lang === 'ar' ? lg.ar : lg.name)}</button>`).join('')}</div>` : ''}
-      ${!list.length ? `<p class="gutter dim">${T("Couldn't load the matches — check your internet connection.")}</p>`
-        : rows.slice(0, 2).map(matchRow).join('') + teamsRow + rows.slice(2).map(matchRow).join('') + (rows.length ? '' : `<p class="gutter dim">${T('Nothing here for this competition.')}</p>`)}`;
+    const lead = shown.find(m => m.live) || shown.filter(m => m.upcoming).sort((x, y) => x.start - y.start)[0];
+    const rows = soccerRows(shown).map(([n, ms]) => [n, ms.filter(m => m !== lead)]).filter(r => r[1].length);
+    const tint = { 'Live now': '#FF4D5E', Today: '#2DD4BF', Tomorrow: '#A78BFA', 'Coming up': '#A78BFA', Results: '#60A5FA' };
+    const crest = (sd, cls = 'sc-cr') => `<span class="${cls}">${sd.logo ? `<img src="${esc(sd.logo)}" alt="" loading="lazy" data-err="hide">` : `<b>${esc((sd.short || sd.name || '').slice(0, 3).toUpperCase())}</b>`}</span>`;
+    const lg = m => esc(S.lang === 'ar' ? m.league.ar : m.league.name);
+    const line = m => { const dim = sd => m.finished && !sd.winner ? ' dim' : '';
+      const side = sd => `<span class="sc-side${dim(sd)}">${crest(sd)}<b>${ids.has(sd.id) ? '⭐ ' : ''}${esc(sd.name)}</b>${!m.upcoming && sd.score != null ? `<em>${esc(sd.score)}</em>` : ''}</span>`;
+      const when = m.live ? `<span class="sc-min">${esc(m.clock || m.detail)}</span>` : m.finished ? `<span class="sc-ft">${esc(m.detail || 'FT')}</span>` : `<span class="sc-ko"><b>${esc(kickoff(m.start))}</b><small>${esc(dayLabel(m.start))}</small></span>`;
+      return `<button class="nrow sc-row" data-mid="${esc(m.id)}" style="--t:${m.live ? '#FF4D5E' : '#2DD4BF'}">${when}<span class="sc-sep"></span><span class="sc-ms">${side(m.home)}${side(m.away)}<small>${lg(m)}${m.tv?.[0] ? ' · ' + esc(m.tv[0]) : ''}</small></span></button>`; };
+    const group = ([n, ms]) => { const head = n === 'Live now' && lead?.live ? 'Also live' : n, open = soccerOpen.has(n);
+      return `${libLab(head, tint[n] || '#A78BFA', ms.length > 5 ? `<button class="lib-all" type="button" data-more="${esc(n)}" style="--t:${tint[n] || '#A78BFA'}">${T(open ? 'Show less' : 'Show all')}</button>` : '')}<div class="ngroup">${(open ? ms : ms.slice(0, 5)).map(line).join('')}</div>`; };
+    const mins = lead?.live ? parseInt(String(lead.clock).replace(/\D/g, ''), 10) : NaN;
+    const leadHTML = lead ? `${libLab(lead.live ? 'Live now' : 'Next match', lead.live ? '#FF4D5E' : '#2DD4BF')}<button class="sc-lead" data-mid="${esc(lead.id)}" style="--t:${lead.live ? '#FF4D5E' : '#2DD4BF'}">
+        <span class="sc-lead-top">${lead.live ? `<span class="mt-live"><i></i>${esc(lead.clock || lead.detail)}</span>` : `<span class="sc-chip">${esc(dayLabel(lead.start))} ${esc(kickoff(lead.start))}</span>`}<small>${lg(lead)}</small></span>
+        <span class="sc-board">${[lead.home].map(sd => `<span class="sc-team">${crest(sd, 'sc-big')}<b>${esc(sd.short || sd.name)}</b></span>`).join('')}
+          <span class="sc-score"><b>${esc(lead.upcoming || lead.home.score == null ? kickoff(lead.start) : `${lead.home.score} – ${lead.away.score}`)}</b>${Number.isFinite(mins) ? `<span class="prog"><i style="width:${Math.min(100, mins / 90 * 100)}%"></i></span>` : ''}</span>
+          <span class="sc-team">${crest(lead.away, 'sc-big')}<b>${esc(lead.away.short || lead.away.name)}</b></span></span>
+        <span class="sc-acts"><span class="sc-go">${ic(lead.live ? 'play' : 'bell')}${T(lead.live ? 'Watch live' : 'Watch or remind')}</span>${lead.tv?.[0] ? `<span class="sc-tv">${ic('livetv')}${esc(lead.tv[0])}</span>` : ''}</span></button>` : '';
+    const teamTile = tm => { const next = list.filter(m => (m.home.id === String(tm.id) || m.away.id === String(tm.id)) && !m.finished).sort((a, b) => a.start - b.start)[0];
+      const other = next && (next.home.id === String(tm.id) ? next.away : next.home);
+      const sub = next ? (next.live ? `${T('Live now')} ${next.home.score}-${next.away.score}` : `${dayLabel(next.start)} ${kickoff(next.start)} · ${T('vs')} ${other.short || other.name}`) : T('No matches in the next few days');
+      return `<button class="qs on lib-tile" data-team="${esc(tm.id)}" style="--t:#FBBF24"><span class="qs-top">${crest(tm, 'sc-cr sc-tc')}${next?.live ? `<span class="sc-livetag">${T('LIVE')}</span>` : ic('star')}</span><b>${esc(tm.name)}</b><small>${esc(sub)}</small></button>`; };
+    const teamsHTML = `${libLab('My teams', '#FBBF24')}<div class="qsw">${teams.map(teamTile).join('')}<button class="qs on lib-tile" id="sc-add" style="--t:#FBBF24"><span class="qs-top">${ic('plus')}</span><b>${T('Follow a team')}</b><small>${T('We remind you before kick-off')}</small></button></div>`;
+    const chips = leagues.length > 1 ? `<div class="chips sc-chips"><button class="chip sm ${!soccerLeague ? 'on' : ''}" data-l="">${T('All competitions')}</button>${leagues.map(lg => `<button class="chip sm ${soccerLeague === lg.key ? 'on' : ''}" data-l="${lg.key}">${esc(S.lang === 'ar' ? lg.ar : lg.name)}</button>`).join('')}</div>` : '';
+    box.innerHTML = `<div class="libx"><div class="lib-lead">${leadHTML}${teamsHTML}</div><div class="lib-lists">${chips}
+      ${!list.length ? `<p class="dim">${T("Couldn't load the matches — check your internet connection.")}</p>`
+        : rows.map(group).join('') + (rows.length || lead ? `<div class="lib-hint">${T('Tap a match to watch it, or get a reminder before kick-off.')}</div>` : `<p class="dim">${T('Nothing here for this competition.')}</p>`)}</div></div>`;
+    box.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { const n = b.dataset.more; soccerOpen.has(n) ? soccerOpen.delete(n) : soccerOpen.add(n); draw(list); });
     box.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { soccerLeague = b.dataset.l || null; draw(list); });
     box.querySelectorAll('[data-mid]').forEach(b => b.onclick = () => { const m = list.find(x => x.id === b.dataset.mid); if (m && (m.live || m.upcoming)) watchMatch(m); else if (m) matchSheet(m, () => draw(list)); });
     box.querySelectorAll('[data-team]').forEach(b => b.onclick = () => { const tm = (S.teams || []).find(x => String(x.id) === b.dataset.team); if (tm) teamSheet(tm, list, () => draw(list)); });
@@ -2441,7 +2461,7 @@ function followSheet(redraw) {
 /** Soccer tab (as in the phone app): competitions, then Live now, Today, My teams, Tomorrow, Coming up and Results. */
 function soccerView() {
   if (window.LumioTV && LumioTV.fastSoccer && LumioTV.fastSoccer()) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
-  view.innerHTML = `<div class="sc"><h1 class="sc-title gutter">${ic('soccer')}<span>${T('Soccer')}</span><span id="sc-live"></span></h1><div id="soc-matches"></div></div>`;
+  view.innerHTML = `<div class="sc gutter"><div class="pg-top"><h1 class="setb-title">${T('Soccer')}<span id="sc-live"></span></h1><div class="lib-sync">${ic('soccer')}${T('Live scores and where to watch')}</div></div><div id="soc-matches"></div></div>`;
   mountSoccer($('#soc-matches', view));
 }
 
