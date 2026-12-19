@@ -43,7 +43,8 @@ const BG_BASE = (() => { const src = (document.currentScript && document.current
 /** A scene's picture: wide for a landscape window, tall for a phone held upright, the black version with AMOLED on. */
 const scenePath = (k, tall, amoled, thumb) => `${BG_BASE}bg/${k}-${thumb ? 'thumb' : tall ? 'tall' : 'wide'}${amoled ? '-amoled' : ''}.webp`;
 const ACCENTS = [
-  ['midnight', 'Midnight', '#5A6080'], ['violet', 'Violet', '#7C5CFF'], ['cinema', 'Cinema', '#E3262F'], ['ocean', 'Ocean', '#2D8CFF'], ['emerald', 'Emerald', '#10B981'], ['ruby', 'Ruby', '#FF3B5C'],
+  // Lumio: the designed colours, each thing in its own (Play in the title's colour, progress in teal); the menu lavender
+  ['lumio', 'Lumio', '#A99CFF'], ['midnight', 'Midnight', '#5A6080'], ['violet', 'Violet', '#7C5CFF'], ['cinema', 'Cinema', '#E3262F'], ['ocean', 'Ocean', '#2D8CFF'], ['emerald', 'Emerald', '#10B981'], ['ruby', 'Ruby', '#FF3B5C'],
   ['sunset', 'Sunset', '#FF7A1A'], ['gold', 'Gold', '#F5B700'], ['sakura', 'Sakura', '#FF5FA8'],
 ];
 // Settings → Appearance (same choices as the phone and TV apps; saved in your account)
@@ -386,6 +387,17 @@ const P = {
   search: 'M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
   library: 'M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z',
   settings: 'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z',
+  remote: 'M15 9H9c-.55 0-1 .45-1 1v12c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V10c0-.55-.45-1-1-1zm-3 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM7.05 6.05l1.41 1.41C9.37 6.56 10.62 6 12 6s2.63.56 3.54 1.46l1.41-1.41C15.68 4.78 13.93 4 12 4s-3.68.78-4.95 2.05zM12 0C8.96 0 6.21 1.23 4.22 3.22l1.41 1.41C7.26 3.01 9.51 2 12 2s4.74 1.01 6.36 2.64l1.41-1.41C17.79 1.23 15.04 0 12 0z',
+  menu: 'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z', undo: 'M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z',
+  keyboard: 'M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z',
+  unfold: 'M12 5.83L15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z',
+  apps: 'M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z',
+  sparkle: 'M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z',
+  layers: 'M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z',
+  business: 'M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z',
+  hourglass: 'M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6z',
+  walk: 'M13.49 5.48c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3.6 13.9l1-4.4 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1l-5.2 2.2v4.7h2v-3.4l1.8-.7-1.6 8.1-4.9-1-.4 2 7 1.4z',
+  vol: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z',
   play: 'M8 5v14l11-7z', pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
   backspace: 'M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z',
   heart: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
@@ -409,6 +421,7 @@ const P = {
   stop: 'M6 6h12v12H6z',
   close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
   check: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z',
+  chevR: 'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
   eyeoff: 'M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z',
   link: 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z',
   folder: 'M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z',
@@ -499,14 +512,14 @@ function fromApp(a) {
   const iconColor = ver < 3 && (a.iconColor || 'classic') === 'classic' ? 'midnight' : a.iconColor;
   return {
     tmdbKey: a.tmdbKey || '', region: a.region || 'US',
-    accent: ver < 4 && a.accentPreset === 'custom' && isOliveHex(longToHex(a.customAccent ?? 0xFF7C5CFF)) ? 'midnight' : (a.accentPreset || 'midnight'), customAccent: longToHex(a.customAccent ?? 0xFF7C5CFF), amoled: !!a.amoled, neonGlow: !!a.neonGlow,
+    accent: ver < 4 && a.accentPreset === 'custom' && isOliveHex(longToHex(a.customAccent ?? 0xFF7C5CFF)) ? 'midnight' : (a.accentPreset || 'lumio'), customAccent: longToHex(a.customAccent ?? 0xFF7C5CFF), amoled: !!a.amoled, neonGlow: !!a.neonGlow,
     titleColor: a.titleColor || 'white', arabicFont: arFontKey(a.arabicFont), englishFont: enFontKey(a.englishFont), subFont: a.subtitleFont || 'standard', iconColor: iconColor || 'midnight',
     bgTheme: a.bgTheme || 'dark', antiSpoiler: !!a.antiSpoiler, navStyle: a.navStyle === 'compact' || a.navStyle === 'adaptive' ? 'compact' : 'standard', navLabels: a.navLabels !== false,
     intro: a.introAnimation !== false, introSound: a.introSound !== false,
     skipIntro: (a.skipIntro || 'BUTTON').toLowerCase(), skipRecap: (a.skipRecap || 'BUTTON').toLowerCase(), skipCredits: (a.skipCredits || 'BUTTON').toLowerCase(),
     skipNudity: !!a.skipNudity, subLang, trailers: a.trailerPreviews || 'sound', subScale: a.subtitleScale ?? 1, subBg: a.subtitleBackground ?? true,
     autoNext: a.autoPlayNext ?? true, lang: a.language || raw.get('lumio.deviceLang', 'en'),
-    teams: Array.isArray(a.followedTeams) ? a.followedTeams : [],
+    teams: Array.isArray(a.followedTeams) ? a.followedTeams : [], alerts: Array.isArray(a.matchAlerts) ? a.matchAlerts.filter(x => x && x.id) : [], favLeagues: Array.isArray(a.favLeagues) ? a.favLeagues.filter(x => typeof x === 'string') : [],
     iptv: Array.isArray(a.iptvSources) ? a.iptvSources : [], favs: Array.isArray(a.favChannels) ? a.favChannels : [], recents: Array.isArray(a.recentChannels) ? a.recentChannels : [],
     recentSearches: Array.isArray(a.recentSearches) ? a.recentSearches.filter(x => x && typeof x.q === 'string') : [],
     addons,
@@ -523,6 +536,8 @@ function toApp(w, base) {
     iptvSources: w.iptv || [], favChannels: w.favs || [], recentChannels: w.recents || [],
     recentSearches: Array.isArray(w.recentSearches) ? w.recentSearches : (base?.recentSearches || []),
     followedTeams: Array.isArray(w.teams) ? w.teams : (base?.followedTeams || []),
+    matchAlerts: Array.isArray(w.alerts) ? w.alerts : (base?.matchAlerts || []),
+    favLeagues: Array.isArray(w.favLeagues) ? w.favLeagues : (base?.favLeagues || []),
     addons: w.addons.map(x => ({ manifestUrl: x.url, name: x.name, resources: x.resources || [], builtIn: !!x.builtIn,
       enabled: x.enabled !== false, configurable: !!x.configurable, version: x.version || '', description: x.description || null, logo: x.logo || null })),
     builtInAddonsVersion: Math.max(base.builtInAddonsVersion || 0, BUILT_IN_ADDONS_VERSION),
@@ -848,8 +863,60 @@ const titleHex = () => { const t = TITLES.find(x => x[0] === S.titleColor) || TI
 const inkOn = hex => { const c = parseInt(String(hex || '').replace('#', '').slice(0, 6), 16) || 0;
   const [r, g, b] = [16, 8, 0].map(s => { const v = (c >> s & 255) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
   return .2126 * r + .7152 * g + .0722 * b > .2 ? '#111114' : '#fff'; };
+/** With Lumio's own colours, a thing keeps its own colour ([own]); with another theme colour, that colour. */
+const themed = own => S.accent === 'lumio' ? own : (getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || own);
+/**
+ * A title's own colour: the most present lively hue of its poster, made bright enough to light a button (the same
+ * as the apps' ArtTint). Resolves to null when the poster is all grey or can't be read.
+ */
+const ARTTINT = new Map();
+function artTint(posterPath) {
+  if (!posterPath) return Promise.resolve(null);
+  if (!ARTTINT.has(posterPath)) ARTTINT.set(posterPath, new Promise(ok => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { try {
+      const cv = document.createElement('canvas'); cv.width = 24; cv.height = 36;
+      const g = cv.getContext('2d'); g.drawImage(im, 0, 0, 24, 36); const d = g.getImageData(0, 0, 24, 36).data;
+      const W = new Array(12).fill(0), R = W.slice(), G = W.slice(), B = W.slice();
+      const hue = (r, gg, b, mx, mn) => { const dd = mx - mn; if (!dd) return 0; let h = (mx === r ? ((gg - b) / dd) % 6 : mx === gg ? (b - r) / dd + 2 : (r - gg) / dd + 4) * 60; return h < 0 ? h + 360 : h; };
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), sat = mx ? (mx - mn) / mx : 0;
+        if (sat < .35 || mx < .3) continue;
+        const k = Math.min(11, Math.floor(hue(r, gg, b, mx, mn) / 30)), w = sat * mx;
+        W[k] += w; R[k] += r * w; G[k] += gg * w; B[k] += b * w;
+      }
+      const k = W.indexOf(Math.max(...W));
+      if (W[k] < (d.length / 4) * .02) return ok(null);
+      const r = R[k] / W[k], gg = G[k] / W[k], b = B[k] / W[k], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+      const h = hue(r, gg, b, mx, mn), sat = Math.max(.55, (mx - mn) / mx), c = sat, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = 1 - c;
+      const [fr, fg, fb] = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.min(5, Math.floor(h / 60))];
+      ok('#' + [fr, fg, fb].map(v => Math.round((v + m) * 255).toString(16).padStart(2, '0')).join(''));
+    } catch { ok(null); } };
+    im.onerror = () => ok(null); im.src = `https://image.tmdb.org/t/p/w92${posterPath}`;
+  }));
+  return ARTTINT.get(posterPath);
+}
+/**
+ * Play / Resume, as everywhere in the apps: a pill lit in [tint] (the title's colour, or the theme colour), a dark
+ * play disc with how far you are drawn round it ([progress] 0..1), the label, a [sub] line ("S1 · E1", "52:10") and,
+ * when resuming, [left] in a small pill ("70 min left"). [tag] 'a' with [href] for a link.
+ */
+function playPill({ label, sub = '', progress = null, left = '', tint = null, id = '', cls = '', tag = 'button', href = '', title = '' }) {
+  const ring = progress != null && progress > 0 ? `<svg class="pp-ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><circle cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="${Math.max(2, Math.min(100, progress * 100)).toFixed(1)} 100"/></svg>` : '';
+  const style = tint ? ` style="--pt:${tint};--pi:${inkOn(tint)}"` : '';
+  const attrs = `${id ? ` id="${id}"` : ''} class="pp${cls ? ' ' + cls : ''}"${style}${title ? ` title="${esc(title)}"` : ''}`;
+  const inner = `<span class="pp-disc">${ring}${ic('play')}</span><b class="pp-l">${esc(label)}</b>${sub ? `<small class="pp-s">${esc(sub)}</small>` : ''}${left ? `<em class="pp-left">${esc(left)}</em>` : ''}`;
+  return tag === 'a' ? `<a${attrs} href="${href}">${inner}</a>` : `<button${attrs}>${inner}</button>`;
+}
+/** Lights a Play pill in the title's own colour once its poster has been looked at (the theme colour meanwhile). */
+function tintPill(el, posterPath) {
+  if (!el) return;
+  artTint(posterPath).then(c => { if (!c || !el.isConnected) return; const t = themed(c); el.style.setProperty('--pt', t); el.style.setProperty('--pi', inkOn(t)); });
+}
 function applyTheme() {
   const a = ACCENTS.find(x => x[0] === S.accent);
+  // Lumio (the default): each thing in its own colour; any other theme colour lights Play, progress and highlights
+  document.documentElement.classList.toggle('original', S.accent === 'lumio');
   document.documentElement.style.setProperty('--accent', a ? a[2] : S.customAccent);
   document.documentElement.style.setProperty('--on-accent', inkOn(a ? a[2] : S.customAccent));
   document.documentElement.style.setProperty('--title', titleHex());
@@ -1583,19 +1650,23 @@ function catPicks(kind, key) {
   return p;
 }
 
-function discoverSections() {
-  return `${sectionH('Streaming Services', 'Browse every catalog')}
-  <div class="rail gutter" id="services-rail">${servicesHTML(SERVICES.filter(s => s.logo))}</div>
-  ${sectionH('Discover', 'Curated lists, updated daily')}
-  <div class="rail gutter">${DISCOVER.map((d, i) => catCard('discover', d.key, i, d.c1, d.c2, T(d.name), T(d.sub), rowPic('discover', d.key), markBadge(d.key), 'discover ph')).join('')}</div>
-  ${sectionH('Franchises', 'Every saga, film by film')}
-  <div class="rail gutter">${FRANCHISES.map((f, i) => catCard('franchise', f.key, i, f.c1, f.c2, T(f.name), T('Every saga, film by film'), `<img class="on" data-art="${f.key}" alt="" decoding="async">`, '', 'fr')).join('')}</div>
-  ${sectionH('Genres', 'Something for every mood')}
-  <div class="rail gutter">${GENRES.map((g, i) => catCard('genre', g.key, i, g.c1, g.c2, T(g.name), T('Something for every mood'), rowPic('genres', g.key), markBadge(g.key), 'genre ph small')).join('')}</div>
-  ${sectionH('Production Studios', 'The studios behind the movies')}
-  <div class="rail gutter">${STUDIOS.map((st, i) => catCard('studio', st.key, i, st.c1, st.c2, st.name, T('The studios behind the movies'), '', `<img class="show-logo slogo-c" data-art="${st.key}" data-size="w300" alt="">`, 'st small')).join('')}</div>
-  ${sectionH('Decades', 'Movies from every era')}
-  <div class="rail gutter">${DECADES.map((d, i) => catCard('decade', d.key, i, d.c1, d.c2, T(d.label), T('Movies from every era'), rowPic('decades', d.key), markBadge(d.key), 'dec small')).join('')}</div>`;
+/** Discover's rows (Home's browse and Search's Browse); with [only], just that one (a Browse tile opened). */
+function discoverSections(only) {
+  const rows = {
+    services: () => `${sectionH('Streaming Services', 'Browse every catalog')}
+  <div class="rail gutter" id="services-rail">${servicesHTML(SERVICES.filter(s => s.logo))}</div>`,
+    discover: () => `${sectionH('Discover', 'Curated lists, updated daily')}
+  <div class="rail gutter">${DISCOVER.map((d, i) => catCard('discover', d.key, i, d.c1, d.c2, T(d.name), T(d.sub), rowPic('discover', d.key), markBadge(d.key), 'discover ph')).join('')}</div>`,
+    franchises: () => `${sectionH('Franchises', 'Every saga, film by film')}
+  <div class="rail gutter">${FRANCHISES.map((f, i) => catCard('franchise', f.key, i, f.c1, f.c2, T(f.name), T('Every saga, film by film'), `<img class="on" data-art="${f.key}" alt="" decoding="async">`, '', 'fr')).join('')}</div>`,
+    genres: () => `${sectionH('Genres', 'Something for every mood')}
+  <div class="rail gutter">${GENRES.map((g, i) => catCard('genre', g.key, i, g.c1, g.c2, T(g.name), T('Something for every mood'), rowPic('genres', g.key), markBadge(g.key), 'genre ph small')).join('')}</div>`,
+    studios: () => `${sectionH('Production Studios', 'The studios behind the movies')}
+  <div class="rail gutter">${STUDIOS.map((st, i) => catCard('studio', st.key, i, st.c1, st.c2, st.name, T('The studios behind the movies'), '', `<img class="show-logo slogo-c" data-art="${st.key}" data-size="w300" alt="">`, 'st small')).join('')}</div>`,
+    decades: () => `${sectionH('Decades', 'Movies from every era')}
+  <div class="rail gutter">${DECADES.map((d, i) => catCard('decade', d.key, i, d.c1, d.c2, T(d.label), T('Movies from every era'), rowPic('decades', d.key), markBadge(d.key), 'dec small')).join('')}</div>`,
+  };
+  return (only ? [only] : Object.keys(rows)).map(k => rows[k]()).join('\n');
 }
 /** TMDB discover filter for what's streaming on a service (its region's catalog for regional services abroad). Same as the apps. */
 const serviceQuery = s => `with_watch_providers=${s.ids}&with_watch_monetization_types=flatrate${s.region ? '&watch_region=' + s.region : ''}`;
@@ -1706,17 +1777,19 @@ const navName = l => (S.lang === 'ar' && window.LUMIO_AR && (window.LUMIO_AR[l +
  * Bottom bar: a lamp on the bar's top edge shines down on the open tab (theme colour) and glides to the next one.
  * Built once and updated in place, so the lamp can slide instead of jumping.
  */
+/** The bar's tabs: while one of your TVs has Lumio open, the Remote sits before your profile (as the apps' bar). */
+const navTabs = () => !window.LumioTV && SESSION && linkTvs().length ? [...TABS.slice(0, -1), ['remote', 'Remote', 'remote'], TABS[TABS.length - 1]] : TABS;
 function renderNav(active) {
-  const nav = $('#nav');
+  const nav = $('#nav'), tabs = navTabs();
   // the Profile tab shows your picture (like the phone app and Nuvio)
-  const me = activeProfile(), sig = [S.lang, me.avatar, me.avatarUrl].join('|');
+  const me = activeProfile(), sig = [S.lang, me.avatar, me.avatarUrl, tabs.length].join('|');
   const fresh = nav.dataset.sig !== sig;
   if (fresh) {
     nav.dataset.sig = sig;
     // the island (what's playing on your TV / Chromecast) opens above the tabs, like the apps' bar
     // Samsung TV: the bar of Lumio for Android TV — Settings as a gear in the bar, your picture on its own at the top left
     const tvBar = !!window.LumioTV;
-    nav.innerHTML = `<div class="nav-island" id="nav-island"><div></div></div><div class="nav-row"><i class="nav-lamp" aria-hidden="true"></i>` + TABS.map(([k, l, i]) => `<a class="nav-item ${i === 'avatar' && !tvBar ? 'nav-me' : ''}" data-k="${k}" href="#/${k}" aria-label="${T(i === 'avatar' && tvBar ? 'Settings' : l)}" title="${T(i === 'avatar' && tvBar ? 'Settings' : l)}">${i === 'avatar' ? (tvBar ? ic('gear') : avatarHTML(me.avatar, me.avatarUrl, 26)) : ic(i)}<span class="nav-lbl" aria-hidden="true">${navName(i === 'avatar' && tvBar ? 'Settings' : l)}</span></a>`).join('') + '</div>';
+    nav.innerHTML = `<div class="nav-island" id="nav-island"><div></div></div><div class="nav-row"><i class="nav-lamp" aria-hidden="true"></i>` + tabs.map(([k, l, i]) => `<a class="nav-item ${i === 'avatar' && !tvBar ? 'nav-me' : ''}" data-k="${k}" href="#/${k}" aria-label="${T(i === 'avatar' && tvBar ? 'Settings' : l)}" title="${T(i === 'avatar' && tvBar ? 'Settings' : l)}">${i === 'avatar' ? (tvBar ? ic('gear') : avatarHTML(me.avatar, me.avatarUrl, 26)) : ic(i)}<span class="nav-lbl" aria-hidden="true">${navName(i === 'avatar' && tvBar ? 'Settings' : l)}</span></a>`).join('') + '</div>';
     if (tvBar) tvCorners(me);
     // TV: the lamp follows the remote along the bar, and goes back to the open tab when it leaves
     if (tvBar && !nav.dataset.lampFocus) {
@@ -1774,7 +1847,8 @@ async function route() {
   const [, name = 'home', ...args] = hash.slice(1).split('/');
   if (name !== 'play') closePlayer(true);
   const token = ++routeToken;
-  const tab = TABS.some(t => t[0] === name) ? name : null;
+  linkKeep();
+  const tab = navTabs().some(t => t[0] === name) ? name : null;
   renderNav(tab);
   setTimeout(pPill, 0);
   view.classList.remove('view-enter'); void view.offsetWidth; view.classList.add('view-enter');
@@ -1788,6 +1862,7 @@ async function route() {
       case 'search': searchView(); break;
       case 'library': await libraryView(args[0], token); break;
       case 'settings': settingsView(args[0] || ''); break;
+      case 'remote': remoteView(); break;
       case 'appearance': appearanceView(); break;
       case 'party': partyView(args[0]); break;
       case 'catalog': catalogView(args[0], args[1], token); break;
@@ -1850,10 +1925,27 @@ async function homeView(token) {
   let idx = -1;
   let show = i => {
     if (i === idx || !hero[i]) return; idx = i; const x = hero[i];
-    info.innerHTML = `<div class="hero-logo" id="hero-logo"></div><div class="meta hero-meta"><span>${esc(metaLine(x))}</span>${x.vote_average ? `<span class="star">${ic('star')}${x.vote_average.toFixed(1)}</span>` : ''}</div>
+    // as in the apps: IMDb and Rotten Tomatoes beside what it is; Play plays (Resume with what's left; a series names
+    // the episode), My List and Details beside it; the ring, the lit dot and My List's tick in the title's own colour
+    const e = libEntry(x.media_type, x.id), res = e && resuming(e) ? e : null, tv = x.media_type === 'tv';
+    const ps = res && tv ? res.season : tv ? 1 : null, pe = res && tv ? res.episode : tv ? 1 : null, mine = !!(e && e.watch);
+    info.innerHTML = `<div class="hero-logo" id="hero-logo"></div><div class="meta hero-meta">${scoreSlot(x.media_type, x.id, 'hero-sc')}<span>${esc(metaLine(x))}</span></div>
       ${wide ? `<p class="dim" style="margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(x.overview)}</p>` : ''}
-      <div class="row-btns" style="justify-content:${wide ? 'flex-start' : 'center'}"><a class="btn white" href="#/details/${x.media_type}/${x.id}">${ic('play')}${T("Play")}</a><a class="btn tonal" href="#/details/${x.media_type}/${x.id}">${ic('info')}${T("Details")}</a></div>
+      <div class="row-btns hb-btns" style="justify-content:${wide ? 'flex-start' : 'center'}">${playPill({ id: 'hero-play', cls: 'hero-pp', label: res ? T('Resume') : T('Play'),
+        sub: tv ? `S${ps} · E${pe}` : '', progress: res && res.dur ? res.pos / res.dur : null, left: res && res.dur ? `${minutesLeft(res.pos, res.dur)} ${T('min left')}` : '' })}
+        <button class="hb-glass${mine ? ' on' : ''}" id="hero-list" aria-label="${esc(T('My List'))}">${ic(mine ? 'check' : 'plus')}</button>
+        <a class="hb-glass" href="#/details/${x.media_type}/${x.id}" aria-label="${esc(T('Details'))}">${ic('info')}</a></div>
       <div class="dots">${hero.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`;
+    tapOrHold($('#hero-play', info), () => quickPlay(x.media_type, x.id, ps, pe), () => { location.hash = tv ? `#/streams/tv/${x.id}/${ps}/${pe}` : `#/streams/movie/${x.id}/-/-`; });
+    $('#hero-list', info).onclick = ev => {
+      ev.preventDefault();
+      updateLib(x.media_type, x.id, cur => Object.assign(cur || { type: x.media_type, id: x.id, title: titleOf(x), poster: x.poster_path, backdrop: x.backdrop_path, pos: 0, dur: 0 }, cur && cur.watch ? { watch: false } : { watch: true, noUp: false }));
+      const on = !!libEntry(x.media_type, x.id)?.watch, b = $('#hero-list', info);
+      if (b) { b.classList.toggle('on', on); b.innerHTML = ic(on ? 'check' : 'plus'); }
+      toast(on ? 'Added to My List' : 'Removed from My List');
+    };
+    info.style.removeProperty('--pt'); info.style.removeProperty('--pi');
+    artTint(x.poster_path).then(c => { if (c && idx === i) { const t = themed(c); info.style.setProperty('--pt', t); info.style.setProperty('--pi', inkOn(t)); } });
     info.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
     // The title's own logo (space held for a moment while it's looked up; then the name shows until the logo arrives)
     const put = path => { const box = $('#hero-logo'); if (box && idx === i) box.innerHTML = titleArt(path, titleOf(x)); };
@@ -1882,6 +1974,10 @@ async function homeView(token) {
 }
 
 // ============================================================================ search
+/** Search's Browse: six ways in, each one of Discover's rows (the apps' BrowseTiles). */
+const SEARCH_TILES = [['services', 'apps', '#FFB547', 'Streaming Services', 'Browse every catalog'], ['discover', 'sparkle', '#FF5C9A', 'Discover', 'Curated lists, updated daily'],
+  ['franchises', 'layers', '#A99CFF', 'Franchises', 'Every saga, film by film'], ['genres', 'movie', '#2EE6D6', 'Genres', 'Something for every mood'],
+  ['studios', 'business', '#7FB2FF', 'Production Studios', 'Who made it'], ['decades', 'hourglass', '#FF8A5C', 'Decades', 'Every era']];
 function searchView() {
   if (window.LumioTV && LumioTV.fastSearch && LumioTV.fastSearch()) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
   view.innerHTML = `<div class="gutter pg-top"><h1 class="setb-title">${T('Search')}</h1><div class="lib-sync">${ic('search')}${T('Movies, series and actors')}</div></div><div class="search gutter"><form id="qf" role="search"><label>${ic('search')}<input id="q" type="search" placeholder="${T('Search movies & shows')}" autocomplete="off" enterkeyhint="search"></label></form></div><div id="results"></div>`;
@@ -1894,7 +1990,7 @@ function searchView() {
   const chips = (list) => list.map((r) => `<button class="srch-chip" type="button" data-q="${esc(r.q)}">${ic('history')}<span>${esc(r.q)}</span></button>`).join('');
   const bindChips = (root) => root.querySelectorAll('.srch-chip').forEach((b) => tapOrHold(b, () => { input.value = b.dataset.q; keep(b.dataset.q); run(); },
     () => sheet(b.dataset.q, [{ t: 'Remove from recent', icon: 'close', fn: () => forget(b.dataset.q) }, { t: 'Clear all searches', icon: 'history', fn: forgetAll }])));
-  let trendAll = false;
+  let trendAll = false, browseOpen = null;
   const trendHTML = (list) => list.length ? `<div class="gutter pg-sec">${libLab('Trending this week', '#FF5C9A', list.length > 5 ? `<button class="lib-all" type="button" id="strall" style="--t:#FF5C9A">${T(trendAll ? 'Show less' : 'Top 10')}</button>` : '')}
     <div class="ngroup srch-rank">${list.slice(0, trendAll ? 10 : 5).map((x, i) =>
     `<a class="nrow srch-r" href="#/details/${x.media_type}/${x.id}" data-k="${x.media_type}-${x.id}" style="--t:#FF5C9A"><b class="${i < 3 ? 'top' : ''}">${i + 1}</b>${x.poster_path ? `<img src="${IMG}w92${x.poster_path}" alt="" loading="lazy" decoding="async">` : '<i></i>'}
@@ -1903,8 +1999,17 @@ function searchView() {
   const empty = () => {
     const recent = searchShown(S.recentSearches);
     out.innerHTML = (recent.length ? `<div class="gutter pg-sec">${libLab('Recent', '#60A5FA', `<button class="lib-all" type="button" id="sclear" style="--t:#60A5FA">${esc(T('Clear all'))}</button>`)}</div>
-      <div class="srch-chips gutter">${chips(recent)}</div>` : '') + `<div id="strend">${trendHTML(searchTrending || [])}</div><div class="gutter pg-sec">${libLab('Browse', '#FBBF24')}</div>` + discoverSections();
+      <div class="srch-chips gutter">${chips(recent)}</div>` : '') + `<div id="strend">${trendHTML(searchTrending || [])}</div><div class="gutter pg-sec">${libLab('Browse', '#FBBF24')}</div>
+      <div class="srch-tiles gutter">${SEARCH_TILES.map(([k, icon, c, name, sub]) => `<button class="srch-tile ${k === browseOpen ? 'on' : ''}" type="button" data-b="${k}" style="--c:${c}">${ic(icon)}<b>${esc(T(name))}</b><small>${esc(T(sub))}</small></button>`).join('')}</div>
+      <div id="sbrowse">${browseOpen ? discoverSections(browseOpen) : ''}</div><p class="srch-hint gutter">${esc(T('Hold a recent search to remove it.'))}</p>`;
     mountDiscover(out); bindChips(out); bindTrend();
+    // a Browse tile opens its row under the tiles (as the phone app); tap it again to close it
+    out.querySelectorAll('.srch-tile').forEach(b => b.onclick = () => {
+      browseOpen = browseOpen === b.dataset.b ? null : b.dataset.b;
+      out.querySelectorAll('.srch-tile').forEach(x => x.classList.toggle('on', x.dataset.b === browseOpen));
+      const box = $('#sbrowse'); box.innerHTML = browseOpen ? discoverSections(browseOpen) : ''; mountDiscover(box);
+      if (browseOpen) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
     $('#sclear')?.addEventListener('click', forgetAll);
     if (!searchTrending) api.trending('all', 'week').then((r) => {
       searchTrending = (r || []).filter((x) => x.media_type === 'movie' || x.media_type === 'tv').slice(0, 10);
@@ -1956,9 +2061,16 @@ const libShelf = tab => tab === 'continue' ? LIB.filter(isContinue).sort(libNewe
 const libLab = (text, tint, more = '') => `<div class="nlab" style="--t:${tint}"><i></i>${esc(T(text))}${more}</div>`;
 const libSeeAll = (tab, tint) => `<a class="lib-all" href="#/library/${tab}" style="--t:${tint}">${T('See all')}</a>`;
 const libSortBtn = () => `<button class="lib-sort" data-act="lib-sort" aria-label="${T('Sort')}">${ic('sort')}${T(LIB_SORT === 'az' ? 'A to Z' : 'Recently added')}</button>`;
-const libHead = tab => { const [, name] = LIB_TABS.find(t => t[0] === tab) || LIB_TABS[0];
-  return `<div class="lib-head gutter"><a class="icon-btn" href="#/library" aria-label="${T('Library')}">${ic('back')}</a><h1 class="setb-title">${T(name)}</h1>${tab === 'watchlist' ? libSortBtn() : ''}</div>
-    <div class="chips gutter">${LIB_TABS.map(([k, l]) => `<a class="chip ${k === tab ? 'on' : ''}" style="display:grid;place-items:center" href="#/library/${k}">${T(l)}</a>`).join('')}</div>`; };
+const LIB_LINE = { watchlist: 'Saved for later, on your phone, TV and the website', continue: 'Pick up where you left off, on any screen', upcoming: 'New episodes and films you saved, by day', history: 'Only you see this' };
+const LIB_KIND = {};   // each shelf's filter: all, movie, tv, or new (My List: not started)
+const LIB_KINDS = [['all', 'All', () => true], ['movie', 'Movies', e => e.type === 'movie'], ['tv', 'Series', e => e.type === 'tv'], ['new', 'Not started', e => !(e.pos > 0) && !e.watched]];
+/** A shelf's head as the apps': Back and a quiet "Library", the name in the serif with its count, what it's for, and the
+ *  filters with how many (All, Movies, Series, and on My List Not started) when there's more than one kind. */
+const libHead = (tab, list) => { const [, name] = LIB_TABS.find(t => t[0] === tab) || LIB_TABS[0], tint = LIB_TINT[tab];
+  const kinds = list ? LIB_KINDS.filter(([k]) => k !== 'new' || tab === 'watchlist').map(([k, l, f]) => [k, l, list.filter(f).length]).filter(([k, , n]) => k === 'all' || n) : [];
+  return `<div class="lib-head gutter" style="--t:${tint}"><a class="icon-btn" href="#/library" aria-label="${T('Back')}">${ic('back')}</a><span class="lib-crumb">${T('Library')}</span>${tab === 'watchlist' ? libSortBtn() : ''}</div>
+    <div class="lib-title gutter" style="--t:${tint}"><h1 class="setb-title">${T(name)}</h1>${list ? `<b class="lib-n">${list.length}</b>` : ''}</div><div class="lib-sync gutter lib-line" style="--t:${tint}"><i></i>${esc(T(LIB_LINE[tab]))}</div>
+    ${kinds.length > 2 ? `<div class="chips gutter lib-kinds" style="--t:${tint}">${kinds.map(([k, l, n]) => `<button class="chip ${k === (LIB_KIND[tab] || 'all') ? 'on' : ''}" data-kind="${k}">${T(l)}<small>${n}</small></button>`).join('')}</div>` : ''}`; };
 /** "Watched yesterday", "Watched 3 days ago"… from when it was last watched. */
 function watchedWhen(t) {
   const days = t ? Math.floor((Date.now() - t) / 864e5) : null;
@@ -1973,11 +2085,12 @@ function libraryView(tab = 'home', token) {
   if (tab === 'home') return libraryHome(token);
   if (window.LumioTV && LumioTV.fastLibrary && LumioTV.fastLibrary(tab)) { view.innerHTML = ''; return; }   // Samsung TV: the shelves are drawn with Lightning
   if (tab === 'upcoming') return upcomingView(token);
-  const list = libShelf(tab);
-  view.innerHTML = `${libHead(tab)}
-    ${list.length ? `<div class="gutter" style="padding-top:12px"><div class="grid">${list.map((e, i) => posterCard({ id: e.id, media_type: e.type, title: e.title, poster_path: e.poster }, i, tab === 'watchlist' ? 0 : progressOf(e), tab === 'continue', tab === 'history' ? 'history' : '')).join('')}</div></div>`
+  const all = libShelf(tab), f = (LIB_KINDS.find(k => k[0] === LIB_KIND[tab]) || LIB_KINDS[0])[2], list = all.filter(f);
+  view.innerHTML = `${libHead(tab, all)}
+    ${list.length ? `<div class="gutter" style="padding-top:12px"><div class="grid lib-g">${list.map((e, i) => posterCard({ id: e.id, media_type: e.type, title: e.title, poster_path: e.poster }, i, tab === 'watchlist' ? 0 : progressOf(e), tab === 'continue', tab === 'history' ? 'history' : '')).join('')}</div></div>`
       : libEmpty(tab)}`;
   libSortWire(() => libraryView(tab, token));
+  view.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { LIB_KIND[tab] = b.dataset.kind; libraryView(tab, token); });
   libPopular(tab, list);
 }
 const libSortWire = again => { const b = view.querySelector('[data-act="lib-sort"]'); if (b) b.onclick = () => { LIB_SORT = LIB_SORT === 'az' ? 'added' : 'az'; again(); view.querySelector('[data-act="lib-sort"]')?.focus(); }; };
@@ -2208,6 +2321,34 @@ function parseM3U(text) {
 }
 const cleanName = n => n.replace(/\s*\[[^\]]*]/g, '').replace(/\s*\((\d{3,4}p|SD|HD)\)/g, '').trim();
 const chNote = n => [...n.matchAll(/\[([^\]]*)]/g)].map(m => m[1]).join(' · ');
+/* channel names: begin */
+// Providers' names come dressed up ("##### THMANYAH F #####", "8K: STC THMANYAH ᴴᴰ", "UK| SPORT SD ᵛᴵᴾ"). For display only
+// they're tidied as the apps' ChannelNames: decoration and the quality go, the quality comes back as a small tag, shouting
+// capitals calm down (STC or BBC stay). Search keeps the raw names.
+const CH_TINY = { 'ᴴ': 'H', 'ᴰ': 'D', 'ᵛ': 'V', 'ᴵ': 'I', 'ᴾ': 'P', 'ᴿ': 'R', 'ᴬ': 'A', 'ᵂ': 'W', 'ᴷ': 'K', 'ᴸ': 'L' };
+const chPlain = s => [...String(s)].map(c => CH_TINY[c] || c).join('');
+const CH_Q = /(?<![\p{L}\d])(8K|4K|UHD|FHD|HD|SD|RAW|VIP|HEVC|H265|60FPS|50FPS)(?![\p{L}\d])/giu;
+/** The best quality written in a name (8K, 4K, FHD, HD, SD, RAW, VIP), or ''. */
+function chQuality(raw) {
+  const found = new Set([...chPlain(raw).matchAll(CH_Q)].map(m => m[1].toUpperCase()));
+  const q = ['8K', '4K', 'UHD', 'FHD', 'HD', 'SD', 'RAW', 'VIP'].find(k => found.has(k) || (k === '4K' && found.has('UHD'))) || '';
+  return q === 'UHD' ? '4K' : q;
+}
+const chCalm = s => s.split(' ').map(w => { const l = w.replace(/[^\p{L}]/gu, ''); return l.length > 3 && /^[A-Z]+$/.test(l) ? w.charAt(0) + w.slice(1).toLowerCase() : w; }).join(' ');
+/** "##### THMANYAH F #####" → "Thmanyah F"; "8K: STC THMANYAH ᴴᴰ" → "STC Thmanyah". Nothing left → the raw name. */
+function chName(raw) {
+  const t = chPlain(raw).replace(/^\s*(8K|4K|UHD|FHD|HD|SD)\s*[:|\-]\s*/i, '').replace(CH_Q, ' ').replace(/[#★☆•●◆◇■□▶►|_~*=]+/g, ' ')
+    .replace(/\s*[:\-]\s*$/, '').replace(/\s+/g, ' ').trim();
+  return chCalm(t) || String(raw).trim();
+}
+/** "UK| SPORT SD ᵛᴵᴾ" → "UK · Sport"; "AR| THMANYAH 8K ⚽" → "AR · Thmanyah ⚽". */
+function chGroup(raw) {
+  const p = chPlain(raw || ''), cut = /^\s*([A-Za-z]{2,3})\s*[|:]\s*(.*)$/.exec(p);
+  const head = cut ? cut[1].toUpperCase() : null, rest = cut ? cut[2] : p;
+  const body = rest.trim() ? chName(rest) : '';
+  return [head, body].filter(Boolean).join(' · ') || String(raw || '').trim();
+}
+/* channel names: end */
 async function fetchText(url) { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }
 async function tvList(key, load) { const c = tvCache[key]; if (c && Date.now() - c.t < 30 * 6e4) return c.v; const v = await load(); tvCache[key] = { t: Date.now(), v }; return v; }
 async function freeChannels(cat) {
@@ -2236,7 +2377,7 @@ function playChannel(list, i) {
   const ch = list[i]; if (!ch) return;
   S.recents = [{ name: cleanName(ch.name), url: ch.url, logo: ch.logo || null, group: ch.groups[0] || '' }, ...(S.recents || []).filter(x => x.url !== ch.url)].slice(0, 20); saveSettings();
   PLAYER.channels = list; PLAYER.chIndex = i;
-  startPlayer({ type: 'live', id: null, local: true, title: cleanName(ch.name), subtitle: `${i + 1} · ${ch.groups[0] || T('Live TV')}`, url: ch.url });
+  startPlayer({ type: 'live', id: null, local: true, title: chName(cleanName(ch.name)), subtitle: `${i + 1} · ${ch.groups[0] ? chGroup(ch.groups[0]) : T('Live TV')}`, url: ch.url });
 }
 function toggleFav(ch, card) {
   const has = (S.favs || []).some(x => x.url === ch.url);
@@ -2246,9 +2387,9 @@ function toggleFav(ch, card) {
 }
 const savedToCh = x => ({ name: x.name, url: x.url, logo: x.logo, groups: x.group ? [x.group] : [] });
 function chCard(ch, i, favs) {
-  const note = chNote(ch.name), sub = [ch.groups[0], note].filter(Boolean).map(x => T(x)).join(' · ');
-  return `<button class="ch" data-i="${i}"><span class="ch-logo">${ch.logo ? `<img src="${esc(ch.logo)}" alt="" loading="lazy" data-err="remove">` : ''}<b class="ch-ph">${esc(cleanName(ch.name).replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase())}</b><span class="ch-live">${T('LIVE')}</span>${favs.has(ch.url) ? `<span class="ch-fav">${ic('star')}</span>` : ''}</span>
-    <span class="ch-name">${esc(cleanName(ch.name))}</span>${sub ? `<span class="dim ch-sub">${esc(sub)}</span>` : ''}</button>`;
+  const note = chNote(ch.name), sub = [ch.groups[0] && chGroup(ch.groups[0]), note].filter(Boolean).map(x => T(x)).join(' · '), q = chQuality(ch.name);
+  return `<button class="ch" data-i="${i}"><span class="ch-logo">${ch.logo ? `<img src="${esc(ch.logo)}" alt="" loading="lazy" data-err="remove">` : ''}<b class="ch-ph">${esc(chName(cleanName(ch.name)).replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase())}</b><span class="ch-live">${T('LIVE')}</span>${favs.has(ch.url) ? `<span class="ch-fav">${ic('star')}</span>` : ''}</span>
+    <span class="ch-name">${esc(chName(cleanName(ch.name)))}${q ? `<em class="ch-q q${q}">${q}</em>` : ''}</span>${sub ? `<span class="dim ch-sub">${esc(sub)}</span>` : ''}</button>`;
 }
 function bindChannels(box, list, from = 0) {
   [...box.querySelectorAll('.ch')].slice(from).forEach(b => {
@@ -2309,28 +2450,98 @@ const hhmm = t => clockText(t);
  * Saudi league …). Best first: the exact channel name, then 4K / FHD / HD.
  */
 function channelsForMatch(m, channels) {
-  const norm = x => String(x).toLowerCase().replace(/sports/g, 'sport').replace(/[^\p{L}\p{N}]/gu, '');
   const k = m.league.key;
   const region = k === 'ksa.1' ? ['ssc', 'thmanyah', 'shahid'] : k === 'egy.1' ? ['ontime', 'on sport', 'ssc'] : k.startsWith('afc') || k.startsWith('fifa.worldq.afc') ? ['ssc', 'bein sport', 'alkass'] : k === 'tur.1' ? ['bein sport', 's sport'] : ['bein sport'];
-  const names = [...new Set([...m.tv, ...region].map(norm).filter(x => x.length >= 3))];
-  const teams = [m.home.name, m.away.name, m.home.short, m.away.short].map(norm).filter(x => x.length >= 4);
+  // whole words only (as the apps): "SSC" must be a word of the channel's name, not three letters inside "Classic"
+  const len = w => w.join('').length;
+  const names = [...new Map([...m.tv, ...region].map(matchWords).filter(w => len(w) >= 3).map(w => [w.join(' '), w])).values()];
+  const teams = [m.home.name, m.away.name, m.home.short, m.away.short].map(matchWords).filter(w => len(w) >= 4);
   const seen = new Set();
   return channels.map(ch => {
-    const n = norm(cleanName(ch.name)); let score = 0;
-    names.forEach((tv, i) => { const base = tv.replace(/\d+$/, ''); if (n.includes(tv)) score = Math.max(score, 30 - i); else if (base.length >= 3 && n.includes(base)) score = Math.max(score, 15 - i); });
-    if (teams.some(t => n.includes(t))) score += 20;
-    return score ? [ch, score * 10 + (/4k|uhd/.test(n) ? 4 : /fhd/.test(n) ? 3 : /hd/.test(n) ? 2 : 0) - (/sd/.test(n) ? 1 : 0)] : null;
+    const n = matchWords(cleanName(ch.name)); let score = 0;
+    names.forEach((tv, i) => {
+      let e = tv.length; while (e > 0 && /^\d+$/.test(tv[e - 1])) e--;
+      const base = tv.slice(0, e);
+      if (hasRun(n, tv)) score = Math.max(score, 30 - i); else if (base.length && base.length < tv.length && hasRun(n, base)) score = Math.max(score, 15 - i);
+    });
+    if (teams.some(t => hasRun(n, t))) score += 20;
+    const q = cleanName(ch.name).toLowerCase();   // the copy's quality from the name as written ("4K" is one word there)
+    return score ? [ch, score * 10 + (/\b(4k|8k|uhd)\b/.test(q) ? 4 : /\bfhd\b/.test(q) ? 3 : /\bhd\b/.test(q) ? 2 : /\bsd\b/.test(q) ? -1 : 0)] : null;
   }).filter(Boolean).sort((a, b) => b[1] - a[1]).map(x => x[0]).filter(ch => !seen.has(ch.url) && seen.add(ch.url)).slice(0, 24);
 }
-/** Tap a live / upcoming match → the channels airing it (best first). */
-async function watchMatch(m) {
-  sheet(m.home.name + ' vs ' + m.away.name, [{ t: 'Finding the channel…' }]);
+/** A name as lower-case words, letters and numbers apart ("SSC1 HD" → ssc, 1, hd; "Sports" → sport), as the apps. */
+const matchWords = s => (String(s).toLowerCase().match(/\p{L}+|\d+/gu) || []).map(w => w === 'sports' ? 'sport' : w);
+/** True when [run] appears in [words], one after another. */
+const hasRun = (words, run) => run.length > 0 && run.length <= words.length && words.some((_, i) => i <= words.length - run.length && run.every((w, j) => words[i + j] === w));
+/** Remind me before this match (synced: your phone and TV remind you, 15 minutes before kick-off). */
+const matchReminded = m => (S.alerts || []).some(x => x.id === m.id);
+function toggleRemind(m) {
+  const on = matchReminded(m);
+  S.alerts = on ? S.alerts.filter(x => x.id !== m.id) : [...(S.alerts || []).filter(x => x.start > Date.now() - 3 * 3600e3),
+    { id: m.id, title: `${m.home.name} vs ${m.away.name}`, league: m.league.name, start: m.start, tv: m.tv[0] || '' }];
+  saveSettings(); toast(T(on ? 'Reminder off' : 'We’ll remind you on your phone and TV'));
+}
+const mCrest = (sd, cls = 'mp-cr') => `<span class="${cls}" style="--tc:${teamColor(sd.color, sd.id)}">${sd.logo ? `<img src="${esc(sd.logo)}" alt="" loading="lazy" data-err="hide">` : `<b>${esc((sd.short || sd.name || '').slice(0, 3).toUpperCase())}</b>`}</span>`;
+/** The scoreboard at the top of a match's panel: competition, where it's on, both teams, the score or kick-off. */
+function matchBoard(m) {
+  const mid = m.live ? `<b class="mp-score">${esc(m.home.score ?? 0)} – ${esc(m.away.score ?? 0)}</b><span class="mt-live"><i></i>${esc(m.clock || m.detail)}</span>`
+    : m.finished ? `<b class="mp-score">${esc(m.home.score)} – ${esc(m.away.score)}</b><small>${esc(m.detail || 'FT')}</small>` : `<b class="mp-score">${esc(hhmm(m.start))}</b><small>${esc(dayLabel(m.start))}</small>`;
+  return `<div class="mp-board" style="--h:${teamColor(m.home.color, m.home.id)};--a:${teamColor(m.away.color, m.away.id)}"><div class="mp-top"><span>${esc(S.lang === 'ar' ? m.league.ar : m.league.name)}</span>${m.tv.length ? `<span>${ic('livetv')}${esc(m.tv.slice(0, 2).join(' · '))}</span>` : ''}</div>
+    <div class="mp-row"><span class="mp-team">${mCrest(m.home)}<b>${esc(m.home.name)}</b></span><span class="mp-mid">${mid}</span><span class="mp-team">${mCrest(m.away)}<b>${esc(m.away.name)}</b></span></div></div>`;
+}
+/** Tap a live / upcoming match: the scoreboard, Remind me, then the channels in your playlists showing it (best
+ *  first, as the apps), and Follow either team. */
+async function watchMatch(m, redraw) {
+  const ids = new Set((S.teams || []).map(x => String(x.id))), sw = on => `<button class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" id="mp-rem"></button>`;
+  const root = sheet('', [], `<div class="mp">${matchBoard(m)}
+    ${m.upcoming ? `<div class="mp-card mp-rem"><span class="ap-disc" style="--c:#FFB547">${ic('bell')}</span><div><b>${T('Remind me')}</b><small>${T('15 min before kick-off')} · ${esc(hhmm(m.start - 15 * 60000))}</small></div>${sw(matchReminded(m))}</div>` : ''}
+    <div class="mp-h"><span>${T('Watch on your channels')}</span><small id="mp-n"></small></div><div id="mp-ch"><div class="sk mp-sk"></div><div class="sk mp-sk"></div></div>
+    ${(S.iptv || []).length ? `<button class="mp-search" id="mp-find">${ic('search')}${esc(`${T('Search all channels for')} “${m.home.name}”`)}</button>` : ''}
+    <div class="mp-follow">${[m.home, m.away].map(sd => `<button class="mp-fl ${ids.has(sd.id) ? 'on' : ''}" data-f="${esc(sd.id)}">${mCrest(sd, 'mp-cr sm')}${esc(`${T(ids.has(sd.id) ? 'Following' : 'Follow')} ${sd.short || sd.name}`)}</button>`).join('')}</div></div>`);
+  const box = $('.mp', root);
+  $('#mp-find', box)?.addEventListener('click', () => { closeSheet(); location.hash = '#/livetv'; setTimeout(() => { const q = $('#lt-q'); if (q) { q.value = m.home.name; q.dispatchEvent(new Event('input')); q.focus(); } }, 400); });
+  $('#mp-rem', box)?.addEventListener('click', e => { toggleRemind(m); e.currentTarget.classList.toggle('on', matchReminded(m)); redraw?.(); });
+  box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const sd = [m.home, m.away].find(x => x.id === b.dataset.f); toggleTeam(sd); const on = (S.teams || []).some(x => String(x.id) === sd.id);
+    b.classList.toggle('on', on); b.lastChild.textContent = `${T(on ? 'Following' : 'Follow')} ${sd.short || sd.name}`; redraw?.(); });
   const lists = await Promise.all([...(S.iptv || []).map(p => sourceChannels(p).catch(() => [])), freeChannels(TV_CATS.find(c => c.key === 'sports')).catch(() => [])]);
-  const all = lists.flat(), picks = channelsForMatch(m, all);
-  if (!$('.sheet')) return;
-  if (!picks.length) return sheet(m.home.name + ' vs ' + m.away.name, [{ t: 'No channel found for this match', s: m.tv.length ? `${T('Shown on')}: ${m.tv.join(', ')}` : 'Add your TV provider\'s playlist in Live TV → My playlists' }]);
-  if (picks.length === 1) { closeSheet(); return playChannel(picks, 0); }
-  sheet(m.home.name + ' vs ' + m.away.name, picks.map((ch, i) => ({ t: cleanName(ch.name), s: ch.groups[0] || '', icon: 'livetv', fn: () => playChannel(picks, i) })));
+  const picks = channelsForMatch(m, lists.flat()), list = $('#mp-ch', box);
+  if (!list || !list.isConnected) return;
+  $('#mp-n', box).textContent = picks.length ? `${picks.length} ${T('found')}` : '';
+  const qual = n => ['8K', '4K', 'FHD', 'HD'].includes(chQuality(n)) ? chQuality(n) : '';
+  const badge = n => cleanName(n).replace(/[^\p{L}\p{N}]/gu, '').slice(0, 4).toUpperCase();
+  list.innerHTML = picks.length ? picks.slice(0, 8).map((ch, i) => { const q = qual(ch.name);
+      return `<button class="mp-chn ${i ? '' : 'best'}" data-i="${i}"><span class="mp-bd" style="--c:${['#2563EB', '#7C3AED', '#0D9488', '#EA580C'][i % 4]}">${esc(badge(ch.name))}</span><span class="mp-cn"><b>${esc(chName(cleanName(ch.name)))}${q ? `<em class="q${q}">${q}</em>` : ''}</b><small>${esc(ch.groups?.[0] ? chGroup(ch.groups[0]) : '')}</small></span>${i ? '' : `<span class="mp-best">${T('Best')}</span>`}${ic('play')}</button>`; }).join('')
+    : `<div class="mp-card mp-none"><b>${T('None of your channels has this match')}</b><small>${esc(m.tv.length ? `${T('Shown on')}: ${m.tv.join(', ')}` : T("Add your TV provider's playlist in Live TV → My playlists"))}</small></div>`;
+  list.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { closeSheet(); playChannel(picks, +b.dataset.i); });
+}
+/** A competition's part of the world, as the apps group them. */
+const leagueRegion = k => /^(ksa|afc|egy)/.test(k) ? 'Gulf & Arab' : k.startsWith('fifa') || k === 'uefa.nations' ? 'International'
+  : /\.fa$|cup|copa|coppa|pokal/.test(k) ? 'Cups' : k.startsWith('usa') ? 'Americas' : 'Europe';
+/** Every competition by region: tap shows only that one (or all), ★ stars it (starred ones come first in the row). */
+function competitionsSheet(list, onPick, redraw) {
+  const starred = new Set(S.favLeagues || []), liveIn = k => list.filter(m => m.live && m.league.key === k).length;
+  const regions = [...new Set(LEAGUES.map(lg => leagueRegion(lg.key)))];
+  const root = sheet('Competitions', [], `<div class="mp"><p class="dim" style="margin:0">${T('Star the ones you follow: they come first in the row.')}</p>
+    <button class="mp-card mp-act" data-pick="">${ic('soccer')}<b>${T('All competitions')}</b></button>
+    ${regions.map(r => `<div class="mp-h"><span>${T(r)}</span></div><div class="cp-grid">${LEAGUES.filter(lg => leagueRegion(lg.key) === r).map(lg => { const n = liveIn(lg.key), on = starred.has(lg.key);
+      return `<div class="cp-lg ${on ? 'on' : ''}"><button class="cp-go" data-pick="${lg.key}"><b>${esc(S.lang === 'ar' ? lg.ar : lg.name)}</b>${n ? `<small class="cp-live">${n} ${T('live')}</small>` : ''}</button><button class="cp-star" data-star="${lg.key}" aria-label="${esc(T(on ? 'Unstar' : 'Star'))}">${on ? '★' : '☆'}</button></div>`; }).join('')}</div>`).join('')}</div>`);
+  root.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { closeSheet(); onPick(b.dataset.pick || null); });
+  root.querySelectorAll('[data-star]').forEach(b => b.onclick = () => { const k = b.dataset.star;
+    S.favLeagues = starred.has(k) ? S.favLeagues.filter(x => x !== k) : [...(S.favLeagues || []), k]; saveSettings(); redraw(); competitionsSheet(list, onPick, redraw); });
+}
+/** Hold a match: both teams as cards (Follow / Following in one press, what's next for each), Remind me, Share. */
+function holdMatch(m, all, redraw) {
+  const next = sd => all.filter(x => x !== m && (x.home.id === sd.id || x.away.id === sd.id) && !x.finished).sort((a, b) => a.start - b.start)[0];
+  const card = sd => { const n = next(sd), other = n && (n.home.id === sd.id ? n.away : n.home), on = (S.teams || []).some(x => String(x.id) === sd.id);
+    return `<div class="mh-card" style="--tc:${teamColor(sd.color, sd.id)}">${mCrest(sd)}<b>${esc(sd.name)}</b><small>${esc(n ? `${T('Next')}: ${T('vs')} ${other.short || other.name} · ${dayLabel(n.start)} ${hhmm(n.start)}` : T('No matches in the next few days'))}</small>
+      <button class="mp-fl ${on ? 'on' : ''}" data-f="${esc(sd.id)}">${ic('star')}${T(on ? 'Following' : 'Follow')}</button></div>`; };
+  const root = sheet(`${m.home.name} ${T('vs')} ${m.away.name}`, [], `<div class="mp"><div class="mh-cards">${card(m.home)}${card(m.away)}</div>
+    ${m.upcoming ? `<button class="mp-card mp-act" id="mh-rem"><span class="ap-disc" style="--c:#FFB547">${ic('bell')}</span><b>${T(matchReminded(m) ? 'Reminder on' : 'Remind me for this match')}</b></button>` : ''}
+    <button class="mp-card mp-act" id="mh-share"><span class="ap-disc" style="--c:#7FB2FF">${ic('share')}</span><b>${T('Share')}</b></button></div>`);
+  root.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const sd = [m.home, m.away].find(x => x.id === b.dataset.f); toggleTeam(sd); redraw?.(); holdMatch(m, all, redraw); });
+  $('#mh-rem', root)?.addEventListener('click', () => { toggleRemind(m); redraw?.(); holdMatch(m, all, redraw); });
+  $('#mh-share', root).onclick = () => { const t = `${m.home.name} vs ${m.away.name} · ${S.lang === 'ar' ? m.league.ar : m.league.name} · ${dayLabel(m.start)} ${hhmm(m.start)}${m.tv[0] ? ' · ' + m.tv[0] : ''}`;
+    closeSheet(); navigator.share ? navigator.share({ text: t }).catch(() => {}) : navigator.clipboard?.writeText(t).then(() => toast(T('Copied'))); };
 }
 /* soccer helpers: begin */
 /** Played: finished with a score (a postponed or cancelled match also ends as "post" in the feed, without one). */
@@ -2407,13 +2618,19 @@ async function mountSoccer(box) {
       const sub = next ? (next.live ? `${T('Live now')} ${next.home.score}-${next.away.score}` : `${dayLabel(next.start)} ${kickoff(next.start)} · ${T('vs')} ${other.short || other.name}`) : T('No matches in the next few days');
       return `<button class="qs on lib-tile" data-team="${esc(tm.id)}" style="--t:#FBBF24"><span class="qs-top">${crest(tm, 'sc-cr sc-tc')}${next?.live ? `<span class="sc-livetag">${T('LIVE')}</span>` : ic('star')}</span><b>${esc(tm.name)}</b><small>${esc(sub)}</small></button>`; };
     const teamsHTML = `${libLab('My teams', '#FBBF24')}<div class="qsw">${teams.map(teamTile).join('')}<button class="qs on lib-tile" id="sc-add" style="--t:#FBBF24"><span class="qs-top">${ic('plus')}</span><b>${T('Follow a team')}</b><small>${T('We remind you before kick-off')}</small></button></div>`;
-    const chips = leagues.length > 1 ? `<div class="chips sc-chips"><button class="chip sm ${!soccerLeague ? 'on' : ''}" data-l="">${T('All competitions')}</button>${leagues.map(lg => `<button class="chip sm ${soccerLeague === lg.key ? 'on' : ''}" data-l="${lg.key}">${esc(S.lang === 'ar' ? lg.ar : lg.name)}</button>`).join('')}</div>` : '';
+    // competitions as the apps: All (opens every competition by region), then each with a red count while matches
+    // are live; the ones you star first
+    const liveIn = k => list.filter(m => m.live && m.league.key === k).length, starred = new Set(S.favLeagues || []);
+    const shownLg = [...leagues].sort((a, b) => (starred.has(b.key) - starred.has(a.key)) || (liveIn(b.key) - liveIn(a.key)));
+    const chips = leagues.length > 1 ? `<div class="chips sc-chips"><button class="chip sm ${!soccerLeague ? 'on' : ''}" data-l="">${T('All')} <small>${LEAGUES.length}</small></button>${shownLg.map(lg => { const n = liveIn(lg.key);
+      return `<button class="chip sm ${soccerLeague === lg.key ? 'on' : ''}" data-l="${lg.key}">${starred.has(lg.key) ? '★ ' : ''}${esc(S.lang === 'ar' ? lg.ar : lg.name)}${n ? `<span class="sc-cn">${n}</span>` : ''}</button>`; }).join('')}</div>` : '';
     box.innerHTML = `<div class="libx"><div class="lib-lead">${leadHTML}${teamsHTML}</div><div class="lib-lists">${chips}
       ${!list.length ? `<p class="dim">${T("Couldn't load the matches — check your internet connection.")}</p>`
         : rows.map(group).join('') + (rows.length || lead ? `<div class="lib-hint">${T('Tap a match to watch it, or get a reminder before kick-off.')}</div>` : `<p class="dim">${T('Nothing here for this competition.')}</p>`)}</div></div>`;
     box.querySelectorAll('[data-more]').forEach(b => b.onclick = () => { const n = b.dataset.more; soccerOpen.has(n) ? soccerOpen.delete(n) : soccerOpen.add(n); draw(list); });
-    box.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { soccerLeague = b.dataset.l || null; draw(list); });
-    box.querySelectorAll('[data-mid]').forEach(b => b.onclick = () => { const m = list.find(x => x.id === b.dataset.mid); if (m && (m.live || m.upcoming)) watchMatch(m); else if (m) matchSheet(m, () => draw(list)); });
+    box.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { if (!b.dataset.l) return competitionsSheet(list, k => { soccerLeague = k; draw(list); }, () => draw(list)); soccerLeague = b.dataset.l; draw(list); });
+    box.querySelectorAll('[data-mid]').forEach(b => tapOrHold(b, () => { const m = list.find(x => x.id === b.dataset.mid); if (m && (m.live || m.upcoming)) watchMatch(m, () => draw(list)); else if (m) matchSheet(m, () => draw(list)); },
+      () => { const m = list.find(x => x.id === b.dataset.mid); if (m) holdMatch(m, list, () => draw(list)); }));
     box.querySelectorAll('[data-team]').forEach(b => b.onclick = () => { const tm = (S.teams || []).find(x => String(x.id) === b.dataset.team); if (tm) teamSheet(tm, list, () => draw(list)); });
     $('#sc-add', box)?.addEventListener('click', () => followSheet(() => draw(list)));
   };
@@ -2476,8 +2693,13 @@ async function liveTvView(token) {
   const cols = [['#2563EB', '#0B1E45'], ['#9333EA', '#2A0B45'], ['#0D9488', '#052A26'], ['#EA580C', '#3A1505']];
   const row = (href, c1, c2, pic, label, count, extra = '') => `<a class="lt-row fly" href="${href}"><span class="lt-ic" style="--c1:${c1};--c2:${c2}">${pic}</span><b>${esc(label)}</b>${count != null ? `<span class="lt-n">${count}</span>` : ''}${extra}</a>`;
   const emoji = e => `<span class="lt-emo">${e}</span>`;
-  view.innerHTML = `<div class="lt"><h1 class="lt-title gutter">${T('Live TV')}</h1>
-    ${favs.length || recents.length ? `<div class="lt-list gutter">${favs.length ? row('#/tv/my/fav', '#E11D48', '#3A0614', ic('heart'), T('Favourites'), favs.length) : ''}${recents.length ? row('#/tv/my/recent', '#0E7490', '#071A2E', ic('history'), T('Recently watched'), recents.length) : ''}</div>` : ''}
+  // as the apps' lists page: the serif title, Find a channel, Favourites and Recently watched as tiles, sections as
+  // coloured tiles two across
+  const tile = (c, href, label) => `<a class="lt-tile" href="${href}" style="--c1:${c.c1};--c2:${c.c2}"><b>${esc(label)}</b><span class="lt-big">${c.emoji}</span>${tvCache[c.path || '']?.v ? `<span class="lt-cnt">${tvCache[c.path].v.length.toLocaleString()}</span>` : ''}</a>`;
+  view.innerHTML = `<div class="lt"><div class="pg-top gutter"><h1 class="setb-title">${T('Live TV')}</h1><div class="lib-sync">${ic('livetv')}${esc(T((S.iptv || []).length ? 'Your playlists and free channels' : 'Free channels and your TV subscription'))}</div></div>
+    <div class="gutter"><label class="ch-search lt-find">${ic('search')}<input id="lt-q" type="search" placeholder="${esc(T('Find a channel'))}" autocomplete="off"></label></div><div class="gutter"><div class="ch-rows" id="lt-found"></div></div>
+    ${libLab('Your lists', '#FBBF24')}<div class="lt-mine gutter"><a class="lt-mt" href="#/tv/my/fav">${ic('heart')}<b class="lt-mn">${favs.length}</b><b>${T('Favourites')}</b><small>${T('Hold a channel to add')}</small></a>
+      <a class="lt-mt" href="#/tv/my/recent">${ic('history')}<b class="lt-mn">${recents.length}</b><b>${T('Recently watched')}</b><small>${T('Channels you watched')}</small></a></div>
     ${(S.iptv || []).length ? `<h2 class="lt-sec gutter">${T('My playlists')}</h2>` : ''}
     <div class="lt-list gutter">${(S.iptv || []).map((p, i) => row(`#/tv/src/${p.id}`, cols[i % 4][0], cols[i % 4][1], emoji(p.kind === 'xtream' ? '🔐' : '📃'), p.name, null,
       `<span class="lt-x" data-del="${esc(p.id)}" role="button" aria-label="${esc(T('Remove'))}">${ic('close')}</span>`)).join('')}
@@ -2486,12 +2708,22 @@ async function liveTvView(token) {
       <div class="lt-sub-opts"><button class="lt-sub-opt" id="add-pl" type="button">${ic('link')}<b>${T('Playlist link')}</b><small>${T('A web address your provider sent (M3U)')}</small></button>
         <button class="lt-sub-opt" id="add-xt" type="button">${ic('lock')}<b>${T('Login')}</b><small>${T('Server, username and password (Xtream Codes)')}</small></button></div>
       <small class="lt-sub-note">${T('Not sure which? Look in the email or message from your provider.')}</small></div></div>
-    <h2 class="lt-sec gutter">${T('Countries')}</h2>
-    <div class="lt-list gutter">${TV_COUNTRIES.map(c => row(`#/tv/free/${c.key}`, c.c1, c.c2, emoji(c.emoji), T(c.name), null)).join('')}</div>
-    <h2 class="lt-sec gutter">${T('Categories')}</h2>
-    <div class="lt-list gutter">${TV_CATS.map(c => row(`#/tv/free/${c.key}`, c.c1, c.c2, emoji(c.emoji), T(c.name), null)).join('')}</div>
+    ${libLab('Countries', '#FF5C9A')}<div class="lt-tiles gutter">${TV_COUNTRIES.map(c => tile(c, `#/tv/free/${c.key}`, T(c.name))).join('')}</div>
+    ${libLab('Categories', '#FF5C9A')}<div class="lt-tiles gutter">${TV_CATS.map(c => tile(c, `#/tv/free/${c.key}`, T(c.name))).join('')}</div>
     <p class="gutter dim small-note">${T('Free channels come from iptv-org, an open list of streams the broadcasters publish themselves. Some may be offline or blocked outside their country.')}</p></div>`;
   view.querySelectorAll('.lt-row.fly').forEach((r, i) => r.style.animationDelay = Math.min(i, 14) * 25 + 'ms');
+  // Find a channel: across your favourites, recently watched and playlists (the ones this browser can read)
+  let qt, run = 0;
+  $('#lt-q').oninput = e => { clearTimeout(qt); qt = setTimeout(async () => {
+    const q = e.target.value.trim().toLowerCase(), box = $('#lt-found'), me = ++run;
+    if (q.length < 2) { box.innerHTML = ''; return; }
+    const lists = [favs.map(savedToCh), recents.map(savedToCh), ...await Promise.all((S.iptv || []).map(p => sourceChannels(p).catch(() => [])))];
+    if (me !== run || !box.isConnected) return;
+    const seen = new Set(), hits = lists.flat().filter(ch => ch.name.toLowerCase().includes(q) && !seen.has(ch.url) && seen.add(ch.url)).slice(0, 30);
+    const favSet = new Set(favs.map(x => x.url));
+    box.innerHTML = hits.length ? hits.map((c, i) => chCard(c, i, favSet)).join('') : `<p class="dim">${T('Try a different name.')}</p>`;
+    if (hits.length) bindChannels(box, hits);
+  }, 200); };
   $('#add-pl').onclick = () => addPlaylistSheet(false);
   $('#add-xt').onclick = () => addPlaylistSheet(true);
   view.querySelectorAll('[data-del]').forEach(x => x.onclick = e => { e.preventDefault(); e.stopPropagation();
@@ -2515,26 +2747,30 @@ async function channelsView(kind, key, token) {
   const cat = kind === 'free' ? [...TV_COUNTRIES, ...TV_CATS].find(c => c.key === key) : null;
   const src = kind === 'src' ? (S.iptv || []).find(p => p.id === key) : null;
   if (!cat && !src) { location.replace('#/livetv'); return; }
-  const c1 = cat?.c1 || '#2563EB', c2 = cat?.c2 || '#0B1E45', title = cat ? T(cat.name) : src.name, emoji = cat?.emoji || (src.kind === 'xtream' ? '🔐' : '📃');
-  const head = `<a class="icon-btn back" href="#" data-act="back" aria-label="Back">${ic('back')}</a>
-    <div class="banner" style="--c1:${c1};--c2:${c2}"><canvas id="bn-scene"></canvas><div class="ttl"><span style="font-size:42px">${emoji}</span><div><h1>${esc(title)}</h1><p id="ch-count">${T('Loading channels…')}</p></div></div></div>
-    <div id="ch-tools"></div><div class="gutter"><div class="grid ch-grid" id="ch-grid">${'<div class="sk" style="aspect-ratio:16/10;border-radius:16px"></div>'.repeat(8)}</div></div>`;
-  GenreScenes.attach($('#bn-scene'), cat ? 'tv_' + cat.key : 'tv_playlist', 0);
+  const c1 = cat?.c1 || '#2563EB', title = cat ? T(cat.name) : src.name;
+  // as the apps' section: Back and the serif name, its count, search inside it, groups as chips with clean names and
+  // counts, then All channels with a sort, as rows with the quality as a tag
+  view.innerHTML = `<div class="set-top gutter" style="--pt:${c1}"><a class="icon-btn" href="#" data-act="back" aria-label="${T('Back')}">${ic('back')}</a><h1 class="setb-title">${esc(title)}</h1></div>
+    <div class="lib-sync gutter lib-line set-line" style="--t:${c1}"><i></i><span id="ch-count">${T('Loading channels…')}</span></div>
+    <div id="ch-tools"></div><div class="gutter"><div id="ch-now"></div><div class="ch-allh" id="ch-allh"></div><div class="ch-rows" id="ch-grid">${'<div class="sk" style="height:62px;border-radius:16px"></div>'.repeat(6)}</div></div>`;
   let all;
   try { all = cat ? await freeChannels(cat) : await sourceChannels(src); }
   catch (e) { if (token === routeToken) $('#ch-grid').outerHTML = msg("Couldn't load", src && src.kind === 'xtream' ? 'This server may not allow websites to read it. Xtream logins work best in the Lumio app.' : (e.message || 'Network error'), `<button class="btn acc" data-act="retry">${T('Retry')}</button>`); return; }
   if (token !== routeToken) return;
-  $('#ch-count').textContent = `${all.length} ${T('channels')}`;
+  $('#ch-count').textContent = `${all.length} ${T(cat ? 'channels' : 'in your playlists')}`;
   const counts = {}; all.forEach(ch => ch.groups.forEach(g => { counts[g] = (counts[g] || 0) + 1; }));
-  const groups = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 40).map(e => e[0]);
-  let group = null, q = '';
-  $('#ch-tools').innerHTML = `${all.length > 12 ? `<div class="gutter" style="margin-top:14px"><input class="field" id="ch-q" type="search" placeholder="${T('Search channels')}"></div>` : ''}
-    ${groups.length > 1 ? `<div class="gutter chips" id="ch-g"><button class="chip on" data-g="">${T('All')} ${all.length}</button>${groups.map(g => `<button class="chip" data-g="${esc(g)}">${esc(T(g))}</button>`).join('')}</div>` : ''}`;
+  const groups = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 40);
+  let group = null, q = '', az = false;
+  $('#ch-tools').innerHTML = `${all.length > 12 ? `<div class="gutter"><label class="ch-search">${ic('search')}<input id="ch-q" type="search" placeholder="${esc(`${T('Search')} ${title}`)}"></label></div>` : ''}
+    ${groups.length > 1 ? `<div class="gutter chips ch-groups" id="ch-g" style="--t:${c1}"><button class="chip on" data-g="">${T('All')}<small>${all.length}</small></button>${groups.map(([g, n]) => `<button class="chip" data-g="${esc(g)}">${esc(T(chGroup(g)))}<small>${n}</small></button>`).join('')}</div>` : ''}`;
   // Big playlists have thousands of channels: show them 120 at a time, the next batch well before you reach the end
   let io = null;
   const draw = () => {
     const favSet = new Set((S.favs || []).map(x => x.url));
     const list = all.filter(ch => (!group || ch.groups.includes(group)) && (!q || ch.name.toLowerCase().includes(q)));
+    if (az) list.sort((x, y) => chName(cleanName(x.name)).localeCompare(chName(cleanName(y.name))));
+    $('#ch-allh').innerHTML = `<span>${T('All channels')} · ${list.length}</span><button class="lib-sort" id="ch-sort">${ic('sort')}<span>${T(az ? 'A to Z' : 'Playlist order')}</span></button>`;
+    $('#ch-sort').onclick = () => { az = !az; draw(); };
     const box = $('#ch-grid'); io?.disconnect();
     if (!list.length) { box.innerHTML = `<p class="dim">${T(q ? 'Try a different name.' : 'This list has no channels right now.')}</p>`; return; }
     box.innerHTML = ''; let shown = 0;
@@ -2549,8 +2785,25 @@ async function channelsView(kind, key, token) {
   };
   let qt;
   $('#ch-q')?.addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { q = e.target.value.trim().toLowerCase(); draw(); }, 150); });
-  $('#ch-g')?.querySelectorAll('.chip').forEach(b => b.onclick = () => { $('#ch-g').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); group = b.dataset.g || null; draw(); });
-  draw();
+  $('#ch-g')?.querySelectorAll('.chip').forEach(b => b.onclick = () => { $('#ch-g').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); group = b.dataset.g || null; draw(); onNow(); });
+  let nowRun = 0;
+  draw(); onNow();
+  // On now (as the apps): what the first channels of the list are showing, from the provider's guide (Xtream logins),
+  // four asked at a time; up to six shown with how far along they are
+  async function onNow() {
+    const box = $('#ch-now'); if (!box || !src || src.kind !== 'xtream') return;
+    const me = ++nowRun, pool = all.filter(ch => !group || ch.groups.includes(group)).slice(0, 40), hits = [];
+    for (let i = 0; i < pool.length && hits.length < 6; i += 4) {
+      const got = await Promise.all(pool.slice(i, i + 4).map(ch => xtGuide(ch.url).then(l => l && l[0] && l[0].start <= Date.now() ? [ch, l[0]] : null).catch(() => null)));
+      if (me !== nowRun || !box.isConnected) return;
+      hits.push(...got.filter(Boolean));
+    }
+    const list = hits.slice(0, 6).map(([ch]) => ch);
+    box.innerHTML = hits.length ? `<div class="ch-allh ch-nowh"><span>${T('On now')}</span></div><div class="ch-rows">${hits.slice(0, 6).map(([ch, p], i) => {
+      const f = Math.max(0, Math.min(1, (Date.now() - p.start) / (p.end - p.start)));
+      return chCard(ch, i, new Set((S.favs || []).map(x => x.url))).replace('</button>', `<span class="ch-prog"><b>${esc(p.title)} · ${esc(clockText(p.start))}</b><i><em style="width:${(f * 100).toFixed(0)}%"></em></i></span></button>`); }).join('')}</div>` : '';
+    if (hits.length) bindChannels($('.ch-rows', box), list);
+  }
 }
 
 /** Add an M3U link or an Xtream Codes login (checked before saving; synced to all your devices). */
@@ -2641,12 +2894,14 @@ async function catalogView(kind, key, token) {
       <div class="ttl">${info.service ? (info.service.logo ? `<img class="bn-logo" src="${IMG}w154${info.service.logo}" alt="">` : '') : (!info.genre && info.emoji ? `<span style="font-size:44px">${info.emoji}</span>` : '')}
         <div>${titleHTML}<p>${esc(subText || (info.service ? `${T('Streaming now on')} ${info.title}` : info.genre ? (S.lang === 'ar' ? `أفضل عناوين ${T(info.title)}` : info.sub) : T(info.sub)))}</p></div></div></div>`;
   if (info.service) { serviceRows(info, head, token); return; }
-  view.innerHTML = head + `
+  // as the apps' category page: the banner as a card, Movies / Series as one track with the sort beside it, the most
+  // watched title big, then three posters a row on phones
+  view.innerHTML = `<div class="cg">${head}
     <div class="gutter">
-      ${info.mq != null && info.tq != null ? `<div class="chips" id="types"><button class="chip on" data-t="movie">${T("Movies")}</button><button class="chip" data-t="tv">${T("Shows")}</button></div>` : ''}
-      ${info.sortable ? `<div class="chips" id="sorts" style="padding-top:2px">${sorts.map(([k, l], i) => `<button class="chip sm ${i ? '' : 'on'}" data-s="${k}">${T(l)}</button>`).join('')}</div>` : ''}
-      <div class="grid" id="cgrid" style="padding-top:12px"></div><div id="cmore" style="height:1px"></div>
-    </div>`;
+      <div class="cg-bar">${info.mq != null && info.tq != null ? `<div class="cg-track" id="types"><button class="on" data-t="movie">${T("Movies")}</button><button data-t="tv">${T("Series")}</button></div>` : ''}
+      ${info.sortable ? `<button class="lib-sort cg-sort" id="csort">${ic('sort')}<span>${T(sorts[0][1])}</span></button>` : ''}</div>
+      <div id="ctop"></div><div class="grid g3" id="cgrid" style="padding-top:12px"></div><div id="cmore" style="height:1px"></div>
+    </div></div>`;
   if (kind === 'world') GenreScenes.attach($('#bn-scene'), info.scene, 0);
   fillRowArt(view);
   // a franchise: its own logo in the banner (as on its card); the name stays until the logo is known, or if it has none
@@ -2668,14 +2923,21 @@ async function catalogView(kind, key, token) {
     const seen = new Set(st.items.map(x => x.media_type + x.id));
     const fresh = res.filter(x => !seen.has(x.media_type + x.id));
     if (!st.items.length) grid.innerHTML = '';
+    // the first page's number one, big: "Most watched in Action" (popular order only)
+    const top = page === 1 && mySort === sorts[0][0] && fresh[0]?.backdrop_path ? fresh.shift() : null, tbox = $('#ctop');
+    if (page === 1 && tbox) tbox.innerHTML = top ? `<a class="cg-top" href="#/details/${top.media_type}/${top.id}" style="--c1:${info.c1};--c2:${info.c2}">${img(IMG + 'w780' + top.backdrop_path)}
+      <span><small>${esc(S.lang === 'ar' ? `${T('Most watched in')} ${T(info.title)}` : `Most watched in ${info.service || info.studio ? info.title : T(info.title)}`)}</small><b>${esc(titleOf(top))}</b>
+      <i>${esc(T(top.media_type === 'tv' ? 'Series' : 'Movie'))}${yearOf(top) ? ' · ' + yearOf(top) : ''}${top.vote_average ? ` · <em>★ ${top.vote_average.toFixed(1)}</em>` : ''}</i></span></a>` : '';
+    if (top) st.items.push(top);
     st.items.push(...fresh);
     grid.insertAdjacentHTML('beforeend', fresh.map((x, i) => posterCard(x, i)).join(''));
     st.end = !res.length || key === 'foryou' || page >= 40;
     if (!st.items.length) grid.innerHTML = `<div style="grid-column:1/-1">${msg('Nothing here', 'Try another type, sort, or a different region in Settings.')}</div>`;
   };
   const reset = () => { st.page = 0; st.items = []; st.end = false; st.loading = false; grid.innerHTML = ''; load(); };
-  view.querySelectorAll('#types .chip').forEach(b => b.onclick = () => { view.querySelectorAll('#types .chip').forEach(x => x.classList.toggle('on', x === b)); st.type = b.dataset.t; reset(); });
-  view.querySelectorAll('#sorts .chip').forEach(b => b.onclick = () => { view.querySelectorAll('#sorts .chip').forEach(x => x.classList.toggle('on', x === b)); st.sort = b.dataset.s; reset(); });
+  view.querySelectorAll('#types button').forEach(b => b.onclick = () => { view.querySelectorAll('#types button').forEach(x => x.classList.toggle('on', x === b)); st.type = b.dataset.t; reset(); });
+  const sortBtn = $('#csort');
+  if (sortBtn) sortBtn.onclick = () => sheet('Sort', sorts.map(([k, l]) => ({ t: l, on: st.sort === k, fn: () => { st.sort = k; $('span', sortBtn).textContent = T(l); reset(); } })));
   new IntersectionObserver(es => es[0].isIntersecting && load(), { rootMargin: '900px' }).observe($('#cmore'));
   load();
 }
@@ -2782,7 +3044,6 @@ async function detailsView(type, id, token) {
   let season = resume?.season || seasons[0]?.season_number || 1;
   const runtime = d.runtime || (d.episode_run_time || [])[0];
   const ps = type === 'tv' ? (resume?.season || season) : null, pe = type === 'tv' ? (resume?.episode || 1) : null;
-  const playLabel = resume ? (type === 'tv' ? `${T(resume.next && !resuming(resume) ? 'Play' : 'Resume')} S${resume.season} E${resume.episode}` : T('Resume')) : type === 'tv' ? `${T('Play')} S${season} E1` : T('Play');
   const left = resume && resuming(resume) ? minutesLeft(resume.pos, resume.dur) : null;
   const playHref = type === 'tv' ? `#/streams/tv/${id}/${ps}/${pe}` : `#/streams/movie/${id}/-/-`;
   const logo = pickLogo(d.images?.logos), name = titleOf(d);
@@ -2799,16 +3060,19 @@ async function detailsView(type, id, token) {
     <div class="tp-hero ${hero.portrait ? 'portrait' : ''}" id="d-top">
       <div class="tp-pic">${img(heroSrc, '', true)}</div><div class="trailer-box" id="d-trailer"></div><div class="tp-shade"></div>
       <div class="tp-head">${titleArt(logo, name, 'tp-logo')}
-        <div class="tp-meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}${d.vote_average ? `<span class="tp-star">${ic('star')}${d.vote_average.toFixed(1)}</span>` : ''}${scoreSlot(type, d.id)}<span id="d-age"></span></div></div>
+        <div class="tp-scores">${scoreSlot(type, d.id)}${d.vote_average ? `<span class="tp-star">${ic('star')}${d.vote_average.toFixed(1)}</span>` : ''}</div>
+        <div class="tp-meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}<span id="d-age"></span></div>
+        ${(d.genres || []).length ? `<div class="tp-genres">${esc(d.genres.map(g => g.name).join(' · '))}</div>` : ''}</div>
       <button class="icon-btn mute-btn" id="d-mute" hidden aria-label="${esc(T('Sound'))}">${ic('volOff')}</button>
     </div>
-    <div class="tp-story">${(d.genres || []).length ? `<div class="tp-genres">${esc(d.genres.map(g => g.name).join('  ·  '))}</div>` : ''}
-      ${d.overview ? `<p class="tp-ov" id="tp-ov">${esc(d.overview)}</p><button class="tp-more" id="tp-more" hidden>${esc(T('Show more'))}</button>` : ''}</div>
-    <div class="tp-watch"><a class="tp-play" id="d-play" href="${playHref}" title="${esc(T('Hold or right-click to choose the source yourself'))}">${ic('play')}<b>${esc(playLabel)}</b>${left ? `<span>·  ${left} ${esc(T('min left'))}</span>` : ''}</a></div>
+    <div class="tp-watch">${playPill({ tag: 'a', href: playHref, id: 'd-play', cls: 'wide tp-pp', title: T('Hold or right-click to choose the source yourself'),
+      label: resume && !(type === 'tv' && resume.next && !resuming(resume)) ? T('Resume') : T('Play'), sub: type === 'tv' ? `S${resume ? resume.season : season} · E${resume ? resume.episode : 1}` : '',
+      progress: resume && resuming(resume) && resume.dur ? resume.pos / resume.dur : null, left: left ? `${left} ${T('min left')}` : '' })}</div>
     <div class="tp-src" id="d-src" aria-live="polite"></div>
-    <div class="tp-acts">${act('wl', e?.watch ? 'bookmark' : 'bookmarkO', 'My List', e?.watch)}${trKey ? act('d-tr', 'smartDisplay', 'Trailer') : ''}${canCast ? act('d-tv', 'cast', 'Cast', false, 'to TV') : ''}${act('d-dl', 'download', 'Download')}${act('d-share', 'share', 'Share')}</div>
+    <div class="tp-acts">${act('wl', e?.watch ? 'bookmark' : 'bookmarkO', e?.watch ? 'In My List' : 'My List', e?.watch)}${trKey ? act('d-tr', 'smartDisplay', 'Trailer') : ''}${canCast ? act('d-tv', 'cast', 'Cast', false, 'to TV') : ''}${act('d-dl', 'download', 'Download')}${act('d-share', 'share', 'Share')}</div>
+    <div class="tp-story">${d.overview ? `<h2 class="tp-h">${esc(T('Story'))}</h2><p class="tp-ov" id="tp-ov">${esc(d.overview)}</p><button class="tp-more" id="tp-more" hidden>${esc(T('More'))}</button>` : ''}</div>
     <div id="tp-parts"></div>
-    ${type === 'tv' ? `<h2 class="tp-h">${esc(T('Episodes'))}</h2>${seasons.length > 1 ? `<div class="tp-seasons" id="seasons">${seasons.map(s => `<button class="tp-pill ${s.season_number === season ? 'on' : ''}" data-n="${s.season_number}">${esc(s.name)}</button>`).join('')}</div>` : ''}
+    ${type === 'tv' ? `<h2 class="tp-h tp-eph">${esc(T('Episodes'))}</h2>${seasons.length > 1 ? `<div class="tp-seasons" id="seasons">${seasons.map(s => `<button class="tp-pill ${s.season_number === season ? 'on' : ''}" data-n="${s.season_number}">${esc(s.name)}</button>`).join('')}</div>` : ''}
       <div class="tp-search" id="tp-search" hidden><input type="search" id="tp-q" placeholder="${esc(T('Search episodes'))}" autocomplete="off">${ic('search')}</div><div class="tp-eps" id="eps"></div>` : ''}
     ${(d.credits?.cast || []).length ? `<h2 class="tp-h">${esc(T('Cast'))}</h2><div class="rail tp-cast">${d.credits.cast.slice(0, 20).map(c => `<div class="cast" role="link" tabindex="0" data-href="#/person/${c.id}">${c.profile_path ? `<img src="${IMG}w185${esc(c.profile_path)}" alt="" loading="lazy">` : '<div class="ph"></div>'}<span>${esc(c.name)}</span><span class="dim">${esc(c.character || '')}</span></div>`).join('')}</div>` : ''}
   </div>`;
@@ -2820,6 +3084,7 @@ async function detailsView(type, id, token) {
       `<div class="tp-part ${x.id === d.id ? 'here' : ''}">${posterCard(x, i)}${x.id === d.id ? `<span class="tp-here">${esc(T('This film'))}</span>` : ''}</div>`).join('')}</div>`;
     box.querySelector('.tp-part.here .poster')?.addEventListener('click', ev => ev.preventDefault());
   }).catch(() => {});
+  artTint(d.poster_path).then(c => { const x = $('.tp'); if (c && x) { const t = themed(c); x.style.setProperty('--pt', t); x.style.setProperty('--pi', inkOn(t)); } });
   ageRating(type, id).then(a => { const el = $('#d-age'); if (el && a?.label) el.outerHTML = `<span class="tp-age">${esc(a.label)}</span>`; });
   // The story: three lines, "Show more" when there's more
   const ov = $('#tp-ov'), more = $('#tp-more');
@@ -2868,6 +3133,7 @@ async function detailsView(type, id, token) {
   addEventListener('resize', reshape);
   // Watch: the best stream straight away; hold / right-click: the sources list
   tapOrHold($('#d-play'), () => quickPlay(type, id, ps, pe), () => { location.hash = playHref; });
+  tintPill($('#d-play'), d.poster_path);
   // the first title page you open: one tip about Play, then never again (TV: it goes when you press a button)
   if (!raw.get('lumio.tip.play', false)) {
     raw.set('lumio.tip.play', true);
@@ -2889,12 +3155,12 @@ async function detailsView(type, id, token) {
     setTimeout(() => { if (token === routeToken) streamsFor(type, id, ps, pe).catch(() => {}); }, 700);
   }
   $('#d-dl').onclick = () => downloadSheet(type, id, type === 'tv' ? season : null);
-  if ($('#d-tv')) $('#d-tv').onclick = () => playOnTv({ type, id, title: name, season: ps, episode: pe });
+  if ($('#d-tv')) $('#d-tv').onclick = () => playOnTv({ type, id, title: name, season: ps, episode: pe, poster: d.poster_path });
   $('#d-share').onclick = () => shareTitle(name, type, id);
   const toggleList = () => {
     updateLib(type, id, cur => Object.assign(cur || { type, id, title: name, poster: d.poster_path, backdrop: d.backdrop_path, pos: 0, dur: 0 }, cur && cur.watch ? { watch: false } : { watch: true, noUp: false }));
     const on = !!libEntry(type, id)?.watch;
-    $('#wl').innerHTML = `${ic(on ? 'bookmark' : 'bookmarkO')}<span>${esc(T('My List'))}</span>`; $('#wl').classList.toggle('on', on);
+    $('#wl').innerHTML = `${ic(on ? 'bookmark' : 'bookmarkO')}<span>${esc(T(on ? 'In My List' : 'My List'))}</span>`; $('#wl').classList.toggle('on', on);
     $('#tp-wl2').innerHTML = ic(on ? 'bookmark' : 'bookmarkO');
     toast(on ? 'Added to Watchlist' : 'Removed from Watchlist');
   };
@@ -2914,7 +3180,7 @@ async function detailsView(type, id, token) {
         const sub = [prettyDate(ep.air_date), ep.runtime ? ep.runtime + 'm' : ''].filter(Boolean).join('  ·  ');
         return `<a class="tp-ep fly ${cur ? 'cur' : ''} ${seen ? 'seen' : ''}" style="animation-delay:${Math.min(i, 12) * 30}ms" href="#/streams/tv/${id}/${ep.season_number}/${ep.episode_number}">
           <div class="still">${hide ? `<span class="spoiler">${ic('eyeoff')}</span>` : img(ep.still_path && IMG + 'w300' + ep.still_path)}${seen ? `<span class="ep-tick">${ic('check')}</span>` : ''}${p && !seen ? `<span class="prog" style="width:${Math.max(4, p * 100)}%"></span>` : ''}</div>
-          <div><b>${ep.episode_number}. ${esc(ep.name || `${T('Episode')} ${ep.episode_number}`)}</b>${sub || epRating(ep) ? `<small class="dim">${esc(sub)}${epRating(ep) ? `${sub ? '  ·  ' : ''}<span class="ep-star">${ic('star')}${epRating(ep)}</span>` : ''}</small>` : ''}${mins ? `<small class="tp-left">${mins} ${esc(T('min left'))}</small>` : ''}${hide ? `<small class="dim"><i>${T("Hidden until you've watched it")}</i></small>` : ''}</div></a>`;
+          <div><b><span class="n">${ep.episode_number} ·</span> ${esc(ep.name || `${T('Episode')} ${ep.episode_number}`)}</b>${sub || epRating(ep) ? `<small class="dim">${esc(sub)}${epRating(ep) ? `${sub ? '  ·  ' : ''}<span class="ep-star">${ic('star')}${epRating(ep)}</span>` : ''}</small>` : ''}${mins ? `<small class="tp-left">${esc(T('Watching'))} · ${mins} ${esc(T('min left'))}</small>` : ''}${hide ? `<small class="dim"><i>${T("Hidden until you've watched it")}</i></small>` : ''}</div></a>`;
       }).join('');
       box.querySelectorAll('.tp-ep').forEach(a => { const [, , , , sn, en] = a.getAttribute('href').split('/'); tapOrHold(a, () => quickPlay('tv', id, +sn, +en), () => { location.hash = a.getAttribute('href'); }); });
     };
@@ -2998,13 +3264,12 @@ function srxFit(b, top, isBest, scr) {
 }
 const srxClock = ms => { const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), x = t % 60, p = n => String(n).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(x)}` : `${m}:${p(x)}`; };
 /* source-versions: end */
-const srxTag = t => { const [a, b, ink, d] = SRX_TAG[t] || SRX_TAG.Disc; return `<span class="srx-tag" style="background:linear-gradient(180deg,${a},${b});color:${ink}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><bdi>${esc(t)}</bdi></span>`; };
+const srxTag = t => { const c = { DV: '#C89AFF', 'HDR10+': '#FFB547', HDR10: '#FFB547', Atmos: '#7FB2FF', 'DTS:X': '#2EE6D6', TrueHD: '#FF9FC0', IMAX: '#7FE6F0' }[t] || '#D9D5E2';
+  return `<span class="srx-tag" style="--c:${c}">${esc(t)}</span>`; };
 // a badge for the picked version: dark glass with the icon's own colour glowing inside ([glass] is 'r,g,b')
-const srxBadge = (d, glass, ink, label) => `<span class="srx-badge" style="--g:${glass}"><svg viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><bdi>${esc(label)}</bdi></span>`;
+const srxBadge = (d, glass, ink, label) => `<span class="srx-badge"><svg viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><bdi>${esc(label)}</bdi></span>`;
 const SRX_SCREEN = 'M3 5h18v12H3zM8 21h8M12 17v4';
 // the resume ring: how far in you are, drawn round the play icon
-const srxRing = done => { const c = 97.4, f = Math.max(0, Math.min(1, done || 0)) * c;
-  return `<svg class="srx-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5" class="t"/><circle cx="18" cy="18" r="15.5" class="p" stroke-dasharray="${f.toFixed(1)} 200" transform="rotate(-90 18 18)"/><path d="M14.6 11.8v12.4L24.6 18z"/></svg>`; };
 const srxLang = code => { if (!code || code === 'xx') return null; try { return new Intl.DisplayNames([S.lang === 'ar' ? 'ar' : 'en'], { type: 'language' }).of(code); } catch { return null; } };
 
 async function streamsView(type, id, season, episode, token) {
@@ -3021,14 +3286,14 @@ async function streamsView(type, id, season, episode, token) {
     <a class="icon-btn back" href="#" data-act="back" aria-label="${esc(T('Back'))}">${ic('back')}</a>
     <div class="srx-top"><span class="srx-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${scr.phone ? 'M7 2h10v20H7z' : SRX_SCREEN}"/></svg>${esc(T(window.LumioTV ? 'Picked for your TV' : scr.phone ? 'Picked for your phone' : 'Picked for your screen'))}</span></div>
     <div class="srx-hero">${titleArt(pickLogo(d.images?.logos), titleOf(d), 'srx-logo')}
-      ${season != null ? `<div class="srx-ep"><button class="srx-step" data-dir="-1" aria-label="${esc(T('Previous episode'))}">${ic('back')}</button><b>${esc(T('S'))}${season} ${esc(T('E'))}${episode}<span id="xepname"></span></b><button class="srx-step next" data-dir="1" aria-label="${esc(T('Next episode'))}">${ic('back')}</button></div>` : ''}
+      ${season != null ? `<div class="srx-ep"><button class="srx-step" data-dir="-1" aria-label="${esc(T('Previous episode'))}">${ic('back')}</button><b><em class="srx-se">${esc(T('S'))}${season} · ${esc(T('E'))}${episode}</em><span id="xepname"></span></b><button class="srx-step next" data-dir="1" aria-label="${esc(T('Next episode'))}">${ic('back')}</button></div>` : ''}
       <div class="srx-badges" id="xbadges"></div>
-      <button class="srx-play${resume ? ' resume' : ''}" id="xplay">${resume ? srxRing(resume.pos / resume.dur) : ic('play')}<span id="xplayl">${esc(T('Play'))}</span>${resume ? `<span class="srx-left">${Math.max(1, Math.round((resume.dur - resume.pos) / 60000))} ${esc(T('min left'))}</span>` : ''}</button></div>
-    <div class="srx-dock"><div class="srx-vers"><div class="srx-head"><h2>${esc(T('Versions'))}</h2><span id="xcount"></span></div>
+      ${playPill({ id: 'xplay', cls: 'srx-pp', label: resume ? T('Resume') : T('Play'), sub: resume ? srxClock(resume.pos) : '', progress: resume && resume.dur ? resume.pos / resume.dur : null,
+        left: resume ? `${Math.max(1, Math.round((resume.dur - resume.pos) / 60000))} ${T('min left')}` : '' })}</div>
+    <div class="srx-dock"><div class="srx-vers"><div class="srx-head"><h2><i style="--d:#A99CFF"></i>${esc(T('Versions'))}</h2><span id="xcount"></span></div>
         <div class="srx-cards" id="xcards"><div class="tp-src" id="d-src"></div>${'<div class="sk srx-sk"></div>'.repeat(3)}</div>
 </div>
-      <i class="srx-rule" aria-hidden="true"></i>
-      <div class="srx-srv"><div class="srx-head"><h2>${esc(T('Servers'))}</h2><span id="xscount"></span></div><div id="xservers"></div></div>
+      <div class="srx-srv"><div class="srx-head"><h2><i style="--d:#2EE6D6"></i>${esc(T('Servers'))}</h2><span id="xscount"></span></div><div id="xservers"></div><p class="srx-note">${esc(T('Tap one to play it. The first one starts fastest.'))}</p></div>
 </div></div>`;
   const play = (url, extra = {}) => startPlayer(Object.assign({ url, title: titleOf(d), subtitle: season != null ? `S${season} • E${episode}` : yearOf(d), type, id, imdb, season, episode, poster: d.poster_path, backdrop: d.backdrop_path }, extra));
   // the episode chip: its name, and the arrows to the next / previous episode (into the next or previous season)
@@ -3045,6 +3310,8 @@ async function streamsView(type, id, season, episode, token) {
     });
   }
   const cards = $('#xcards');
+  tintPill($('#xplay'), d.poster_path);
+  artTint(d.poster_path).then(c => { const x = $('.srx'); if (c && x) x.style.setProperty('--pt', themed(c)); });
   const fail = (h, m, extra) => { cards.innerHTML = msg(h, m, extra); $('#xplay').disabled = true; };
   if (!S.addons.some(a => supports(a, 'stream'))) return fail('No sources installed yet', 'Add one in Settings → Sources.', `<a class="btn acc" href="#/settings/addons">${T('Check my sources')}</a>`);
   if (!imdb) return fail('No streams', "This title has no IMDb id, so addons can't look it up.");
@@ -3065,14 +3332,14 @@ async function streamsView(type, id, season, episode, token) {
   const playStream = s => play(s.url, { addon: s.addon, traits: playTraits(s), tags: streamTags(s), ...(resume ? { start: resume.pos } : {}) });
   const draw = () => {
     const v = versions[sel], b = v.streams[0], h = srxHdr(b), hName = { DV: 'Dolby Vision', 'HDR10+': 'HDR10+', HDR10: 'HDR10' }[h];
-    $('#xbadges').innerHTML = [srxBadge(SRX_SCREEN, '157,183,255', '#c9d8ff', v.res),
-      h ? (h === 'DV' ? srxBadge(SRX_TAG.DV[3], '160,125,255', '#c9b5ff', hName) : srxBadge(SRX_TAG[h][3], '240,190,80', '#ffd36b', hName)) : '',
-      b.a ? srxBadge(SRX_TAG.Atmos[3], '95,168,245', '#8fc6ff', srxSound(b) || T(b.a)) : ''].join('');
-    $('#xplayl').textContent = resume ? `${T('Resume')} ${srxClock(resume.pos)}` : [T('Play'), v.res, hName].filter(Boolean).join(' ');
+    $('#xbadges').innerHTML = [srxBadge(SRX_SCREEN, '', '#7FB2FF', v.res),
+      h ? srxBadge(SRX_TAG[h][3], '', h === 'DV' ? '#C89AFF' : '#FFB547', hName) : '',
+      b.a ? srxBadge(SRX_TAG.Atmos[3], '', '#A99CFF', srxSound(b) || T(b.a)) : ''].join('');
+    if (!resume) { let sub = $('#xplay .pp-s'); if (!sub) { sub = document.createElement('small'); sub.className = 'pp-s'; $('#xplay').appendChild(sub); } sub.textContent = [v.res, hName].filter(Boolean).join(' · '); }
     $('#xplay').onclick = () => playStream(b);
     cards.innerHTML = versions.map((x, i) => { const [w, ok] = SRX_FIT[x.fit]; return `<button class="srx-card ${i === sel ? 'on' : ''}" data-i="${i}" aria-pressed="${i === sel}">
       <span class="srx-tags">${x.tags.length ? x.tags.map(srxTag).join('') : `<span class="srx-plain">${esc(T('Standard picture'))}</span>`}</span>
-      <b><bdi>${esc(x.res)}</bdi></b><small class="${ok ? 'ok' : 'warn'}">${esc(T(w))}</small></button>`; }).join('');
+      <b><bdi>${esc(x.res)}</bdi></b><small class="${ok ? 'ok' : 'warn'}">${esc(T(w))}</small>${i === sel ? `<i class="srx-tick">${ic('check')}</i>` : ''}</button>`; }).join('');
     cards.querySelectorAll('.srx-card').forEach(c => c.onclick = () => { const left = cards.scrollLeft; sel = +c.dataset.i; draw(); cards.scrollLeft = left; const f = cards.querySelector(`[data-i="${sel}"]`); try { f.focus({ preventScroll: true }); } catch { /* old browser */ } });
     $('#xscount').textContent = count(v.streams.length);
     $('#xservers').innerHTML = v.streams.map((s, i) => {
@@ -3082,7 +3349,7 @@ async function streamsView(type, id, season, episode, token) {
       return `<button class="srx-row ${i ? '' : 'first'}" data-i="${i}"><span class="srx-av h${hue}">${esc(s.addon.slice(0, 1).toUpperCase())}</span>
         <span class="srx-what"><span><b>${esc(s.addon)}</b>${n.size ? `<em><bdi>${esc(n.size)}</bdi></em>` : ''}</span><small>${esc(line || s.label)}</small>${mkv ? `<small class="warn">${T('MKV file: Safari may not play it. Use “Open in…” in the player for Infuse or VLC.')}</small>` : ''}</span>
         <span class="srx-bars" role="img" aria-label="${esc(T(['', 'Slow start', 'Good speed', 'Fast here'][speed]))}">${[1, 2, 3].map(k => `<i class="${speed >= k ? 'on' : ''}"></i>`).join('')}</span>
-        ${i ? '' : `<span class="srx-first">${esc(T('First'))}</span>`}</button>`;
+        ${i ? '' : `<span class="srx-first"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>${esc(T('Starts first'))}</span>`}</button>`;
     }).join('');
     $('#xservers').querySelectorAll('.srx-row').forEach(r => r.onclick = () => playStream(v.streams[+r.dataset.i]));
   };
@@ -3227,6 +3494,8 @@ function crumble(card, src) {
  * the middle with its title and options under it. Remove fades the options, the poster crumbles into dust right
  * there, the title leaves the rows behind the blur, and then the blur fades away.
  */
+const liftClock = ms => { const t = Math.floor((ms || 0) / 1000); return t >= 3600 ? `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+const liftRow = (o, i, k) => `<button class="lift-opt${o.danger ? ' danger' : ''}" data-i="${i}" style="animation-delay:${60 + k * 35}ms;--oc:${o.c || OPT_TINT[o.icon] || 'var(--accent)'}"><span class="oi">${ic(o.icon)}</span><span>${esc(T(o.t))}${o.s ? `<small>${esc(T(o.s))}</small>` : ''}</span></button>`;
 function liftMenu(p, e, opts) {
   closePop(); document.querySelector('.lift-bg')?.remove();
   const type = p.dataset.type, title = p.dataset.title, poster = p.dataset.poster, prog = progressOf(e);
@@ -3234,8 +3503,12 @@ function liftMenu(p, e, opts) {
   const bg = document.createElement('div'); bg.className = 'lift-bg';
   bg.innerHTML = `<div class="lift" role="dialog" aria-label="${esc(title)}">
     <div class="lift-card">${poster ? `<img src="${IMG}w342${esc(poster)}" alt="">` : ''}${prog > 0 ? `<i class="lift-prog"><b style="width:${(prog * 100).toFixed(1)}%"></b></i>` : ''}</div>
-    <div class="lift-words"><b>${esc(title)}</b><small>${esc(sub)}</small></div>
-    <div class="lift-opts">${opts.map((o, i) => `<button class="lift-opt${o.danger ? ' danger' : ''}" data-i="${i}" style="animation-delay:${60 + i * 35}ms"><span>${esc(T(o.t))}${o.s ? `<small>${esc(T(o.s))}</small>` : ''}</span>${ic(o.icon)}</button>`).join('')}</div></div>`;
+    <div class="lift-panel"><b class="lift-name">${esc(title)}</b>
+      <div class="lift-line">${e.season != null ? `<span class="lift-tag">S${e.season} E${e.episode}</span>` : `<span class="dim">${esc(sub)}</span>`}${e.dur > e.pos ? `<span class="lift-left">· ${minutesLeft(e.pos, e.dur)} ${esc(T('min left'))}</span>` : ''}</div>
+      ${prog > 0 ? `<div class="lift-bar"><i><b style="width:${(prog * 100).toFixed(1)}%"></b></i><small>${liftClock(e.pos)} / ${liftClock(e.dur)}</small></div>` : ''}
+      <button class="lift-opt lift-play" data-i="0">${ic('play')}<b>${esc(T('Continue'))}</b>${e.season != null ? `<small>S${e.season} · E${e.episode}</small>` : ''}</button>
+      <div class="lift-opts">${opts.map((o, i) => [o, i]).slice(1).filter(([o]) => !o.danger).map(([o, i], k) => liftRow(o, i, k)).join('')}</div>
+      ${opts.some(o => o.danger) ? `<div class="lift-opts danger">${opts.map((o, i) => [o, i]).filter(([o]) => o.danger).map(([o, i], k) => liftRow(o, i, k + 3)).join('')}</div>` : ''}</div></div>`;
   let busy = false;
   const close = () => { if (busy) return; document.removeEventListener('keydown', key); bg.classList.add('out'); setTimeout(() => bg.remove(), 320); };
   const key = ev => { if (ev.key === 'Escape') { ev.preventDefault(); close(); } };   // handled: a TV remote's Back stops here
@@ -3457,6 +3730,7 @@ function linkClose() {
   clearInterval(LINK.hb); clearInterval(LINK.idle);
   const ws = LINK.ws; Object.assign(LINK, { ws: null, joinRef: null, joined: false, presence: {}, hb: null, idle: null });
   try { ws?.close(); } catch { /* already closed */ }
+  setTimeout(linkTvsChanged, 0);   // the Remote tab goes with the TVs
 }
 async function linkConnect() {
   if (LINK.ws || !/^[0-9a-f-]{36}$/i.test(SESSION?.uid || '')) return;
@@ -3470,24 +3744,39 @@ async function linkConnect() {
     let m; try { m = JSON.parse(e.data); } catch { return; }
     if (LINK.ws !== ws || m.topic !== topic) return;
     const p = m.payload || {};
-    if (m.event === 'broadcast' && p.event === 'state') { castHeard(p.payload); return; }   // Cast to TV: what the TV is playing
+    if (m.event === 'broadcast' && p.event === 'state') { castHeard(p.payload); remoteHeard(p.payload); return; }
+    if (m.event === 'broadcast' && p.event === 'cmd') { if (window.LumioTV) tvLinkCmd(p.payload); return; }   // Cast to TV: what the TV is playing
     if (m.event === 'phx_reply' && m.ref === LINK.joinRef) {
       if (p.status !== 'ok') return linkClose();
-      LINK.joined = true; linkSend('presence', { type: 'presence', event: 'track', payload: { name: 'Web', platform: 'web' } });
-    } else if (rtPresence(LINK, m)) { /* the list of TVs changed */
+      LINK.joined = true; linkSend('presence', { type: 'presence', event: 'track', payload: window.LumioTV ? tvLinkMe() : { name: 'Web', platform: 'web' } });
+    } else if (rtPresence(LINK, m)) { linkTvsChanged();
     } else if (m.event === 'phx_error' || m.event === 'phx_close') return linkClose();
     linkSheet();
   };
   ws.onclose = () => { if (LINK.ws === ws) linkClose(); linkSheet(); };
-  // the connection lives only while the picker is open
-  LINK.idle = setInterval(() => { if (!$('#link-mark') && !(CAST.kind === 'lumio' && $('#cast-card'))) linkClose(); }, 15000);
+  // the connection lives while the website is open in front (signed in, not on a Samsung TV), or the picker is open
+  LINK.idle = setInterval(() => { if (!linkWanted() && !$('#link-mark') && !(CAST.kind === 'lumio' && $('#cast-card'))) linkClose(); }, 15000);
 }
 function linkSheet(open) {
   if (!open && !$('#link-mark')) return;
-  const tvs = linkTvs(), looking = !tvs.length && Date.now() - LINK.since < 6000;
-  const cc = /Chrome\//.test(navigator.userAgent) ? [{ t: 'Chromecast or Google TV', s: 'Pick it in Chrome’s list', icon: 'cast', fn: () => chromecastPlay(LINK.want) }] : [];
-  sheet('Cast to TV', (SESSION ? tvs.map(tv => ({ t: tv.name, s: tv.playing ? T('Playing') + ': ' + tv.playing : 'Ready', icon: 'livetv', fn: () => linkPlay(tv) })) : []).concat(cc),
-    `<div class="pad" id="link-mark" role="status"><span class="dim">${esc(T(tvs.length ? 'TVs signed in to your account with Lumio open' : looking ? 'Looking for your TVs…' : 'No TV found. Open Lumio on your TV, signed in to the same account.'))}</span></div>`);
+  const tvs = SESSION ? linkTvs() : [], looking = !tvs.length && Date.now() - LINK.since < 6000, w = LINK.want || {};
+  const chrome = /Chrome\//.test(navigator.userAgent);
+  // as in the apps: what you're sending (its poster, the episode, where you'll pick up), "Your Lumio TVs" (signed in,
+  // with Lumio open) with a radar while looking, then Chromecast & Google TV
+  const e = w.type && libEntry(w.type, w.id), from = e && resuming(e) && (w.type !== 'tv' || (e.season === w.season && e.episode === w.episode)) ? e.pos : 0;
+  const poster = w.poster || e?.poster, clk = ms => { const t = Math.floor(ms / 1000); return t >= 3600 ? `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+  const what = [esc(w.title || ''), w.type === 'tv' && w.season != null ? `<b>S${w.season} · E${w.episode}</b>` : '', from ? `${esc(T('from'))} ${clk(from)}` : ''].filter(Boolean).join(' · ');
+  const row = (k, icon, name, sub, live = false) => `<button class="cp-row" data-k="${k}"><span class="cp-ic">${ic(icon)}</span><span class="cp-t"><b>${esc(name)}</b><small>${live ? '<i class="cp-live"></i>' : ''}${esc(sub)}</small></span>${ic('chevR')}</button>`;
+  const lumio = tvs.length ? `<div class="cp-group">${tvs.map((tv, i) => row('tv' + i, 'livetv', tv.name, tv.playing ? `${T('Playing')} ${tv.playing}` : T('Ready'), !!tv.playing)).join('')}</div>`
+    : looking ? `<div class="cp-group cp-look"><span class="cp-radar"><i></i><i></i></span><span class="cp-t"><b>${esc(T('Looking on this Wi-Fi…'))}</b><small>${esc(T('Open Lumio on your TV, signed in to the same account.'))}</small></span></div>`
+    : `<div class="cp-group cp-none"><span class="cp-t"><b>${esc(T('No TV found'))}</b><small>${esc(T(SESSION ? 'Open Lumio on your TV, signed in to the same account.' : 'Sign in to your Lumio account on this phone and on the TV to use the remote.'))}</small></span>${SESSION ? `<button class="btn tonal" id="cp-again">${esc(T('Look again'))}</button>` : ''}</div>`;
+  const html = `<div class="cp" id="link-mark" role="status"><div class="cp-head">${poster ? `<img src="${IMG}w154${esc(poster)}" alt="">` : ''}<div><h3 class="cp-h">${esc(T('Play on TV'))}</h3><small>${what}</small></div></div>
+    <div class="cp-lab"><i style="--d:#2EE6D6"></i>${esc(T('Your Lumio TVs'))}<small>${esc(T('signed in, with Lumio open'))}</small></div>${lumio}
+    ${chrome ? `<div class="cp-lab"><i style="--d:#7FB2FF"></i>${esc(T('Chromecast & Google TV'))}<small>${esc(T('on this Wi-Fi'))}</small></div><div class="cp-group cc">${row('cc', 'cast', T('Chromecast or Google TV'), T('Pick it in Chrome’s list'))}</div>` : ''}</div>`;
+  const root = sheet('Play on TV', [], html);
+  $('.sheet > h3', root)?.remove();
+  root.querySelectorAll('.cp-row').forEach(b => b.onclick = () => { const k = b.dataset.k; closeSheet(); if (k === 'cc') chromecastPlay(LINK.want); else linkPlay(tvs[+k.slice(2)]); });
+  const again = $('#cp-again', root); if (again) again.onclick = () => { LINK.since = Date.now(); if (SESSION) linkConnect(); linkSheet(true); setTimeout(linkSheet, 6100); };
 }
 function linkPlay(tv) {
   const w = LINK.want; if (!w) return;
@@ -3505,6 +3794,148 @@ function playOnTv(want) {
   LINK.want = want; if (SESSION) linkConnect(); linkSheet(true);
   setTimeout(linkSheet, 6100);   // "Looking…" becomes "No TV found" if none answered
 }
+
+// As the apps: while the website is open and signed in it is on your account's Lumio Link, so a TV with Lumio open
+// brings the Remote tab by itself, and the Samsung TV app is one of your TVs (phones and the website find it and control it) (the TV reports what it plays only while a phone or the website is on the link)
+const linkWanted = () => !!SESSION && document.visibilityState === 'visible';
+function linkKeep() { if (linkWanted()) linkConnect(); }
+document.addEventListener('visibilitychange', linkKeep);
+setInterval(linkKeep, 30000);   // back on the link after the network drops
+function linkTvsChanged() {
+  const n = SESSION ? linkTvs().length : 0;
+  if (n !== LINK.count) {
+    LINK.count = n;
+    const name = (location.hash || '#/home').slice(2).split('/')[0];
+    renderNav(navTabs().some(t => t[0] === name) ? name : null);
+  }
+  if ($('#rm')) remoteTop();
+}
+
+// ---- The TV remote (the apps' Remote tab): which TV, what it plays, search on it, the D-pad, Back · Home · My List · Menu
+const REMOTE = { id: null, np: {} };
+const remoteTv = () => { const tvs = SESSION ? linkTvs() : []; return tvs.find(t => t.id === REMOTE.id) || tvs.find(t => t.playing) || tvs[0] || null; };
+const remoteCmd = payload => { const tv = remoteTv(); return !!tv && linkSend('broadcast', { type: 'broadcast', event: 'cmd', payload: { to: tv.id, ...payload } }); };
+function remoteHeard(payload) {
+  const s = castDecode(payload); if (!s) return;
+  const was = REMOTE.np[s.from]; REMOTE.np[s.from] = { ...s, at: Date.now() };
+  if (!$('#rm')) return;
+  // every second: move the bar and the times in place, so a button isn't swapped under your finger
+  const card = $('.rm-np'), tv = remoteTv();
+  if (card && was && tv?.id === s.from && was.title === s.title && was.subtitle === s.subtitle && was.playing === s.playing) {
+    const clk = ms => { const t = Math.floor(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; }, t = card.querySelectorAll('.rm-bar span');
+    $('.rm-bar b', card).style.width = `${(s.dur ? s.pos / s.dur * 100 : 0).toFixed(1)}%`;
+    t[0].textContent = clk(s.pos); t[1].textContent = `−${clk(Math.max(0, s.dur - s.pos))}`;
+    return;
+  }
+  remoteTop();
+}
+function remoteView() {
+  if (window.LumioTV) return location.replace('#/home');
+  const key = (k, icon, label, cls = '') => `<button class="rm-k ${cls}" data-key="${k}" aria-label="${esc(T(label))}">${ic(icon)}${cls ? `<b>${esc(T(label))}</b>` : ''}</button>`;
+  view.innerHTML = `<div class="rm" id="rm"><h1 class="rm-h">${esc(T('TV remote'))}</h1><div id="rm-top"></div>
+    <form class="rm-search" id="rm-q">${ic('keyboard')}<input type="search" placeholder="${esc(T('Type to search on the TV'))}" autocomplete="off" maxlength="100" enterkeyhint="search"><button aria-label="${esc(T('Search'))}">${ic('search')}</button></form>
+    <div class="rm-pad"><button class="rm-ar up" data-key="up" aria-label="Up">${ic('chevR')}</button><button class="rm-ar left" data-key="left" aria-label="Left">${ic('chevR')}</button>
+      <button class="rm-ok" data-key="ok">${esc(T('OK'))}</button><button class="rm-ar right" data-key="right" aria-label="Right">${ic('chevR')}</button><button class="rm-ar down" data-key="down" aria-label="Down">${ic('chevR')}</button></div>
+    <div class="rm-keys">${key('back', 'undo', 'Back')}${key('home', 'home', 'Home')}<button class="rm-k rm-list" id="rm-list">${ic('bookmark')}<b>${esc(T('My List'))}</b></button>${key('menu', 'menu', 'Menu')}</div></div>`;
+  remoteTop();
+  view.querySelectorAll('[data-key]').forEach(b => b.onclick = () => { remoteCmd({ c: 'key', key: b.dataset.key }); navigator.vibrate?.(8); });
+  const q = $('#rm-q'), input = $('input', q);
+  q.onsubmit = e => { e.preventDefault(); const t = linkClean(input.value, 100).trim(); if (t && remoteCmd({ c: 'text', text: t, submit: true })) input.value = ''; };
+  $('#rm-list').onclick = remoteList;
+}
+/** The TV card and, while it plays, the now-playing card (from the TV's report, under 5 seconds old). */
+function remoteTop() {
+  const box = $('#rm-top'); if (!box) return;
+  const tvs = SESSION ? linkTvs() : [], tv = remoteTv(), np = tv && REMOTE.np[tv.id], live = np && Date.now() - np.at < 5000 ? np : null;
+  if (!tv) {
+    box.innerHTML = `<div class="rm-card rm-none"><b>${esc(T(SESSION ? 'No TV found' : 'Sign in to use the remote'))}</b><small>${esc(T(SESSION ? 'Open Lumio on your TV, signed in to the same account.' : 'Sign in to your Lumio account on this phone and on the TV to use the remote.'))}</small></div>`;
+    return;
+  }
+  const f = live && live.dur ? live.pos / live.dur : 0, clk = ms => { const t = Math.floor(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+  box.innerHTML = `<div class="rm-card rm-tv"><span class="rm-ic">${ic('livetv')}<i class="${tv.playing ? 'on' : ''}"></i></span><span class="rm-t"><b>${esc(tv.name)}</b><small>${esc(tv.playing ? `${T('Playing')} · ${tv.playing}` : T('Ready'))}</small></span>
+      ${tvs.length > 1 ? `<button class="rm-sw" id="rm-sw" aria-label="${esc(T('Switch TV'))}">${ic('unfold')}</button>` : ''}</div>
+    ${live ? `<div class="rm-card rm-np">${live.poster ? `<img src="${IMG}w185${esc(live.poster)}" alt="">` : ''}<div class="rm-t"><b>${esc(live.title)}</b><small>${esc(live.subtitle)}</small></div>
+      <div class="rm-bar"><span>${clk(live.pos)}</span><i><b style="width:${(f * 100).toFixed(1)}%"></b></i><span>−${clk(Math.max(0, live.dur - live.pos))}</span></div>
+      <div class="rm-ctl"><button data-a="subs" aria-label="${esc(T('Subtitles'))}">${ic('subs')}</button><button data-a="skip" data-v="-10000" aria-label="${esc(T('Back 10 seconds'))}">${ic10('rew')}</button>
+        <button class="rm-pp" data-a="toggle" aria-label="${esc(T('Play/Pause'))}">${ic(live.playing ? 'pause' : 'play')}</button><button data-a="skip" data-v="10000" aria-label="${esc(T('Forward 10 seconds'))}">${ic10('fwd')}</button><button data-a="stop" aria-label="${esc(T('Stop'))}">${ic('stop')}</button></div></div>` : ''}`;
+  const sw = $('#rm-sw'); if (sw) sw.onclick = () => { REMOTE.id = tvs[(tvs.indexOf(tv) + 1) % tvs.length].id; remoteTop(); };
+  box.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+    const a = b.dataset.a;
+    if (a === 'subs') return sheet('Subtitles', [{ id: 'off', label: T('Off') }, ...live.subs].map(x => ({ t: x.label, on: live.sub === x.id, fn: () => remoteCtl('sub', 0, x.id) })));
+    remoteCtl(a, +(b.dataset.v || 0));
+  });
+}
+function remoteCtl(a, v = 0, k = '') { const tv = remoteTv(), p = tv && castCtl(tv.id, a, v, k); if (p) linkSend('broadcast', { type: 'broadcast', event: 'cmd', payload: p }); }
+/** My List: pick one, then Play on TV or Details on TV. */
+function remoteList() {
+  const list = LIB.filter(e => e.watch).sort(libNewest).slice(0, 40);
+  if (!list.length) return toast(T('Nothing here yet'));
+  sheet('My List', list.map(e => ({ t: e.title || '', s: e.type === 'tv' ? 'Series' : 'Movie', fn: () => popup(`<div class="pop-head">${e.poster ? `<img src="${IMG}w154${esc(e.poster)}" alt="">` : '<span class="ph"></span>'}<div><b class="pop-name">${esc(e.title || '')}</b><small class="dim">${esc(T(e.type === 'tv' ? 'Series' : 'Movie'))}</small></div></div>`, [
+    { t: 'Play on TV', icon: 'play', fn: () => remoteCmd({ c: 'play', type: e.type, id: +e.id, title: linkClean(e.title, 120), ...(e.type === 'tv' && e.season != null ? { s: +e.season, e: +e.episode || 1 } : {}) }) },
+    { t: 'Details on TV', icon: 'info', fn: () => remoteCmd({ c: 'open', type: e.type, id: +e.id }) }]) })));
+}
+// ---- The Samsung TV on Lumio Link (as Lumio for Android TV): it answers the phone's remote, Play on TV and Details on TV,
+// and reports what it plays every second while a phone or the website is on the link. Everything from the link is
+// checked the way the apps' LinkProtocol.decode checks it.
+const TV_KEYS = { up: ['ArrowUp', 38], down: ['ArrowDown', 40], left: ['ArrowLeft', 37], right: ['ArrowRight', 39], ok: ['Enter', 13], back: ['XF86Back', 10009],
+  playpause: ['MediaPlayPause', 10252], rewind: ['MediaRewind', 412], forward: ['MediaFastForward', 417] };
+const tvLinkMe = () => ({ name: 'Samsung TV', platform: 'tv', ...(PLAYER.req?.title ? { playing: linkClean([PLAYER.req.title, PLAYER.req.subtitle].filter(Boolean).join(' · '), 80) } : {}) });
+/** A command for this TV, as the apps decode it: null when it isn't for us or fails a check. */
+function tvLinkDecode(p, me) {
+  if (!p || typeof p !== 'object' || p.to !== me) return null;
+  const int = k => typeof p[k] === 'number' && Number.isInteger(p[k]) ? p[k] : null;
+  if (p.c === 'play' || p.c === 'open') {
+    const type = p.type === 'movie' || p.type === 'tv' ? p.type : null, id = int('id');
+    if (!type || id == null || id < 1 || id > 999999999) return null;
+    const s = int('s'), e = int('e');
+    if (p.c === 'play' && type === 'tv' && s != null && e != null) return s >= 0 && s <= 300 && e >= 1 && e <= 5000 ? { c: 'play', type, id, s, e } : null;
+    return { c: p.c, type, id };
+  }
+  if (p.c === 'key') return Object.prototype.hasOwnProperty.call(TV_KEYS, p.key) || p.key === 'home' || p.key === 'menu' ? { c: 'key', key: p.key } : null;
+  if (p.c === 'text') return { c: 'text', text: linkClean(typeof p.text === 'string' ? p.text : '', 100), submit: p.submit === true };
+  if (p.c === 'ctl') { const v = typeof p.v === 'number' && isFinite(p.v) ? p.v : 0; return ['toggle', 'stop', 'seek', 'skip'].includes(p.a) ? { c: 'ctl', a: p.a, v } : null; }
+  return null;
+}
+function tvLinkCmd(payload) {
+  const cmd = tvLinkDecode(payload, linkId()); if (!cmd) return;
+  if (cmd.c === 'play') return quickPlay(cmd.type, cmd.id, cmd.s, cmd.e);
+  if (cmd.c === 'open') { location.hash = `#/details/${cmd.type}/${cmd.id}`; return; }
+  if (cmd.c === 'text') {
+    const fill = () => { const q = $('#q'); if (!q) return; q.value = cmd.text; q.dispatchEvent(new Event('input', { bubbles: true })); if (cmd.submit) q.blur(); };
+    if (location.hash.startsWith('#/search')) fill(); else { location.hash = '#/search'; setTimeout(fill, 400); }
+    return;
+  }
+  if (cmd.c === 'ctl') {
+    const v = PLAYER.v; if (!v) return;
+    if (cmd.a === 'toggle') return tvKey('playpause');
+    if (cmd.a === 'stop') return tvKey('back');
+    const to = cmd.a === 'seek' ? cmd.v / 1000 : v.currentTime + Math.max(-600, Math.min(600, cmd.v / 1000));
+    if (isFinite(to)) v.currentTime = Math.max(0, to);
+    return;
+  }
+  tvKey(cmd.key);
+}
+/** A remote button pressed on the phone, as if the TV's own remote pressed it (OK is a press and a release). */
+function tvKey(key) {
+  if (key === 'home') { location.hash = '#/home'; return; }
+  const at = document.activeElement || document.body;
+  if (key === 'menu') { at.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); return; }
+  const [k, keyCode] = TV_KEYS[key];
+  at.dispatchEvent(new KeyboardEvent('keydown', { key: k, keyCode, which: keyCode, bubbles: true, cancelable: true }));
+  if (key === 'ok') (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keyup', { key: k, keyCode, which: keyCode, bubbles: true, cancelable: true }));
+}
+/** Every second: its name and title on the link, and what it plays while a phone or the website is on it (the apps' castPush). */
+let tvLinkSaid = '';
+if (window.LumioTV) setInterval(() => {
+  if (!LINK.joined) return;
+  const me = JSON.stringify(tvLinkMe());
+  if (me !== tvLinkSaid) { tvLinkSaid = me; linkSend('presence', { type: 'presence', event: 'track', payload: JSON.parse(me) }); }
+  const r = PLAYER.req, v = PLAYER.v, watched = Object.entries(LINK.presence).some(([id, ms]) => id !== linkId() && (ms[ms.length - 1] || {}).platform !== 'tv');
+  if (!r || !v || r.type === 'live' || !watched) return;
+  const dur = isFinite(v.duration) ? Math.round(v.duration * 1000) : 0;
+  linkSend('broadcast', { type: 'broadcast', event: 'state', payload: { from: linkId(), t: linkClean(r.title, 120), st: linkClean(r.subtitle || '', 80),
+    ...(r.poster ? { poster: r.poster } : {}), ...(r.backdrop ? { bd: r.backdrop } : {}), pos: Math.max(0, Math.round((v.currentTime || 0) * 1000)), dur, on: !v.paused, busy: v.readyState != null && v.readyState < 3 } });
+}, 1000);
 
 // ---- Cast to TV: the TV's report and the now-playing controls (the same checks as the app's LinkProtocol)
 const CAST_SUB = /^(off|t[0-9]{1,3})$/, CAST_AUD = /^a[0-9]{1,3}$/, CAST_PIC = /^\/[A-Za-z0-9_-]{1,80}\.(jpg|png|webp)$/, CAST_DAY = 86400000;
@@ -3731,6 +4162,142 @@ function chromecastCtl(a, v) {
 
 // ============================================================================ player
 const PLAYER = { req: null, el: null, v: null };
+/* sub-sync: begin */
+// ---- automatic subtitles: the right file, lined up. The same rules as the apps (SubSearch.rank, SubText.align,
+// SubLoader.fit, SubFixes): a browser can't hear a video from another site, so a subtitle is lined up with an English
+// subtitle of the same video, or given the timing other viewers fixed for this very file and subtitle.
+const SUB_SCALES = [1, 25 / 23.976, 23.976 / 25, 24 / 23.976, 23.976 / 24, 25 / 24, 24 / 25];
+/** Bytes → text: UTF-8 / UTF-16 when that's what they are, else the old code page for the language (Arabic files are
+ *  often Windows-1256: read as anything else they come out as gibberish). */
+function subDecode(buf, lang) {
+  const b = new Uint8Array(buf);
+  if (b[0] === 0xFF && b[1] === 0xFE) return new TextDecoder('utf-16le').decode(b).replace(/^\uFEFF/, '');
+  if (b[0] === 0xFE && b[1] === 0xFF) return new TextDecoder('utf-16be').decode(b).replace(/^\uFEFF/, '');
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(b).replace(/^\uFEFF/, ''); } catch { /* an old code page */ }
+  const page = { ar: 'windows-1256', fa: 'windows-1256', ur: 'windows-1256', he: 'windows-1255', ru: 'windows-1251', uk: 'windows-1251', bg: 'windows-1251',
+    el: 'windows-1253', tr: 'windows-1254' }[String(lang || '').slice(0, 2).toLowerCase()] || 'windows-1252';
+  try { return new TextDecoder(page).decode(b); } catch { return new TextDecoder('latin1').decode(b); }
+}
+/** SRT, WebVTT or ASS text → lines in time order ({s, e, t}: ms, ms, text), read exactly as the apps read them. */
+function subCues(text) {
+  const t = String(text).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const out = [];
+  const ms = (h, m, s, f) => ((+(h || '0').replace(':', '')) * 3600 + +m * 60 + +s) * 1000 + +(f + '00').slice(0, 3);
+  if (t.includes('[Events]') && t.includes('Dialogue:')) {
+    const ev = t.slice(t.indexOf('[Events]'));
+    const fl = ev.split('\n').find(l => l.startsWith('Format:'));
+    const fmt = fl ? fl.slice(7).split(',').map(x => x.trim().toLowerCase()) : ['layer', 'start', 'end', 'style', 'name', 'marginl', 'marginr', 'marginv', 'effect', 'text'];
+    const si = fmt.indexOf('start'), ei = fmt.indexOf('end'), ti = fmt.indexOf('text');
+    const at = x => { const m = /(\d+):(\d{2}):(\d{2})[.:](\d{1,3})/.exec(x.trim()); return m ? ms(m[1], m[2], m[3], m[4]) : null; };
+    for (const line of ev.split('\n')) {
+      if (!line.startsWith('Dialogue:')) continue;
+      const body = line.slice(9), parts = [];
+      let rest = body;
+      for (let k = 0; k < fmt.length - 1; k++) { const c = rest.indexOf(','); if (c < 0) break; parts.push(rest.slice(0, c)); rest = rest.slice(c + 1); }
+      parts.push(rest);
+      if (parts.length < fmt.length) continue;
+      const a = at(parts[si]), b = at(parts[ei]); if (a == null || b == null) continue;
+      const txt = parts[ti].replace(/\{[^}]*\}/g, '').replace(/\\N/g, '\n').replace(/\\n/g, '\n').replace(/\\h/g, ' ').trim();
+      if (txt && b > a) out.push({ s: a, e: b, t: txt });
+    }
+  } else {
+    const arrow = /(\d{1,2}:)?(\d{1,2}):(\d{2})[,.](\d{1,3})\s*-->\s*(\d{1,2}:)?(\d{1,2}):(\d{2})[,.](\d{1,3})/;
+    const lines = t.split('\n');
+    for (let i = 0; i < lines.length;) {
+      const m = arrow.exec(lines[i]);
+      if (!m) { i++; continue; }
+      const a = ms(m[1], m[2], m[3], m[4]), b = ms(m[5], m[6], m[7], m[8]);
+      const body = []; i++;
+      while (i < lines.length && lines[i].trim() && !arrow.test(lines[i])) body.push(lines[i++].trim());
+      const txt = body.join('\n').replace(/\{\\[^}]*\}/g, '');
+      if (txt.trim() && b > a) out.push({ s: a, e: b, t: txt });
+    }
+  }
+  return out.sort((x, y) => x.s - y.s);
+}
+/** Lines → WebVTT with a timing applied (film = file × scale + off). */
+function subVtt(cues, tm = { off: 0, scale: 1 }) {
+  const f = v => { v = Math.max(0, Math.round(v)); const p = (n, w = 2) => String(n).padStart(w, '0'); return `${p(Math.floor(v / 3600000))}:${p(Math.floor(v / 60000) % 60)}:${p(Math.floor(v / 1000) % 60)}.${p(v % 1000, 3)}`; };
+  return 'WEBVTT\n\n' + cues.map(c => `${f(c.s * tm.scale + tm.off)} --> ${f(c.e * tm.scale + tm.off)}\n${c.t}\n`).join('\n');
+}
+/** Lines [target] up with [ref] (another subtitle of this video): frame-rate fixes and shifts up to ±2 minutes,
+ *  scored by how many line starts land within 0.4 s of a reference line start. A translation has its lines at the
+ *  same moments, so this works across languages. → {timing, share, before} or null with too little to go on. */
+function subAlign(target, ref, scales) {
+  if (target.length < 20 || ref.length < 20) return null;
+  const R = Float64Array.from(ref.map(c => c.s)).sort();
+  const starts = target.map(c => c.s);
+  const gap = x => {
+    let lo = 0, hi = R.length - 1;
+    while (lo <= hi) { const m = (lo + hi) >> 1; if (R[m] < x) lo = m + 1; else hi = m - 1; }
+    const after = lo < R.length ? R[lo] - x : Infinity, before = lo > 0 ? x - R[lo - 1] : Infinity;
+    return after <= before ? after : -before;
+  };
+  const score = (off, sc) => { let n = 0; for (const s of starts) if (Math.abs(gap(Math.trunc(s * sc) + off)) <= 400) n++; return n; };
+  let best = { off: 0, scale: 1 }, bestScore = score(0, 1);
+  const before = bestScore / starts.length;
+  for (const sc of scales) {
+    let lb = 0, ls = -1;
+    for (let o = -120000; o <= 120000; o += 200) { const v = score(o, sc); if (v > ls) { ls = v; lb = o; } }
+    for (let o = lb - 200; o <= lb + 200; o += 20) { const v = score(o, sc); if (v > ls) { ls = v; lb = o; } }
+    if (ls > bestScore) { bestScore = ls; best = { off: lb, scale: sc }; }
+  }
+  const gaps = starts.map(s => gap(Math.trunc(s * best.scale) + best.off)).filter(g => Math.abs(g) <= 400).sort((a, b) => a - b);
+  if (gaps.length) best.off += gaps[gaps.length >> 1];
+  return { timing: best, share: bestScore / starts.length, before };
+}
+/** How [target] fits the best of [refs]: moved (with its timing), already in time, or null when it doesn't fit. */
+async function subFit(target, refs) {
+  let a = null;
+  for (const ref of refs) { const x = await subAlignOff(target, ref); if (x && (!a || Math.max(x.share, x.before) > Math.max(a.share, a.before))) a = x; }
+  if (!a) return null;
+  if (a.share >= 0.45 && a.share - a.before >= 0.15) return { timing: a.timing, share: a.share, moved: true };
+  if (a.before >= 0.45) return { timing: { off: 0, scale: 1 }, share: a.before, moved: false };
+  return null;
+}
+/** The line-up runs off the page's thread (a TV's processor would stutter for a second or two otherwise). */
+function subAlignOff(target, ref) {
+  try {
+    if (!subAlignOff.w) {
+      const src = `${subAlign.toString()}\nonmessage = e => postMessage({ id: e.data.id, r: subAlign(e.data.t, e.data.r, e.data.sc) });`;
+      subAlignOff.w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+      subAlignOff.n = 0; subAlignOff.wait = new Map();
+      subAlignOff.w.onmessage = e => { const f = subAlignOff.wait.get(e.data.id); subAlignOff.wait.delete(e.data.id); if (f) f(e.data.r); };
+    }
+    const id = ++subAlignOff.n;
+    return new Promise(res => { subAlignOff.wait.set(id, res); subAlignOff.w.postMessage({ id, t: target, r: ref, sc: SUB_SCALES }); setTimeout(() => { if (subAlignOff.wait.delete(id)) res(null); }, 30000); });
+  } catch { return Promise.resolve(subAlign(target, ref, SUB_SCALES)); }
+}
+/** Best first: the subtitles whose release name shares the most words with the playing file's name. */
+function subRank(list, filename) {
+  const words = x => new Set(String(x).toLowerCase().replace(/\.(mkv|mp4)$/, '').split(/[^a-z0-9]+/).filter(w => w.length >= 2));
+  const f = filename ? words(filename) : new Set();
+  if (!f.size) return list;
+  const hits = x => { if (!x.id) return 0; let n = 0; for (const w of words(x.id)) if (f.has(w)) n++; return n; };
+  return list.map((x, i) => [x, hits(x), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(a => a[0]);
+}
+/** The playing file's name (from its link), when it looks like a video file. */
+function subFileName(url) {
+  try { const n = decodeURIComponent(String(url).split('?')[0].split('/').pop() || ''); return /\.(mkv|mp4|avi|m4v|mov|ts|webm)$/i.test(n) ? n : null; } catch { return null; }
+}
+/** Shared timing fixes (supabase/sub_fixes.sql), as the apps key them: the video file and the subtitle's own lines. */
+async function subSharedFix(filename, cues) {
+  if (!filename || filename.trim().length < 4 || !cues.length || !crypto.subtle) return null;
+  try {
+    const d = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(cues.map(c => `${c.s}|${c.e}|${c.t}\n`).join('')));
+    const sub = Array.from(new Uint8Array(d), b => b.toString(16).padStart(2, '0')).join('');
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/sub_fix_get`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_video: 'name:' + filename.trim().toLowerCase().slice(0, 190), p_sub: sub }) });
+    const o = r.ok ? (await r.json())[0] : null;
+    return o && o.offset_ms != null ? { off: o.offset_ms, scale: o.scale || 1 } : null;
+  } catch { return null; }
+}
+/** A subtitle file from the web → its lines (null when it can't be read). */
+async function subFetch(url, lang) {
+  try { const r = await fetch(url); if (!r.ok) return null; const b = await r.arrayBuffer(); if (b.byteLength > 5e6) return null; const c = subCues(subDecode(b, lang)); return c.length ? c : null; }
+  catch { return null; }
+}
+/* sub-sync: end */
 function srtToVtt(t) {
   t = t.replace(/\r/g, '').replace(/^﻿/, '');
   if (/^WEBVTT/.test(t)) return t;
@@ -3872,10 +4439,11 @@ function handoffOffer() {
   const bg = document.createElement('div'); bg.className = 'pop-bg';
   bg.innerHTML = `<div class="pop handoff" role="dialog"><div class="ho-pic">${pic ? `<img src="${IMG}w780${esc(pic)}" alt="">` : ''}<span class="ho-chip">${ic('cast')}${T('From another device')}</span></div>
     <div class="ho-body"><b>${esc(e.title || '')}</b><small>${ep}${T('Continue from')} ${clock(e.pos)}</small><div class="ho-bar"><i style="width:${Math.round(progressOf(e) * 100)}%"></i></div>
-    <div class="ho-btns"><button class="btn tonal" id="ho-x">${T('Not now')}</button><button class="btn acc" id="ho-go">${ic('play')}${T('Resume')}</button></div></div></div>`;
+    <div class="ho-btns">${playPill({ id: 'ho-go', label: T('Resume'), progress: progressOf(e) })}<button class="btn tonal" id="ho-x">${T('Not now')}</button></div></div></div>`;
   bg.onclick = x => { if (x.target === bg) { handoffDone(e); closePop(); } };
   $('#ho-x', bg).onclick = () => { handoffDone(e); closePop(); };
   $('#ho-go', bg).onclick = () => { handoffDone(e); closePop(); quickPlay(e.type, e.id, e.season, e.episode); };
+  tintPill($('#ho-go', bg), e.poster);
   document.body.appendChild(bg);
   setTimeout(() => { try { $('#ho-go', bg).focus({ preventScroll: true }); } catch (x) { /* gone */ } }, 150);
 }
@@ -3963,14 +4531,14 @@ function openPlayer() {
   el.innerHTML = `<video playsinline webkit-playsinline preload="auto" x-webkit-airplay="allow"></video>
     <div class="spinner" id="spin"></div>
     <div class="p-ui" id="pui">
-      <div class="p-top"><button class="p-ic" id="pclose" aria-label="${T('Back')}">${ic('back')}</button><span class="p-sp"></span>${live ? '' : '<div class="p-tags" id="ptags"></div>'}
+      <div class="p-top"><button class="p-ic" id="pclose" aria-label="${T('Back')}">${ic('back')}</button>
+        <div class="p-head"><div class="p-title">${live ? `<span class="p-live">${T('LIVE')}</span>` : ''}<b>${esc(r.title)}</b></div><div class="p-meta" id="pmeta">${esc(r.subtitle || '')}</div></div><span class="p-sp"></span>${live ? '' : '<div class="p-tags" id="ptags"></div>'}
         ${r.id && !r.local && !live ? `<button class="p-ic pparty" id="pparty" aria-label="${T('Watch party')}">${ic('group')}</button>` : ''}<button class="p-ic" id="pair" aria-label="AirPlay">${ic('airplay')}</button><button class="p-ic" id="ppip" aria-label="Picture in picture">${ic('pip')}</button></div>
       <div class="p-mid">${zap ? `<button class="p-ic big" id="prew" aria-label="${T('Previous channel')}">${ic('prevT')}</button>` : live ? '<span class="p-gap"></span>' : `<button class="p-ic big" id="prew" aria-label="Back 10 seconds">${ic10('rew')}</button>`}
         <div class="p-pwrap"><button class="p-play" id="ppp" aria-label="Play or pause">${ic('play')}</button><i class="p-ring" id="pring"></i></div>
         ${zap ? `<button class="p-ic big" id="pfwd" aria-label="${T('Next channel')}">${ic('next')}</button>` : live ? '<span class="p-gap"></span>' : `<button class="p-ic big" id="pfwd" aria-label="Forward 10 seconds">${ic10('fwd')}</button>`}</div>
       <div class="p-bot">
-        <div class="p-title">${live ? `<span class="p-live">${T('LIVE')}</span>` : ''}<b>${esc(r.title)}</b></div>
-        <div class="p-meta" id="pmeta">${esc(r.subtitle || '')}</div><div class="p-next" id="pnext"></div>
+        <div class="p-next" id="pnext"></div>
         ${live ? '<div class="p-prog" id="pprog" hidden><i></i></div>' : `<div class="p-seek" id="seek"><div class="p-strip" id="pstrip" hidden><canvas width="320" height="180"></canvas><div class="mid"><canvas width="320" height="180"></canvas><b></b><small></small></div><canvas width="320" height="180"></canvas></div><div class="tr"><div class="buf" id="sbuf"></div><div class="cur" id="scur"></div></div><div class="th" id="sth"></div></div>`}
         <div class="p-row"><div class="p-btns">${r.id && !r.local && !live ? `<button id="bsrc">${ic('srcs')}<span>${T("Sources")}</span></button>` : ''}<button id="bsub">${ic('subs')}<span>${T("Subtitles")}</span></button><button id="baud">${ic('audio')}<span>${T("Audio")}</span></button>${live ? '' : `<button id="bspd">${ic('speed')}<span>${T("Speed")}</span></button>`}
           <button id="bsize">${ic('aspect')}<span>${T("Size")}</span></button>${live ? '' : `<button id="bscn">${ic('eyeOff')}<span>${T("Scenes")}</span></button>`}<button id="bopen">${ic('open')}<span>${T("Open in…")}</span></button><button id="bfull">${ic('full')}<span>${T("Full screen")}</span></button></div>
@@ -3980,6 +4548,15 @@ function openPlayer() {
   // the Samsung TV app plays through Samsung's own player (web/tv/tv.js), which stands in for the video element
   const v = window.LumioTV ? LumioTV.video(el) : $('video', el); PLAYER.el = el; PLAYER.v = v;
   const ui = $('#pui', el), spin = $('#spin', el);
+  // the dock says what is set (as the apps': Subtitles · Arabic, Speed · 1×)
+  ['bsub', 'bspd'].forEach(id => $('#' + id, el)?.insertAdjacentHTML('beforeend', '<small></small>'));
+  const dock = () => {
+    const put = (id, t) => { const b = $(`#${id} small`, el); if (b) b.textContent = t; };
+    put('bspd', `${v.playbackRate || 1}×`);
+    const on = [...(v.textTracks || [])].find(t => t.mode === 'showing');
+    put('bsub', on ? on.label || on.language || T('On') : T('Off'));
+  };
+  v.addEventListener('ratechange', dock); v.textTracks?.addEventListener?.('change', dock); dock();
   const st = { segs: [], filters: store.get('filters', {})[titleKey(r)] || [], handled: new Set(), markStart: null, size: 0, subs: [] };
   PLAYER.st = st;
 
@@ -4463,12 +5040,35 @@ function openPlayer() {
     const own = tt.findIndex(t => langIs(t.language, pref));
     if (own >= 0) { selectText(own); return; }
     if (!r.imdb || tt.some(t => t.mode === 'showing')) return;
-    const list = (await getSubtitles(r.type, r.imdb, r.season, r.episode).catch(() => [])).filter(x => langIs(x.lang, pref));
-    for (const sub of list.slice(0, 3)) {
+    // every subtitle in your language, best match for this file's release first; the first few are checked against
+    // an English subtitle of this video and the one that lines up wins (the same as the apps)
+    const all = await getSubtitles(r.type, r.imdb, r.season, r.episode).catch(() => []);
+    const file = subFileName(r.url);
+    const ranked = subRank(all.filter(x => langIs(x.lang, pref)), file);
+    if (!ranked.length || PLAYER.el !== el) return;
+    const label = `${langName(pref) || pref} · ${T('auto')}`;
+    const refUrls = pref === 'en' ? [] : all.filter(x => langIs(x.lang, 'en')).slice(0, 3);
+    let refs = null, first = null, best = null;
+    for (const sub of ranked.slice(0, 4)) {
+      const cues = await subFetch(sub.url, pref);
       if (PLAYER.el !== el) return;
-      try { const text = await fetch(sub.url).then(x => { if (!x.ok) throw 0; return x.text(); }); if (text.length < 40) continue;
-        await addFromText(text, `${langName(pref) || pref} · ${T('auto')}`, pref); return; } catch { /* next one */ }
+      if (!cues || cues.length < 10) continue;
+      if (!first) first = { cues, fit: null };
+      if (!refs) refs = (await Promise.all(refUrls.filter(x => x.url !== sub.url).map(x => subFetch(x.url, 'en')))).filter(Boolean);
+      if (!refs.length) break;
+      const fit = await subFit(cues, refs);
+      if (PLAYER.el !== el) return;
+      if (fit && fit.share > (best?.fit?.share ?? -1)) best = { cues, fit };
+      if (fit && fit.share >= 0.7) break;
     }
+    const pick = best || first;
+    if (!pick) return;
+    // other viewers fixed this subtitle's timing on this very file: that first; else the line-up, if it moved it
+    const shared = await subSharedFix(file, pick.cues);
+    if (PLAYER.el !== el) return;
+    const tm = shared || (pick.fit && pick.fit.moved ? pick.fit.timing : null);
+    addTrack(subVtt(pick.cues, tm || undefined), label, pref);
+    if (tm && (tm.off || tm.scale !== 1)) setTimeout(() => toast(`${T(shared ? 'Subtitle timing fixed by other viewers' : 'Subtitles lined up with the video')} (${delayText(Math.round(tm.off))})`), 900);
   }
 
   // ---- tap / double-tap gestures
@@ -4515,16 +5115,24 @@ const LANG3 = { ar: ['ara'], en: ['eng'], fr: ['fre', 'fra'], es: ['spa'], de: [
 /** Is this track / subtitle language code (ar, ara, ar-SA, "Arabic"…) the language [p] (2 letters)? */
 const langIs = (c, p) => { c = String(c || '').toLowerCase(); return !!c && (c === p || c.startsWith(p + '-') || c.startsWith(p + '_') || (LANG3[p] || []).includes(c.slice(0, 3)) || c === String(langName(p) || '').toLowerCase()); };
 /** Live channel from an Xtream provider: what's on now and next (the provider's guide), refreshed every minute. */
-async function liveGuide(url, el) {
+const XT_GUIDE = new Map();   // url → { at, list }: a channel's next programmes, kept 3 minutes
+/** An Xtream channel's programmes from now on (the provider's guide), or null when there's none / it can't be read. */
+async function xtGuide(url) {
   const m = String(url).match(/^(https?:\/\/[^/]+)\/live\/([^/]+)\/([^/]+)\/(\d+)/);
-  if (!m || (location.protocol === 'https:' && m[1].startsWith('http:'))) return;   // browsers block http:// from a secure page
+  if (!m || (location.protocol === 'https:' && m[1].startsWith('http:'))) return null;   // browsers block http:// from a secure page
+  const c = XT_GUIDE.get(url); if (c && Date.now() - c.at < 180000) return c.list;
   const b64 = x => { try { return decodeURIComponent(escape(atob(x))); } catch { return x || ''; } };
+  const j = await getJSON(`${m[1]}/player_api.php?username=${m[2]}&password=${m[3]}&action=get_short_epg&stream_id=${m[4]}&limit=3`, 10000);
+  const list = (j.epg_listings || []).map(o => ({ title: b64(o.title), start: (+o.start_timestamp || Date.parse(o.start) / 1000) * 1000, end: (+o.stop_timestamp || Date.parse(o.end) / 1000) * 1000 }))
+    .filter(p => p.end > Date.now()).sort((a, b) => a.start - b.start);
+  XT_GUIDE.set(url, { at: Date.now(), list }); if (XT_GUIDE.size > 400) XT_GUIDE.delete(XT_GUIDE.keys().next().value);
+  return list;
+}
+async function liveGuide(url, el) {
   const hm = t => clockText(t);
   while (PLAYER.el === el) {
     try {
-      const j = await getJSON(`${m[1]}/player_api.php?username=${m[2]}&password=${m[3]}&action=get_short_epg&stream_id=${m[4]}&limit=3`, 10000);
-      const list = (j.epg_listings || []).map(o => ({ title: b64(o.title), start: (+o.start_timestamp || Date.parse(o.start) / 1000) * 1000, end: (+o.stop_timestamp || Date.parse(o.end) / 1000) * 1000 }))
-        .filter(p => p.end > Date.now()).sort((a, b) => a.start - b.start);
+      const list = await xtGuide(url); if (!list) return;
       const now = list[0], next = list[1];
       if (PLAYER.el !== el || !now) return;
       $('#pmeta', el).textContent = `${now.title}  ·  ${hm(now.start)}–${hm(now.end)}`;
@@ -4558,12 +5166,19 @@ function refreshBadges(type, id) {
 }
 function closePop() { document.querySelectorAll('.pop-bg').forEach(x => x.remove()); }
 /** Small centred window with a header and options (iOS-style context menu). */
-function popup(header, opts) {
+/** An option's own colour (the hold windows, in the Settings style): blue sources, gold My List, teal watched… */
+const OPT_TINT = { speed: '#7FB2FF', bookmark: '#FFC94D', bookmarkO: '#FFC94D', checkC: '#2EE6D6', lock: '#FFB547', unlock: '#FFB547', remove: '#FF5A5F',
+  replay: '#A99CFF', info: '#A99CFF', play: '#2EE6D6' };
+function popup(header, opts, { lead = false } = {}) {
   closePop();
   const bg = document.createElement('div'); bg.className = 'pop-bg';
-  bg.innerHTML = `<div class="pop" role="dialog">${header}<div class="pop-opts">${opts.map((o, i) => `<button class="opt" data-i="${i}" style="animation-delay:${i * 40}ms">${ic(o.icon)}<div>${esc(T(o.t))}${o.s ? `<small>${esc(T(o.s))}</small>` : ''}</div></button>`).join('')}</div></div>`;
+  // with [lead]: the first option is the big Play under the header, the others one card of rows
+  const first = lead ? opts[0] : null, rows = opts.map((o, i) => [o, i]).filter(([o]) => o !== first);
+  const row = ([o, i], k) => `<button class="opt${o.danger ? ' danger' : ''}" data-i="${i}" style="animation-delay:${k * 40}ms;--oc:${o.c || OPT_TINT[o.icon] || 'var(--accent)'}"><span class="oi">${ic(o.icon)}</span><div>${esc(T(o.t))}${o.s ? `<small>${esc(T(o.s))}</small>` : ''}</div></button>`;
+  bg.innerHTML = `<div class="pop${lead ? ' hold' : ''}" role="dialog">${header}${first ? `<button class="pop-play" data-i="0">${ic('play')}<b>${esc(T(first.t))}</b>${first.s ? `<small>${esc(T(first.s))}</small>` : ''}</button>` : ''}
+    <div class="pop-opts">${rows.map(row).join('')}</div></div>`;
   bg.onclick = e => { if (e.target === bg) closePop(); };
-  bg.querySelectorAll('.opt').forEach(b => b.onclick = () => { closePop(); opts[+b.dataset.i].fn(); });
+  bg.querySelectorAll('.opt, .pop-play').forEach(b => b.onclick = () => { closePop(); opts[+b.dataset.i].fn(); });
   document.body.appendChild(bg);
 }
 /**
@@ -4627,29 +5242,36 @@ function typedDelete() {
   });
 }
 /** 4-digit PIN pad. setNew → enter + confirm, resolves with the PIN; otherwise resolves true once `check(pin)` passes. */
-function pinPad({ title, setNew, check }) {
+function pinPad({ title, setNew, check, poster = null, avatar = '' }) {
   return new Promise(resolve => {
     closePop();
     // As in the apps: on a phone a sheet from the bottom (every key under your thumb), on a big screen a compact card;
     // Cancel sits in the keypad's free corner. Digits, Backspace and Esc work from a keyboard too.
     const bg = document.createElement('div'); bg.className = 'pop-bg pin-bg';
     let pin = '', first = null;
-    const head = () => T(setNew ? (first == null ? 'Enter a new PIN' : 'Re-enter the PIN to confirm') : 'Enter PIN');
-    bg.innerHTML = `<div class="pop pin" role="dialog" aria-modal="true" aria-labelledby="pinh"><i class="pin-grab" aria-hidden="true"></i><div class="pin-ic">${ic('lock')}</div>
-      <h3 id="pinh">${head()}</h3>${title ? `<small class="dim">${esc(title)}</small>` : ''}
-      <div class="dots4" id="dots" aria-hidden="true">${'<i></i>'.repeat(4)}</div><div class="pin-err" id="perr" role="status">&nbsp;</div>
+    // as in the apps: what you're locking or opening with an amber lock badge, a heading in the serif, amber dots
+    // (red when it's wrong), two steps when choosing a PIN, and round keys
+    const head = () => T(setNew ? (first == null ? 'Choose a PIN' : 'Once more') : 'Enter PIN');
+    const sub = () => setNew && first != null ? T('Type the same 4 digits') : setNew ? `${T('To lock')} ${title || ''}` : (title || '');
+    const pic = poster || (title && (LIB || []).find(x => x && x.title === title && x.poster)?.poster);
+    const art = avatar || (pic ? `<img src="${IMG}w154${esc(pic)}" alt="">` : '<span class="pin-blank"></span>');
+    bg.innerHTML = `<div class="pop pin" role="dialog" aria-modal="true" aria-labelledby="pinh"><i class="pin-grab" aria-hidden="true"></i><div class="pin-art">${art}<i class="pin-badge">${ic('lock')}</i></div>
+      <h3 id="pinh">${head()}</h3><small class="dim" id="psub">${esc(sub())}</small>
+      <div class="dots4" id="dots" aria-hidden="true">${'<i></i>'.repeat(4)}</div>${setNew ? '<div class="pin-steps" id="psteps"><i class="on"></i><i></i></div>' : ''}<div class="pin-err" id="perr" role="status">&nbsp;</div>
       <div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(k => `<button data-k="${k}">${k}</button>`).join('')}
         <button class="pk-plain pk-cancel" id="pcancel">${T('Cancel')}</button><button data-k="0">0</button><button class="pk-plain" data-k="del" aria-label="${T('Delete')}">${ic('backspace')}</button></div></div>`;
     document.body.appendChild(bg);
     const dots = bg.querySelectorAll('#dots i'), err = $('#perr', bg);
     const paint = () => dots.forEach((d, i) => d.classList.toggle('on', i < pin.length));
     const done = v => { if (v) haptic('ok'); bg.remove(); document.removeEventListener('keydown', onKey); resolve(v); };
-    const fail = m => { err.textContent = T(m); pin = ''; paint(); const box = $('.pop', bg); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); haptic('error'); };
+    const fail = m => { err.textContent = T(m); const box = $('.pop', bg); box.classList.add('wrong'); dots.forEach(d => d.classList.add('on'));
+      setTimeout(() => { box.classList.remove('wrong'); pin = ''; paint(); }, 650); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake'); haptic('error'); };
     const complete = async () => {
       if (setNew) {
-        if (first == null) { first = pin; pin = ''; paint(); $('#pinh', bg).textContent = head(); err.innerHTML = '&nbsp;'; }
+        const step = () => { $('#pinh', bg).textContent = head(); $('#psub', bg).textContent = sub(); bg.querySelectorAll('#psteps i').forEach((x, i) => x.classList.toggle('on', i === (first == null ? 0 : 1))); };
+        if (first == null) { first = pin; pin = ''; paint(); step(); err.innerHTML = '&nbsp;'; }
         else if (first === pin) done(pin);
-        else { first = null; $('#pinh', bg).textContent = head(); fail("PINs don't match. Try again."); }
+        else { first = null; step(); fail("PINs don't match. Try again."); }
       } else if (await check(pin)) done(true); else fail('Wrong PIN');
     };
     const press = k => { if (k === 'del') { if (pin) haptic('del'); pin = pin.slice(0, -1); paint(); return; } if (pin.length < 4) { haptic('tap'); pin += k; paint(); if (pin.length === 4) setTimeout(complete, 120); } };
@@ -4661,7 +5283,7 @@ function pinPad({ title, setNew, check }) {
     $('.pad button[data-k="1"]', bg).focus({ preventScroll: true });
   });
 }
-const verifyPin = (type, id, title) => pinPad({ title, check: async p => (await pinHash(type, id, p)) === libEntry(type, id)?.pin });
+const verifyPin = (type, id, title) => pinPad({ title, poster: libEntry(type, id)?.poster, check: async p => (await pinHash(type, id, p)) === libEntry(type, id)?.pin });
 async function unlockThen(type, id, title, fn) {
   const e = libEntry(type, id);
   if (!e?.pin || unlocked.has(lockKey(type, id))) return fn();
@@ -4689,7 +5311,8 @@ function openPosterMenu(p) {
   if (document.querySelector('.pop-bg, .lift-bg')) return;
   const type = p.dataset.type, id = +p.dataset.id, title = p.dataset.title, poster = p.dataset.poster, cont = p.dataset.cont === '1', from = p.dataset.from || '';
   const e = libEntry(type, id);
-  const header = `<div class="pop-head">${poster ? `<img src="${IMG}w154${esc(poster)}" alt="">` : '<span class="ph"></span>'}<div><b>${esc(title)}</b><small class="dim">${esc(p.dataset.year || '')}</small></div></div>`;
+  const what = [T(type === 'tv' ? 'Series' : 'Movie'), p.dataset.year].filter(Boolean).join(' · ');
+  const header = `<div class="pop-head">${poster ? `<img src="${IMG}w154${esc(poster)}" alt="">` : '<span class="ph"></span>'}<div><b class="pop-name">${esc(title)}</b><small class="dim">${esc(what)}</small>${scoreSlot(type, id, 'pop-sc')}</div></div>`;
   const base = cur => cur || { type, id, title, poster, pos: 0, dur: 0 };
   let opts;
   // the poster crumbles away; an emptied day of Coming up loses its heading too
@@ -4716,7 +5339,7 @@ function openPosterMenu(p) {
         : { icon: 'remove', t: 'Remove from Continue Watching', danger: true, crumble: true, fn: () => { const was = snap(type, id); clearCont(); conts().forEach(dropPoster); undoToast('Removed from Continue Watching', type, id, was); } },
       e.pin
         ? { icon: 'unlock', t: 'Unlock this title', fn: async () => { if (await verifyPin(type, id, title)) { updateLib(type, id, cur => { delete cur.pin; return cur; }); unlocked.delete(lockKey(type, id)); refreshBadges(type, id); toast('Title unlocked'); } } }
-        : { icon: 'lock', t: 'Lock this title', s: 'Needs your 4-digit PIN to open', fn: async () => { const pin = await pinPad({ title, setNew: true }); if (!pin) return; const h = await pinHash(type, id, pin); updateLib(type, id, cur => Object.assign(base(cur), { pin: h })); refreshBadges(type, id); toast('Title locked'); } },
+        : { icon: 'lock', t: 'Lock this title', s: 'Needs your 4-digit PIN to open', fn: async () => { const pin = await pinPad({ title, setNew: true, poster }); if (!pin) return; const h = await pinHash(type, id, pin); updateLib(type, id, cur => Object.assign(base(cur), { pin: h })); refreshBadges(type, id); toast('Title locked'); } },
     ];
     return liftMenu(p, e, opts);
   } else {
@@ -4725,15 +5348,18 @@ function openPosterMenu(p) {
     opts = [
       { icon: 'play', t: 'Play', s: type === 'tv' ? `S${s0} • E${e0}` : '', fn: () => unlockThen(type, id, title, () => quickPlay(type, id, s0, e0)) },
       { icon: 'speed', t: 'Play manually', s: 'Choose the source yourself', fn: () => unlockThen(type, id, title, () => { location.hash = `#/streams/${type}/${id}/${s0 ?? '-'}/${e0 ?? '-'}`; }) },
-      { icon: inLib ? 'bookmark' : 'bookmarkO', t: inLib ? 'Remove from Library' : 'Add to Library', fn: () => { if (!inLib) flyTo(p, '★', '#FFC94D'); const was = snap(type, id); updateLib(type, id, cur => Object.assign(base(cur), inLib ? { watch: false } : { watch: true, noUp: false })); if (inLib) { if (!from && (/^#\/library\/watchlist$/.test(location.hash) || p.closest('.lib-grid'))) leave(); undoToast('Removed from My List', type, id, was); } else toast('Added to Library'); } },
+      { icon: inLib ? 'bookmark' : 'bookmarkO', t: inLib ? 'Remove from My List' : 'Add to My List', fn: () => { if (!inLib) flyTo(p, '★', '#FFC94D'); const was = snap(type, id); updateLib(type, id, cur => Object.assign(base(cur), inLib ? { watch: false } : { watch: true, noUp: false })); if (inLib) { if (!from && (/^#\/library\/watchlist$/.test(location.hash) || p.closest('.lib-grid'))) leave(); undoToast('Removed from My List', type, id, was); } else toast('Added to My List'); } },
       { icon: 'checkC', t: watched ? 'Mark as unwatched' : 'Mark as watched', fn: () => { updateLib(type, id, cur => Object.assign(base(cur), { watched: !watched })); refreshBadges(type, id); toast(watched ? 'Marked as unwatched' : 'Marked as watched'); } },
+      e && e.pin
+        ? { icon: 'unlock', t: 'Unlock this title', fn: async () => { if (await verifyPin(type, id, title)) { updateLib(type, id, cur => { delete cur.pin; return cur; }); unlocked.delete(lockKey(type, id)); refreshBadges(type, id); toast('Title unlocked'); } } }
+        : { icon: 'lock', t: 'Lock this title', s: 'Needs your 4-digit PIN to open', fn: async () => { const pin = await pinPad({ title, setNew: true, poster }); if (!pin) return; const h = await pinHash(type, id, pin); updateLib(type, id, cur => Object.assign(base(cur), { pin: h })); refreshBadges(type, id); toast('Title locked'); } },
     ];
     // Library → History: out of History (and Continue Watching); My List, ticks and locks stay — same as the apps
     if (from === 'history' && e) opts.push({ icon: 'remove', t: 'Remove from History', fn: () => unlockThen(type, id, title, () => {
       const was = snap(type, id); updateLib(type, id, cur => Object.assign(cur, { pos: 0, dur: 0, newEp: false, next: false })); leave(); undoToast('Removed from History', type, id, was);
     }) });
   }
-  popup(header, opts);
+  popup(header, opts, { lead: true });
 }
 // Touch & hold on any poster (iPhone / Android), right-click on desktop
 let lpTimer = null, lpFired = false, lpXY = null;
@@ -5243,7 +5869,7 @@ function profilesView(managing = false) {
     const p = profiles().find(x => x.id === b.dataset.id);
     if (managing) return profileEditor(p, false);
     if (p.pinHash) {
-      const ok = await pinPad({ title: p.name, check: async pin => (await profilePinHash(p.id, pin)) === p.pinHash });
+      const ok = await pinPad({ title: p.name, avatar: avatarHTML(p.avatar, p.avatarUrl, 76, true), check: async pin => (await profilePinHash(p.id, pin)) === p.pinHash });
       if (!ok) return;
     }
     enterProfile(p.id);
@@ -5334,9 +5960,9 @@ function profileEditor(orig, isNew) {
     $('#eshare', w)?.addEventListener('click', () => { keep(); d.shareAddons = !d.shareAddons; draw(); });
     $('#epin', w).onclick = async () => {
       keep();
-      if (!d.pinHash) { const pin = await pinPad({ title: d.name || T('Profile'), setNew: true }); if (pin) d.pinHash = await profilePinHash(d.id, pin); }
+      if (!d.pinHash) { const pin = await pinPad({ title: d.name || T('Profile'), setNew: true, avatar: avatarHTML(d.avatar, d.avatarUrl, 76, true) }); if (pin) d.pinHash = await profilePinHash(d.id, pin); }
       else if (!orig.pinHash) d.pinHash = null;
-      else if (await pinPad({ title: d.name, check: async p => (await profilePinHash(d.id, p)) === orig.pinHash })) d.pinHash = null;
+      else if (await pinPad({ title: d.name, avatar: avatarHTML(d.avatar, d.avatarUrl, 76, true), check: async p => (await profilePinHash(d.id, p)) === orig.pinHash })) d.pinHash = null;
       draw();
     };
     $('#esave', w).onclick = () => {
@@ -5368,6 +5994,8 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTAL
 window.addEventListener('appinstalled', () => { INSTALL_PROMPT = null; toast('Lumio installed'); });
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isIOSSafari = () => isIOS() && /Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(navigator.userAgent);
+const SET_LINE = { account: 'Email, sign out and delete account', party: 'Watch together, in sync', language: 'The language the app speaks', content: 'Region and catalogs',
+  addons: 'Where titles play from', playback: 'Player, subtitles and skipping', install: 'Lumio on your home screen', about: 'Version and what’s new' };
 const SET_PAGES = {
   account: ['Account', 'user', '#3B82F6'], party: ['Watch party', 'group', '#EC4899'], language: ['Language', 'lang', '#0EA5E9'],
   content: ['Titles & region', 'movie', '#F59E0B'], addons: ['Sources', 'ext', '#8B5CF6'], playback: ['Playback', 'playC', '#22C55E'],
@@ -5471,8 +6099,11 @@ function settingsView(page) {
     });
     return;
   }
-  const [title] = SET_PAGES[page];
-  const head = `<a class="icon-btn back" href="#/settings" aria-label="Back">${ic('back')}</a><h1 class="page-title gutter" style="padding-inline-start:64px">${T(title)}</h1><div class="gutter set-page">`;
+  const [title, , tint] = SET_PAGES[page];
+  // the hub's parts (as the apps): Back and the serif title, one line on what the page is for, groups with a dot in the
+  // page's colour, choices as one track and switches lit in it
+  const head = `<div class="set-top gutter" style="--pt:${tint}"><a class="icon-btn" href="#/settings" aria-label="${T('Back')}">${ic('back')}</a><h1 class="setb-title">${T(title)}</h1></div>
+    <div class="lib-sync gutter lib-line set-line" style="--t:${tint}"><i></i>${esc(T(SET_LINE[page]))}</div><div class="gutter set-page" style="--pt:${tint}">`;
   const body = settingsPage(page, standalone);
   view.innerHTML = head + body + '<div style="height:40px"></div></div>';
   bindSettings(page);
@@ -5723,38 +6354,52 @@ function appearanceView() {
   const sw = (id, on) => `<button class="switch ${on ? 'on' : ''}" id="${id}" role="switch" aria-checked="${!!on}"></button>`;
   const cinemaOn = S.accent === 'cinema' && S.titleColor === 'cinema' && S.arabicFont === 'kufi' && S.englishFont === 'poster' && S.iconColor === 'cinema';
   const arF = AR_FONTS.find(f => f[0] === arFontKey(S.arabicFont)), enF = EN_FONTS.find(f => f[0] === enFontKey(S.englishFont));
-  view.innerHTML = `<a class="icon-btn back" href="#" data-act="back" aria-label="Back">${ic('back')}</a>
-  <h1 class="page-title gutter" style="padding-inline-start:64px">${T("Appearance")}</h1><div class="gutter set-page">
-    <div class="card ap-preview"><img src="${iconURL(S.iconColor || 'classic', 112)}" alt=""><div><h2>${S.lang === 'ar' ? 'السينما الليلة' : T('Tonight at the movies')}</h2><div class="bar"></div>
-      <span class="pill">${T('Play')}</span><span class="pill alt">${T('Details')}</span></div></div>
-    <div style="padding-top:12px"><button class="ap-cinema ${cinemaOn ? 'on' : ''}" id="apcin"><span style="font-size:30px">🎞️</span><div><b>${T("Classic cinema look")}</b><small class="dim">${T("Red titles, poster-style headings, red theme and icon — in one tap")}</small></div></button></div>
-    <div class="card" style="margin-top:12px"><div class="set-row" style="display:block"><b>${T("Theme colour")}</b><small class="dim">${T("Buttons, highlights, the navigation pill and progress bars")}</small>
+  const pt = '#8B7CFF', bgNow = BG_THEMES.find(t => t[0] === bgThemeKey(S.bgTheme)) || BG_THEMES[0];
+  const row = (icon, c, title, sub, end, cls = '') => `<div class="set-row ap-r ${cls}"><span class="ap-disc" style="--c:${c}">${ic(icon)}</span><div><b>${T(title)}</b><small>${T(sub)}</small></div>${end}</div>`;
+  const grp = (name, extra = '') => `<div class="set-h ap-h"><span>${T(name)}</span>${extra}</div>`;
+  // as the apps: a live preview on top drawn in your choices, then One tap, Colour, Background, Letters, Motion & sound,
+  // App icon (and on the website the navigation bar), each a group with a dot in the page's colour
+  view.innerHTML = `<div class="set-top gutter" style="--pt:${pt}"><a class="icon-btn" href="#" data-act="back" aria-label="${T('Back')}">${ic('back')}</a><h1 class="setb-title">${T("Appearance")}</h1></div>
+  <div class="lib-sync gutter lib-line set-line" style="--t:${pt}"><i></i>${esc(T('Saved to your account: phone, TV and web follow it'))}</div>
+  <div class="gutter set-page" style="--pt:${pt}">
+    <div class="card ap-live" style="${bgNow[7] ? `background-image:linear-gradient(to bottom, rgba(0,0,0,.25), rgba(0,0,0,.75)), url('${scenePath(bgNow[0], true, S.amoled, true)}')` : `background:${bgNow[3]}`}">
+      <div class="ap-live-top"><img src="${iconURL(S.iconColor || 'classic', 72)}" alt=""><span class="ap-live-tag"><i></i>${T('Live preview')}</span></div>
+      <h2 class="ap-live-h">${S.lang === 'ar' ? 'السينما الليلة' : T('Tonight at the movies')}</h2>
+      <div class="ap-live-btns">${playPill({ label: T('Play'), cls: 'ap-pp' }).replace('<button', '<button tabindex="-1" aria-hidden="true"')}<span class="ap-det">${ic('info')}${T('Details')}</span></div></div>
+    ${grp('One tap')}
+    <button class="ap-cinema ap-strip ${cinemaOn ? 'on' : ''}" id="apcin"><span class="ap-film">${ic('movie')}</span><div><b>${T("Classic cinema look")}</b><small>${T("Red titles, poster headings, red theme and icon in one tap")}</small></div><span class="ap-apply">${T(cinemaOn ? 'Applied' : 'Apply')}</span></button>
+    ${grp('Colour')}
+    <div class="card"><div class="set-row" style="display:block"><b>${T("Theme colour")}</b><small class="dim">${T("Buttons, highlights, the navigation pill and progress bars")}</small>
       <div class="colors" style="padding-top:14px">${ACCENTS.map(([k, n, c]) => `<button class="dot ${S.accent === k ? 'on' : ''}" data-acc="${k}"><i style="background:${c}">${ic('check')}</i>${T(n)}</button>`).join('')}
         <button class="dot custom ${S.accent === 'custom' ? 'on' : ''}" data-acc="custom"><i><span style="background:${esc(S.customAccent)}">${ic('check')}</span></i>${T("Custom")}</button></div>
-      ${S.accent === 'custom' ? `<div style="padding-top:14px"><input type="color" id="custc" value="${esc(S.customAccent)}" aria-label="Custom colour"></div>` : ''}</div></div>
-    <div class="card"><div class="set-row" style="display:block"><b>${T("Background")}</b><small class="dim">${T("The picture or colour behind every page, and the cards on it")}</small>
+      ${S.accent === 'custom' ? `<div style="padding-top:14px"><input type="color" id="custc" value="${esc(S.customAccent)}" aria-label="Custom colour"></div>` : ''}</div>
+      <div class="set-row" style="display:block"><b>${T("Title colour")}</b><small class="dim">${T("Page titles and section headings")}</small>
+      <div class="ap-aas">${TITLES.map(([k, n, c]) => `<button class="ap-aa ${S.titleColor === k ? 'on' : ''}" data-title="${k}" style="--c:${c || 'var(--accent)'}"><b>Aa</b><small>${T(n)}</small></button>`).join('')}</div></div></div>
+    ${grp('Background', `<small class="ap-more">${BG_THEMES.length} · ${T('swipe for more')}</small>`)}
+    <div class="card"><div class="set-row" style="display:block"><small class="dim">${T("Behind every page and the cards on it")}</small>
       <div class="ap-bgs">${BG_THEMES.map(([k, n, about, bg, s1, s2, glows, scene]) => `<button class="ap-bg ${bgThemeKey(S.bgTheme) === k ? 'on' : ''}" data-bgt="${k}">
         <span class="sw" style="background:${scene ? `url('${scenePath(k, true, S.amoled, true)}') center/cover, ${bg}` : glows.map(([c, x, y, r, a]) => `radial-gradient(circle at ${x * 100}% ${y * 100}%, ${c === 'accent' ? 'var(--accent)' : c}${c === 'accent' ? '' : Math.round(Math.min(.6, a * 1.6) * 255).toString(16).padStart(2, '0')}, transparent ${Math.round(r * 70)}%)`).concat([bg]).join(', ')}">
-          <i style="background:${s1}"></i><i style="background:${s2};width:70%"></i>${ic('check')}</span><b>${T(n)}</b><small class="dim">${T(about)}</small></button>`).join('')}</div></div></div>
+          <i style="background:${s1}"></i><i style="background:${s2};width:70%"></i>${ic('check')}</span><b>${T(n)}</b><small class="dim">${T(about)}</small></button>`).join('')}</div></div>
+      ${row('moon', '#2EE6D6', 'AMOLED black', 'Pure black under any background, for OLED screens', sw('amoled', S.amoled))}
+      ${row('sparkle', '#2EE6D6', 'Neon glow', S.amoled ? 'Off while Pure black is on' : 'Glowing icons and frames in Settings', sw('neonglow', !!S.neonGlow && !S.amoled), S.amoled ? 'dis' : '')}</div>
+    ${grp('Letters')}
+    <div class="card"><button class="set-row ap-font" id="apar"><span class="ap-smp" style="font-family:'Lumio F ${arF[3]}', ${SYS_FONTS}">${arF[2]}</span><div><b>${T('Arabic')} · ${T(arF[1])}</b><small>${T('Used when the app is in Arabic')}</small></div>${ic('chevR')}</button>
+      <button class="set-row ap-font" id="apen"><span class="ap-smp" style="font-family:'Lumio F ${enF[4]}', ${SYS_FONTS}${enF[0] === 'poster' ? ';letter-spacing:.03em;font-weight:400' : ''}">${T(enF[1])}</span><div><b>${T('English')} · ${T(enF[1])}</b><small>${T(enF[2])}</small></div>${ic('chevR')}</button></div>
+    <p class="dim ap-note">${T('Movie titles stay in English letters.')}</p>
+    ${grp('Motion & sound')}
+    <div class="card">${row('walk', '#FF8A5C', 'Startup animation', "Lumio's dots appear one by one when it opens", sw('apintro', S.intro !== false))}
+      ${S.intro !== false ? row('vol', '#FF8A5C', 'Startup sound', 'Soft and short, at media volume, never over your music', sw('apintros', S.introSound !== false), 'ap-sub') : ''}
+      <div class="set-row ap-r" style="flex-wrap:wrap"><span class="ap-disc" style="--c:#FF8A5C">${ic('movie')}</span><div><b>${T("Trailers")}</b><small>${T("Play by themselves on a title's page")}</small></div>
+        <div class="chips" style="padding-top:12px">${[['sound', 'With sound'], ['muted', 'Muted'], ['off', 'Off']].map(([k, n]) => `<button class="chip ${S.trailers === k ? 'on' : ''}" data-trl="${k}">${T(n)}</button>`).join('')}</div></div>
+      ${row('eyeOff', '#FF8A5C', 'Anti Spoiler', "Hide pictures and descriptions of episodes you haven't watched", sw('antisp', !!S.antiSpoiler))}</div>
+    ${grp('App icon')}
+    <div class="card"><div class="set-row" style="display:block"><small class="dim">${T("Changes the browser and new Home Screen icon; the phone and TV apps follow too")}</small>
+      <div class="ap-icons">${ICONS.map(([k, n]) => `<button class="ap-icon ${S.iconColor === k ? 'on' : ''}" data-icon="${k}"><img src="${iconURL(k, 116)}" alt="">${T(n)}</button>`).join('')}</div></div></div>
+    ${grp('Navigation bar')}
     <div class="card"><div class="set-row" style="display:block"><b>${T("Navigation bar")}</b><small class="dim">${T("Either size grows to show what's going on (casting, a film on your TV, downloads), like the iPhone's island. Tap it for the controls.")}</small>
       <div class="chips" style="padding-top:12px">${[['standard', 'Standard'], ['compact', 'Compact']].map(([k, n]) => `<button class="chip ${(S.navStyle || 'standard') === k ? 'on' : ''}" data-nav="${k}">${T(n)}</button>`).join('')}</div></div>
       <div class="set-row"><div><b>${T("Names in the navigation bar")}</b><small>${T(window.LumioTV ? "Show the name of the page the remote is on" : "A small name under each icon")}</small></div>${sw('navlbl', S.navLabels !== false)}</div></div>
-    <div class="card"><div class="set-row"><div><b>${T("AMOLED black")}</b><small>${T("Pure black under any background, for OLED screens")}</small></div>${sw('amoled', S.amoled)}</div>
-      <div class="set-row ${S.amoled ? 'dis' : ''}"><div><b>${T("Neon glow")}</b><small>${T(S.amoled ? "Off while Pure black is on" : "Glowing icons and frames in Settings")}</small></div>${sw('neonglow', !!S.neonGlow && !S.amoled)}</div></div>
-    <div class="card"><div class="set-row"><div><b>${T("Startup animation")}</b><small>${T("Lumio's dots appear one by one when it opens (any key or tap skips it)")}</small></div>${sw('apintro', S.intro !== false)}</div>
-      ${S.intro !== false ? `<div class="set-row"><div><b>${T("Startup sound")}</b><small>${T("Soft and short; plays at your media volume and never over your music")}</small></div>${sw('apintros', S.introSound !== false)}</div>` : ''}</div>
-    <div class="card"><div class="set-row" style="display:block"><b>${T("Trailers")}</b><small class="dim">${T("Trailers play by themselves at the top of a title's page")}</small>
-      <div class="chips" style="padding-top:12px">${[['sound', 'With sound'], ['muted', 'Muted'], ['off', 'Off']].map(([k, n]) => `<button class="chip ${S.trailers === k ? 'on' : ''}" data-trl="${k}">${T(n)}</button>`).join('')}</div></div>
-      <div class="set-row"><div><b>${T("Anti Spoiler")}</b><small>${T("Hide pictures and descriptions of episodes you haven't watched")}</small></div>${sw('antisp', !!S.antiSpoiler)}</div></div>
-    <div class="card"><div class="set-row" style="display:block"><b>${T("Title colour")}</b><small class="dim">${T("Page titles and section headings")}</small>
-      <div class="colors" style="padding-top:14px">${TITLES.map(([k, n, c]) => `<button class="dot ${S.titleColor === k ? 'on' : ''}" data-title="${k}"><i style="background:${c || 'var(--accent)'}">${ic('check')}</i>${T(n)}</button>`).join('')}</div></div></div>
-    <div class="card"><div class="set-row" style="display:block"><b>${T("Arabic font")}</b><small class="dim">${T("Used when the app is in Arabic. Movie titles stay in English letters.")}</small>
-      <button class="ap-pick" id="apar"><div><b style="font-family:'Lumio F ${arF[3]}', ${SYS_FONTS}">${arF[2]}</b><small>${T(arF[1])}</small></div>${ic('back')}</button></div></div>
-    <div class="card"><div class="set-row" style="display:block"><b>${T("English font")}</b><small class="dim">${T("Used when the app is in English")}</small>
-      <button class="ap-pick" id="apen"><div><b style="font-family:'Lumio F ${enF[4]}', ${SYS_FONTS}${enF[0] === 'poster' ? ';letter-spacing:.03em;font-weight:400' : ''}">${T(enF[1])}</b><small>${T(enF[2])}</small></div>${ic('back')}</button></div></div>
-    <div class="card"><div class="set-row" style="display:block"><b>${T("App icon")}</b><small class="dim">${T("Changes the browser and new Home Screen icon; the phone and TV apps follow too")}</small>
-      <div class="ap-icons">${ICONS.map(([k, n]) => `<button class="ap-icon ${S.iconColor === k ? 'on' : ''}" data-icon="${k}"><img src="${iconURL(k, 116)}" alt="">${T(n)}</button>`).join('')}</div></div></div>
-    <p class="dim" style="font-size:12px;padding:16px 0 40px">${T("Saved in your account — your phone, TV and the website all follow these choices.")}</p>
+    <div style="height:40px"></div>
   </div>`;
   const set = patch => { Object.assign(S, patch); saveSettings(); appearanceView(); };
   $('#apcin').onclick = () => set({ accent: 'cinema', titleColor: 'cinema', arabicFont: 'kufi', englishFont: 'poster', iconColor: 'cinema' });
@@ -5768,6 +6413,12 @@ function appearanceView() {
   $('#antisp').onclick = () => set({ antiSpoiler: !S.antiSpoiler });
   view.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { set({ navStyle: b.dataset.nav }); $('#nav')?.classList.toggle('compact', S.navStyle === 'compact'); });
   view.querySelectorAll('[data-bgt]').forEach(b => b.onclick = () => set({ bgTheme: b.dataset.bgt }));
+  // TV: highlighting a background tries it in the preview ("Trying …, OK keeps it"), as Lumio for Android TV
+  if (window.LumioTV) view.querySelectorAll('[data-bgt]').forEach(b => b.addEventListener('focus', () => {
+    const t = BG_THEMES.find(x => x[0] === b.dataset.bgt), live = $('.ap-live'), tag = $('.ap-live-tag', live); if (!t || !live) return;
+    live.style.background = t[7] ? `linear-gradient(to bottom, rgba(0,0,0,.25), rgba(0,0,0,.75)) center/cover, url('${scenePath(t[0], true, S.amoled, true)}') center/cover` : t[3];
+    tag.lastChild.textContent = t[0] === bgThemeKey(S.bgTheme) ? T('Live preview') : `${T('Trying')} ${T(t[1])} · ${T('OK keeps it')}`;
+  }));
   $('#apintro').onclick = () => set({ intro: S.intro === false });
   $('#apintros') && ($('#apintros').onclick = () => set({ introSound: S.introSound === false }));
   view.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => set({ accent: b.dataset.acc }));

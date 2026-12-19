@@ -88,8 +88,7 @@ html.tv .tvd-info .tp-genres { font-size: 15px; }
 html.tv .tvd-info .tp-ov { font-size: 17px; line-height: 25px; }
 html.tv .tvd-info .tp-more { display: none; }
 html.tv .tvd-info .tp-watch { justify-content: flex-start; padding: 4px 0 0; }
-html.tv .tvd-info .tp-play { width: auto; min-width: 280px; max-width: none; height: 56px; padding: 0 30px; }
-html.tv .tvd-info .tp-play:focus { outline: none; box-shadow: 0 0 0 4px #fff; transform: scale(1.04); }
+html.tv .tvd-info .tp-pp { width: auto; min-width: 280px; height: 56px; }
 html.tv .tvd-info .tp-acts { justify-content: flex-start; gap: 10px; margin: 0; padding: 0; max-width: none; }
 html.tv .tvd-info .tp-act { flex: none; flex-direction: row; gap: 8px; padding: 10px 18px; border-radius: 24px; background: rgba(255, 255, 255, .1); }
 html.tv .tvd-info .tp-act span { font-size: 15px; }
@@ -418,7 +417,6 @@ html.tv .srx { min-height: calc(100 * var(--vh)); }
 html.tv .srx .srx-top { top: 28px; }
 html.tv .srx .srx-hero { padding-top: 84px; }
 html.tv .srx .srx-dock { margin-bottom: 28px; }
-html.tv .srx-play:focus { outline: none; transform: scale(1.05); box-shadow: 0 0 0 4px #fff, 0 10px 30px rgba(229,33,46,.45); }
 html.tv .srx-card:focus { outline: none; transform: scale(1.06); box-shadow: 0 0 0 2px #0b0b0f, 0 0 0 5px #fff; }
 html.tv .srx-row:focus { outline: none; background: #fff; color: #141019; }
 html.tv .srx-row:focus .srx-what em, html.tv .srx-row:focus .srx-what small { color: #4a4552; }
@@ -473,3 +471,28 @@ html.tv .undo-toast span { font-size: 22px; }
 html.tv .undo-toast > svg { width: 28px; height: 28px; }
 html.tv .undo-toast button { height: 52px; padding: 0 24px; border-radius: 26px; font-size: 20px; }
 html.tv .undo-toast button:focus { outline: none; box-shadow: 0 0 0 4px rgba(75,63,196,.5); }
+html.tv .hero-info .pp { height: 46px; }
+
+/* The stage light (as on Android TV): what has the highlight grows a little, with a ring in the theme colour a few
+   pixels out and a soft pool of that light under it; the Play pill's ring is in the title's own colour. Pure black
+   keeps the ring without the pool. */
+html.tv { --lamp: var(--accent); --lamp-gap: var(--bg, #0B0B0F); }
+html.tv .poster:focus .art, html.tv .tile:focus, html.tv .cast:focus, html.tv .ep:focus, html.tv .card:focus, html.tv .hub-card:focus,
+html.tv .btn:focus, html.tv .icon-btn:focus, html.tv .source:focus, html.tv .pp:focus, html.tv .tvd-info .tp-act:focus, html.tv .srx-card:focus {
+  outline: none; box-shadow: 0 0 0 3px var(--lamp-gap), 0 0 0 5.5px var(--lamp), 0 22px 34px -14px color-mix(in srgb, var(--lamp) 60%, transparent); }
+html.tv.amoled .poster:focus .art, html.tv.amoled .tile:focus, html.tv.amoled .cast:focus, html.tv.amoled .ep:focus, html.tv.amoled .card:focus, html.tv.amoled .hub-card:focus,
+html.tv.amoled .btn:focus, html.tv.amoled .icon-btn:focus, html.tv.amoled .source:focus, html.tv.amoled .pp:focus, html.tv.amoled .tvd-info .tp-act:focus, html.tv.amoled .srx-card:focus {
+  box-shadow: 0 0 0 3px #000, 0 0 0 5.5px var(--lamp); }
+html.tv .pp { --lamp: var(--pt, var(--accent)); }
+html.tv .pp:focus, html.tv .btn:focus, html.tv .icon-btn:focus { transform: scale(1.06); transition: transform .08s; }
+html.tv .tile:focus, html.tv .card:focus, html.tv .hub-card:focus, html.tv .ep:focus { transform: scale(1.04); transition: transform .08s; }
+html.tv .tvd-info .tp-act:focus { background: rgba(255, 255, 255, .14); color: #fff; }
+html.tv .tvd-info .tp-act:focus span, html.tv .tvd-info .tp-act:focus svg { color: #fff; }
+html.tv .hero-info .btn.tonal:focus { background: rgba(255, 255, 255, .14); color: #fff; }
+html.tv .hb-glass:focus { outline: none; transform: scale(1.06); box-shadow: 0 0 0 3px var(--lamp-gap), 0 0 0 5.5px var(--pt, var(--lamp)), 0 22px 34px -14px color-mix(in srgb, var(--pt, var(--lamp)) 60%, transparent); }
+html.tv .hero-info .hb-glass { width: 46px; height: 46px; }
+
+/* Appearance on the TV (as Lumio for Android TV): the live preview stays on the left while you move on the right */
+html.tv .set-page:has(> .ap-live) { display: grid; grid-template-columns: minmax(360px, 38%) 1fr; column-gap: 40px; align-items: start; }
+html.tv .set-page:has(> .ap-live) > * { grid-column: 2; }
+html.tv .set-page > .ap-live { grid-column: 1; grid-row: 1 / span 60; position: sticky; top: 24px; min-height: 300px; }

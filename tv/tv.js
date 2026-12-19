@@ -197,6 +197,10 @@
       // Settings: Back from a page goes to the list first (as on Android TV)
       const row = act && act.closest && act.closest('.tvset-pane') && document.querySelector('.tvset-row.on');
       if (row) { focus(row, true); return; }
+      // on a menu page (Search, Library…), Back takes the highlight up to the menu first, as on Android TV; the page
+      // remembers where you were (↓ brings you back there)
+      const tab = document.querySelector('#nav .nav-item.on');
+      if (tab && act && act !== document.body && !act.closest('#nav') && !document.querySelector('.welcome')) { focus(tab, true); scrollTo(0, 0); return; }
       if (document.querySelector('.welcome.signin, .welcome.profiles') || atTop()) return exitApp();
       history.back();
       return;
@@ -283,6 +287,8 @@
         if (first) { e.preventDefault(); e.stopPropagation(); focus(first); return; }
       }
       e.preventDefault(); e.stopPropagation();
+      // ↓ from the menu: back on the poster, row or setting you were on in this page, not whatever sits under the menu
+      if (k === 'ArrowDown' && act && act.closest && act.closest('#nav')) { const el = sigFind(memo[location.hash]); if (el) { focus(el); return; } }
       if ((k === 'ArrowLeft' || k === 'ArrowRight') && heroStep(k)) return;
       move(k);
       return;
@@ -426,12 +432,17 @@
     last = { el, hash: location.hash, sig: sigOf(el) };
     if (!player() && scope() === document.body) memo[location.hash] = last.sig;
   }, true);
-  function regain(s) {
-    if (!s || (document.activeElement && document.activeElement !== document.body && document.activeElement.isConnected && visible(document.activeElement))) return false;
+  /** The item a remembered place points at (by id, data, its row and place in it, link or words), or null. */
+  function sigFind(s) {
+    if (!s) return null;
     const all = candidates(scope());
     const box = s.box && s.box !== 'view' && s.i >= 0 && document.getElementById(s.box);
-    const el = (s.id && all.find(x => x.id === s.id)) || (s.data && all.find(x => sigOf(x).data === s.data)) || (box && candidates(box)[s.i])
-      || (s.href && all.find(x => x.getAttribute('href') === s.href)) || (s.txt && all.find(x => (x.textContent || '').trim().slice(0, 60) === s.txt));
+    return (s.id && all.find(x => x.id === s.id)) || (s.data && all.find(x => sigOf(x).data === s.data)) || (box && candidates(box)[s.i])
+      || (s.href && all.find(x => x.getAttribute('href') === s.href)) || (s.txt && all.find(x => (x.textContent || '').trim().slice(0, 60) === s.txt)) || null;
+  }
+  function regain(s) {
+    if (!s || (document.activeElement && document.activeElement !== document.body && document.activeElement.isConnected && visible(document.activeElement))) return false;
+    const el = sigFind(s);
     if (!el) return false;
     focus(el);
     return true;
@@ -659,6 +670,7 @@
       this._src = ''; this._paused = true; this._t = 0; this._dur = NaN; this._rate = 1; this._want = false; this._state = 'NONE';
       this.readyState = 0; this.videoWidth = 0; this.videoHeight = 0; this.seeking = false; this.ended = false; this.volume = 1; this.muted = false; this.style = obj.style;
       this._tracks = []; this._audio = []; this._audioOn = -1; this._textOn = -2; this._ext = new Map(); this._subTimer = null; this._lastTu = 0; this._tAt = 0; this._buf = false; this._delay = 0;
+      this._rulerOn = -1; this._ruler = []; this._rulerFor = null; this._rulerTried = 0;
       this.buffered = { length: 1, start: () => 0, end: () => this._t / 1000 };
       new MutationObserver(() => this._fit()).observe(host, { attributes: true, attributeFilter: ['class'] });
       this._vis = () => { step(document.hidden ? 'to background' : 'back from background'); try { if (document.hidden) { if (this._state !== 'NONE') avplay.suspend(); } else if (this._state !== 'NONE') avplay.restore(); } catch (e) { /* ignore */ } };
@@ -736,7 +748,12 @@
     appendChild(tr) {
       const t = tr.track || { kind: tr.kind, label: tr.label, language: tr.srclang, mode: 'disabled' };
       this._tracks.push(t);
-      fetch(tr.src).then(r => r.text()).then(x => { this._ext.set(t, parseVtt(x)); }).catch(() => {});
+      fetch(tr.src).then(r => r.text()).then(x => {
+        const cues = parseVtt(x);
+        // as given (the ruler lines them up from these): {s, e} in ms, the shape the page's line-up reads
+        cues.forEach(c => { c._s = c.from; c._e = c.to; }); cues._file = cues.map(c => ({ s: c.from, e: c.to, t: c.text }));
+        this._ext.set(t, cues);
+      }).catch(() => {});
       return tr;
     }
     play() {
@@ -774,7 +791,7 @@
           onstreamcompleted() { step('ended'); self.ended = true; self._paused = true; self._state = 'PAUSED'; self._emit('pause'); self._emit('ended'); },
           onevent(type, data) { step('event ' + type + (data ? ' ' + String(data).slice(0, 40) : '')); },
           onerror(err) { step('player error ' + err); self._emit('error'); },
-          onsubtitlechange(duration, text) { self._showInternal(text, +duration || 3000); },
+          onsubtitlechange(duration, text) { if (self._rulerOn >= 0) self._heardRuler(text, +duration || 0); else self._showInternal(text, +duration || 3000); },
         });
       } catch (e) { setTimeout(() => this._emit('error'), 0); return; }
       this._emit('loadstart');
@@ -817,7 +834,39 @@
       const idx = on ? on._av : -1;
       if (idx === this._textOn) return;
       this._textOn = idx; this._showInternal('', 0);
-      try { if (idx >= 0) { avplay.setSelectTrack('TEXT', idx); avplay.setSilentSubtitle(false); } else avplay.setSilentSubtitle(true); } catch (e) { /* ignore */ }
+      if (idx >= 0) this._rulerOn = -1;                                  // you picked one of its own: it shows
+      try { if (idx >= 0) { avplay.setSelectTrack('TEXT', idx); avplay.setSilentSubtitle(false); } else if (this._rulerOn < 0) avplay.setSilentSubtitle(true); } catch (e) { /* ignore */ }
+    }
+    /**
+     * The film's own subtitles as the ruler (like the Android app): while one of Lumio's added subtitles shows, one of
+     * the film's own tracks (English first) is picked out of sight; AVPlay hands over its lines as they come, always in
+     * time with this file, and the added subtitle is lined up with them (the page's subFit). Nothing of it is drawn.
+     */
+    _startRuler(ext) {
+      if (this._rulerFor === ext || this._textOn >= 0 || typeof subFit !== 'function') return;
+      const own = this._tracks.filter(t => t._av != null);
+      if (!own.length) return;
+      const pick = own.find(t => /^en/i.test(t.language || '')) || own[0];
+      this._rulerFor = ext; this._ruler = []; this._rulerTried = 0; this._rulerOn = pick._av;
+      try { avplay.setSelectTrack('TEXT', pick._av); avplay.setSilentSubtitle(false); step('ruler on'); } catch (e) { this._rulerOn = -1; }
+    }
+    _heardRuler(text, ms) {
+      if (!text || this.seeking) return;
+      const at = this._now(), last = this._ruler[this._ruler.length - 1];
+      if (last && Math.abs(last.s - at) < 120 && last.t === text) return;  // the same line told twice
+      this._ruler.push({ s: at, e: at + (ms || 2000), t: text });
+      const n = this._ruler.length;
+      if ((n === 40 || n === 120) && this._rulerTried < n) { this._rulerTried = n; this._lineUp(); }
+    }
+    async _lineUp() {
+      const ext = this._rulerFor, cues = ext && this._ext.get(ext);
+      if (!cues || cues.length < 20 || !cues._file) return;
+      const fit = await subFit(cues._file, [this._ruler.slice().sort((a, b) => a.s - b.s)]);
+      if (!fit || !fit.moved || this._rulerFor !== ext || this._ext.get(ext) !== cues) return;
+      const tm = fit.timing;
+      for (const c of cues) { c.from = c._s * tm.scale + tm.off; c.to = c._e * tm.scale + tm.off; }
+      this._lastExt = null; step('ruler moved ' + Math.round(tm.off) + ' ms');
+      toast(`${T("Subtitles matched to the video's own subtitles")} (${tm.off >= 0 ? '+' : '−'}${(Math.abs(tm.off) / 1000).toFixed(1)} s)`);
     }
     _showInternal(text, ms) {
       clearTimeout(this._subTimer);
@@ -830,6 +879,7 @@
       this._syncText();
       const on = this._tracks.find(t => t.mode === 'showing' && t._av == null);
       this._extOn = !!on;
+      if (on && this._ext.has(on)) this._startRuler(on);
       if (!on) { if (this._textOn < 0 && this.sub.innerHTML) this.sub.innerHTML = ''; return; }
       const cues = this._ext.get(on) || [], t = this._now() - this._delay;
       const c = cues.filter(x => x.from <= t && x.to > t).map(x => x.text).join('\n');
