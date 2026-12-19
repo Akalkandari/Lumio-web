@@ -2483,22 +2483,107 @@ function toggleRemind(m) {
 }
 const mCrest = (sd, cls = 'mp-cr') => `<span class="${cls}" style="--tc:${teamColor(sd.color, sd.id)}">${sd.logo ? `<img src="${esc(sd.logo)}" alt="" loading="lazy" data-err="hide">` : `<b>${esc((sd.short || sd.name || '').slice(0, 3).toUpperCase())}</b>`}</span>`;
 /** The scoreboard at the top of a match's panel: competition, where it's on, both teams, the score or kick-off. */
-function matchBoard(m) {
+function matchBoard(m, lineups = false) {
   const mid = m.live ? `<b class="mp-score">${esc(m.home.score ?? 0)} – ${esc(m.away.score ?? 0)}</b><span class="mt-live"><i></i>${esc(m.clock || m.detail)}</span>`
     : m.finished ? `<b class="mp-score">${esc(m.home.score)} – ${esc(m.away.score)}</b><small>${esc(m.detail || 'FT')}</small>` : `<b class="mp-score">${esc(hhmm(m.start))}</b><small>${esc(dayLabel(m.start))}</small>`;
   return `<div class="mp-board" style="--h:${teamColor(m.home.color, m.home.id)};--a:${teamColor(m.away.color, m.away.id)}"><div class="mp-top"><span>${esc(S.lang === 'ar' ? m.league.ar : m.league.name)}</span>${m.tv.length ? `<span>${ic('livetv')}${esc(m.tv.slice(0, 2).join(' · '))}</span>` : ''}</div>
-    <div class="mp-row"><span class="mp-team">${mCrest(m.home)}<b>${esc(m.home.name)}</b></span><span class="mp-mid">${mid}</span><span class="mp-team">${mCrest(m.away)}<b>${esc(m.away.name)}</b></span></div></div>`;
+    <div class="mp-row">${team(m.home, 'home')}<span class="mp-mid">${mid}</span>${team(m.away, 'away')}</div></div>`;
+  function team(sd, k) {
+    return lineups ? `<button class="mp-team mp-lu" data-lu="${k}">${mCrest(sd)}<b>${esc(sd.name)}</b><small class="mp-lul">${T('Lineup')}${ic('chevR')}</small></button>`
+      : `<span class="mp-team">${mCrest(sd)}<b>${esc(sd.name)}</b></span>`;
+  }
+}
+
+// ---------------------------------------------------------------------------- lineups (tap a crest on the scoreboard)
+const luCache = new Map();
+/** A match's detail from ESPN (lineups among it): 3 min for a match to come (so the official XI shows soon), longer once played. */
+async function luSummary(lg, id, keep) {
+  const c = luCache.get(id);
+  if (c && Date.now() - c.t < keep) return c.v;
+  const v = await getJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${lg.key}/summary?event=${id}`, 12000);
+  luCache.set(id, { t: Date.now(), v });
+  return v;
+}
+/** How far up the pitch a position plays (1 defence … 5 attack), and its side (−2 wide right … 2 wide left), from ESPN's "CD-R", "AM", "LB"… */
+function luDepth(pos) {
+  const b = String(pos || '').toUpperCase().replace(/\s/g, '').split('-')[0];
+  return /^(D|CD|CB|RB|LB|SW)$/.test(b) || b.startsWith('CD') ? 1 : b.endsWith('WB') ? 1.5 : /^(DM|CDM)/.test(b) ? 2 : /^(AM|CAM)/.test(b) ? 4
+    : /^(RW|LW|RF|LF)$/.test(b) ? 4.5 : /^(F|FW)$/.test(b) || /^(CF|ST)/.test(b) ? 5 : 3;
+}
+function luSide(pos) {
+  const p = String(pos || '').toUpperCase().replace(/\s/g, '');
+  return p.length > 1 && p[0] === 'R' ? -2 : p.endsWith('-R') ? -1 : p.length > 1 && p[0] === 'L' ? 2 : p.endsWith('-L') ? 1 : 0;
+}
+/** [teamId]'s lineup in a match detail: { formation, starters, bench, lines } (lines from the keeper up, each from the team's right to its left). */
+function luParse(j, teamId) {
+  const r = (j?.rosters || []).find(x => String(x.team?.id) === String(teamId));
+  if (!r) return null;
+  const ps = (r.roster || []).map(o => ({ starter: !!o.starter, n: String(o.jersey ?? ''), name: o.athlete?.displayName || o.athlete?.fullName || '', pos: o.position?.abbreviation || '', place: +o.formationPlace || 0 })).filter(p => p.name);
+  const starters = ps.filter(p => p.starter), bench = ps.filter(p => !p.starter);
+  if (starters.length < 11) return null;
+  const formation = typeof r.formation === 'string' ? r.formation : r.formation?.summary || '';
+  const keeper = starters.find(p => /^G/i.test(p.pos)) || starters.find(p => p.place === 1) || starters[0];
+  const rest = starters.filter(p => p !== keeper).sort((a, b) => luDepth(a.pos) - luDepth(b.pos) || a.place - b.place);
+  let counts = formation.split('-').map(Number).filter(n => n > 0);
+  if (counts.reduce((a, b) => a + b, 0) !== rest.length) { const g = {}; rest.forEach(p => { const k = Math.floor(luDepth(p.pos)); g[k] = (g[k] || 0) + 1; }); counts = Object.keys(g).sort().map(k => g[k]); }
+  const lines = [[keeper]]; let at = 0;
+  counts.forEach(n => { lines.push(rest.slice(at, at + n).sort((a, b) => luSide(a.pos) - luSide(b.pos))); at += n; });
+  return { formation: formation || null, starters, bench, lines: lines.filter(l => l.length) };
+}
+/** The team's official lineup, or before it's announced the XI that started its last played match (official: false). */
+async function luLineup(m, sd) {
+  const now = await luSummary(m.league, m.id, m.upcoming ? 180000 : 900000).catch(() => null);
+  const off = now && luParse(now, sd.id);
+  if (off) return { ...off, official: true };
+  if (!m.upcoming) return null;
+  const sch = await getJSON(`https://site.api.espn.com/apis/site/v2/sports/soccer/${m.league.key}/teams/${sd.id}/schedule`, 12000).catch(() => null);
+  const last = (sch?.events || []).filter(e => { const st = e.competitions?.[0]?.status || e.status; return st?.type?.state === 'post' && Date.parse(e.date) < m.start; })
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0];
+  if (!last) return null;
+  const prev = await luSummary(m.league, last.id, 6 * 3600e3).catch(() => null);
+  const xi = prev && luParse(prev, sd.id);
+  return xi ? { ...xi, bench: [], official: false } : null;
+}
+/** A team's lineup in the sheet: switch teams, Expected XI / Official, the formation, the XI on a pitch, then the bench (or when the official one comes). */
+function lineupSheet(m, k, back) {
+  const sd = m[k], short = n => { let w = n.trim().split(/\s+/); while (w.length > 1 && w.join(' ').length > 13) w = w.slice(1); return w.join(' '); };
+  const root = sheet('', [], `<div class="mp lu"><div class="lu-head"><button class="lu-back" id="lu-back" aria-label="${esc(T('Back'))}">${ic('back')}</button><div><b>${esc(m.home.name)} ${T('vs')} ${esc(m.away.name)}</b><small>${esc(S.lang === 'ar' ? m.league.ar : m.league.name)}</small></div></div>
+    <div class="lu-sw">${['home', 'away'].map(x => `<button class="lu-seg ${x === k ? 'on' : ''}" data-k="${x}" style="--tc:${teamColor(m[x].color, m[x].id)}">${mCrest(m[x], 'mp-cr sm')}${esc(m[x].short || m[x].name)}</button>`).join('')}</div>
+    <div id="lu-body"><div class="sk lu-sk"></div></div></div>`);
+  const box = $('.lu', root);
+  $('#lu-back', box).onclick = back;
+  box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { if (b.dataset.k !== k) lineupSheet(m, b.dataset.k, back); });
+  setTimeout(() => $('.lu-seg.on', box)?.focus(), 30);
+  const draw = l => {
+    const body = $('#lu-body', box);
+    if (!body?.isConnected) return false;
+    if (!l) { body.innerHTML = `<p class="dim lu-none">${T('No lineup for this match yet.')}</p>`; return true; }
+    const c = teamColor(sd.color, sd.id), n = l.lines.length;
+    body.innerHTML = `<div class="lu-st"><span class="lu-chip ${l.official ? 'ok' : 'ex'}">${ic(l.official ? 'check' : 'hourglass')}<b>${T(l.official ? 'Official lineup' : 'Expected XI')}</b>${l.official ? '' : `<small>· ${T('who started their last match')}</small>`}</span>${l.formation ? `<b class="lu-f" dir="ltr">${esc(l.formation)}</b>` : ''}</div>
+      <div class="lu-pitch ${l.official ? '' : 'ex'}" dir="ltr" style="--tc:${c}"><i class="lu-c"></i>${l.lines.map((row, i) => row.map((p, j) => `<span class="lu-p" style="left:${((row.length - j) / (row.length + 1) * 100).toFixed(1)}%;top:${((0.86 - i * (0.66 / Math.max(1, n - 1))) * 100).toFixed(1)}%"><i>${esc(p.n)}</i><b>${esc(short(p.name))}</b></span>`).join('')).join('')}</div>
+      ${l.official ? (l.bench.length ? `<div class="mp-h"><span>${T('Bench')}</span></div><div class="lu-bench">${l.bench.map(p => `<button class="lu-b"><i>${esc(p.n)}</i><b>${esc(p.name)}</b><small>${esc(p.pos)}</small></button>`).join('')}</div>` : '')
+        : `<div class="mp-card lu-note">${ic('info')}<small>${T('The official lineup replaces this on its own when it’s announced, usually an hour before kick-off.')}</small></div>`}`;
+    return true;
+  };
+  (async () => {
+    for (;;) {
+      const l = await luLineup(m, sd).catch(() => null);
+      if (!draw(l) || l?.official || !m.upcoming) return;
+      await new Promise(r => setTimeout(r, 180000));
+    }
+  })();
 }
 /** Tap a live / upcoming match: the scoreboard, Remind me, then the channels in your playlists showing it (best
  *  first, as the apps), and Follow either team. */
 async function watchMatch(m, redraw) {
   const ids = new Set((S.teams || []).map(x => String(x.id))), sw = on => `<button class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${on}" id="mp-rem"></button>`;
-  const root = sheet('', [], `<div class="mp">${matchBoard(m)}
+  const root = sheet('', [], `<div class="mp">${matchBoard(m, true)}
     ${m.upcoming ? `<div class="mp-card mp-rem"><span class="ap-disc" style="--c:#FFB547">${ic('bell')}</span><div><b>${T('Remind me')}</b><small>${T('15 min before kick-off')} · ${esc(hhmm(m.start - 15 * 60000))}</small></div>${sw(matchReminded(m))}</div>` : ''}
     <div class="mp-h"><span>${T('Watch on your channels')}</span><small id="mp-n"></small></div><div id="mp-ch"><div class="sk mp-sk"></div><div class="sk mp-sk"></div></div>
     ${(S.iptv || []).length ? `<button class="mp-search" id="mp-find">${ic('search')}${esc(`${T('Search all channels for')} “${m.home.name}”`)}</button>` : ''}
     <div class="mp-follow">${[m.home, m.away].map(sd => `<button class="mp-fl ${ids.has(sd.id) ? 'on' : ''}" data-f="${esc(sd.id)}">${mCrest(sd, 'mp-cr sm')}${esc(`${T(ids.has(sd.id) ? 'Following' : 'Follow')} ${sd.short || sd.name}`)}</button>`).join('')}</div></div>`);
   const box = $('.mp', root);
+  box.querySelectorAll('[data-lu]').forEach(b => b.onclick = () => lineupSheet(m, b.dataset.lu, () => watchMatch(m, redraw)));
   $('#mp-find', box)?.addEventListener('click', () => { closeSheet(); location.hash = '#/livetv'; setTimeout(() => { const q = $('#lt-q'); if (q) { q.value = m.home.name; q.dispatchEvent(new Event('input')); q.focus(); } }, 400); });
   $('#mp-rem', box)?.addEventListener('click', e => { toggleRemind(m); e.currentTarget.classList.toggle('on', matchReminded(m)); redraw?.(); });
   box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const sd = [m.home, m.away].find(x => x.id === b.dataset.f); toggleTeam(sd); const on = (S.teams || []).some(x => String(x.id) === sd.id);
@@ -2649,7 +2734,8 @@ function toggleTeam(tm) {
 /** A finished match: follow either club. */
 function matchSheet(m, redraw) {
   const ids = new Set((S.teams || []).map(x => String(x.id)));
-  sheet(`${m.home.name} ${T('vs')} ${m.away.name}`, [m.home, m.away].map(sd => ({ t: `${T(ids.has(sd.id) ? 'Unfollow' : 'Follow')} ${sd.name}`, icon: 'star', fn: () => { toggleTeam(sd); redraw(); } })));
+  sheet(`${m.home.name} ${T('vs')} ${m.away.name}`, [...['home', 'away'].map(k => ({ t: `${T('Lineup')} · ${m[k].name}`, icon: 'soccer', fn: () => lineupSheet(m, k, () => matchSheet(m, redraw)) })),
+    ...[m.home, m.away].map(sd => ({ t: `${T(ids.has(sd.id) ? 'Unfollow' : 'Follow')} ${sd.name}`, icon: 'star', fn: () => { toggleTeam(sd); redraw(); } }))]);
 }
 /** A club you follow: its next matches, and Unfollow. */
 function teamSheet(tm, list, redraw) {
@@ -2697,7 +2783,7 @@ async function liveTvView(token) {
   // coloured tiles two across
   const tile = (c, href, label) => `<a class="lt-tile" href="${href}" style="--c1:${c.c1};--c2:${c.c2}"><b>${esc(label)}</b><span class="lt-big">${c.emoji}</span>${tvCache[c.path || '']?.v ? `<span class="lt-cnt">${tvCache[c.path].v.length.toLocaleString()}</span>` : ''}</a>`;
   view.innerHTML = `<div class="lt"><div class="pg-top gutter"><h1 class="setb-title">${T('Live TV')}</h1><div class="lib-sync">${ic('livetv')}${esc(T((S.iptv || []).length ? 'Your playlists and free channels' : 'Free channels and your TV subscription'))}</div></div>
-    <div class="gutter"><label class="ch-search lt-find">${ic('search')}<input id="lt-q" type="search" placeholder="${esc(T('Find a channel'))}" autocomplete="off"></label></div><div class="gutter"><div class="ch-rows" id="lt-found"></div></div>
+    <div class="lt-l"><div class="gutter"><label class="ch-search lt-find">${ic('search')}<input id="lt-q" type="search" placeholder="${esc(T('Find a channel'))}" autocomplete="off"></label></div><div class="gutter"><div class="ch-rows" id="lt-found"></div></div>
     ${libLab('Your lists', '#FBBF24')}<div class="lt-mine gutter"><a class="lt-mt" href="#/tv/my/fav">${ic('heart')}<b class="lt-mn">${favs.length}</b><b>${T('Favourites')}</b><small>${T('Hold a channel to add')}</small></a>
       <a class="lt-mt" href="#/tv/my/recent">${ic('history')}<b class="lt-mn">${recents.length}</b><b>${T('Recently watched')}</b><small>${T('Channels you watched')}</small></a></div>
     ${(S.iptv || []).length ? `<h2 class="lt-sec gutter">${T('My playlists')}</h2>` : ''}
@@ -2707,9 +2793,9 @@ async function liveTvView(token) {
     <div class="lt-sub gutter"><div class="lt-sub-card"><b class="lt-sub-h">${T('Have a TV subscription?')}</b><small>${T('Watch its channels here, with the guide.')}</small>
       <div class="lt-sub-opts"><button class="lt-sub-opt" id="add-pl" type="button">${ic('link')}<b>${T('Playlist link')}</b><small>${T('A web address your provider sent (M3U)')}</small></button>
         <button class="lt-sub-opt" id="add-xt" type="button">${ic('lock')}<b>${T('Login')}</b><small>${T('Server, username and password (Xtream Codes)')}</small></button></div>
-      <small class="lt-sub-note">${T('Not sure which? Look in the email or message from your provider.')}</small></div></div>
-    ${libLab('Countries', '#FF5C9A')}<div class="lt-tiles gutter">${TV_COUNTRIES.map(c => tile(c, `#/tv/free/${c.key}`, T(c.name))).join('')}</div>
-    ${libLab('Categories', '#FF5C9A')}<div class="lt-tiles gutter">${TV_CATS.map(c => tile(c, `#/tv/free/${c.key}`, T(c.name))).join('')}</div>
+      <small class="lt-sub-note">${T('Not sure which? Look in the email or message from your provider.')}</small></div></div></div>
+    <div class="lt-r">${libLab('Countries', '#FF5C9A')}<div class="lt-tiles gutter">${TV_COUNTRIES.map(c => tile(c, `#/tv/free/${c.key}`, T(c.name))).join('')}</div>
+    ${libLab('Categories', '#FF5C9A')}<div class="lt-tiles gutter">${TV_CATS.map(c => tile(c, `#/tv/free/${c.key}`, T(c.name))).join('')}</div></div>
     <p class="gutter dim small-note">${T('Free channels come from iptv-org, an open list of streams the broadcasters publish themselves. Some may be offline or blocked outside their country.')}</p></div>`;
   view.querySelectorAll('.lt-row.fly').forEach((r, i) => r.style.animationDelay = Math.min(i, 14) * 25 + 'ms');
   // Find a channel: across your favourites, recently watched and playlists (the ones this browser can read)
