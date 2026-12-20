@@ -2502,14 +2502,10 @@ html.tv .lu-pitch, html.tv .lu-sk { aspect-ratio: 1.25; }
 .dw-code { display: flex; align-items: center; gap: 12px; padding: 16px; margin-top: 12px; }
 .dw-code > div { flex: 1; display: grid; gap: 2px; }
 .dw-code b { font-size: 24px; letter-spacing: .12em; font-weight: 900; }
-.dw-party { display: flex; align-items: center; gap: 12px; padding: 12px; margin-top: 12px; }
-.dw-party > div { flex: 1; display: grid; gap: 2px; min-width: 0; }
 .dw-post-pic { flex: none; width: 74px; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: var(--s2); display: block; }
-.dw-party .dw-post-pic { width: 56px; }
 .dw-post-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .dw-req { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
 .dw-req > div { flex: 1; display: grid; }
-.dw-askc { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px; margin-top: 12px; color: var(--dim); font-size: 13.5px; text-align: start; cursor: pointer; }
 .dw-post { padding: 14px; margin-bottom: 12px; }
 .dw-who { display: flex; align-items: center; gap: 10px; }
 .dw-who > div { flex: 1; min-width: 0; font-size: 13px; }
@@ -2539,8 +2535,6 @@ html.tv .lu-pitch, html.tv .lu-sk { aspect-ratio: 1.25; }
 .dw-starpick { display: flex; gap: 4px; margin: 4px 0 10px; }
 .dw-starpick button { background: none; border: 0; font-size: 34px; color: rgba(255,255,255,.25); cursor: pointer; padding: 0 2px; }
 .dw-starpick button.on { color: #FBBF24; }
-@media (min-width: 760px) { .dw-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px; align-items: start; } }
-html.tv .dw-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 36px; }
 html.tv .dw-friend:focus, html.tv .dw-askc:focus, html.tv .dw-acts button:focus, html.tv .dw-pill:focus, html.tv .dw-more:focus, html.tv .dw-post-pic:focus { outline: 3px solid #fff; outline-offset: 3px; }
 .dw-sheet { padding: 4px 20px 12px; display: grid; gap: 10px; }
 .dw-sheet form { display: grid; gap: 8px; }
@@ -2568,3 +2562,146 @@ html.tv .dw-friend:focus, html.tv .dw-askc:focus, html.tv .dw-acts button:focus,
 .dw-emo { display: flex; gap: 6px; flex-wrap: wrap; }
 .dw-emo button { width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255,255,255,.06); font-size: 20px; cursor: pointer; }
 .dw-emo button.on { background: rgba(52,211,153,.25); }
+
+/* Diwaniya, built like Home: a banner of what your people are doing (stories), then rows */
+.dw-hero { position: relative; height: min(600px, 80vh); overflow: hidden; margin-bottom: 4px; --t: #34D399; }
+.dw-art, .dw-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dw-art img { animation: dwkb 14s ease-in-out infinite alternate; }
+.dw-back:not([src]) { display: none; }
+.dw-art .dw-back { display: none; }
+.dw-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: radial-gradient(60% 40% at 50% 100%, color-mix(in srgb, var(--t) 22%, transparent), transparent 70%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg) 60%, transparent) 0%, transparent 22%, transparent 42%, color-mix(in srgb, var(--bg) 86%, transparent) 74%, var(--bg) 100%); }
+.dw-tap { position: absolute; inset: 0; z-index: 2; cursor: pointer; }
+.dw-bars { position: absolute; z-index: 3; top: calc(12px + var(--safe-t, 0px)); inset-inline: var(--pad); display: flex; gap: 4px; pointer-events: none; }
+.dw-bars i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.28); overflow: hidden; }
+.dw-bars i b { display: block; height: 100%; width: 0; background: #fff; }
+.dw-bars i.done b { width: 100%; }
+.dw-bars i.on b { animation: dwbar 7s linear forwards; }
+.dw-hero:hover .dw-bars i.on b, .dw-hero:focus-within .dw-bars i.on b { animation-play-state: paused; }
+@keyframes dwbar { to { width: 100%; } }
+@keyframes dwkb { from { transform: scale(1.06); } to { transform: scale(1.16) translate(-2%, -1%); } }
+@media (prefers-reduced-motion: reduce) { .dw-art img { animation: none; } }
+.dw-top { position: absolute; z-index: 3; top: calc(26px + var(--safe-t, 0px)); inset-inline: var(--pad); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.dw-top > * { pointer-events: auto; }
+.dw-top h1 { margin: 0; font: italic 700 26px/1.2 "Lumio F playfair", Georgia, serif; }
+[lang=ar] .dw-top h1, [lang=ar] .dw-big { font-family: var(--font); font-style: normal; }
+.dw-hero .dw-pill { margin: 0; background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.dw-info { position: absolute; z-index: 3; inset-inline: var(--pad); bottom: 22px; display: grid; justify-items: center; gap: 8px; text-align: center; pointer-events: none; }
+.dw-info > * { pointer-events: auto; }
+.dw-chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px; background: rgba(0,0,0,.5); border: 1px solid color-mix(in srgb, var(--t) 35%, transparent); font-size: 13px; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dw-chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--t); flex: none; }
+.dw-logo { min-height: 76px; display: flex; align-items: flex-end; justify-content: center; }
+.dw-logo .tlogo { max-height: 76px; max-width: min(300px, 80vw); object-position: center bottom; }
+.dw-logo .tlogo-txt { font: italic 700 40px/1.05 "Lumio F playfair", Georgia, serif; margin: 0; }
+.dw-line { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.9); max-width: 560px; }
+.dw-line > span:last-child { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.dw-sub { color: rgba(255,255,255,.58); font-size: 12.5px; font-weight: 600; }
+.dw-info .hb-btns { margin-top: 8px; justify-content: center; }
+.hb-glass.dw-wide { width: auto; padding: 0 20px; display: inline-flex; gap: 8px; font-weight: 700; font-size: 15px; border-radius: 27px; }
+.dw-stack { display: inline-flex; flex: none; }
+.dw-stack .dw-face { border-radius: 50%; box-shadow: 0 0 0 2px var(--bg); }
+.dw-stack .dw-face + .dw-face { margin-inline-start: -9px; }
+@media (min-width: 900px) {
+  .dw-hero { height: min(560px, 72vh); }
+  .dw-art .dw-pos { display: none; }
+  .dw-art .dw-back[src] { display: block; }
+  .dw-hero::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 92%, transparent), color-mix(in srgb, var(--bg) 40%, transparent) 50%, transparent 75%); }
+  [dir=rtl] .dw-hero::before { background: linear-gradient(-90deg, color-mix(in srgb, var(--bg) 92%, transparent), color-mix(in srgb, var(--bg) 40%, transparent) 50%, transparent 75%); }
+  .dw-info { justify-items: start; text-align: start; inset-inline-end: auto; max-width: 600px; }
+  .dw-logo { justify-content: flex-start; min-height: 86px; }
+  .dw-logo .tlogo { max-height: 86px; max-width: 420px; object-position: left bottom; }
+  [dir=rtl] .dw-logo .tlogo { object-position: right bottom; }
+  .dw-info .hb-btns { justify-content: flex-start; }
+}
+/* new, nobody yet */
+.dw-empty { height: min(560px, 82vh); }
+.dw-wall { position: absolute; inset: -12%; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; transform: rotate(-8deg); opacity: .6; }
+.dw-wall img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; background: var(--s2); }
+@media (min-width: 900px) { .dw-wall { grid-template-columns: repeat(10, 1fr); } }
+.dw-empty::after { background: radial-gradient(75% 50% at 50% 64%, color-mix(in srgb, var(--bg) 82%, transparent), color-mix(in srgb, var(--bg) 40%, transparent) 80%), linear-gradient(to bottom, color-mix(in srgb, var(--bg) 75%, transparent), transparent 25%, transparent 60%, var(--bg)); }
+.dw-empty .dw-info, .dw-empty .dw-info .hb-btns { justify-items: center; text-align: center; justify-content: center; inset-inline: var(--pad); max-width: none; }
+.dw-empty .dw-info p { margin: 0; max-width: 340px; color: rgba(255,255,255,.72); font-size: 14px; line-height: 1.5; }
+.dw-slots { display: flex; align-items: center; }
+.dw-slots > * { margin-inline-start: -12px; }
+.dw-slots > :first-child { margin-inline-start: 0; }
+.dw-slots i { width: 54px; height: 54px; border-radius: 50%; border: 2px dashed rgba(255,255,255,.35); background: color-mix(in srgb, var(--bg) 60%, transparent); display: grid; place-items: center; }
+.dw-slots i svg { width: 22px; height: 22px; fill: rgba(255,255,255,.6); }
+.dw-slots .dw-face { box-shadow: 0 0 0 3px var(--bg); border-radius: 50%; }
+.dw-big { margin: 8px 0 0; font: italic 700 42px/1.05 "Lumio F playfair", Georgia, serif; background: linear-gradient(180deg, #fff, #b9f5dc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dw-codechip { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 6px 12px 6px 14px; border-radius: 99px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+.dw-codechip small { color: rgba(255,255,255,.55); font-size: 12px; font-weight: 700; }
+.dw-codechip b { font-size: 15px; font-weight: 900; letter-spacing: .14em; }
+.dw-codechip svg { width: 16px; height: 16px; fill: rgba(255,255,255,.7); }
+.dw-note { margin: -4px 0 10px; font-size: 12.5px; }
+.dw-loved { width: 106px; display: grid; gap: 8px; }
+.dw-loved img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 12px; background: var(--s2); }
+.dw-loved button, .dw-prev { all: unset; box-sizing: border-box; }
+.dw-loved button { cursor: pointer; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 5px; color: #F472B6; font-size: 11.5px; font-weight: 800; background: rgba(244,114,182,.11); border: 1px solid rgba(244,114,182,.35); }
+.dw-loved button svg { width: 13px; height: 13px; fill: currentColor; }
+.dw-prev { width: 208px; padding: 14px; border-radius: 18px; background: #15151C; border: 1px solid rgba(255,255,255,.07); display: grid; gap: 4px; align-content: start; }
+.dw-prev span { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--c) 12%, transparent); margin-bottom: 6px; }
+.dw-prev span svg { width: 18px; height: 18px; fill: var(--c); }
+.dw-prev b { font-size: 14px; } .dw-prev small { color: var(--dim); font-size: 11.5px; line-height: 1.4; }
+/* rows */
+.dw .rail { padding-bottom: 8px; }
+.dw-faces { gap: 4px; }
+.dw-friend { width: 84px; }
+.dw-friend.away { opacity: .55; }
+.dw-friend.watching .dw-face { box-shadow: 0 0 0 2.5px #fff; border-radius: 50%; padding: 3px; }
+.dw-friend small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+.dw-card { all: unset; box-sizing: border-box; cursor: pointer; width: 264px; min-height: 132px; padding: 12px 14px; border-radius: 20px; background: #15151C; border: 1px solid rgba(255,255,255,.07); display: flex; flex-direction: column; gap: 6px; color: #fff; text-align: start; }
+.dw-ch { display: flex; align-items: center; gap: 6px; color: var(--c); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+.dw-ch svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+.dw-ch b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-ch small { color: rgba(255,255,255,.45); font-weight: 700; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+.dw-ct { font-size: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.dw-card > small { font-size: 11.5px; }
+.dw-q { font: italic 700 17px/1.25 "Lumio F playfair", Georgia, serif; quotes: none; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.dw-foot { margin-top: auto; display: flex; align-items: center; gap: 6px; font-size: 11px; min-height: 22px; }
+.dw-foot em { margin-inline-start: auto; font-style: normal; color: var(--c); font-weight: 900; font-size: 12px; white-space: nowrap; }
+.dw-foot em.fill { background: var(--c); color: #1a0c04; padding: 5px 12px; border-radius: 14px; }
+.dw-bar { display: flex; align-items: center; gap: 8px; }
+.dw-bar i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
+.dw-bar i b { display: block; height: 100%; border-radius: 3px; }
+.dw-bar small { width: 62px; text-align: end; font-size: 10.5px; font-weight: 800; color: rgba(255,255,255,.7); }
+.dw-askbar { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; height: 50px; margin-top: 16px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 9px; border-radius: 25px; background: #15151C; border: 1px solid rgba(255,255,255,.07); color: rgba(255,255,255,.5); font-size: 13.5px; font-weight: 600; }
+.dw-askbar > svg { width: 18px; height: 18px; fill: currentColor; }
+.dw-watch { width: 240px; display: grid; gap: 2px; color: #fff; text-decoration: none; }
+.dw-wpic { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: var(--s2); margin-bottom: 5px; }
+.dw-wpic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dw-wpic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 50%, rgba(0,0,0,.75)); }
+.dw-who2 { position: absolute; z-index: 1; inset-inline-start: 10px; bottom: 10px; display: flex; align-items: center; gap: 7px; font-size: 12px; }
+.dw-wpic em { position: absolute; z-index: 1; top: 8px; inset-inline-end: 8px; font-style: normal; font-size: 10px; font-weight: 900; color: #04241a; background: #34D399; padding: 3px 8px; border-radius: 10px; }
+.dw-watch > b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-watch > small { font-size: 12px; }
+.dw-pickp { all: unset; box-sizing: border-box; cursor: pointer; width: 118px; display: grid; gap: 4px; color: #fff; }
+.dw-pp { position: relative; display: block; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: var(--s2); }
+.dw-pp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dw-pf { position: absolute; top: 7px; inset-inline-start: 7px; border-radius: 50%; box-shadow: 0 0 0 2px var(--bg); line-height: 0; }
+.dw-pl { position: absolute; top: 7px; inset-inline-end: 7px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 9px; background: rgba(0,0,0,.65); color: #F472B6; font-size: 10px; font-weight: 800; }
+.dw-pl svg { width: 11px; height: 11px; fill: currentColor; }
+.dw-pickp .dw-stars { font-size: 11px; margin-top: 2px; }
+.dw-pickp small { font-size: 11.5px; color: rgba(255,255,255,.72); line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.dw-tunec { all: unset; box-sizing: border-box; cursor: pointer; width: 236px; padding: 14px; border-radius: 18px; background: linear-gradient(135deg, rgba(167,139,250,.12), #15151C 60%); border: 1px solid rgba(167,139,250,.22); color: #fff; display: grid; gap: 6px; align-content: start; }
+.dw-th { display: flex; align-items: center; gap: 10px; }
+.dw-th > span { flex: 1; min-width: 0; display: grid; } .dw-th b { font-size: 13.5px; } .dw-th small { font-size: 11px; }
+.dw-th em { font: italic 700 28px/1 "Lumio F playfair", Georgia, serif; color: #A78BFA; }
+.dw-tl2 { font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,.5); margin-top: 4px; }
+.dw-tp { display: flex; gap: 6px; }
+.dw-tp i { width: 44px; aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden; background: var(--s2); }
+.dw-tp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dw .dw-code { flex-wrap: wrap; margin-top: 22px; }
+/* Samsung TV: room for the remote, rings on what it's on */
+html.tv .dw-hero { height: 430px; }
+html.tv .dw-tap, html.tv .dw-top { display: none; }
+html.tv .dw-card { width: 300px; } html.tv .dw-watch { width: 300px; } html.tv .dw-pickp { width: 140px; } html.tv .dw-tunec { width: 280px; }
+html.tv .dw-card:focus, html.tv .dw-watch:focus, html.tv .dw-pickp:focus, html.tv .dw-tunec:focus, html.tv .dw-askbar:focus, html.tv .dw-loved button:focus,
+html.tv .dw-codechip:focus, html.tv .dw-hero .hb-glass:focus { outline: 3px solid var(--c, #fff); outline-offset: 4px; }
+.dw-askt { flex: 1; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dw .dw-lab.gutter { padding: 18px max(var(--pad), var(--safe-r)) 10px calc(max(var(--pad), var(--safe-l)) + 4px); }
+.dw-pp img, .dw-wpic img { position: absolute; inset: 0; }
+.dw-foot small, .dw-th small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dw .dw-code > div { flex: 1 1 100%; }
+.dw .dw-code b { white-space: nowrap; }
+.dw .rail.dw-faces { padding: 4px max(var(--pad), var(--safe-r)) 8px max(var(--pad), var(--safe-l)); }
