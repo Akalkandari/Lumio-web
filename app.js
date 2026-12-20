@@ -383,6 +383,7 @@ const P = {
   soccer: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 3.3 1.35-.95c1.82.56 3.37 1.76 4.38 3.34l-.39 1.34-1.35.46L13 6.7V5.3zm-3.35-.95L11 5.3v1.4L7.01 9.49l-1.35-.46-.39-1.34c1.01-1.57 2.56-2.77 4.38-3.34zM7.08 17.11l-1.14.1C4.73 15.81 4 13.99 4 12c0-.12.01-.23.02-.35l1-.73 1.38.48 1.46 4.34-.78 1.37zm7.42 2.48c-.79.26-1.63.41-2.5.41s-1.71-.15-2.5-.41l-.69-1.49.64-1.1h5.11l.64 1.11-.7 1.48zM14.27 15H9.73l-1.35-4.02L12 8.44l3.63 2.54L14.27 15zm3.79 2.21-1.14-.1-.79-1.37 1.46-4.34 1.39-.47 1 .73c.01.11.02.22.02.34 0 1.99-.73 3.81-1.94 5.21z',
   livetv: 'M21 6h-7.59l3.29-3.29L16 2l-4 4-4-4-.71.71L10.59 6H3c-1.1 0-2 .89-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.11-.9-2-2-2zm0 14H3V8h18v12zM9 10v8l7-4z',
   star: 'M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+  send: 'M2.01 21 23 12 2.01 3 2 10l15 2-15 2z',
   plus: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
   search: 'M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z',
   library: 'M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z',
@@ -5983,7 +5984,8 @@ function enterProfile(id) {
   unlocked.clear(); loadProfileData(); applyTheme(); applyLang();
   PROFILE_CHOSEN = true;
   document.querySelectorAll('.welcome').forEach(x => x.remove());
-  if (PENDING_LINK) { const h = PENDING_LINK; PENDING_LINK = null; location.hash = h; return; }
+  // the same hash fires no hashchange, so route it here (the page stayed empty)
+  if (PENDING_LINK) { const h = PENDING_LINK; PENDING_LINK = null; if (location.hash === h) route(); else location.hash = h; return; }
   if (location.hash !== '#/home') location.hash = '#/home'; else route();
   setTimeout(welcomeOnce, 600);
 }
@@ -6997,24 +6999,91 @@ async function dwComments(p, redraw) {
   }); };
 }
 /** "Diwaniya" on a title's page: recommend it with stars and a line, and "never show I'm watching this". */
+/**
+ * "Diwaniya" on a title's page: recommend it (stars, a line, a preview of what friends get), plan a night, or watch it side by
+ * side, one tab at a time; and keep this one private. Phones: a sheet. Wide screens and TVs: a window, the preview beside it.
+ */
 async function dwRecommend(t) {
   if (!DW.known) await dwRefresh().catch(() => {});
   await dwRefreshMore().catch(() => {});
-  const key = `${t.type}:${t.tmdbId}`, hidden = (S.dwHidden || []).includes(key);
-  const can = SESSION && DW.me;
-  const root = sheet('Recommend to your diwaniya', [], `<div class="dw-sheet"><p class="dim">${esc(t.title)}</p>${can ? `<div class="dw-starpick">${[1, 2, 3, 4, 5].map(i => `<button data-s="${i}" class="on" aria-label="${i}">★</button>`).join('')}</div>
-    <form id="dwr"><textarea class="field" id="dwrt" maxlength="500" rows="2" placeholder="${esc(T('A line for your diwaniya (no spoilers)'))}"></textarea><button class="btn dw-go" type="submit">${T('Recommend')}</button></form>`
-    : `<p class="dim">${T('Open the Diwaniya tab to set it up first.')}</p>`}${can ? dwPlanHTML(t) : ''}
-    <div class="card"><div class="set-row"><div><b>${T("Never show I'm watching this")}</b><small>${T('Even while you share what you watch')}</small></div>${sw('dwh', hidden)}</div></div></div>`);
-  let stars = 5;
-  if (can) dwPlanWire(root, t);
-  root.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { stars = +b.dataset.s; root.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', +x.dataset.s <= stars)); });
-  $('#dwh', root).onclick = () => { const on = !(S.dwHidden || []).includes(key); S.dwHidden = on ? [...new Set([...(S.dwHidden || []), key])] : S.dwHidden.filter(k => k !== key); saveSettings(); $('#dwh', root).classList.toggle('on', on); };
-  let busy = false;     // one pick per press
-  if (can) $('#dwr', root).onsubmit = e => { e.preventDefault(); if (busy) return; busy = true; dwAct(async () => {
-    await dwCall('POST', 'dw_posts', { kind: 'pick', title: { type: t.type, tmdbId: +t.tmdbId, title: String(t.title).slice(0, 200), poster: t.poster || null }, stars, note: $('#dwrt', root).value.trim().slice(0, 500) || null }, 'return=minimal');
-    closeSheet(); toast('Shared with your diwaniya'); DW.feed = null;
-  }).finally(() => { busy = false; }); };
+  const key = `${t.type}:${t.tmdbId}`, me = DW.me, can = !!(SESSION && me), circle = DW.circle || [];
+  const pace = t.type === 'tv' && !(DW.pacts || []).some(p => p.title.tmdbId === +t.tmdbId);
+  const times = dwNightTimes();
+  const st = { tab: 0, stars: 5, note: '', at: times[0][1], guests: new Set(circle.map(f => f.user_id)), friend: circle[0]?.user_id || null, busy: false };
+  const title = { type: t.type, tmdbId: +t.tmdbId, title: String(t.title).slice(0, 200), poster: t.poster || null };
+  const pic = dwPoster(t.poster), big = pic ? pic.replace('/w185/', '/w342/') : '';
+  const myFace = dwMyPic() || me?.avatar, myName = me?.name || T('You');
+  const root = $('#sheet-root');
+  root.innerHTML = `<div class="sheet-bg"></div><div class="sheet rx" role="dialog" aria-label="${esc(T('Share with your diwaniya'))}"><div class="grab"></div>
+    <aside class="rx-side" id="rxs"></aside><div class="rx-main" id="rxm"></div><button class="rx-x" id="rxx" aria-label="${esc(T('Close'))}">✕</button></div>`;
+  $('.sheet-bg', root).onclick = closeSheet; $('#rxx', root).onclick = closeSheet;
+  const words = ['Not for me', "It's okay", 'Good', 'Really good', 'Loved it'];
+  const starRow = (n, cls) => `<span class="${cls}">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}">${ic('star')}</i>`).join('')}</span>`;
+  const pickPrev = () => `<div class="rx-lab">${T('Your diwaniya will see')}</div><div class="rx-prev"><span class="rx-pp">${big ? `<img src="${esc(big)}" alt="">` : ''}<span class="rx-me">${dwFace(myFace, myName, 34)}</span></span>
+    <div><b>${esc(T('%s recommends').replace('%s', myName))}</b>${starRow(st.stars, 'rx-st')}${st.note.trim() ? `<q>${esc(st.note.trim())}</q>` : ''}</div></div>`;
+  const when = ms => new Date(ms).toLocaleString(S.lang === 'ar' ? 'ar' : undefined, { hour: 'numeric', minute: '2-digit' });
+  const day = (l, ms) => l === T('In 30 min') ? l : new Date(ms).toDateString() === new Date().toDateString() ? T('Tonight') : new Date(ms).toLocaleString(S.lang === 'ar' ? 'ar' : undefined, { weekday: 'short' });
+  const nightPrev = () => `<div class="rx-lab">${T('Their invite will look like this')}</div><div class="rx-inv"><div class="rx-inv-art">${big ? `<img src="${esc(big)}" alt="">` : ''}<span>${ic('cal')}${esc(T('Diwaniya night') + ' · ' + day('', st.at) + ' ' + when(st.at))}</span></div>
+    <div class="rx-inv-b"><b>${esc(t.title)}</b><small>${esc(T('%s picked it').replace('%s', myName) + ' · ' + T('room opens %s').replace('%s', when(st.at - 300000)))}</small>
+    <div class="rx-faces">${circle.filter(f => st.guests.has(f.user_id)).slice(0, 5).map(f => dwFace(f.avatar, f.name, 28)).join('')}<small>${esc(T('%d invited').replace('%d', st.guests.size))}</small></div></div></div>`;
+  const pacePrev = () => { const f = circle.find(x => x.user_id === st.friend);
+    const bar = (a, n, c) => `<div class="rx-bar">${dwFace(a, n, 32)}<div><small>${esc(n)}</small><i><b style="background:${c}"></b></i></div></div>`;
+    return `<div class="rx-lab">${T('Side by side')}</div><div class="rx-pace">${bar(myFace, myName, '#2EE6D6')}${bar(f?.avatar, f?.name || '…', '#fff')}<p>${T('You keep to the same episode. If one of you gets ahead, Lumio holds the next one until the other catches up.')}</p></div>`; };
+  const people = (sel, c, head, every) => `<div class="rx-lab">${T(head)}${every ? `<button class="rx-every" style="color:${c}" data-every>${T('Everyone')}</button>` : ''}</div>
+    <div class="rx-ppl">${circle.map((f, i) => `<button class="rx-p ${sel.has(f.user_id) ? 'on' : ''}" style="--c:${c}" data-p="${i}" aria-pressed="${sel.has(f.user_id)}"><span>${dwFace(f.avatar, f.name, 46)}<i>${ic('check')}</i></span><b>${esc(f.name)}</b></button>`).join('')}</div>`;
+  const addBtns = wa => `<div class="rx-row">${wa && !document.documentElement.classList.contains('tv') ? `<a class="btn rx-wa" href="${esc(dwWa(dwInvite(me.code)))}" target="_blank" rel="noopener">${T('Invite on WhatsApp')}</a>` : ''}<button class="btn" data-add>${T('Add by code')}</button></div>`;
+  const panel = () => {
+    if (st.tab === 0) return `<div class="rx-lab">${T('How good is it?')}</div><div class="rx-stars" role="radiogroup">${[1, 2, 3, 4, 5].map(i => `<button class="${i <= st.stars ? 'on' : ''}" data-s="${i}" role="radio" aria-checked="${i === st.stars}" aria-label="${esc(T('%d stars').replace('%d', i))}">${ic('star')}</button>`).join('')}<span class="rx-word">${T(words[st.stars - 1])}</span></div>
+      <div class="rx-lab">${T('Your line')}</div><textarea class="field rx-line" id="dwrt" maxlength="500" rows="2" placeholder="${esc(T('Say why, in a line (no spoilers)'))}">${esc(st.note)}</textarea>
+      <div class="rx-quick">${['Watch it tonight', 'Trust me on this', 'Great with the family', 'Bring snacks'].map(q => `<button class="${st.note === T(q) ? 'on' : ''}" data-q="${esc(T(q))}">${T(q)}</button>`).join('')}</div>
+      <div class="rx-inline" id="rxi">${pickPrev()}</div>
+      <button class="btn rx-go" id="rxgo" style="--c:#34D399;--ink:#04241A">${ic('send')}${T('Recommend')}</button>
+      ${circle.length ? `<div class="rx-goes">${circle.slice(0, 5).map(f => dwFace(f.avatar, f.name, 22)).join('')}<small>${esc(T('Goes to %s').replace('%s', dwNames(circle.map(f => f.name))))}</small></div>`
+        : `<p class="dim">${T('It waits for them: friends see it when they join.')}</p>${addBtns(true)}`}`;
+    if (st.tab === 1) return `<div class="rx-lab">${T('When?')}</div><div class="rx-days">${times.map(([l, ms]) => `<button class="${ms === st.at ? 'on' : ''}" data-at="${ms}"><b>${esc(day(l, ms))}</b><small>${esc(when(ms))}</small></button>`).join('')}</div>
+      ${circle.length ? `${people(st.guests, '#FF8A5C', "Who's coming?", true)}
+        <div class="rx-note">${ic('cal')}<span>${esc(T('%1 · the room opens at %2 and everyone starts together.').replace('%1', new Date(st.at).toLocaleString(S.lang === 'ar' ? 'ar' : undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' })).replace('%2', when(st.at - 300000)) + ' ' + T('%d invited').replace('%d', st.guests.size))}</span></div>
+        <button class="btn rx-go" id="rxgo" style="--c:#FF8A5C;--ink:#2A1206" ${st.guests.size ? '' : 'disabled'}>${ic('cal')}${T('Plan the night')}</button>`
+        : `<p class="dim">${T('A night needs your people. Add someone first.')}</p>${addBtns(false)}`}`;
+    const f = circle.find(x => x.user_id === st.friend);
+    return `<p class="dim">${T('Pick a friend: you keep to the same episode, and Lumio stops you watching ahead.')}</p>
+      ${circle.length ? `${people(new Set([st.friend]), '#2EE6D6', 'Who do you want to keep pace with?', false)}<button class="btn rx-go" id="rxgo" style="--c:#2EE6D6;--ink:#05302C" ${f ? '' : 'disabled'}>${ic('group')}${esc(T('Ask %s').replace('%s', f?.name || ''))}</button>` : addBtns(false)}`;
+  };
+  const side = () => { const s = $('#rxs', root); if (s) s.innerHTML = can ? [pickPrev, nightPrev, pacePrev][st.tab]() : ''; const i = $('#rxi', root); if (i) i.innerHTML = pickPrev(); };
+  const draw = () => {
+    const hidden = (S.dwHidden || []).includes(key);
+    const tabs = [['star', 'Recommend', '#34D399'], ['cal', 'Plan a night', '#FF8A5C'], ...(pace ? [['group', 'Side by side', '#2EE6D6']] : [])];
+    $('#rxm', root).innerHTML = `<div class="rx-head">${big ? `<img class="rx-bg" src="${esc(big)}" alt="">` : ''}<div class="rx-ht">${pic ? `<img class="rx-pst" src="${esc(pic)}" alt="">` : ''}<div><small>${T('Share with your diwaniya')}</small><b>${esc(t.title)}</b><small>${T(t.type === 'tv' ? 'Series' : 'Film')}</small></div></div></div>
+      ${can ? `<div class="rx-tabs" role="tablist">${tabs.map(([i, l, c], k) => `<button role="tab" aria-selected="${k === st.tab}" class="${k === st.tab ? 'on' : ''}" style="--c:${c}" data-tab="${k}">${ic(i)}${T(l)}</button>`).join('')}</div>${panel()}`
+        : `<p class="dim">${T('Open the Diwaniya tab to set it up first.')}</p>`}
+      <div class="rx-priv"><span class="rx-pi">${ic('eyeOff')}</span><div><b>${T('Keep this one private')}</b><small>${T("Never show friends I'm watching it, even while I share")}</small></div>${sw('dwh', hidden)}</div>`;
+    side(); wire();
+  };
+  const go = (what, done) => { if (st.busy) return; st.busy = true; dwAct(async () => { await what(); closeSheet(); toast(done); }).finally(() => { st.busy = false; }); };
+  const wire = () => {
+    const m = $('#rxm', root);
+    m.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { st.tab = +b.dataset.tab; draw(); m.querySelector(`[data-tab="${st.tab}"]`)?.focus(); });
+    m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st.stars = +b.dataset.s; m.querySelectorAll('[data-s]').forEach(x => { x.classList.toggle('on', +x.dataset.s <= st.stars); x.setAttribute('aria-checked', +x.dataset.s === st.stars); }); $('.rx-word', m).textContent = T(words[st.stars - 1]); side(); });
+    const line = $('#dwrt', m);
+    if (line) line.oninput = () => { st.note = line.value; m.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('on', x.dataset.q === st.note)); side(); };
+    m.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { st.note = st.note === b.dataset.q ? '' : b.dataset.q; line.value = st.note; m.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('on', x.dataset.q === st.note)); side(); });
+    m.querySelectorAll('[data-at]').forEach(b => b.onclick = () => { st.at = +b.dataset.at; draw(); m.querySelector(`[data-at="${st.at}"]`)?.focus(); });
+    m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const id = circle[+b.dataset.p].user_id;
+      if (st.tab === 1) st.guests.has(id) ? st.guests.delete(id) : st.guests.add(id); else st.friend = id;
+      const i = b.dataset.p; draw(); m.querySelector(`[data-p="${i}"]`)?.focus(); });
+    const every = m.querySelector('[data-every]');
+    if (every) every.onclick = () => { st.guests = st.guests.size === circle.length ? new Set() : new Set(circle.map(f => f.user_id)); draw(); m.querySelector('[data-every]')?.focus(); };
+    m.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { closeSheet(); location.hash = '#/diwaniya'; setTimeout(() => dwAdd(() => {}), 300); });
+    const gob = $('#rxgo', m);
+    if (gob) gob.onclick = () => {
+      if (st.tab === 0) go(async () => { await dwCall('POST', 'dw_posts', { kind: 'pick', title, stars: st.stars, note: st.note.trim().slice(0, 500) || null }, 'return=minimal'); DW.feed = null; }, 'Shared with your diwaniya');
+      else if (st.tab === 1) go(async () => { await dwRpc('dw_plan', { t: title, at: new Date(st.at).toISOString(), guests: [...st.guests] }); dwRefreshMore(); }, 'Night planned. Your diwaniya will see it.');
+      else { const f = circle.find(x => x.user_id === st.friend); if (f) go(async () => { await dwCall('POST', 'dw_pacts', { b: f.user_id, title: { ...title, type: 'tv' }, a_at: dwProgress(+t.tmdbId) }, 'return=minimal'); dwRefreshMore(); }, T('Asked') + ' ' + f.name); }
+    };
+    $('#dwh', m).onclick = () => { const on = !(S.dwHidden || []).includes(key); S.dwHidden = on ? [...new Set([...(S.dwHidden || []), key])] : S.dwHidden.filter(k => k !== key); saveSettings(); $('#dwh', m).classList.toggle('on', on); $('#dwh', m).setAttribute('aria-checked', on); };
+  };
+  draw();
+  setTimeout(() => $('#rxm [data-tab], #rxm .switch', root)?.focus(), 60);
 }
 
 // ---- Diwaniya nights, moments and side by side (the same rules as the apps)
@@ -7075,33 +7144,6 @@ function dwNightsWire(box, redraw) {
   box.querySelectorAll('[data-room]').forEach(b => b.onclick = () => { const n = DW.nights[+b.dataset.room]; DW.pendingNight = n; closeSheet(); quickPlay(n.title.type, n.title.tmdbId, n.title.season ?? undefined, n.title.episode ?? undefined); });
   box.querySelectorAll('[data-pacc]').forEach(b => b.onclick = () => dwAct(async () => { const p = DW.pacts[+b.dataset.pacc]; await dwRpc('dw_pact_accept', { p: p.id, at: dwProgress(p.title.tmdbId) }); closeSheet(); await dwRefreshMore(); redraw(); }));
   box.querySelectorAll('[data-pend]').forEach(b => b.onclick = () => dwAct(async () => { const p = DW.pacts[+b.dataset.pend]; await dwCall('DELETE', `dw_pacts?id=eq.${p.id}`); DW.pacts = DW.pacts.filter(x => x !== p); closeSheet(); redraw(); }));
-}
-/** In the recommend sheet: plan a night (easy times, pick friends) and, for a series, side by side with a friend. */
-function dwPlanHTML(t) {
-  if (!DW.me) return '';
-  const times = dwNightTimes();
-  const friends = DW.circle.map((f, i) => `<button class="chip sm on" data-g="${i}">${esc(f.name)}</button>`).join('');
-  const pact = t.type === 'tv' && DW.circle.length && !(DW.pacts || []).some(p => p.title.tmdbId === +t.tmdbId)
-    ? `<h4 class="dw-tl">${T('Watch it side by side')}</h4><p class="dim">${T('Pick a friend: you keep to the same episode, and Lumio stops you watching ahead.')}</p><div class="chips">${DW.circle.map((f, i) => `<button class="chip sm" data-pact="${i}">${esc(f.name)}</button>`).join('')}</div>` : '';
-  return `<h4 class="dw-ol">${T('Plan a Diwaniya night')}</h4><div class="chips">${times.map(([l, ms], i) => `<button class="chip sm ${i ? '' : 'on'}" data-time="${ms}">${esc(l)}</button>`).join('')}</div>
-    ${friends ? `<div class="chips">${friends}</div><button class="btn dw-orange" id="dwplan">${T('Plan it')}</button>` : `<p class="dim">${T('Add friends to your diwaniya first.')}</p>`}${pact}`;
-}
-function dwPlanWire(root, t) {
-  let at = +(root.querySelector('[data-time]')?.dataset.time || 0);
-  const guests = new Set(DW.circle.map(f => f.user_id));
-  root.querySelectorAll('[data-time]').forEach(b => b.onclick = () => { at = +b.dataset.time; root.querySelectorAll('[data-time]').forEach(x => x.classList.toggle('on', x === b)); });
-  root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const id = DW.circle[+b.dataset.g].user_id; guests.has(id) ? guests.delete(id) : guests.add(id); b.classList.toggle('on', guests.has(id)); });
-  const plan = $('#dwplan', root);
-  if (plan) plan.onclick = () => dwAct(async () => {
-    if (!guests.size) return toast('Add friends to your diwaniya first.');
-    await dwRpc('dw_plan', { t: { type: t.type, tmdbId: +t.tmdbId, title: String(t.title).slice(0, 200), poster: t.poster || null }, at: new Date(at).toISOString(), guests: [...guests] });
-    closeSheet(); toast('Night planned. Your diwaniya will see it.'); dwRefreshMore();
-  });
-  root.querySelectorAll('[data-pact]').forEach(b => b.onclick = () => dwAct(async () => {
-    const f = DW.circle[+b.dataset.pact];
-    await dwCall('POST', 'dw_pacts', { b: f.user_id, title: { type: 'tv', tmdbId: +t.tmdbId, title: String(t.title).slice(0, 200), poster: t.poster || null }, a_at: dwProgress(+t.tmdbId) }, 'return=minimal');
-    closeSheet(); toast(T('Asked') + ' ' + f.name); dwRefreshMore();
-  }));
 }
 // moments in the player
 const MOM = { key: null, list: [], last: -1, showing: null, at: 0 };

@@ -8,9 +8,30 @@
 <meta property="og:description" content="Tap to join, on your phone or TV">
 <meta property="og:image" content="https://lumiotv.github.io/icons/mark.png">
 <title>Lumio</title>
-<!-- Invite links land here. With Lumio on the phone, Android opens the app instead (see .well-known/assetlinks.json);
-     without it, on to the website with the invite (#/party/CODE, #/diwaniya/add/CODE). -->
-<script>location.replace('../' + location.hash);</script>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #000; color: #fff; font: 600 16px/1.4 system-ui, sans-serif; }
+  main { display: grid; gap: 14px; justify-items: center; padding: 24px; text-align: center; }
+  a { display: block; min-width: 240px; padding: 14px 22px; border-radius: 28px; color: #04241A; background: #34D399; font-weight: 800; text-decoration: none; }
+  a.web { color: #fff; background: #1B1B24; }
+  [hidden] { display: none; }
+</style>
 </head>
-<body style="background:#000"><noscript><a href="../">Lumio</a></noscript></body>
+<body>
+<!-- Invite links land here (#/party/CODE, #/diwaniya/add/CODE). On Android, Lumio opens with the invite (its lumio:// link);
+     without Lumio, Android goes on to the website, which keeps the invite through sign-in. Elsewhere, straight to the website. -->
+<main id="m" hidden><a id="app">Open in Lumio</a><a id="web" class="web">Continue on the website</a></main>
+<script>
+(function () {
+  var h = /^#\/(party\/[A-Za-z0-9]{4,8}|diwaniya\/add\/[A-Za-z0-9]{4,9})$/.test(location.hash) ? location.hash : '';
+  var web = new URL('../' + h, location.href).href;
+  if (!h || !/Android/i.test(navigator.userAgent)) { location.replace(web); return; }
+  var app = 'intent://' + h.slice(2) + '#Intent;scheme=lumio;package=com.lumio.app;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
+  document.getElementById('app').href = app;
+  document.getElementById('web').href = web;
+  location.replace(app);
+  // a browser that blocks the jump without a tap: the two choices, a moment later
+  setTimeout(function () { document.getElementById('m').hidden = false; }, 1200);
+})();
+</script>
+</body>
 </html>
