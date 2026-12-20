@@ -5983,7 +5983,7 @@ function enterProfile(id) {
   unlocked.clear(); loadProfileData(); applyTheme(); applyLang();
   PROFILE_CHOSEN = true;
   document.querySelectorAll('.welcome').forEach(x => x.remove());
-  if (PENDING_PARTY) { const c = PENDING_PARTY; PENDING_PARTY = null; location.hash = '#/party/' + c; return; }
+  if (PENDING_LINK) { const h = PENDING_LINK; PENDING_LINK = null; location.hash = h; return; }
   if (location.hash !== '#/home') location.hash = '#/home'; else route();
   setTimeout(welcomeOnce, 600);
 }
@@ -6549,7 +6549,9 @@ const REACTS = ['❤️', '😂', '😮', '😢', '👏', '🔥'];
 const isHost = () => PARTY.hostId === PARTY.id, isCtl = () => PARTY.controllerId === PARTY.id;
 const pName = id => (PARTY.members.find(m => m.id === id) || {}).name || '?';
 const myName = () => activeProfile().name || 'Me';
-const inviteUrl = () => location.origin + location.pathname + '#/party/' + PARTY.code;
+// invite links go through /i/: on a phone with Lumio they open the app, elsewhere the website
+const INVITE = 'https://lumiotv.github.io/i/#/';
+const inviteUrl = () => INVITE + 'party/' + PARTY.code;
 const pKey = t => t ? `${t.type}-${t.tmdbId}-${t.season || 0}-${t.episode || 0}` : '';
 const reqKey = r => r && r.id && r.type ? `${r.type}-${r.id}-${r.season || 0}-${r.episode || 0}` : '';
 
@@ -6704,8 +6706,8 @@ function dwBack(t) {   // the title's wide artwork (looked up once)
   return DW_BACK.get(k);
 }
 const dwWa = text => 'https://wa.me/?text=' + encodeURIComponent(text);
-const dwPartyInvite = (code, t) => T('Join my Lumio watch party') + (t ? ': ' + dwLabel(t) : '') + '\n' + location.origin + location.pathname + '#/party/' + code;
-const dwInvite = code => T("Add me on Lumio's Diwaniya with my code") + ': ' + code.replace(/(.{4})/, '$1 ') + '\n' + location.origin + location.pathname + '#/diwaniya/add/' + code;
+const dwPartyInvite = (code, t) => T('Join my Lumio watch party') + (t ? ': ' + dwLabel(t) : '') + '\n' + INVITE + 'party/' + code;
+const dwInvite = code => T("Add me on Lumio's Diwaniya with my code") + ': ' + code.replace(/(.{4})/, '$1 ') + '\n' + INVITE + 'diwaniya/add/' + code;
 const dwFaces = (list, size) => `<span class="dw-stack">${list.slice(0, 4).map(f => dwFace(f.avatar, f.name, size)).join('')}</span>`;
 const dwAt = iso => { const t = Date.parse(iso); return isNaN(t) ? 0 : t; };
 /** The banner's stories: parties, picks that landed, the next night, what friends watch, new picks (a quiet one otherwise). */
@@ -6794,7 +6796,7 @@ function diwaniyaView(addCode = '') {
     if (!me) {
       plain(`<div class="ngroup dw-pad"><b class="dw-h">${T('Your diwaniya')}</b><p class="dim">${T("Friends and family only. They see you're online; what you watch stays private until you share it.")}</p>
         <form id="dw-setup"><input class="field" id="dw-name" maxlength="30" value="${esc(activeProfile().name || '')}" placeholder="${esc(T('Your name'))}" required><button class="btn dw-go" type="submit">${T('Start my diwaniya')}</button></form></div>`);
-      $('#dw-setup').onsubmit = e => { e.preventDefault(); dwAct(async () => { await dwCall('POST', 'dw_people', { name: $('#dw-name').value.trim().slice(0, 30), avatar: dwMyPic() }, 'return=minimal'); await dwRefresh(); draw(); }); };
+      $('#dw-setup').onsubmit = e => { e.preventDefault(); dwAct(async () => { await dwCall('POST', 'dw_people', { name: $('#dw-name').value.trim().slice(0, 30), avatar: dwMyPic() }, 'return=minimal'); await dwRefresh(); draw(); if (addCode && !asked) { asked = true; dwAdd(draw, addCode); } }); };
       return;
     }
     const lab = (t, c, act) => `<div class="nlab dw-lab gutter" style="--t:${c}"><i></i>${esc(T(t))}${act ? `<button class="dw-more" data-dw="${act[1]}">${esc(T(act[0]))}</button>` : ''}</div>`;
@@ -7468,7 +7470,8 @@ loadProfileData();
 applyTheme(); applyLang();
 playIntro();
 if (location.hash === '#/play') history.replaceState(null, '', '#/home');
-let PENDING_PARTY = (location.hash.match(/^#\/party\/([A-Za-z0-9]{4,8})/) || [])[1] || null;
+// an invite link (#/party/CODE, #/diwaniya/add/CODE) waits through sign-in and "Who's watching?"
+let PENDING_LINK = (location.hash.match(/^#\/(party\/[A-Za-z0-9]{4,8}|diwaniya\/add\/[A-Za-z0-9]{4,9})$/) || [])[0] || null;
 const DOC = (location.hash.match(/^#\/(privacy|terms)\/?$/) || [])[1];   // opened from a Privacy / Terms link
 if (DOC) history.replaceState(null, '', location.pathname + '#/home');
 const OAUTH = oauthReturn(), RECOVERY = OAUTH ? null : recoveryLink(), CONFIRMED = confirmLink();

@@ -1,0 +1,9 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": { "namespace": "android_app", "package_name": "com.lumio.app",
+    "sha256_cert_fingerprints": ["CC:F1:16:E8:47:6D:3E:71:F4:91:5E:5E:8B:3F:FA:D5:C3:17:F3:95:AB:C1:14:13:DE:FD:8C:D9:67:76:39:62"] }
+}, {
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": { "namespace": "android_app", "package_name": "com.lumio.app.tv",
+    "sha256_cert_fingerprints": ["CC:F1:16:E8:47:6D:3E:71:F4:91:5E:5E:8B:3F:FA:D5:C3:17:F3:95:AB:C1:14:13:DE:FD:8C:D9:67:76:39:62"] }
+}]
