@@ -2477,3 +2477,94 @@ html.tv .lu-pitch, html.tv .lu-sk { aspect-ratio: 1.25; }
   .tp-act span { font-size: 14px; font-weight: 700; color: #fff; }
   .tp-story { margin-inline: var(--pad); }
 }
+
+/* ---- Diwaniya (friends and family) */
+.dw { padding-bottom: 40px; }
+.dw-pill { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: 12px; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #fff; font: normal 800 12px/1 var(--font); letter-spacing: 0; vertical-align: middle; cursor: pointer; }
+.dw-pill.on { color: #34D399; border-color: rgba(52,211,153,.45); background: rgba(52,211,153,.1); }
+.dw-pill svg { width: 16px; height: 16px; }
+.dw-lab { justify-content: flex-start; }
+.dw-more { margin-inline-start: auto; background: none; border: 0; color: var(--t); font-weight: 700; font-size: 13px; cursor: pointer; }
+.dw-pad { padding: 18px; display: grid; gap: 10px; }
+.dw-h { font-size: 20px; }
+.dw-go { background: #34D399 !important; color: #04241a !important; font-weight: 800; }
+.dw-face { position: relative; display: inline-block; flex: none; line-height: 0; }
+.dw-face .av { border-radius: 50% !important; }
+.dw-ini { display: grid; place-items: center; border-radius: 50%; background: #2a2a34; color: #fff; font-weight: 900; line-height: 1; }
+.dw-dot { position: absolute; right: 0; bottom: 0; width: 26%; height: 26%; border-radius: 50%; background: #7c7c8a; box-shadow: 0 0 0 2.5px var(--bg, #0b0b0f); }
+.dw-dot.on { background: #34D399; }
+.dw-faces { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; }
+.dw-friend { flex: none; width: 80px; display: grid; justify-items: center; gap: 3px; padding: 6px 2px; border: 0; border-radius: 16px; background: none; color: #fff; cursor: pointer; text-align: center; }
+.dw-friend.party .dw-face { box-shadow: 0 0 0 2.5px #34D399; border-radius: 50%; padding: 3px; }
+.dw-friend b { font-size: 12px; max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-friend small { font-size: 10px; color: var(--dim); max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dw-friend.party small { color: #34D399; }
+.dw-code { display: flex; align-items: center; gap: 12px; padding: 16px; margin-top: 12px; }
+.dw-code > div { flex: 1; display: grid; gap: 2px; }
+.dw-code b { font-size: 24px; letter-spacing: .12em; font-weight: 900; }
+.dw-party { display: flex; align-items: center; gap: 12px; padding: 12px; margin-top: 12px; }
+.dw-party > div { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.dw-post-pic { flex: none; width: 74px; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: var(--s2); display: block; }
+.dw-party .dw-post-pic { width: 56px; }
+.dw-post-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dw-req { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+.dw-req > div { flex: 1; display: grid; }
+.dw-askc { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px; margin-top: 12px; color: var(--dim); font-size: 13.5px; text-align: start; cursor: pointer; }
+.dw-post { padding: 14px; margin-bottom: 12px; }
+.dw-who { display: flex; align-items: center; gap: 10px; }
+.dw-who > div { flex: 1; min-width: 0; font-size: 13px; }
+.dw-who small { display: block; }
+.dw-stars { color: #FBBF24; font-size: 13px; letter-spacing: 1px; }
+.dw-pick { display: flex; gap: 12px; margin-top: 10px; }
+.dw-pick .dw-t { font-size: 17px; }
+.dw-pick p { margin: 6px 0 0; font-size: 13.5px; color: rgba(255,255,255,.85); line-height: 1.45; }
+.dw-ask { margin: 10px 0 0; font-size: 15px; }
+.dw-moment { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--s2); color: var(--dim); font-size: 12.5px; text-decoration: none; }
+.dw-moment svg, .dw-lock svg, .dw-sp svg { width: 14px; height: 14px; }
+.dw-acts { display: flex; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.06); }
+.dw-acts button { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; border: 0; border-radius: 12px; background: none; color: var(--dim); font-weight: 700; font-size: 12px; cursor: pointer; }
+.dw-acts button svg { width: 18px; height: 18px; }
+.dw-acts button.on { color: #F472B6; }
+.dw-match { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; background: rgba(167,139,250,.1); margin: 12px 0; }
+.dw-match > b { color: #A78BFA; font-size: 26px; font-weight: 900; }
+.dw-match > div { display: grid; }
+.dw-g { color: #34D399; }
+.dw-rm { color: #FF6B6B; margin-top: 8px; }
+.dw-c { display: flex; gap: 10px; padding: 8px 0; }
+.dw-c > div { flex: 1; min-width: 0; position: relative; }
+.dw-c p { margin: 3px 0 0; font-size: 14px; }
+.dw-blur { filter: blur(7px); user-select: none; cursor: pointer; }
+.dw-lock { position: absolute; left: 0; right: 0; bottom: 2px; display: flex; justify-content: center; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; pointer-events: none; }
+.dw-sp { display: inline-flex; align-items: center; gap: 5px; margin: 8px 12px 8px 0; font-size: 13px; cursor: pointer; }
+.dw-starpick { display: flex; gap: 4px; margin: 4px 0 10px; }
+.dw-starpick button { background: none; border: 0; font-size: 34px; color: rgba(255,255,255,.25); cursor: pointer; padding: 0 2px; }
+.dw-starpick button.on { color: #FBBF24; }
+@media (min-width: 760px) { .dw-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 32px; align-items: start; } }
+html.tv .dw-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 36px; }
+html.tv .dw-friend:focus, html.tv .dw-askc:focus, html.tv .dw-acts button:focus, html.tv .dw-pill:focus, html.tv .dw-more:focus, html.tv .dw-post-pic:focus { outline: 3px solid #fff; outline-offset: 3px; }
+.dw-sheet { padding: 4px 20px 12px; display: grid; gap: 10px; }
+.dw-sheet form { display: grid; gap: 8px; }
+.dw-sheet p { margin: 0; }
+.dw-sheet h4 { margin: 8px 0 0; color: #FBBF24; }
+.dw-sheet .btn { justify-self: start; }
+.dw-sheet textarea.field { resize: vertical; min-height: 64px; font: inherit; }
+/* watch party walkie-talkie */
+.p-talk { position: absolute; left: 20px; bottom: 110px; display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.25); background: rgba(0,0,0,.6); color: #fff; font: 700 13px/1 var(--font); pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+.p-talk svg { width: 20px; height: 20px; }
+.p-talk.on { background: #34D399; border-color: #34D399; color: #04241a; }
+.p-talking { position: absolute; left: 20px; top: 72px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 2px solid #34D399; background: rgba(0,0,0,.7); color: #fff; font: 700 13px/1 var(--font); }
+.p-talking svg { width: 16px; height: 16px; color: #34D399; }
+.dw-night { padding: 14px; margin-bottom: 12px; }
+.dw-night .dw-pick { margin-top: 0; }
+.dw-night .dw-pick > div { display: grid; gap: 2px; }
+.dw-o { color: #FF8A5C; font-weight: 800; font-size: 12px; }
+.dw-rsvp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.dw-orange { background: #FF8A5C !important; color: #2a1206 !important; font-weight: 800; }
+.dw-ol { color: #FF8A5C; margin: 10px 0 0; }
+.dw-tl { color: #2DD4BF; margin: 10px 0 0; }
+.dw-mom { position: absolute; top: 90px; right: 24px; z-index: 5; display: flex; align-items: center; gap: 10px; max-width: 340px; padding: 8px 16px 8px 8px; border-radius: 24px; background: rgba(11,11,15,.8); border: 1px solid rgba(255,255,255,.1); color: #fff; animation: left .35s cubic-bezier(.2,.9,.3,1); pointer-events: none; }
+.dw-mom > div { display: grid; font-size: 13px; }
+.dw-mom span { color: rgba(255,255,255,.85); }
+.dw-emo { display: flex; gap: 6px; flex-wrap: wrap; }
+.dw-emo button { width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255,255,255,.06); font-size: 20px; cursor: pointer; }
+.dw-emo button.on { background: rgba(52,211,153,.25); }

@@ -401,6 +401,10 @@ const P = {
   play: 'M8 5v14l11-7z', pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
   backspace: 'M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z',
   heart: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
+  heartO: 'M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z',
+  chat: 'M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z',
+  eye: 'M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z',
+  mic: 'M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z',
   history: 'M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',
   share: 'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',
   smartDisplay: 'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM9.5 16.5v-9l7 4.5-7 4.5z',
@@ -514,7 +518,8 @@ function fromApp(a) {
     tmdbKey: a.tmdbKey || '', region: a.region || 'US',
     accent: ver < 4 && a.accentPreset === 'custom' && isOliveHex(longToHex(a.customAccent ?? 0xFF7C5CFF)) ? 'midnight' : (a.accentPreset || 'lumio'), customAccent: longToHex(a.customAccent ?? 0xFF7C5CFF), amoled: !!a.amoled, neonGlow: !!a.neonGlow,
     titleColor: a.titleColor || 'white', arabicFont: arFontKey(a.arabicFont), englishFont: enFontKey(a.englishFont), subFont: a.subtitleFont || 'standard', iconColor: iconColor || 'midnight',
-    bgTheme: a.bgTheme || 'dark', antiSpoiler: !!a.antiSpoiler, navStyle: a.navStyle === 'compact' || a.navStyle === 'adaptive' ? 'compact' : 'standard', navLabels: a.navLabels !== false,
+    bgTheme: a.bgTheme || 'dark', antiSpoiler: !!a.antiSpoiler, navStyle: a.navStyle === 'compact' || a.navStyle === 'adaptive' ? 'compact' : 'standard', navLabels: a.navLabels !== false, soccerTab: a.soccerTab !== false, diwaniyaTab: a.diwaniyaTab !== false,
+    dwHidden: Array.isArray(a.dwHidden) ? a.dwHidden.filter(x => typeof x === 'string') : [],
     intro: a.introAnimation !== false, introSound: a.introSound !== false,
     skipIntro: (a.skipIntro || 'BUTTON').toLowerCase(), skipRecap: (a.skipRecap || 'BUTTON').toLowerCase(), skipCredits: (a.skipCredits || 'BUTTON').toLowerCase(),
     skipNudity: !!a.skipNudity, subLang, trailers: a.trailerPreviews || 'sound', subScale: a.subtitleScale ?? 1, subBg: a.subtitleBackground ?? true,
@@ -529,7 +534,7 @@ function toApp(w, base) {
   return Object.assign({}, base, {
     tmdbKey: w.tmdbKey, region: w.region, accentPreset: w.accent, customAccent: hexToLong(w.customAccent), amoled: !!w.amoled, neonGlow: !!w.neonGlow,
     titleColor: w.titleColor || 'white', arabicFont: arFontKey(w.arabicFont), englishFont: enFontKey(w.englishFont), subtitleFont: w.subFont || 'standard', iconColor: w.iconColor || 'midnight',
-    bgTheme: w.bgTheme || 'dark', antiSpoiler: !!w.antiSpoiler, navStyle: w.navStyle === 'compact' ? 'compact' : (base && base.navStyle === 'adaptive' ? 'adaptive' : 'standard'), navLabels: w.navLabels !== false,
+    bgTheme: w.bgTheme || 'dark', antiSpoiler: !!w.antiSpoiler, navStyle: w.navStyle === 'compact' ? 'compact' : (base && base.navStyle === 'adaptive' ? 'adaptive' : 'standard'), navLabels: w.navLabels !== false, soccerTab: w.soccerTab !== false, diwaniyaTab: w.diwaniyaTab !== false, dwHidden: Array.isArray(w.dwHidden) ? w.dwHidden : (base?.dwHidden || []),
     introAnimation: w.intro !== false, introSound: w.introSound !== false,
     skipIntro: w.skipIntro.toUpperCase(), skipRecap: w.skipRecap.toUpperCase(), skipCredits: w.skipCredits.toUpperCase(), skipNudity: !!w.skipNudity,
     subtitleLanguage: w.subLang, trailerPreviews: w.trailers || 'sound', subtitleScale: w.subScale, subtitleBackground: w.subBg, autoPlayNext: w.autoNext, language: w.lang,
@@ -1767,7 +1772,7 @@ function mountDiscover(root) {
 // ============================================================================ router
 const view = $('#view');
 let routeToken = 0;
-const TABS = [['home', 'Home', 'home'], ['livetv', 'Live TV', 'livetv'], ['soccer', 'Soccer', 'soccer'], ['search', 'Search', 'search'], ['library', 'Library', 'library'], ['settings', 'Profile', 'avatar']];
+const TABS = [['home', 'Home', 'home'], ['livetv', 'Live TV', 'livetv'], ['soccer', 'Soccer', 'soccer'], ['search', 'Search', 'search'], ['library', 'Library', 'library'], ['diwaniya', 'Diwaniya', 'group'], ['settings', 'Profile', 'avatar']];
 const scrollMemo = {};
 // the country your titles are for, in your language (old TVs without Intl.DisplayNames: its code)
 const regionName = r => { try { return new Intl.DisplayNames([S.lang === 'ar' ? 'ar' : 'en'], { type: 'region' }).of(r) || r; } catch (e) { return r; } };
@@ -1778,7 +1783,8 @@ const navName = l => (S.lang === 'ar' && window.LUMIO_AR && (window.LUMIO_AR[l +
  * Built once and updated in place, so the lamp can slide instead of jumping.
  */
 /** The bar's tabs: while one of your TVs has Lumio open, the Remote sits before your profile (as the apps' bar). */
-const navTabs = () => !window.LumioTV && SESSION && linkTvs().length ? [...TABS.slice(0, -1), ['remote', 'Remote', 'remote'], TABS[TABS.length - 1]] : TABS;
+const navTabs = () => { const tabs = TABS.filter(t => (t[0] !== 'soccer' || S.soccerTab !== false) && (t[0] !== 'diwaniya' || S.diwaniyaTab !== false));   // Settings → Layout → Tabs
+  return !window.LumioTV && SESSION && linkTvs().length ? [...tabs.slice(0, -1), ['remote', 'Remote', 'remote'], tabs[tabs.length - 1]] : tabs; };
 function renderNav(active) {
   const nav = $('#nav'), tabs = navTabs();
   // the Profile tab shows your picture (like the phone app and Nuvio)
@@ -1857,7 +1863,8 @@ async function route() {
     switch (name) {
       case 'home': await homeView(token); break;
       case 'livetv': await liveTvView(token); break;
-      case 'soccer': soccerView(); break;
+      case 'soccer': if (S.soccerTab === false) { location.replace('#/home'); return; } soccerView(); break;
+      case 'diwaniya': if (S.diwaniyaTab === false) { location.replace('#/home'); return; } diwaniyaView(); break;
       case 'tv': await channelsView(args[0], args[1], token); break;
       case 'search': searchView(); break;
       case 'library': await libraryView(args[0], token); break;
@@ -3155,7 +3162,7 @@ async function detailsView(type, id, token) {
       label: resume && !(type === 'tv' && resume.next && !resuming(resume)) ? T('Resume') : T('Play'), sub: type === 'tv' ? `S${resume ? resume.season : season} · E${resume ? resume.episode : 1}` : '',
       progress: resume && resuming(resume) && resume.dur ? resume.pos / resume.dur : null, left: left ? `${left} ${T('min left')}` : '' })}</div>
     <div class="tp-src" id="d-src" aria-live="polite"></div>
-    <div class="tp-acts">${act('wl', e?.watch ? 'bookmark' : 'bookmarkO', e?.watch ? 'In My List' : 'My List', e?.watch)}${trKey ? act('d-tr', 'smartDisplay', 'Trailer') : ''}${canCast ? act('d-tv', 'cast', 'Cast', false, 'to TV') : ''}${act('d-dl', 'download', 'Download')}${act('d-share', 'share', 'Share')}</div>
+    <div class="tp-acts">${act('wl', e?.watch ? 'bookmark' : 'bookmarkO', e?.watch ? 'In My List' : 'My List', e?.watch)}${trKey ? act('d-tr', 'smartDisplay', 'Trailer') : ''}${canCast ? act('d-tv', 'cast', 'Cast', false, 'to TV') : ''}${act('d-dl', 'download', 'Download')}${SESSION && S.diwaniyaTab !== false ? act('d-dw', 'group', 'Diwaniya') : ''}${act('d-share', 'share', 'Share')}</div>
     <div class="tp-story">${d.overview ? `<h2 class="tp-h">${esc(T('Story'))}</h2><p class="tp-ov" id="tp-ov">${esc(d.overview)}</p><button class="tp-more" id="tp-more" hidden>${esc(T('More'))}</button>` : ''}</div>
     <div id="tp-parts"></div>
     ${type === 'tv' ? `<h2 class="tp-h tp-eph">${esc(T('Episodes'))}</h2>${seasons.length > 1 ? `<div class="tp-seasons" id="seasons">${seasons.map(s => `<button class="tp-pill ${s.season_number === season ? 'on' : ''}" data-n="${s.season_number}">${esc(s.name)}</button>`).join('')}</div>` : ''}
@@ -3243,6 +3250,7 @@ async function detailsView(type, id, token) {
   $('#d-dl').onclick = () => downloadSheet(type, id, type === 'tv' ? season : null);
   if ($('#d-tv')) $('#d-tv').onclick = () => playOnTv({ type, id, title: name, season: ps, episode: pe, poster: d.poster_path });
   $('#d-share').onclick = () => shareTitle(name, type, id);
+  const dwb = $('#d-dw'); if (dwb) dwb.onclick = () => dwRecommend({ type, tmdbId: d.id, title: name, poster: d.poster_path || null });
   const toggleList = () => {
     updateLib(type, id, cur => Object.assign(cur || { type, id, title: name, poster: d.poster_path, backdrop: d.backdrop_path, pos: 0, dur: 0 }, cur && cur.watch ? { watch: false } : { watch: true, noUp: false }));
     const on = !!libEntry(type, id)?.watch;
@@ -4619,7 +4627,7 @@ function openPlayer() {
     <div class="p-ui" id="pui">
       <div class="p-top"><button class="p-ic" id="pclose" aria-label="${T('Back')}">${ic('back')}</button>
         <div class="p-head"><div class="p-title">${live ? `<span class="p-live">${T('LIVE')}</span>` : ''}<b>${esc(r.title)}</b></div><div class="p-meta" id="pmeta">${esc(r.subtitle || '')}</div></div><span class="p-sp"></span>${live ? '' : '<div class="p-tags" id="ptags"></div>'}
-        ${r.id && !r.local && !live ? `<button class="p-ic pparty" id="pparty" aria-label="${T('Watch party')}">${ic('group')}</button>` : ''}<button class="p-ic" id="pair" aria-label="AirPlay">${ic('airplay')}</button><button class="p-ic" id="ppip" aria-label="Picture in picture">${ic('pip')}</button></div>
+        ${r.id && !r.local && !live ? `<button class="p-ic pparty" id="pparty" aria-label="${T('Watch party')}">${ic('group')}</button>` : ''}${r.id && !r.local && !live && SESSION && S.diwaniyaTab !== false && DW.me ? `<button class="p-ic" id="pmoment" aria-label="${T('Leave a moment')}">${ic('heart')}</button>` : ''}<button class="p-ic" id="pair" aria-label="AirPlay">${ic('airplay')}</button><button class="p-ic" id="ppip" aria-label="Picture in picture">${ic('pip')}</button></div>
       <div class="p-mid">${zap ? `<button class="p-ic big" id="prew" aria-label="${T('Previous channel')}">${ic('prevT')}</button>` : live ? '<span class="p-gap"></span>' : `<button class="p-ic big" id="prew" aria-label="Back 10 seconds">${ic10('rew')}</button>`}
         <div class="p-pwrap"><button class="p-play" id="ppp" aria-label="Play or pause">${ic('play')}</button><i class="p-ring" id="pring"></i></div>
         ${zap ? `<button class="p-ic big" id="pfwd" aria-label="${T('Next channel')}">${ic('next')}</button>` : live ? '<span class="p-gap"></span>' : `<button class="p-ic big" id="pfwd" aria-label="Forward 10 seconds">${ic10('fwd')}</button>`}</div>
@@ -4690,6 +4698,8 @@ function openPlayer() {
   PARTY.ourSeeks = r.start ? 1 : 0;   // the start position jump is ours too
   v.addEventListener('canplay', () => { if (isCtl()) pPublish(); }, { once: true });
   $('#pparty', el)?.addEventListener('click', e => { e.stopPropagation(); partySheet(); });
+  $('#pmoment', el)?.addEventListener('click', e => { e.stopPropagation(); dwMomentSheet(); });
+  dwPlayerStart(v);
   PLAYER.partyT = setInterval(() => { if (PLAYER.v === v) pSync(); }, 500);
   if (isCtl()) setTimeout(pPublish, 300);
   setTimeout(pRender, 0);
@@ -6485,6 +6495,9 @@ function appearanceView() {
     <div class="card"><div class="set-row" style="display:block"><b>${T("Navigation bar")}</b><small class="dim">${T("Either size grows to show what's going on (casting, a film on your TV, downloads), like the iPhone's island. Tap it for the controls.")}</small>
       <div class="chips" style="padding-top:12px">${[['standard', 'Standard'], ['compact', 'Compact']].map(([k, n]) => `<button class="chip ${(S.navStyle || 'standard') === k ? 'on' : ''}" data-nav="${k}">${T(n)}</button>`).join('')}</div></div>
       <div class="set-row"><div><b>${T("Names in the navigation bar")}</b><small>${T(window.LumioTV ? "Show the name of the page the remote is on" : "A small name under each icon")}</small></div>${sw('navlbl', S.navLabels !== false)}</div></div>
+    ${grp('Tabs')}
+    <div class="card"><div class="set-row"><div><b>${T("Soccer")}</b><small>${T("Live scores and where to watch, in the menu bar")}</small></div>${sw('soctab', S.soccerTab !== false)}</div>
+      <div class="set-row"><div><b>${T("Diwaniya")}</b><small>${T("Friends and family, in the menu bar")}</small></div>${sw('dwtab', S.diwaniyaTab !== false)}</div></div>
     <div style="height:40px"></div>
   </div>`;
   const set = patch => { Object.assign(S, patch); saveSettings(); appearanceView(); };
@@ -6496,6 +6509,8 @@ function appearanceView() {
   $('#amoled').onclick = () => set({ amoled: !S.amoled });
   $('#neonglow').onclick = () => { if (!S.amoled) set({ neonGlow: !S.neonGlow }); };
   $('#navlbl').onclick = () => set({ navLabels: S.navLabels === false });
+  $('#soctab').onclick = () => set({ soccerTab: S.soccerTab === false });
+  $('#dwtab').onclick = () => set({ diwaniyaTab: S.diwaniyaTab === false });
   $('#antisp').onclick = () => set({ antiSpoiler: !S.antiSpoiler });
   view.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { set({ navStyle: b.dataset.nav }); $('#nav')?.classList.toggle('compact', S.navStyle === 'compact'); });
   view.querySelectorAll('[data-bgt]').forEach(b => b.onclick = () => set({ bgTheme: b.dataset.bgt }));
@@ -6577,6 +6592,391 @@ function partyCreate() {
   PARTY.hostId = PARTY.controllerId = PARTY.id;
   pPublish(); pRender();
 }
+// ---------------------------------------------------------------------------- Diwaniya (friends and family)
+// The same as the apps (data/Diwaniya.kt): your account talks to Supabase, whose rules (supabase/diwaniya.sql) decide
+// who sees what. While the site is open and in front it says you're here once a minute (with what's playing only while
+// you share it and it isn't a title you've hidden); the tab reads your friends every 30 s while it's on screen.
+/* dw helpers: begin */
+const dwKey = (season, episode) => season == null || episode == null ? 0 : season * 1000 + episode;
+/** Whether you've watched past what a comment gives away ([key]: season * 1000 + episode, 0 = the film). */
+function dwSeen(entry, key) {
+  if (!entry) return false;
+  if (key === 0) return !!entry.watched || (entry.dur > 0 && entry.pos / entry.dur > 0.9);
+  const done = Math.max(0, ...(entry.eps || []).map(e => { const [s, ep] = String(e).split(':').map(Number); return s >= 0 && ep >= 0 && String(e).includes(':') && !isNaN(s) && !isNaN(ep) ? s * 1000 + ep : 0; }));
+  return !!entry.watched || done >= key;
+}
+/** The server's refusal in plain words; never its internals. */
+function dwMessage(body) {
+  let m = null; try { m = JSON.parse(body).message || null; } catch { /* not JSON */ }
+  if (!m) return 'Something went wrong. Try again.';
+  if (m.includes('no one has that code')) return 'No one has that code';
+  if (m.includes('your own code')) return "That's your own code";
+  if (m.includes('too many')) return 'Too many tries. Try again later.';
+  if (m.includes('set up your diwaniya')) return 'Set up your Diwaniya first';
+  return 'Something went wrong. Try again.';
+}
+const dwLabel = t => t ? (t.season != null && t.episode != null ? `${t.title} · S${t.season} E${t.episode}` : t.title) : '';
+/** A poster path from TMDB ("/x.jpg") or an https link; anything else is dropped. */
+const dwPoster = p => typeof p !== 'string' ? null : p.startsWith('/') ? IMG + 'w185' + p : p.startsWith('https://') ? p : null;
+/* dw helpers: end */
+
+const DW = { me: null, known: false, circle: [], requests: [], feed: null, offline: false, beat: 0, at: 0 };
+async function dwCall(method, path, body, prefer) {
+  if (!SESSION) throw new Error('Sign in to use Diwaniya');
+  let r;
+  try {
+    r = await fetch(`${SB_URL}/rest/v1/${path}`, { method, cache: 'no-store',
+      headers: Object.assign({ apikey: SB_KEY, Authorization: 'Bearer ' + await sbToken(), 'Content-Type': 'application/json' }, prefer ? { Prefer: prefer } : {}),
+      body: body == null ? (method === 'GET' || method === 'DELETE' ? undefined : '{}') : JSON.stringify(body) });
+  } catch { DW.offline = true; throw new Error("Couldn't reach Diwaniya. Check your internet connection."); }
+  const text = await r.text();
+  if (!r.ok) throw new Error(dwMessage(text));
+  DW.offline = false;
+  return text ? JSON.parse(text) : null;
+}
+const dwRpc = (name, args = {}) => dwCall('POST', 'rpc/' + name, args);
+async function dwRefresh() {
+  if (!SESSION) { Object.assign(DW, { me: null, known: true, circle: [], requests: [], feed: null }); return; }
+  try { DW.me = (await dwCall('GET', `dw_people?user_id=eq.${SESSION.uid}&select=user_id,name,avatar,code,sharing,open_party,share_picks`))[0] || null; DW.known = true; }
+  catch { DW.known = true; return; }
+  if (!DW.me) return;
+  const [c, r, f] = await Promise.all([dwRpc('dw_circle').catch(() => null), dwRpc('dw_requests').catch(() => null), dwRpc('dw_feed', { lim: 40 }).catch(() => null)]);
+  if (c) DW.circle = c; if (r) DW.requests = r; if (f) DW.feed = f;
+}
+/** What's playing here, as Diwaniya stores it (null: nothing, a live channel, or no TMDB id). */
+function dwWatching() {
+  const q = PLAYER.el && PLAYER.req;
+  if (!q || !q.id || (q.type !== 'movie' && q.type !== 'tv') || q.live || !q.title) return null;
+  return { type: q.type, tmdbId: +q.id, title: String(q.title).slice(0, 200), poster: q.poster || null, season: q.season ?? null, episode: q.episode ?? null };
+}
+async function dwHeartbeat() {
+  if (!SESSION || S.diwaniyaTab === false || document.hidden) return;
+  if (!DW.known) await dwRefresh();
+  const me = DW.me; if (!me) return;
+  const w = dwWatching(), hidden = !!w && (S.dwHidden || []).includes(`${w.type}:${w.tmdbId}`);
+  DW.beat = Date.now();
+  await dwCall('PATCH', `dw_people?user_id=eq.${me.user_id}`, { now: me.sharing && !hidden ? w : null, party: me.open_party && !hidden && PARTY.code && !PARTY.closed ? PARTY.code : null }, 'return=minimal').catch(() => {});
+}
+setInterval(dwHeartbeat, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - DW.beat > 30000) dwHeartbeat(); });
+setTimeout(dwHeartbeat, 4000);
+/** My list and what I've watched, for taste match only (never readable by anyone), at most every 6 hours. */
+async function dwShelf() {
+  if (!DW.me?.share_picks || Date.now() - DW.at < 6 * 3600e3) return;
+  DW.at = Date.now();
+  const list = [...new Set(LIB.filter(e => e.watch).map(e => `${e.type}:${e.id}`))].slice(0, 500);
+  const seen = [...new Set(LIB.filter(e => e.watched || (e.eps || []).length || (e.dur > 0 && e.pos / e.dur > 0.9)).map(e => `${e.type}:${e.id}`))].slice(0, 3000);
+  await dwCall('POST', 'dw_shelves?on_conflict=user_id', { list, seen }, 'return=minimal,resolution=merge-duplicates').catch(() => {});
+}
+const dwPerson = id => DW.me?.user_id === id ? DW.me : DW.circle.find(f => f.user_id === id) || { name: '?' };
+function dwFace(avatar, name, size, online) {
+  const a = avatar ? avatarHTML(avatar.startsWith('https://') ? '' : avatar, avatar.startsWith('https://') ? avatar : null, size, true)
+    : `<span class="dw-ini" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .42)}px">${esc(String(name || '?').slice(0, 1).toUpperCase())}</span>`;
+  return `<span class="dw-face">${a}${online == null ? '' : `<i class="dw-dot ${online ? 'on' : ''}"></i>`}</span>`;
+}
+const dwAgo = iso => { const m = Math.floor((Date.now() - Date.parse(iso)) / 60000); return isNaN(m) ? '' : m < 1 ? T('now') : m < 60 ? m + 'm' : m < 1440 ? Math.floor(m / 60) + 'h' : Math.floor(m / 1440) + 'd'; };
+const dwClock = ms => { const s = Math.floor(ms / 1000); return s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+async function dwAct(fn) { try { await fn(); } catch (e) { toast(e.message || 'Something went wrong. Try again.'); } }
+
+function diwaniyaView() {
+  view.innerHTML = `<div class="dw gutter"><div class="pg-top"><h1 class="setb-title">${T('Diwaniya')}<span id="dw-pill"></span></h1><div class="lib-sync">${ic('group')}${T("Friends and family, and what they're watching")}</div></div><div id="dw-body"></div></div>`;
+  const draw = () => {
+    const box = $('#dw-body'); if (!box) return;
+    const me = DW.me;
+    $('#dw-pill').innerHTML = me ? `<button class="dw-pill ${me.sharing ? 'on' : ''}" id="dw-priv">${ic(me.sharing ? 'eye' : 'eyeOff')}${T(me.sharing ? 'Sharing' : 'Private')}</button>` : '';
+    if (me) $('#dw-priv').onclick = dwPrivacy;
+    if (!SESSION) { box.innerHTML = `<div class="empty"><b>${T('Your diwaniya')}</b><p>${T("Sign in to add friends and family, see who's online and watch together.")}</p><a class="btn acc" href="#/settings/account">${T('Sign in')}</a></div>`; return; }
+    if (!DW.known) { box.innerHTML = '<div class="skel" style="height:90px;border-radius:20px"></div>'.repeat(3); return; }
+    if (!me) {
+      box.innerHTML = `<div class="ngroup dw-pad"><b class="dw-h">${T('Your diwaniya')}</b><p class="dim">${T("Friends and family only. They see you're online; what you watch stays private until you share it.")}</p>
+        <form id="dw-setup"><input class="field" id="dw-name" maxlength="30" value="${esc(activeProfile().name || '')}" placeholder="${esc(T('Your name'))}" required><button class="btn dw-go" type="submit">${T('Start my diwaniya')}</button></form></div>`;
+      $('#dw-setup').onsubmit = e => { e.preventDefault(); const p = activeProfile(); dwAct(async () => { await dwCall('POST', 'dw_people', { name: $('#dw-name').value.trim().slice(0, 30), avatar: p.avatarUrl && p.avatarUrl.startsWith('https://') ? p.avatarUrl : p.avatar || null }, 'return=minimal'); await dwRefresh(); draw(); }); };
+      return;
+    }
+    const online = DW.circle.slice().sort((a, b) => b.online - a.online);
+    const code = `<div class="ngroup dw-code"><div><small class="dim">${T('Your code')}</small><b>${esc(me.code.replace(/(.{4})/, '$1 '))}</b><small class="dim">${T('Friends add you with it. Only people you accept see you.')}</small></div><button class="btn" data-dw="add">${ic('plus')}${T('Add')}</button></div>`;
+    const lab = (t, c, act) => `<div class="nlab dw-lab" style="--t:${c}"><i></i>${esc(T(t))}${act ? `<button class="dw-more" data-dw="${act[1]}">${esc(T(act[0]))}</button>` : ''}</div>`;
+    const faces = online.map((f, i) => `<button class="dw-friend ${f.party && f.online ? 'party' : ''}" data-f="${i}">${dwFace(f.avatar, f.name, 52, f.online)}<b>${esc(f.name)}</b><small>${esc(f.party && f.online ? T('In a party') : f.online && f.now ? dwLabel(f.now) : T(f.online ? 'Online' : 'Away'))}</small></button>`).join('');
+    const parties = online.filter(f => f.party && f.online).map(f => `<div class="ngroup dw-party"><span class="dw-post-pic">${dwPoster(f.now?.poster) ? `<img src="${esc(dwPoster(f.now.poster))}" alt="">` : ''}</span><div><b>${esc(T("%s's diwaniya").replace('%s', f.name))}</b><small class="dim">${esc(f.now ? dwLabel(f.now) : T('Watch party'))}</small></div><button class="btn dw-go" data-join="${esc(f.party)}">${ic('play')}${T('Join')}</button></div>`).join('');
+    const reqs = DW.requests.length ? lab('Requests', '#FBBF24') + `<div class="ngroup">${DW.requests.map((r, i) => `<div class="dw-req">${dwFace(r.avatar, r.name, 40)}<div><b>${esc(r.name)}</b><small class="dim">${T(r.incoming ? 'Wants to join your diwaniya' : 'Waiting for them to accept')}</small></div>${r.incoming ? `<button class="btn dw-go sm" data-acc="${i}">${T('Accept')}</button>` : ''}<button class="btn sm" data-rm="${i}">${T(r.incoming ? 'Decline' : 'Cancel')}</button></div>`).join('')}</div>` : '';
+    const post = (p, i) => {
+      const t = p.title, mine = p.user_id === me.user_id, verb = { ask: 'asks', moment: 'left a moment' }[p.kind] || 'recommends';
+      const body = p.kind === 'moment' && t ? `<a class="dw-moment" href="#/details/${t.type}/${+t.tmdbId}">${ic('lock')}${esc(T('In %1 at %2 · you\'ll see it when you get there').replace('%1', dwLabel(t)).replace('%2', dwClock(p.pos_ms || 0)))}</a>`
+        : t ? `<div class="dw-pick"><a class="dw-post-pic" href="#/details/${t.type}/${+t.tmdbId}">${dwPoster(t.poster) ? `<img src="${esc(dwPoster(t.poster))}" alt="${esc(t.title)}" loading="lazy">` : ''}</a><div><b class="dw-t">${esc(dwLabel(t))}</b>${p.note ? `<p>“${esc(p.note)}”</p>` : ''}</div></div>`
+        : `<p class="dw-ask">${esc(p.note || '')}</p>`;
+      return `<div class="ngroup dw-post"><div class="dw-who">${dwFace(p.avatar, p.name, 34)}<div><b>${esc(p.name)}</b> ${esc(T(verb))}<small class="dim">${dwAgo(p.created_at)}</small></div>${p.stars ? `<span class="dw-stars">${'★'.repeat(p.stars)}${'☆'.repeat(5 - p.stars)}</span>` : ''}${mine ? `<button class="icon-btn" data-del="${i}" aria-label="${esc(T('Delete'))}">${ic('close')}</button>` : ''}</div>${body}
+        <div class="dw-acts"><button class="${p.liked ? 'on' : ''}" data-like="${i}" aria-label="${esc(T('Like'))}">${ic(p.liked ? 'heart' : 'heartO')}${p.likes}</button><button data-cm="${i}" aria-label="${esc(T('Comments'))}">${ic('chat')}${p.comments}</button></div></div>`;
+    };
+    const feed = DW.feed == null ? '<div class="skel" style="height:160px;border-radius:20px"></div>' : DW.feed.length ? DW.feed.map(post).join('')
+      : `<div class="empty"><b>${T('Nothing here yet')}</b><p>${T('Recommend a title from its page (the 👥 button), or ask your diwaniya what to watch.')}</p></div>`;
+    box.innerHTML = `<div class="dw-cols"><div class="dw-l">${lab(online.length ? 'Online now' : 'Your people', '#34D399', ['Add', 'add'])}${online.length ? `<div class="dw-faces">${faces}</div>` : code}${parties}${reqs}
+      ${dwNightsHTML(me)}<button class="ngroup dw-askc" data-dw="ask">${dwFace(me.avatar, me.name, 34)}<span>${T('Ask the diwaniya: what should I watch?')}</span></button>${online.length ? code : ''}</div>
+      <div class="dw-r">${lab('From your diwaniya', '#FBBF24')}${feed}${DW.offline ? `<p class="dim">${T("Couldn't reach Diwaniya. Check your internet connection.")}</p>` : ''}</div></div>`;
+    box.querySelectorAll('[data-dw]').forEach(b => b.onclick = () => (b.dataset.dw === 'add' ? dwAdd : dwAsk)(draw));
+    dwNightsWire(box, draw);
+    box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => dwFriend(online[+b.dataset.f], draw));
+    box.querySelectorAll('[data-join]').forEach(b => b.onclick = () => partyJoin(b.dataset.join));
+    box.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => dwAct(async () => { await dwRpc('dw_accept', { who: DW.requests[+b.dataset.acc].user_id }); await dwRefresh(); draw(); }));
+    box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => dwAct(async () => { await dwRemove(DW.requests[+b.dataset.rm].user_id); draw(); }));
+    box.querySelectorAll('[data-like]').forEach(b => b.onclick = () => dwAct(async () => {
+      const p = DW.feed[+b.dataset.like], on = !p.liked; Object.assign(p, { liked: on, likes: Math.max(0, p.likes + (on ? 1 : -1)) }); draw();
+      try { on ? await dwCall('POST', 'dw_likes', { post_id: p.id }, 'return=minimal,resolution=ignore-duplicates') : await dwCall('DELETE', `dw_likes?post_id=eq.${p.id}&user_id=eq.${me.user_id}`); }
+      catch (e) { Object.assign(p, { liked: !on, likes: Math.max(0, p.likes + (on ? -1 : 1)) }); draw(); throw e; }
+    }));
+    box.querySelectorAll('[data-cm]').forEach(b => b.onclick = () => dwComments(DW.feed[+b.dataset.cm], draw));
+    box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => dwAct(async () => { const p = DW.feed[+b.dataset.del]; await dwCall('DELETE', `dw_posts?id=eq.${p.id}`); DW.feed = DW.feed.filter(x => x !== p); draw(); }));
+  };
+  draw();
+  // redrawn only when something changed: on a TV a redraw would move the remote's place every 30 s
+  let sig = '';
+  const tick = async () => {
+    if (!$('#dw-body')) return clearInterval(timer); if (document.hidden) return;
+    await dwRefresh(); await dwRefreshMore().catch(() => {});
+    const now = JSON.stringify([DW.me, DW.circle, DW.requests, DW.feed, DW.nights, DW.pacts, DW.offline]);
+    if (now !== sig) { sig = now; draw(); }
+    dwShelf();
+  };
+  const timer = setInterval(tick, 30000); tick();
+}
+async function dwRemove(id) {
+  const me = DW.me.user_id;
+  await dwCall('DELETE', `dw_friends?or=(and(a.eq.${me},b.eq.${id}),and(a.eq.${id},b.eq.${me}))`);
+  DW.circle = DW.circle.filter(f => f.user_id !== id); DW.requests = DW.requests.filter(r => r.user_id !== id);
+}
+function dwAdd(redraw) {
+  const root = sheet('Add to your diwaniya', [], `<form class="dw-sheet" id="dwa"><p class="dim">${T("Type the code from their Diwaniya tab. They'll see your request and accept it.")}</p><input class="field" id="dwc" maxlength="9" autocomplete="off" placeholder="${esc(T('Their code'))}" required style="text-transform:uppercase;letter-spacing:.15em"><button class="btn dw-go" type="submit">${T('Send request')}</button>${DW.me ? `<p class="dim">${T('Your code')}: <b>${esc(DW.me.code)}</b></p>` : ''}</form>`);
+  setTimeout(() => $('#dwc', root)?.focus(), 50);
+  $('#dwa', root).onsubmit = e => { e.preventDefault(); dwAct(async () => { const n = await dwRpc('dw_add', { friend_code: $('#dwc', root).value.replace(/[^A-Za-z0-9]/g, '') }); closeSheet(); toast(T('Request sent to') + ' ' + n); await dwRefresh(); redraw(); }); };
+}
+function dwAsk(redraw) {
+  const root = sheet('Ask the diwaniya', [], `<form class="dw-sheet" id="dwq"><textarea class="field" id="dwqt" maxlength="500" rows="3" placeholder="${esc(T('What should I watch tonight?'))}" required></textarea><button class="btn dw-go" type="submit">${T('Ask')}</button></form>`);
+  setTimeout(() => $('#dwqt', root)?.focus(), 50);
+  $('#dwq', root).onsubmit = e => { e.preventDefault(); dwAct(async () => { await dwCall('POST', 'dw_posts', { kind: 'ask', note: $('#dwqt', root).value.trim().slice(0, 500) }, 'return=minimal'); closeSheet(); await dwRefresh(); redraw(); }); };
+}
+function dwSwitches(me) {
+  const row = (id, icon, c, t, s, on) => `<div class="set-row"><span class="ap-disc" style="--c:${c}">${ic(icon)}</span><div><b>${T(t)}</b><small>${T(s)}</small></div>${sw(id, on)}</div>`;
+  return row('dw-s1', 'eyeOff', '#ffffff', 'Watching privately', 'Friends see you online, never what you watch.', !me.sharing)
+    + row('dw-s2', 'group', '#2DD4BF', 'Let friends join my parties', 'Your party shows in their Online now', me.open_party)
+    + row('dw-s3', 'heart', '#F472B6', 'Taste match', "Your list and what you've watched count towards it. Nobody sees them.", me.share_picks);
+}
+function dwPrivacy() {
+  const me = DW.me; if (!me) return;
+  const hidden = (S.dwHidden || []).map(k => `<div class="set-row"><div><b>${esc((LIB.find(e => `${e.type}:${e.id}` === k) || {}).title || k)}</b></div><button class="btn sm" data-show="${esc(k)}">${T('Show again')}</button></div>`).join('');
+  const root = sheet('What friends see', [], `<div class="dw-sheet"><p class="dim">${T('Nothing shows until you share it.')}</p><div class="card">${dwSwitches(me)}</div>
+    ${hidden ? `<h4>${T('Never shown')}</h4><p class="dim">${T('Hidden from your diwaniya even while you share. Hide a title from its page (the 👥 button).')}</p><div class="card">${hidden}</div>` : ''}
+    <form id="dwn" style="margin-top:12px"><input class="field" id="dwnv" maxlength="30" value="${esc(me.name)}"><button class="btn" type="submit">${T('Save name')}</button></form><p class="dim">${T('Your code')}: <b>${esc(me.code)}</b></p></div>`);
+  const flip = (id, k, val) => { $('#' + id, root).onclick = () => dwAct(async () => {
+    const v = val(); me[k] = v; $('#' + id, root).classList.toggle('on', k === 'sharing' ? !v : v);
+    const patch = { [k]: v }; await dwCall('PATCH', `dw_people?user_id=eq.${me.user_id}`, patch, 'return=minimal');
+    if (k === 'share_picks' && !v) await dwCall('DELETE', `dw_shelves?user_id=eq.${me.user_id}`).catch(() => {});
+    if (k === 'share_picks' && v) { DW.at = 0; dwShelf(); }
+    dwHeartbeat(); diwaniyaPill();
+  }); };
+  flip('dw-s1', 'sharing', () => !me.sharing); flip('dw-s2', 'open_party', () => !me.open_party); flip('dw-s3', 'share_picks', () => !me.share_picks);
+  root.querySelectorAll('[data-show]').forEach(b => b.onclick = () => { S.dwHidden = (S.dwHidden || []).filter(k => k !== b.dataset.show); saveSettings(); b.closest('.set-row').remove(); });
+  $('#dwn', root).onsubmit = e => { e.preventDefault(); dwAct(async () => { const n = $('#dwnv', root).value.trim().slice(0, 30); if (!n) return; await dwCall('PATCH', `dw_people?user_id=eq.${me.user_id}`, { name: n }, 'return=minimal'); me.name = n; toast('Saved'); }); };
+}
+function diwaniyaPill() { const p = $('#dw-priv'); if (p && DW.me) { p.classList.toggle('on', DW.me.sharing); p.innerHTML = ic(DW.me.sharing ? 'eye' : 'eyeOff') + T(DW.me.sharing ? 'Sharing' : 'Private'); } }
+async function dwFriend(f, redraw) {
+  const root = sheet(f.name, [], `<div class="dw-sheet"><div class="dw-who">${dwFace(f.avatar, f.name, 64, f.online)}<div><b style="font-size:20px">${esc(f.name)}</b><small class="${f.online ? 'dw-g' : 'dim'}">${esc(f.online && f.now ? T('Watching') + ' ' + dwLabel(f.now) : T(f.online ? 'Online' : 'Away'))}</small></div></div>
+    ${f.party && f.online ? `<button class="btn dw-go" id="dwj">${ic('play')}${T('Join their party')}</button>` : ''}<div id="dwm"></div><button class="btn sm dw-rm" id="dwr">${T('Remove from my diwaniya')}</button></div>`);
+  if (f.party && f.online) $('#dwj', root).onclick = () => { closeSheet(); partyJoin(f.party); };
+  let sure = false;
+  $('#dwr', root).onclick = () => { if (!sure) { sure = true; $('#dwr', root).textContent = T('Tap again to remove'); return; } dwAct(async () => { await dwRemove(f.user_id); closeSheet(); redraw(); }); };
+  const m = (await dwRpc('dw_match', { other: f.user_id }).catch(() => []))[0];
+  const box = $('#dwm', root);
+  if (box && m && m.score != null) box.innerHTML = `<div class="dw-match"><b>${m.score}%</b><div><b>${T('Taste match')}</b><small class="dim">${esc(m.together?.length ? T('%d titles on both your lists that neither of you has watched').replace('%d', m.together.length) : T("From your lists, what you've watched and your stars"))}</small></div></div>`;
+}
+async function dwComments(p, redraw) {
+  const entry = p.title ? libEntry(p.title.type, p.title.tmdbId) : null, me = DW.me;
+  const myKey = !p.title ? 0 : p.title.season != null ? dwKey(p.title.season, p.title.episode) : p.title.type === 'tv' ? dwKey(entry?.season, entry?.episode) : 0;
+  const root = sheet('Comments', [], `<div class="dw-sheet"><p class="dim">${T("Spoilers stay hidden until you've watched that far.")}</p><div id="dwcl"><div class="skel" style="height:60px;border-radius:12px"></div></div>
+    <form id="dwcf"><textarea class="field" id="dwct" maxlength="500" rows="2" placeholder="${esc(T('Add a comment…'))}" required></textarea><label class="dw-sp"><input type="checkbox" id="dwcs"> ${ic('lock')}${T('Spoiler')}</label><button class="btn dw-go" type="submit">${T('Send')}</button></form></div>`);
+  const load = async () => {
+    const list = await dwCall('GET', `dw_comments?post_id=eq.${p.id}&select=id,post_id,user_id,body,spoiler,created_at&order=created_at&limit=200`).catch(() => []);
+    const box = $('#dwcl', root); if (!box) return;
+    box.innerHTML = list.length ? list.map(c => {
+      const who = dwPerson(c.user_id), hide = c.spoiler != null && c.user_id !== me.user_id && !dwSeen(entry, c.spoiler);
+      const lockText = c.spoiler === 0 ? T('Finish it to read') : T('Finish S%1 E%2 to read').replace('%1', Math.floor(c.spoiler / 1000)).replace('%2', c.spoiler % 1000);
+      return `<div class="dw-c">${dwFace(who.avatar, who.name, 30)}<div><small class="dim">${esc(who.name)} · ${dwAgo(c.created_at)}</small><p class="${hide ? 'dw-blur' : ''}" ${hide ? `tabindex="0" title="${esc(lockText)}"` : ''}>${esc(c.body)}</p>${hide ? `<span class="dw-lock">${ic('lock')}${esc(lockText)}</span>` : ''}</div>${c.user_id === me.user_id || p.user_id === me.user_id ? `<button class="icon-btn" data-dc="${c.id}" aria-label="${esc(T('Delete'))}">${ic('close')}</button>` : ''}</div>`;
+    }).join('') : `<p class="dim">${T('No comments yet')}</p>`;
+    box.querySelectorAll('.dw-blur').forEach(el => el.onclick = () => { el.classList.remove('dw-blur'); el.nextElementSibling?.remove(); });
+    box.querySelectorAll('[data-dc]').forEach(b => b.onclick = () => dwAct(async () => { await dwCall('DELETE', `dw_comments?id=eq.${+b.dataset.dc}`); load(); }));
+  };
+  load();
+  $('#dwcf', root).onsubmit = e => { e.preventDefault(); dwAct(async () => {
+    const body = $('#dwct', root).value.trim().slice(0, 500); if (!body) return;
+    await dwCall('POST', 'dw_comments', Object.assign({ post_id: p.id, body }, $('#dwcs', root).checked ? { spoiler: myKey } : {}), 'return=minimal');
+    $('#dwct', root).value = ''; $('#dwcs', root).checked = false; p.comments++; load(); redraw && redraw();
+  }); };
+}
+/** "Diwaniya" on a title's page: recommend it with stars and a line, and "never show I'm watching this". */
+async function dwRecommend(t) {
+  if (!DW.known) await dwRefresh().catch(() => {});
+  await dwRefreshMore().catch(() => {});
+  const key = `${t.type}:${t.tmdbId}`, hidden = (S.dwHidden || []).includes(key);
+  const can = SESSION && DW.me;
+  const root = sheet('Recommend to your diwaniya', [], `<div class="dw-sheet"><p class="dim">${esc(t.title)}</p>${can ? `<div class="dw-starpick">${[1, 2, 3, 4, 5].map(i => `<button data-s="${i}" class="on" aria-label="${i}">★</button>`).join('')}</div>
+    <form id="dwr"><textarea class="field" id="dwrt" maxlength="500" rows="2" placeholder="${esc(T('A line for your diwaniya (no spoilers)'))}"></textarea><button class="btn dw-go" type="submit">${T('Recommend')}</button></form>`
+    : `<p class="dim">${T('Open the Diwaniya tab to set it up first.')}</p>`}${can ? dwPlanHTML(t) : ''}
+    <div class="card"><div class="set-row"><div><b>${T("Never show I'm watching this")}</b><small>${T('Even while you share what you watch')}</small></div>${sw('dwh', hidden)}</div></div></div>`);
+  let stars = 5;
+  if (can) dwPlanWire(root, t);
+  root.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { stars = +b.dataset.s; root.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', +x.dataset.s <= stars)); });
+  $('#dwh', root).onclick = () => { const on = !(S.dwHidden || []).includes(key); S.dwHidden = on ? [...new Set([...(S.dwHidden || []), key])] : S.dwHidden.filter(k => k !== key); saveSettings(); $('#dwh', root).classList.toggle('on', on); };
+  if (can) $('#dwr', root).onsubmit = e => { e.preventDefault(); dwAct(async () => {
+    await dwCall('POST', 'dw_posts', { kind: 'pick', title: { type: t.type, tmdbId: +t.tmdbId, title: String(t.title).slice(0, 200), poster: t.poster || null }, stars, note: $('#dwrt', root).value.trim().slice(0, 500) || null }, 'return=minimal');
+    closeSheet(); toast('Shared with your diwaniya'); DW.feed = null;
+  }); };
+}
+
+// ---- Diwaniya nights, moments and side by side (the same rules as the apps)
+/* dw rules: begin */
+/** Side by side: starting episode [key] (season * 1000 + episode) would put you ahead of a friend who finished [partner]. */
+const dwAhead = (key, partner) => key > partner + 1 && !(key % 1000 === 1 && Math.floor(key / 1000) === Math.floor(partner / 1000) + 1);
+/** The room of a night opens 5 minutes early. */
+const dwRoomOpen = (at, now = Date.now()) => now >= at - 5 * 60000 && now < at + 4 * 3600000;
+/* dw rules: end */
+function dwProgress(tmdbId) {
+  const e = LIB.find(x => x.type === 'tv' && x.id === tmdbId);
+  return Math.max(0, ...((e && e.eps) || []).map(k => { const [s, ep] = String(k).split(':').map(Number); return isNaN(s) || isNaN(ep) ? 0 : s * 1000 + ep; }));
+}
+async function dwRefreshMore() {
+  if (!DW.me) return;
+  const since = new Date(Date.now() - 4 * 3600e3).toISOString();
+  const [n, p] = await Promise.all([dwCall('GET', `dw_nights?select=id,host,title,starts_at,party,dw_rsvps(user_id,status)&starts_at=gte.${encodeURIComponent(since)}&order=starts_at&limit=20`).catch(() => null),
+    dwCall('GET', 'dw_pacts?select=id,a,b,title,a_at,b_at,status&order=created_at.desc&limit=50').catch(() => null)]);
+  if (n) DW.nights = n;
+  if (p) {
+    DW.pacts = p;
+    for (const k of p) { const mine = k.a === DW.me.user_id ? k.a_at : k.b_at, now = dwProgress(k.title.tmdbId); if (k.status === 'on' && now > mine) dwRpc('dw_pact_progress', { p: k.id, at: now }).catch(() => {}); }
+  }
+}
+function dwPactAhead(r) {
+  if (!DW.me || !r || r.type !== 'tv' || r.season == null || r.episode == null) return null;
+  const key = r.season * 1000 + r.episode, me = DW.me.user_id;
+  const k = (DW.pacts || []).find(p => p.status === 'on' && p.title.tmdbId === +r.id && dwAhead(key, p.a === me ? p.b_at : p.a_at));
+  return k ? { name: dwPerson(k.a === me ? k.b : k.a).name, at: k.a === me ? k.b_at : k.a_at } : null;
+}
+function dwNightTimes(now = Date.now()) {
+  const at = (days, h, m) => { const d = new Date(now); d.setDate(d.getDate() + days); d.setHours(h, m, 0, 0); return d.getTime(); };
+  const nextDow = dow => { let d = (dow - new Date(now).getDay() + 7) % 7; return d || 7; };
+  const soon = Math.floor((now + 30 * 60000) / 300000) * 300000;
+  const fmt = ms => new Date(ms).toLocaleString(S.lang === 'ar' ? 'ar' : undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const list = [at(0, 21, 0), at(0, 22, 0), at(1, 21, 0), at(nextDow(4), 21, 30), at(nextDow(5), 21, 30)].filter(t => t > now + 600000);
+  return [[T('In 30 min'), soon], ...[...new Set(list)].filter(t => t !== soon).map(t => [fmt(t), t])];
+}
+function dwNightsHTML(me) {
+  const ep = k => k ? `S${Math.floor(k / 1000)} E${k % 1000}` : T('not started');
+  const nights = (DW.nights || []).map((n, i) => {
+    const at = Date.parse(n.starts_at), host = n.host === me.user_id, mine = (n.rsvps || n.dw_rsvps || []).find(r => r.user_id === me.user_id)?.status;
+    const going = (n.dw_rsvps || []).filter(r => r.status === 'in').length + 1;
+    const when = new Date(at).toLocaleString(S.lang === 'ar' ? 'ar' : undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    return `<div class="ngroup dw-night"><div class="dw-pick"><span class="dw-post-pic">${dwPoster(n.title.poster) ? `<img src="${esc(dwPoster(n.title.poster))}" alt="">` : ''}</span><div><small class="dw-o">${esc(when)}</small><b class="dw-t">${esc(dwLabel(n.title))}</b><small class="dim">${esc((host ? T("You're hosting") : dwPerson(n.host).name + ' ' + T('is hosting')) + ' · ' + T('%d going').replace('%d', going))}</small></div></div>
+      <div class="dw-rsvp">${dwRoomOpen(at) ? `<button class="btn dw-orange" data-room="${i}">${ic('play')}${T('Open the room')}</button>` : ''}${host ? `<button class="btn sm" data-ncancel="${i}">${T('Cancel the night')}</button>`
+        : [['in', "I'm in"], ['maybe', 'Maybe'], ['out', "Can't"]].map(([k, l]) => `<button class="chip sm ${mine === k ? 'on' : ''}" data-rsvp="${i}:${k}">${T(l)}</button>`).join('')}</div></div>`;
+  }).join('');
+  const pacts = (DW.pacts || []).map((p, i) => {
+    const other = dwPerson(p.a === me.user_id ? p.b : p.a), incoming = p.status === 'pending' && p.b === me.user_id;
+    const line = incoming ? T('Wants to watch it side by side with you') : p.status === 'pending' ? T('Waiting for them to accept') : `${T('You')} ${ep(p.a === me.user_id ? p.a_at : p.b_at)} · ${other.name} ${ep(p.a === me.user_id ? p.b_at : p.a_at)}`;
+    return `<div class="dw-req">${dwFace(other.avatar, other.name, 38)}<div><b>${esc(p.title.title + ' · ' + other.name)}</b><small class="dim">${esc(line)}</small></div>${incoming ? `<button class="btn dw-go sm" data-pacc="${i}">${T('Accept')}</button>` : ''}<button class="btn sm" data-pend="${i}">${T(incoming ? 'Decline' : 'End')}</button></div>`;
+  }).join('');
+  const lab = (t, c) => `<div class="nlab dw-lab" style="--t:${c}"><i></i>${esc(T(t))}</div>`;
+  return (nights ? lab('Diwaniya nights', '#FF8A5C') + nights : '') + (pacts ? lab('Side by side', '#2DD4BF') + `<div class="ngroup">${pacts}</div>` : '');
+}
+function dwNightsWire(box, redraw) {
+  const me = DW.me;
+  box.querySelectorAll('[data-rsvp]').forEach(b => b.onclick = () => dwAct(async () => { const [i, st] = b.dataset.rsvp.split(':'); const n = DW.nights[+i];
+    await dwCall('PATCH', `dw_rsvps?night_id=eq.${n.id}&user_id=eq.${me.user_id}`, { status: st }, 'return=minimal'); await dwRefreshMore(); redraw(); }));
+  box.querySelectorAll('[data-ncancel]').forEach(b => b.onclick = () => dwAct(async () => { const n = DW.nights[+b.dataset.ncancel]; await dwCall('DELETE', `dw_nights?id=eq.${n.id}`); DW.nights = DW.nights.filter(x => x !== n); redraw(); }));
+  box.querySelectorAll('[data-room]').forEach(b => b.onclick = () => { const n = DW.nights[+b.dataset.room]; DW.pendingNight = n; quickPlay(n.title.type, n.title.tmdbId, n.title.season ?? undefined, n.title.episode ?? undefined); });
+  box.querySelectorAll('[data-pacc]').forEach(b => b.onclick = () => dwAct(async () => { const p = DW.pacts[+b.dataset.pacc]; await dwRpc('dw_pact_accept', { p: p.id, at: dwProgress(p.title.tmdbId) }); await dwRefreshMore(); redraw(); }));
+  box.querySelectorAll('[data-pend]').forEach(b => b.onclick = () => dwAct(async () => { const p = DW.pacts[+b.dataset.pend]; await dwCall('DELETE', `dw_pacts?id=eq.${p.id}`); DW.pacts = DW.pacts.filter(x => x !== p); redraw(); }));
+}
+/** In the recommend sheet: plan a night (easy times, pick friends) and, for a series, side by side with a friend. */
+function dwPlanHTML(t) {
+  if (!DW.me) return '';
+  const times = dwNightTimes();
+  const friends = DW.circle.map((f, i) => `<button class="chip sm on" data-g="${i}">${esc(f.name)}</button>`).join('');
+  const pact = t.type === 'tv' && DW.circle.length && !(DW.pacts || []).some(p => p.title.tmdbId === +t.tmdbId)
+    ? `<h4 class="dw-tl">${T('Watch it side by side')}</h4><p class="dim">${T('Pick a friend: you keep to the same episode, and Lumio stops you watching ahead.')}</p><div class="chips">${DW.circle.map((f, i) => `<button class="chip sm" data-pact="${i}">${esc(f.name)}</button>`).join('')}</div>` : '';
+  return `<h4 class="dw-ol">${T('Plan a Diwaniya night')}</h4><div class="chips">${times.map(([l, ms], i) => `<button class="chip sm ${i ? '' : 'on'}" data-time="${ms}">${esc(l)}</button>`).join('')}</div>
+    ${friends ? `<div class="chips">${friends}</div><button class="btn dw-orange" id="dwplan">${T('Plan it')}</button>` : `<p class="dim">${T('Add friends to your diwaniya first.')}</p>`}${pact}`;
+}
+function dwPlanWire(root, t) {
+  let at = +(root.querySelector('[data-time]')?.dataset.time || 0);
+  const guests = new Set(DW.circle.map(f => f.user_id));
+  root.querySelectorAll('[data-time]').forEach(b => b.onclick = () => { at = +b.dataset.time; root.querySelectorAll('[data-time]').forEach(x => x.classList.toggle('on', x === b)); });
+  root.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { const id = DW.circle[+b.dataset.g].user_id; guests.has(id) ? guests.delete(id) : guests.add(id); b.classList.toggle('on', guests.has(id)); });
+  const plan = $('#dwplan', root);
+  if (plan) plan.onclick = () => dwAct(async () => {
+    if (!guests.size) return toast('Add friends to your diwaniya first.');
+    await dwRpc('dw_plan', { t: { type: t.type, tmdbId: +t.tmdbId, title: String(t.title).slice(0, 200), poster: t.poster || null }, at: new Date(at).toISOString(), guests: [...guests] });
+    closeSheet(); toast('Night planned. Your diwaniya will see it.'); dwRefreshMore();
+  });
+  root.querySelectorAll('[data-pact]').forEach(b => b.onclick = () => dwAct(async () => {
+    const f = DW.circle[+b.dataset.pact];
+    await dwCall('POST', 'dw_pacts', { b: f.user_id, title: { type: 'tv', tmdbId: +t.tmdbId, title: String(t.title).slice(0, 200), poster: t.poster || null }, a_at: dwProgress(+t.tmdbId) }, 'return=minimal');
+    closeSheet(); toast(T('Asked') + ' ' + f.name); dwRefreshMore();
+  }));
+}
+// moments in the player
+const MOM = { key: null, list: [], last: -1, showing: null, at: 0 };
+async function dwMomentsLoad(w) {
+  const k = w ? `${w.type}:${w.tmdbId}:${w.season}:${w.episode}` : null;
+  if (k === MOM.key) return;
+  Object.assign(MOM, { key: k, list: [], last: -1, showing: null });
+  if (!w || !SESSION || S.diwaniyaTab === false) return;
+  const got = await dwRpc('dw_moments', Object.assign({ t: w.type, tmdb: w.tmdbId }, w.season != null ? { s: w.season, e: w.episode } : {})).catch(() => []);
+  if (MOM.key === k) MOM.list = (got || []).filter(m => m.user_id !== DW.me?.user_id).sort((a, b) => a.pos_ms - b.pos_ms);
+}
+function dwMomentsTick(pos) {
+  const now = Date.now(), el = PLAYER.el; if (!el) return;
+  if (MOM.showing && now - MOM.at > 4500) { MOM.showing = null; $('#dwmom', el)?.remove(); }
+  const prev = MOM.last; MOM.last = pos;
+  if (prev < 0 || pos < prev || pos - prev > 3000 || !MOM.list.length) return;
+  const m = MOM.list.find(x => x.pos_ms > prev && x.pos_ms <= pos); if (!m) return;
+  MOM.showing = m; MOM.at = now;
+  let b = $('#dwmom', el); if (!b) { b = document.createElement('div'); b.id = 'dwmom'; b.className = 'dw-mom'; el.appendChild(b); }
+  b.innerHTML = `${dwFace(m.avatar, m.name, 34)}<div><b>${esc(m.name)}</b><span>${esc(m.note)}</span></div>`;
+}
+function dwMomentSheet() {
+  const w = dwWatching(); if (!w || !PLAYER.v) return;
+  const pos = Math.round(PLAYER.v.currentTime * 1000);
+  const emoji = ['😂', '😱', '🔥', '❤️', '😭', '🤯', '👏'];
+  let pick = emoji[0];
+  const root = sheet('Leave a moment', [], `<form class="dw-sheet" id="dwmf"><p class="dim">${esc(T('Your diwaniya sees it when they get to %s, never before.').replace('%s', dwClock(pos)))}</p>
+    <div class="dw-emo">${emoji.map((e, i) => `<button type="button" class="${i ? '' : 'on'}" data-e="${e}">${e}</button>`).join('')}</div><input class="field" id="dwmt" maxlength="120" placeholder="${esc(T('A few words (optional)'))}" autocomplete="off"><button class="btn dw-go" type="submit">${T('Leave it')}</button></form>`);
+  root.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { pick = b.dataset.e; root.querySelectorAll('[data-e]').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#dwmf', root).onsubmit = e => { e.preventDefault(); dwAct(async () => {
+    await dwCall('POST', 'dw_posts', { kind: 'moment', title: w, note: (pick + ' ' + $('#dwmt', root).value.trim()).trim().slice(0, 140), pos_ms: pos }, 'return=minimal');
+    closeSheet(); toast('Moment left');
+  }); };
+}
+/** When the player opens: friends' moments, a night's room, and the side-by-side check. */
+async function dwPlayerStart(v) {
+  const w = dwWatching();
+  if (SESSION && S.diwaniyaTab !== false) { if (!DW.known) await dwRefresh().catch(() => {}); await dwRefreshMore().catch(() => {}); }
+  dwMomentsLoad(w);
+  const t = setInterval(() => { if (PLAYER.v !== v) return clearInterval(t); dwMomentsTick(Math.round(v.currentTime * 1000)); }, 500);
+  const n = DW.pendingNight; DW.pendingNight = null;
+  if (n && +PLAYER.req?.id === +n.title.tmdbId) setTimeout(() => dwAct(async () => {
+    if (n.party) return partyJoin(n.party);
+    if (!PARTY.code) partyCreate();
+    const mine = PARTY.code; if (!mine) return;
+    const got = await dwRpc('dw_night_room', { n: n.id, code: mine });
+    if (got && got !== mine) { partyLeave(true); partyJoin(got); }
+  }), 1500);
+  const ahead = dwPactAhead(PLAYER.req);
+  if (ahead) {
+    v.pause();
+    sheet(T('Side by side with %s').replace('%s', ahead.name), [
+      { t: 'Wait for them', fn: () => history.back() },
+      { t: 'Watch ahead', fn: () => v.play().catch(() => {}) },
+    ], `<p class="dim" style="padding:0 20px">${esc(T("They've watched up to S%1 E%2. Wait for them, or watch ahead?").replace('%1', Math.floor(ahead.at / 1000)).replace('%2', ahead.at % 1000))}</p>`);
+  }
+}
+
 function partyJoin(raw) {
   const c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   if (c.length < 4) return toast('Enter the party code');
@@ -6585,6 +6985,7 @@ function partyJoin(raw) {
 }
 function partyLeave(quiet) {
   if (!PARTY.code) return;
+  talkStop(); TALK.queue.length = 0; try { TALK.playing?.pause(); } catch { /* */ } TALK.playing = TALK.who = null;
   pCast('bye', { from: PARTY.id }); PARTY.closed = true; try { PARTY.ws?.close(); } catch { /* */ }
   clearInterval(PARTY.ticker); clearInterval(PARTY.hb); clearTimeout(PARTY.hostCheck);
   PARTY.code = null; PARTY.members = []; PARTY.hostId = PARTY.controllerId = null; PARTY.title = PARTY.remote = null; PARTY.detached = false;
@@ -6641,7 +7042,64 @@ function pHandle(ev, o) {
     if (!$('.sheet.party')) PARTY.unread++;
     pRender(); pSheetRefresh();
   } else if (ev === 'react') pFloat(o.emoji, o.name);
+  else if (ev === 'clip') {
+    const bytes = clipBytes(o.data, o.ms); if (!bytes) return;
+    PARTY.chat.push({ id: String(o.id || Date.now()), from, name: String(o.name || '?').slice(0, 40), text: '🎙 ' + clipLen(o.ms), mine: false, at: Date.now() });
+    if (PARTY.chat.length > 200) PARTY.chat.shift();
+    TALK.queue.length < 5 && TALK.queue.push([String(o.name || '?').slice(0, 40), bytes]); if (!TALK.playing) talkNext();
+    pRender(); pSheetRefresh();
+  }
 }
+/* clip helpers: begin */
+// Walkie-talkie clips (the same rules as the apps' VoiceClips): at most 15 s, ~120 KB, and only AAC (MP4), WebM or Ogg sound.
+function clipKind(b) {
+  if (b.length > 12 && b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70) return 'audio/mp4';
+  if (b.length > 4 && b[0] === 0x1A && b[1] === 0x45 && b[2] === 0xDF && b[3] === 0xA3) return 'audio/webm';
+  if (b.length > 4 && b[0] === 0x4F && b[1] === 0x67 && b[2] === 0x67 && b[3] === 0x53) return 'audio/ogg';
+  return null;
+}
+function clipBytes(b64, ms) {
+  if (typeof b64 !== 'string' || typeof ms !== 'number' || ms < 300 || ms > 15000 || !b64 || b64.length > 160000 || !/^[A-Za-z0-9+/=]+$/.test(b64)) return null;
+  let b; try { b = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); } catch { return null; }
+  return clipKind(b) ? b : null;
+}
+const clipLen = ms => '0:' + String(Math.min(15, Math.max(1, Math.round(ms / 1000)))).padStart(2, '0');
+/* clip helpers: end */
+const TALK = { queue: [], playing: null, rec: null, chunks: [], at: 0, who: null };
+function talkDuck(on) { if (PLAYER.v) PLAYER.v.volume = on ? 0.3 : 1; }
+function talkNext() {
+  const n = TALK.queue.shift();
+  if (!n) { TALK.playing = null; TALK.who = null; talkDuck(false); pRender(); return; }
+  const url = URL.createObjectURL(new Blob([n[1]], { type: clipKind(n[1]) }));
+  const a = new Audio(url); TALK.playing = a; TALK.who = n[0]; talkDuck(true); pRender();
+  const done = () => { URL.revokeObjectURL(url); talkNext(); };
+  a.onended = done; a.onerror = done; a.play().catch(done);
+}
+/** Hold to talk: records from the microphone (the browser asks the first time). */
+async function talkStart() {
+  if (TALK.rec || !PARTY.code || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    const type = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t));
+    const rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 32000 }, type ? { mimeType: type } : {}));
+    TALK.rec = rec; TALK.chunks = []; TALK.at = Date.now();
+    rec.ondataavailable = e => e.data.size && TALK.chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const ms = Math.min(15000, Date.now() - TALK.at); TALK.rec = null; pRender();
+      if (ms < 400) return;
+      const buf = new Uint8Array(await new Blob(TALK.chunks).arrayBuffer());
+      let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+      const data = btoa(bin);
+      if (!clipBytes(data, ms)) return toast('Too long to send');
+      const id = Date.now().toString(36);
+      PARTY.chat.push({ id, from: PARTY.id, name: myName(), text: '🎙 ' + clipLen(ms), mine: true, at: Date.now() });
+      pCast('clip', { id, from: PARTY.id, name: myName(), ms, data }); pRender(); pSheetRefresh();
+    };
+    talkDuck(false); rec.start(); setTimeout(() => TALK.rec === rec && rec.stop(), 15000); pRender();
+  } catch { toast('Lumio needs the microphone to talk to the party'); }
+}
+function talkStop() { if (TALK.rec && TALK.rec.state === 'recording') TALK.rec.stop(); }
 function pPresence() {
   const before = new Set(PARTY.members.map(m => m.id));
   PARTY.members = Object.entries(PARTY.presence).map(([k, metas]) => { const m = metas[metas.length - 1] || {}; return { id: m.id || k, name: m.name || '?', device: m.device || 'phone', joinedAt: +m.joinedAt || 0 }; })
@@ -6752,7 +7210,11 @@ function pRender() {
   ov.innerHTML = `<div class="p-who"><i class="${PARTY.connected ? 'on' : ''}"></i>🎉 ${esc(PARTY.code)} · ${PARTY.members.length}${PARTY.controllerId ? ` <small>🎮 ${esc(isCtl() ? T('you') : pName(PARTY.controllerId))}</small>` : ''}</div>
     <div class="p-chat">${recent.map(c => `<div><b>${esc(c.mine ? T('You') : c.name)}</b> ${esc(c.text)}</div>`).join('')}</div>
     ${PARTY.detached && !isCtl() ? `<button class="p-sync" id="psync">${ic('sync')}${T('Back in sync with the party')}</button>` : ''}
-    ${isHost() && PARTY.requests.length ? `<div class="p-ask">🎮 ${esc(PARTY.requests[PARTY.requests.length - 1].name)} ${T('asks for control')} <button id="pallow">${T('Allow')}</button></div>` : ''}`;
+    ${isHost() && PARTY.requests.length ? `<div class="p-ask">🎮 ${esc(PARTY.requests[PARTY.requests.length - 1].name)} ${T('asks for control')} <button id="pallow">${T('Allow')}</button></div>` : ''}
+    ${TALK.who ? `<div class="p-talking">${ic('mic')}${esc(TALK.who)} · ${T('talking')}</div>` : ''}
+    ${!window.LumioTV && navigator.mediaDevices?.getUserMedia ? `<button class="p-talk ${TALK.rec ? 'on' : ''}" id="ptalk">${ic('mic')}${T(TALK.rec ? 'Talking… let go to send' : 'Hold to talk')}</button>` : ''}`;
+  const tb = $('#ptalk', ov);
+  if (tb) { tb.onpointerdown = e => { e.stopPropagation(); e.preventDefault(); addEventListener('pointerup', talkStop, { once: true }); addEventListener('pointercancel', talkStop, { once: true }); talkStart(); }; tb.onclick = e => e.stopPropagation(); }
   $('#psync', ov)?.addEventListener('click', e => { e.stopPropagation(); PARTY.detached = false; pSync(); pRender(); });
   $('#pallow', ov)?.addEventListener('click', e => { e.stopPropagation(); partyGive(PARTY.requests[PARTY.requests.length - 1].id); });
   pPill();
