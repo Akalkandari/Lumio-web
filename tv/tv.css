@@ -497,3 +497,28 @@ html.tv .hero-info .hb-glass { width: 46px; height: 46px; }
 html.tv .set-page:has(> .ap-live) { display: grid; grid-template-columns: minmax(360px, 38%) minmax(0, 1fr); column-gap: 40px; align-items: start; }
 html.tv .set-page:has(> .ap-live) > * { grid-column: 2; }
 html.tv .set-page > .ap-live { grid-column: 1; grid-row: 1 / span 60; position: sticky; top: 24px; min-height: 300px; }
+
+/* ── A category page (genre, franchise, studio, decade, Trending…) as on Android TV: on the left the way back, the
+   name and the switches, standing still; on the right four posters across. Tablets get this too (the Samsung TV draws
+   these pages with Lightning, and falls back to this). ── */
+html.tv .cg { display: grid; grid-template-columns: 280px minmax(0, 1fr); column-gap: 24px; align-items: start; padding: 24px 40px 0 28px; }
+html.tv .cg-side { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 14px; }
+html.tv .cg-side .back { position: static; align-self: flex-start; }
+html.tv .cg .banner { height: auto; aspect-ratio: 4 / 3; margin: 0; border-radius: 22px; }
+html.tv .cg .banner .ttl { left: 16px; right: 16px; bottom: 16px; }
+html.tv .cg .banner .ttl h1 { font-size: 30px; }
+html.tv .cg .banner .ttl p { font-size: 14px; }
+html.tv .cg .banner .ttl h1 .cat-flogo { height: 54px; max-width: 100%; }
+html.tv .cg-side .gutter, html.tv .cg-main { padding-left: 0; padding-right: 0; }
+html.tv .cg-bar { flex-direction: column; align-items: stretch; padding-top: 0; }
+html.tv .cg-track { flex-direction: column; gap: 4px; border-radius: 18px; }
+html.tv .cg-track button { height: 44px; border-radius: 14px; text-align: start; }
+html.tv .cg-sort { margin: 0; height: 44px; border-radius: 14px; padding: 0 14px; font-size: 14px; }
+html.tv .cg-main #cgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-top: 4px !important; }
+@media (orientation: portrait) { html.tv .cg-main #cgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } html.tv .cg { grid-template-columns: 230px minmax(0, 1fr); } }
+
+/* the compact menu bar stays compact with the names on (they only show on the highlighted icon) */
+html.tv .glass-nav.compact.labels { padding: 4px 8px; border-radius: 25px; }
+html.tv .glass-nav.compact.labels .nav-item { height: 40px; border-radius: 20px; }
+html.tv .glass-nav.compact.labels .nav-item:not(:focus) { width: 54px; }   /* the highlighted one still opens up to show its name */
+html.tv .glass-nav.compact.labels .nav-item svg { width: 26px; height: 26px; }

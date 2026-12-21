@@ -2994,11 +2994,11 @@ async function catalogView(kind, key, token) {
   if (info.service) { serviceRows(info, head, token); return; }
   // as the apps' category page: the banner as a card, Movies / Series as one track with the sort beside it, the most
   // watched title big, then three posters a row on phones
-  view.innerHTML = `<div class="cg">${head}
+  view.innerHTML = `<div class="cg"><div class="cg-side">${head}
     <div class="gutter">
       <div class="cg-bar">${info.mq != null && info.tq != null ? `<div class="cg-track" id="types"><button class="on" data-t="movie">${T("Movies")}</button><button data-t="tv">${T("Series")}</button></div>` : ''}
-      ${info.sortable ? `<button class="lib-sort cg-sort" id="csort">${ic('sort')}<span>${T(sorts[0][1])}</span></button>` : ''}</div>
-      <div id="ctop"></div><div class="grid g3" id="cgrid" style="padding-top:12px"></div><div id="cmore" style="height:1px"></div>
+      ${info.sortable ? `<button class="lib-sort cg-sort" id="csort">${ic('sort')}<span>${T(sorts[0][1])}</span></button>` : ''}</div></div></div>
+    <div class="gutter cg-main"><div id="ctop"></div><div class="grid g3" id="cgrid" style="padding-top:12px"></div><div id="cmore" style="height:1px"></div>
     </div></div>`;
   if (kind === 'world') GenreScenes.attach($('#bn-scene'), info.scene, 0);
   fillRowArt(view);
@@ -3022,7 +3022,7 @@ async function catalogView(kind, key, token) {
     const fresh = res.filter(x => !seen.has(x.media_type + x.id));
     if (!st.items.length) grid.innerHTML = '';
     // the first page's number one, big: "Most watched in Action" (popular order only)
-    const top = page === 1 && mySort === sorts[0][0] && fresh[0]?.backdrop_path ? fresh.shift() : null, tbox = $('#ctop');
+    const top = page === 1 && mySort === sorts[0][0] && fresh[0]?.backdrop_path && !document.documentElement.classList.contains('tv') ? fresh.shift() : null, tbox = $('#ctop');   // (not on a TV or tablet: as on Android TV, the grid starts at once)
     if (page === 1 && tbox) tbox.innerHTML = top ? `<a class="cg-top" href="#/details/${top.media_type}/${top.id}" style="--c1:${info.c1};--c2:${info.c2}">${img(IMG + 'w780' + top.backdrop_path)}
       <span><small>${esc(S.lang === 'ar' ? `${T('Most watched in')} ${T(info.title)}` : `Most watched in ${info.service || info.studio ? info.title : T(info.title)}`)}</small><b>${esc(titleOf(top))}</b>
       <i>${esc(T(top.media_type === 'tv' ? 'Series' : 'Movie'))}${yearOf(top) ? ' · ' + yearOf(top) : ''}${top.vote_average ? ` · <em>★ ${top.vote_average.toFixed(1)}</em>` : ''}</i></span></a>` : '';
