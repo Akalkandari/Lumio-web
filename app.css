@@ -2915,6 +2915,7 @@ html.tv .sheet.dws { inset: 0 0 0 auto; transform: none; width: 600px; height: 1
 .dwp-who { position: absolute; z-index: 1; inset-inline: 16px; bottom: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
 .dwp.wide .dwp-who { align-items: flex-start; text-align: start; }
 .dwp-ring { line-height: 0; border-radius: 50%; box-shadow: 0 0 0 4px var(--bg, #0B0B0F), 0 0 0 7px #fff; }
+.dwp-ring .dw-dot { right: -2px; bottom: -2px; }  /* on the white ring, not on the face */
 .dwp-who h2 { margin: 10px 0 0; font: italic 800 30px 'Playfair Display', Georgia, serif; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dwp-who > small { color: var(--dim); font-weight: 700; }
 .dwp-now { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 12px 6px 6px; border-radius: 99px; background: rgba(255,255,255,.08); font: 700 12.5px Inter, sans-serif; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
