@@ -2818,6 +2818,9 @@ html.tv .rx-side .rx-inv-art { height: 240px; } html.tv .rx-side .rx-inv-b b { f
 .dw-msgb i { position: absolute; top: -3px; inset-inline-end: -3px; min-width: 16px; height: 16px; padding: 0 3px; border-radius: 8px; background: #34D399; color: #04241A; font: 900 9px/16px Inter, sans-serif; font-style: normal; }
 .dw-chips { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px var(--gut, 16px) 6px; margin-top: 6px; }
 .dw-chips::-webkit-scrollbar { display: none; }
+/* under the title bar, which floats over the hero (it hides on TV, where the chips lead) */
+.dw-hero > .dw-chips { margin-top: calc(26px + var(--safe-t, 0px) + 46px); }
+html.tv .dw-hero > .dw-chips { margin-top: 6px; }
 .dwc { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px 0 6px; border: 0; border-radius: 21px; background: rgba(21,21,28,.8); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); color: #fff; font: 900 14px Inter, sans-serif; cursor: pointer; max-width: 220px; }
 .dwc b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dwc:not(:has(.dw-stack)) { padding-inline-start: 14px; }
@@ -2915,7 +2918,7 @@ html.tv .sheet.dws { inset: 0 0 0 auto; transform: none; width: 600px; height: 1
 .dwp-who { position: absolute; z-index: 1; inset-inline: 16px; bottom: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
 .dwp.wide .dwp-who { align-items: flex-start; text-align: start; }
 .dwp-ring { line-height: 0; border-radius: 50%; box-shadow: 0 0 0 4px var(--bg, #0B0B0F), 0 0 0 7px #fff; }
-.dwp-ring .dw-dot { right: -2px; bottom: -2px; }  /* on the white ring, not on the face */
+.dwp-ring .dw-dot { right: -4px; bottom: -4px; width: 20px; height: 20px; margin: 0; }  /* wholly outside the picture, on the white ring */
 .dwp-who h2 { margin: 10px 0 0; font: italic 800 30px 'Playfair Display', Georgia, serif; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dwp-who > small { color: var(--dim); font-weight: 700; }
 .dwp-now { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 12px 6px 6px; border-radius: 99px; background: rgba(255,255,255,.08); font: 700 12.5px Inter, sans-serif; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

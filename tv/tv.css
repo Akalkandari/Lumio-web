@@ -1,4 +1,5 @@
-/* Lumio for Samsung TVs: on top of the website's app.css (see tv.js). */
+/* Lumio for Samsung TVs: on top of the website's app.css (see tv.js). Tablets and iPads get this layout too, without tv.js
+   (html.tablet, set in index.html): what a remote makes unneeded (Back, close, full screen, typing a link) stays for touch. */
 
 /* Sized for the sofa: the app is laid out 1280 x 720 (what Lumio on Android TV draws at) and the TV shows that on the
    whole screen (tv.js asks for it). A TV that won't lay out at that width gets the page zoomed by --z instead
@@ -33,7 +34,7 @@ html.tv-playing body > :not(.player):not(#sheet-root):not(#toast):not(#fasthome)
 html.tv-playing:not(.fast-player) #fasthome { visibility: hidden; }   /* the film's controls are drawn there (fast-player) */
 html.tv .tv-av { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* nothing for these on a TV: AirPlay, picture in picture, full screen, other players */
-html.tv #pair, html.tv #ppip, html.tv #bfull, html.tv #bopen { display: none; }
+html.tv:not(.tablet) #pair, html.tv:not(.tablet) #ppip, html.tv:not(.tablet) #bfull, html.tv:not(.tablet) #bopen { display: none; }
 
 /* Subtitles, drawn by Lumio over the picture (size and background box from Settings → Subtitles) */
 .tv-sub { position: absolute; left: 6%; right: 6%; bottom: 8%; z-index: 2; text-align: center; pointer-events: none; font-size: 36px; }
@@ -86,7 +87,7 @@ html.tv .tvd-info .tp-meta { justify-content: flex-start; font-size: 17px; }
 html.tv .tvd-info .tp-story { text-align: start; padding: 0; margin: 0; max-width: none; }
 html.tv .tvd-info .tp-genres { font-size: 15px; }
 html.tv .tvd-info .tp-ov { font-size: 17px; line-height: 25px; }
-html.tv .tvd-info .tp-more { display: none; }
+html.tv:not(.tablet) .tvd-info .tp-more { display: none; }
 html.tv .tvd-info .tp-watch { justify-content: flex-start; padding: 4px 0 0; }
 html.tv .tvd-info .tp-pp { width: auto; min-width: 280px; height: 56px; }
 html.tv .tvd-info .tp-acts { justify-content: flex-start; gap: 10px; margin: 0; padding: 0; max-width: none; }
@@ -94,7 +95,7 @@ html.tv .tvd-info .tp-act { flex: none; flex-direction: row; gap: 8px; padding: 
 html.tv .tvd-info .tp-act span { font-size: 15px; }
 html.tv .tvd-info .tp-act:focus { outline: none; background: #fff; color: #000; }
 html.tv .tvd-info .tp-act:focus span, html.tv .tvd-info .tp-act:focus svg { color: #000; }
-html.tv .tp-bar, html.tv .tp-hero .mute-btn { display: none; }
+html.tv:not(.tablet) .tp-bar, html.tv:not(.tablet) .tp-hero .mute-btn { display: none; }
 html.tv .tp-h, html.tv .tp-seasons, html.tv .tp-search, html.tv .tp-eps, html.tv .tp-cast { max-width: none; padding-left: calc(5 * var(--vw)); padding-right: calc(5 * var(--vw)); }
 
 /* ════════════════════════════════════════ Round 3: a real TV layout (1280 x 720), like Lumio on Android TV ════════ */
@@ -109,7 +110,7 @@ html.tv { --pad: 64px; --poster: 164px; }
 /* the highlight on buttons: a white ring with a dark gap, seen on light and dark buttons alike */
 html.tv .btn:focus, html.tv .chip:focus, html.tv .sbtn:focus, html.tv .icon-btn:focus { outline: none; box-shadow: 0 0 0 3px rgba(0, 0, 0, .7), 0 0 0 6px #fff; }
 /* no on-screen Back button: the remote has one */
-html.tv #view .icon-btn.back { display: none; }
+html.tv:not(.tablet) #view .icon-btn.back { display: none; }
 
 /* ── The menu: floats over the picture at the top, steps out of the way once you're down in the page ── */
 html.tv .glass-nav { top: 20px; }
@@ -202,7 +203,7 @@ html.tv .sheet .opt:focus small, html.tv .sheet .opt:focus .chk { color: rgba(0,
 /* ── The player's controls, sized for the sofa (like Lumio on Android TV): the name big at the bottom left, a thicker
    bar, and the buttons with their names (Sources first) ── */
 html.tv .p-top { padding: 28px 52px 10px; }
-html.tv #pclose { display: none; }
+html.tv:not(.tablet) #pclose { display: none; }
 html.tv .p-bot { padding: 6px 64px 36px; }
 html.tv .p-title b { font-size: 30px; font-weight: 700; }
 html.tv .p-meta { font-size: 17px; margin-top: 4px; }
@@ -230,7 +231,7 @@ html.tv #view.no-nav { padding-top: 0; }
 /* chips (filters, seasons, library tabs): the highlight fills the chip, so a row's edge never cuts it */
 html.tv .chip:focus { box-shadow: none; background: #fff; color: #000; }
 /* Sources page: nothing to type or pick from a file on a TV, and the Safari notes don't apply */
-html.tv #purl, html.tv label:has(#pfile), html.tv .source .warn { display: none; }
+html.tv:not(.tablet) #purl, html.tv:not(.tablet) label:has(#pfile), html.tv:not(.tablet) .source .warn { display: none; }
 html.tv .source:focus { outline: none; box-shadow: 0 0 0 3px #fff; }
 
 /* ════════════════════════════════════════ Round 4 ════════════════════════════════════════ */
@@ -493,6 +494,6 @@ html.tv .hb-glass:focus { outline: none; transform: scale(1.06); box-shadow: 0 0
 html.tv .hero-info .hb-glass { width: 46px; height: 46px; }
 
 /* Appearance on the TV (as Lumio for Android TV): the live preview stays on the left while you move on the right */
-html.tv .set-page:has(> .ap-live) { display: grid; grid-template-columns: minmax(360px, 38%) 1fr; column-gap: 40px; align-items: start; }
+html.tv .set-page:has(> .ap-live) { display: grid; grid-template-columns: minmax(360px, 38%) minmax(0, 1fr); column-gap: 40px; align-items: start; }
 html.tv .set-page:has(> .ap-live) > * { grid-column: 2; }
 html.tv .set-page > .ap-live { grid-column: 1; grid-row: 1 / span 60; position: sticky; top: 24px; min-height: 300px; }

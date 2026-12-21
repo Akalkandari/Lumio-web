@@ -5122,7 +5122,8 @@ function openPlayer() {
     else showUI();
   };
   addEventListener('keydown', onKey);
-  el.addEventListener('mousemove', () => showUI());
+  // a real mouse only: phones send a fake mousemove with every tap, which showed the controls just before the tap hid them
+  el.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') showUI(); });
 
   // ---- The film's own sound: a copy with several languages often lists a dub first, so the original-language track
   // is turned on when the copy has one (Safari and the Samsung TV show the tracks; other browsers play the first)
@@ -6640,6 +6641,13 @@ const dwNames = n => n.length === 0 ? '' : n.length === 1 ? n[0] : n.length === 
 const dwEpOfTitle = t => t && t.season != null && t.episode != null ? `S${t.season} E${t.episode}` : '';
 /* dw helpers: end */
 
+// a TV with a remote (not a tablet, which has the TV layout but a touch screen, a keyboard and WhatsApp)
+const onTV = () => document.documentElement.classList.contains('tv') && !document.documentElement.classList.contains('tablet');
+// tablets: a tap leaves no TV highlight on what was tapped (the remote's highlight follows focus; a finger doesn't need it)
+if (document.documentElement.classList.contains('tablet')) document.addEventListener('click', e => {
+  const a = document.activeElement;
+  if (e.detail && a && a !== document.body && a === e.target.closest('button, a, [tabindex]')) a.blur();
+});
 const DW = { me: null, known: false, circle: [], requests: [], feed: null, landed: [], offline: false, beat: 0, at: 0, rooms: [], members: [], asks: [], votes: [], chats: [], room: null, openChat: null };
 async function dwCall(method, path, body, prefer) {
   if (!SESSION) throw new Error('Sign in to use Diwaniya');
@@ -6725,7 +6733,7 @@ const dwFaces = (list, size) => `<span class="dw-stack">${list.slice(0, 4).map(f
 const dwAt = iso => { const t = Date.parse(iso); return isNaN(t) ? 0 : t; };
 /** The banner's stories: parties, picks that landed, the next night, what friends watch, new picks (a quiet one otherwise). */
 function dwStories(me, go) {
-  const out = [], now = Date.now(), isTV = document.documentElement.classList.contains('tv');
+  const out = [], now = Date.now(), isTV = onTV();
   const people = dwPeople(DW.room), room = dwRoomNow(), nights = (DW.nights || []).filter(x => (x.room_id ?? null) === DW.room);
   const parties = {};
   people.filter(f => f.online && f.party).forEach(f => (parties[f.party] = parties[f.party] || []).push(f));
@@ -6798,7 +6806,7 @@ function diwaniyaView(addCode = '', joinCode = '', chatWith = '') {
         <div class="row-btns hb-btns">${playPill({ id: 'dw-act', cls: 'hero-pp', label: s.action, tint: s.tint })}
           ${s.second ? (s.second.href ? `<a class="hb-glass dw-wide" href="${esc(s.second.href)}" target="_blank" rel="noopener">${ic(s.second.icon)}<span>${esc(s.second.label)}</span></a>`
             : `<button class="hb-glass dw-wide" id="dw-2nd">${ic(s.second.icon)}<span>${esc(s.second.label)}</span></button>`) : ''}
-          ${isTV ? `<button class="hb-glass dw-wide" data-plan>${ic('cal')}<span>${T('Plan a night')}</span></button><button class="hb-glass dw-wide" data-msgs>${ic('chat')}<span>${T('Messages')}</span></button>` : ''}
+          ${isTV ? `${s.action === T('Plan a night') ? '' : `<button class="hb-glass dw-wide" data-plan>${ic('cal')}<span>${T('Plan a night')}</span></button>`}<button class="hb-glass dw-wide" data-msgs>${ic('chat')}<span>${T('Messages')}</span></button>` : ''}
           ${isTV && stories.length > 1 ? `<button class="hb-glass" id="dw-next" aria-label="${esc(T('Next'))}">${ic('chevR')}</button>` : ''}</div></div>`;
     $('#dw-act', box).onclick = () => s.run();
     dwChipsWire(box, draw); box.querySelectorAll('[data-plan]').forEach(b => b.onclick = go.plan);
@@ -6836,7 +6844,7 @@ function diwaniyaView(addCode = '', joinCode = '', chatWith = '') {
       box.innerHTML = `<section class="dw-hero dw-empty" style="--t:#34D399">${wall}<div class="dw-top"><h1>${T('Diwaniya')}</h1><span class="dw-topr">${dwPillHTML()}${dwMsgBtn()}</span></div>${dwChipsHTML()}
         <div class="dw-info"><div class="dw-slots"><i>${ic('plus')}</i><i>${ic('plus')}</i>${dwFace(dwMyPic() || me.avatar, me.name, 54)}<i>${ic('plus')}</i><i>${ic('plus')}</i></div>
           <h2 class="dw-big">${T('Bring your people')}</h2><p>${T('Watch with family and friends, see what they love, plan a night together. Only the people you accept ever see you.')}</p>
-          <div class="row-btns hb-btns">${isTV ? '' : playPill({ tag: 'a', id: 'dw-inv', href: dwWa(dwInvite(me.code)), label: T('Invite'), tint: '#34D399', cls: 'hero-pp' })}
+          <div class="row-btns hb-btns">${onTV() ? '' : playPill({ tag: 'a', id: 'dw-inv', href: dwWa(dwInvite(me.code)), label: T('Invite'), tint: '#34D399', cls: 'hero-pp' })}
             <button class="hb-glass dw-wide" data-dw="add">${ic('plus')}<span>${T('Add by code')}</span></button></div>
           <button class="dw-codechip" id="dw-copy"><small>${T('Your code')}</small><b>${esc(me.code.replace(/(.{4})/, '$1 '))}</b>${ic('link')}</button></div></section>
         ${reqs}${loved.length ? lab('Loved something lately?', '#F472B6') + `<p class="dim gutter dw-note">${T('Recommend it now: your people see it the moment they join.')}</p><div class="rail gutter">${loved.map((e, i) =>
@@ -6893,7 +6901,7 @@ function diwaniyaView(addCode = '', joinCode = '', chatWith = '') {
       const roomAsks = room ? (DW.asks || []).filter(a => a.room_id === room.id) : [];
       const asksHTML = roomAsks.length ? lab('Asking to join', '#FF5C9A') + `<div class="gutter"><div class="ngroup">${roomAsks.map(a => `<div class="dw-req">${dwFace(a.avatar, a.name, 40)}<div><b>${esc(a.name)}</b><small class="dim">${esc(T('%1 asks to join %2').replace('%1', a.name).replace('%2', room.name))}</small></div><button class="btn dw-go sm" data-letin="${DW.asks.indexOf(a)}">${T('Let in')}</button><button class="btn sm" data-turn="${DW.asks.indexOf(a)}">${T('Not now')}</button></div>`).join('')}</div></div>` : '';
       const picks = feed.filter(p => p.kind === 'pick' && p.title);
-      const code = `<div class="gutter"><div class="ngroup dw-code"><div><small class="dim">${T('Your code')}</small><b>${esc(me.code.replace(/(.{4})/, '$1 '))}</b><small class="dim">${T('Friends add you with it. Only people you accept see you.')}</small></div>${isTV ? '' : `<a class="btn" href="${esc(dwWa(dwInvite(me.code)))}" target="_blank" rel="noopener">${ic('share')}${T('Invite on WhatsApp')}</a>`}<button class="btn" data-dw="add">${ic('plus')}${T('Add')}</button></div></div>`;
+      const code = `<div class="gutter"><div class="ngroup dw-code"><div><small class="dim">${T('Your code')}</small><b>${esc(me.code.replace(/(.{4})/, '$1 '))}</b><small class="dim">${T('Friends add you with it. Only people you accept see you.')}</small></div>${onTV() ? '' : `<a class="btn" href="${esc(dwWa(dwInvite(me.code)))}" target="_blank" rel="noopener">${ic('share')}${T('Invite on WhatsApp')}</a>`}<button class="btn" data-dw="add">${ic('plus')}${T('Add')}</button></div></div>`;
       const roomBox = room ? `<div class="gutter"><button class="dw-prev dw-roomset" style="--c:${dwRoomColor(room.color)}" data-roomset><span>${ic('tune')}</span><b>${esc(T('%s settings').replace('%s', room.name))}</b><small>${T('Invite, what it tells you, its Ramadan series, leave quietly')}</small></button></div>` : '';
       box.innerHTML = `<section class="dw-hero" id="dw-hero"></section>${room ? labT(T('Online in %s').replace('%s', room.name), '#34D399', ['Room', 'roomset']) : lab('Online now', '#34D399', ['Add', 'add'])}
         ${people.length ? `<div class="rail gutter dw-faces">${faces}</div>` : `<div class="gutter"><button class="dw-prev" style="--c:#34D399" data-roomset><span>${ic('plus')}</span><b>${T('Bring your people in')}</b><small>${T("Send the room's invite link, or add people you know.")}</small></button></div>`}${room ? asksHTML : reqs}
@@ -7053,7 +7061,7 @@ function dwRoomSheet(id, redraw) {
   let code = null, leaving = false, adding = new Set();
   const draw = () => {
     const r = (DW.rooms || []).find(x => x.id === id); if (!r) return closeSheet();
-    const people = dwPeople(id), addable = dwPeople(null).filter(f => !(f.rooms || []).includes(id)), m = dwMine(id), c = dwRoomColor(r.color), tv = document.documentElement.classList.contains('tv');
+    const people = dwPeople(id), addable = dwPeople(null).filter(f => !(f.rooms || []).includes(id)), m = dwMine(id), c = dwRoomColor(r.color), tv = onTV();
     const series = r.series, options = [...new Map((DW.feed || []).filter(p => p.title && p.title.type === 'tv').map(p => [p.title.tmdbId, p.title])).values()].slice(0, 8);
     const root = dwSheet(r.name, `<h2 class="dws-h"><i class="dw-dot" style="background:${c}"></i>${esc(r.name)}</h2><p class="dim">${esc(T('%d people').replace('%d', people.length + 1))}</p>
       <div class="dw-fr">${dwFace(dwMyPic() || DW.me.avatar, DW.me.name, 44)}${people.map(f => dwFace(f.avatar, f.name, 44, f.online)).join('')}</div>
@@ -7343,7 +7351,7 @@ function dmKind(b64) { const h = atob(b64.slice(0, 24)); return h.slice(4, 8) ==
 
 /** A conversation with f: bubbles (text, voice with 1x/1.5x/2x and its words, a title, a watch card, a reply), quick replies, the composer. */
 function dwChatPane(box, f, embedded, onBack) {
-  const tv = document.documentElement.classList.contains('tv');
+  const tv = onTV();
   let msgs = null, reply = null, speed = 1;
   DW.openChat = f.user_id;
   const me = DW.me.user_id;
@@ -7559,7 +7567,7 @@ async function dwRecommend(t) {
     return `<div class="rx-lab">${T('Side by side')}</div><div class="rx-pace">${bar(myFace, myName, '#2EE6D6')}${bar(f?.avatar, f?.name || '…', '#fff')}<p>${T('You keep to the same episode. If one of you gets ahead, Lumio holds the next one until the other catches up.')}</p></div>`; };
   const people = (sel, c, head, every) => `<div class="rx-lab">${T(head)}${every ? `<button class="rx-every" style="color:${c}" data-every>${T('Everyone')}</button>` : ''}</div>
     <div class="rx-ppl">${circle.map((f, i) => `<button class="rx-p ${sel.has(f.user_id) ? 'on' : ''}" style="--c:${c}" data-p="${i}" aria-pressed="${sel.has(f.user_id)}"><span>${dwFace(f.avatar, f.name, 46)}<i>${ic('check')}</i></span><b>${esc(f.name)}</b></button>`).join('')}</div>`;
-  const addBtns = wa => `<div class="rx-row">${wa && !document.documentElement.classList.contains('tv') ? `<a class="btn rx-wa" href="${esc(dwWa(dwInvite(me.code)))}" target="_blank" rel="noopener">${T('Invite on WhatsApp')}</a>` : ''}<button class="btn" data-add>${T('Add by code')}</button></div>`;
+  const addBtns = wa => `<div class="rx-row">${wa && !onTV() ? `<a class="btn rx-wa" href="${esc(dwWa(dwInvite(me.code)))}" target="_blank" rel="noopener">${T('Invite on WhatsApp')}</a>` : ''}<button class="btn" data-add>${T('Add by code')}</button></div>`;
   const panel = () => {
     if (st.tab === 0) return `<div class="rx-lab">${T('How good is it?')}</div><div class="rx-stars" role="radiogroup">${[1, 2, 3, 4, 5].map(i => `<button class="${i <= st.stars ? 'on' : ''}" data-s="${i}" role="radio" aria-checked="${i === st.stars}" aria-label="${esc(T('%d stars').replace('%d', i))}">${ic('star')}</button>`).join('')}<span class="rx-word">${T(words[st.stars - 1])}</span></div>
       <div class="rx-lab">${T('Your line')}</div><textarea class="field rx-line" id="dwrt" maxlength="500" rows="2" placeholder="${esc(T('Say why, in a line (no spoilers)'))}">${esc(st.note)}</textarea>
