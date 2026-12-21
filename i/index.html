@@ -17,12 +17,12 @@
 </style>
 </head>
 <body>
-<!-- Invite links land here (#/party/CODE, #/diwaniya/add/CODE). On Android, Lumio opens with the invite (its lumio:// link);
+<!-- Invite links land here (#/party/CODE, #/diwaniya/add/CODE, #/diwaniya/room/CODE). On Android, Lumio opens with the invite (its lumio:// link);
      without Lumio, Android goes on to the website, which keeps the invite through sign-in. Elsewhere, straight to the website. -->
 <main id="m" hidden><a id="app">Open in Lumio</a><a id="web" class="web">Continue on the website</a></main>
 <script>
 (function () {
-  var h = /^#\/(party\/[A-Za-z0-9]{4,8}|diwaniya\/add\/[A-Za-z0-9]{4,9})$/.test(location.hash) ? location.hash : '';
+  var h = /^#\/(party\/[A-Za-z0-9]{4,8}|diwaniya\/(add|room)\/[A-Za-z0-9]{4,9})$/.test(location.hash) ? location.hash : '';
   var web = new URL('../' + h, location.href).href;
   if (!h || !/Android/i.test(navigator.userAgent)) { location.replace(web); return; }
   var app = 'intent://' + h.slice(2) + '#Intent;scheme=lumio;package=com.lumio.app;S.browser_fallback_url=' + encodeURIComponent(web) + ';end';
