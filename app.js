@@ -587,7 +587,7 @@ function fromApp(a) {
     dwHidden: Array.isArray(a.dwHidden) ? a.dwHidden.filter(x => typeof x === 'string') : [],
     intro: a.introAnimation !== false, introSound: a.introSound !== false,
     skipIntro: (a.skipIntro || 'BUTTON').toLowerCase(), skipRecap: (a.skipRecap || 'BUTTON').toLowerCase(), skipCredits: (a.skipCredits || 'BUTTON').toLowerCase(),
-    skipNudity: !!a.skipNudity, subLang, trailers: a.trailerPreviews || 'sound', subScale: a.subtitleScale ?? 1, subBg: a.subtitleBackground ?? true,
+    skipNudity: !!a.skipNudity, subLang, trailers: a.trailerPreviews || 'sound', subScale: a.subtitleScale ?? 1, subBg: a.subtitleBackground ?? true, subColor: a.subtitleColor || 'white', subRaise: +a.subtitleRaise || 0,
     autoNext: a.autoPlayNext ?? true, lang: a.language || raw.get('lumio.deviceLang', 'en'),
     teams: Array.isArray(a.followedTeams) ? a.followedTeams : [], alerts: Array.isArray(a.matchAlerts) ? a.matchAlerts.filter(x => x && x.id) : [], favLeagues: Array.isArray(a.favLeagues) ? a.favLeagues.filter(x => typeof x === 'string') : [],
     iptv: Array.isArray(a.iptvSources) ? a.iptvSources : [], favs: Array.isArray(a.favChannels) ? a.favChannels : [], recents: Array.isArray(a.recentChannels) ? a.recentChannels : [],
@@ -602,7 +602,7 @@ function toApp(w, base) {
     bgTheme: w.bgTheme || 'dark', antiSpoiler: !!w.antiSpoiler, navStyle: w.navStyle === 'compact' ? 'compact' : (base && base.navStyle === 'adaptive' ? 'adaptive' : 'standard'), navLabels: w.navLabels !== false, soccerTab: w.soccerTab !== false, diwaniyaTab: w.diwaniyaTab !== false, dwHidden: Array.isArray(w.dwHidden) ? w.dwHidden : (base?.dwHidden || []),
     introAnimation: w.intro !== false, introSound: w.introSound !== false,
     skipIntro: w.skipIntro.toUpperCase(), skipRecap: w.skipRecap.toUpperCase(), skipCredits: w.skipCredits.toUpperCase(), skipNudity: !!w.skipNudity,
-    subtitleLanguage: w.subLang, trailerPreviews: w.trailers || 'sound', subtitleScale: w.subScale, subtitleBackground: w.subBg, autoPlayNext: w.autoNext, language: w.lang,
+    subtitleLanguage: w.subLang, trailerPreviews: w.trailers || 'sound', subtitleScale: w.subScale, subtitleBackground: w.subBg, subtitleColor: w.subColor || 'white', subtitleRaise: w.subRaise || 0, autoPlayNext: w.autoNext, language: w.lang,
     iptvSources: w.iptv || [], favChannels: w.favs || [], recentChannels: w.recents || [],
     recentSearches: Array.isArray(w.recentSearches) ? w.recentSearches : (base?.recentSearches || []),
     followedTeams: Array.isArray(w.teams) ? w.teams : (base?.followedTeams || []),
@@ -1027,8 +1027,11 @@ function applyTheme() {
   document.querySelector('meta[name=theme-color]').setAttribute('content', bg);
   let cue = document.getElementById('cue-style');
   if (!cue) { cue = document.createElement('style'); cue.id = 'cue-style'; document.head.appendChild(cue); }
-  cue.textContent = `::cue { font-size: ${Math.round(S.subScale * 100)}%; }`;
+  cue.textContent = `::cue { font-size: ${Math.round(S.subScale * 100)}%; color: ${subHex()}; background: ${S.subBg === false ? 'transparent' : 'rgba(0,0,0,.6)'};${S.subBg === false ? ' text-shadow: 0 0 4px #000, 0 1px 3px #000;' : ''} }`;
 }
+
+/** The subtitles' colour (the apps' SubLook.color). */
+const subHex = () => ({ yellow: '#FFE45C', cyan: '#8BE9FF', green: '#A6F58C' })[S.subColor] || '#ffffff';
 
 // ============================================================================ language
 /** Translate UI text to Arabic when chosen. Movie & show titles are never translated. */
@@ -1617,6 +1620,7 @@ async function getStreams(type, imdb, season, episode) {
       const list = (said || []).filter(x => x.url).map(x => {
         const label = (x.name || a.name).replace(/\n/g, ' '), details = [x.title, x.description].filter(Boolean).join('\n');
         const all = label + ' ' + details;
+        subNamed(x.url, x.behaviorHints?.filename, details);
         return { addon: a.name, label, details, url: x.url, file: String(x.behaviorHints?.filename || ''), q: quality(all), h: hdr(all), a: audioTag(all), gb: sizeGb(all), imax: imax(all) };
       });
       const why = srcWhy(a.name, said, S.lang === 'ar') || error;
@@ -1631,7 +1635,7 @@ async function getSubtitles(type, imdb, season, episode) {
   const st = type === 'tv' ? 'series' : 'movie';
   const id = season != null ? `${imdb}:${season}:${episode}` : imdb;
   const lists = await Promise.all(S.addons.filter(a => supports(a, 'subtitles')).map(a =>
-    getJSON(`${addonBase(a)}/subtitles/${st}/${id}.json`, 10000).then(r => r.subtitles || []).catch(() => [])));
+    getJSON(`${addonBase(a)}/subtitles/${st}/${id}.json`, 10000).then(r => (r.subtitles || []).map(x => ({ ...x, addon: a.name }))).catch(() => [])));
   const seen = new Set();
   return lists.flat().filter(s => s.url && !seen.has(s.url) && seen.add(s.url));
 }
@@ -2053,16 +2057,18 @@ document.addEventListener('click', e => {
  */
 const HP_IDS = new Set(['movie:671', 'movie:672', 'movie:673', 'movie:674', 'movie:675', 'movie:767', 'movie:12444', 'movie:12445', 'tv:224377']);
 const isHP = (type, id) => HP_IDS.has(`${type === 'tv' ? 'tv' : 'movie'}:${id}`);
-let hpLoading = null;
-function loadHP() {
-  if (window.LumioHP) return Promise.resolve(window.LumioHP);
-  return hpLoading || (hpLoading = new Promise((ok, fail) => {
+/** A script of Lumio's own that only some screens need, loaded the first time: → what it leaves on window as [name]. */
+const lazyJs = {};
+function lazyScript(file, name) {
+  if (window[name]) return Promise.resolve(window[name]);
+  return lazyJs[file] || (lazyJs[file] = new Promise((ok, fail) => {
     const s = document.createElement('script'), v = (document.querySelector('script[src*="app.js"]')?.src.match(/\?v=[^&]+/) || [''])[0];
     // beside app.js, wherever that is (the Samsung TV app's own page isn't where the site's files are)
-    s.src = (document.querySelector('script[src*="app.js"]')?.src || '').replace(/app\.js.*$/, '') + 'hp.js' + v; s.onload = () => ok(window.LumioHP); s.onerror = () => { hpLoading = null; fail(); };
+    s.src = (document.querySelector('script[src*="app.js"]')?.src || '').replace(/app\.js.*$/, '') + file + v; s.onload = () => ok(window[name]); s.onerror = () => { delete lazyJs[file]; fail(); };
     document.head.appendChild(s);
   }));
 }
+const loadHP = () => lazyScript('hp.js', 'LumioHP'), loadPanels = () => lazyScript('panels.js', 'LumioPanels');
 /** Puts the enchanted layer on [host] and dresses [pill] when [type]/[id] is Harry Potter; [slot] keeps what's mounted. */
 function hpEnchant(slot, type, id, host, pill) {
   if (slot.on) { slot.on.destroy(); slot.on = null; }
@@ -4249,9 +4255,9 @@ function tapOrHold(el, tap, hold) {
 }
 
 // ============================================================================ sheets
-function closeSheet() { $('#sheet-root').innerHTML = ''; }
+function closeSheet() { PLAYER.panelOff?.(); $('#sheet-root').innerHTML = ''; }
 function sheet(title, opts, extraHTML = '') {
-  const root = $('#sheet-root');
+  const root = $('#sheet-root'); PLAYER.panelOff?.();
   root.innerHTML = `<div class="sheet-bg"></div><div class="sheet" role="dialog" aria-label="${esc(T(title))}"><div class="grab"></div><h3>${esc(T(title))}</h3>
     ${opts.map((o, i) => `<button class="opt ${o.on ? 'on' : ''}" data-i="${i}">${o.icon ? ic(o.icon) : ''}<div>${esc(T(o.t))}${o.s ? `<small>${esc(T(o.s))}</small>` : ''}</div>${o.on ? `<span class="chk">${ic('check', 'width="20" height="20"')}</span>` : ''}</button>`).join('')}${extraHTML}</div>`;
   $('.sheet-bg', root).onclick = closeSheet;
@@ -4749,11 +4755,147 @@ function chromecastCtl(a, v) {
 
 // ============================================================================ player
 const PLAYER = { req: null, el: null, v: null };
+/* mkv: begin */
+/** An MKV film's own index: its key pictures (the TV's seek previews) and when its own subtitles have their lines. */
+const MkvIndex = (() => {
+  const EBML = 0x1A45DFA3, SEGMENT = 0x18538067, SEEKHEAD = 0x114D9B74, INFO = 0x1549A966, TRACKS = 0x1654AE6B,
+    CUES = 0x1C53BB6B, CLUSTER = 0x1F43B675;
+  /** A variable-length number (EBML): value, length; ids keep their marker bits; unknown = all value bits set. */
+  function vint(b, i, id) {
+    if (i >= b.length) return null;
+    const first = b[i];
+    let len = 1, mask = 0x80;
+    while (len <= 8 && !(first & mask)) { mask >>= 1; len++; }
+    if (len > 8 || i + len > b.length) return null;
+    let v = id ? first : first & (mask - 1), ones = (first & (mask - 1)) === mask - 1;
+    for (let j = 1; j < len; j++) { v = v * 256 + b[i + j]; if (b[i + j] !== 255) ones = false; }
+    return { value: v, len, unknown: !id && ones };
+  }
+  function elem(b, i) {
+    const id = vint(b, i, true); if (!id) return null;
+    const sz = vint(b, i + id.len); if (!sz) return null;
+    const data = i + id.len + sz.len, size = sz.unknown ? null : sz.value;
+    return { id: id.value, data, size, end: data + (size || 0) };
+  }
+  const uint = (b, from, len) => { let v = 0; for (let j = 0; j < len; j++) v = v * 256 + b[from + j]; return v; };
+  const float = (b, from, len) => { const d = new DataView(b.buffer, b.byteOffset + from, len); return len === 4 ? d.getFloat32(0) : len === 8 ? d.getFloat64(0) : 0; };
+  function children(b, from, to, each) {
+    let i = from;
+    while (i < to) {
+      const e = elem(b, i); if (!e || e.size == null || e.data + e.size > b.length) return;
+      each(e); i = e.data + e.size;
+    }
+  }
+  /** The film's index, or null (not an MKV, no index, or no video track). read(offset, len) → Uint8Array. */
+  async function index(read) {
+    const head = await read(0, 128 * 1024);
+    const no = why => { throw new Error(why + ' · starts ' + Array.from(head.subarray(0, 12), x => (x < 16 ? '0' : '') + x.toString(16)).join(' ')); };
+    const ebml = elem(head, 0); if (!ebml || ebml.id !== EBML || ebml.size == null) no('not an MKV');
+    const seg = elem(head, ebml.end); if (!seg || seg.id !== SEGMENT) no('no MKV segment');
+    const segStart = seg.data, seeks = new Map();
+    let scale = 1e6, duration = 0, track = null, codec = '', config = null, w = 0, h = 0; const subs = new Map();
+    const readSeekHead = (b, from, to) => children(b, from, to, s => {
+      if (s.id !== 0x4DBB) return;
+      let id = null, pos = null;
+      children(b, s.data, s.end, c => { if (c.id === 0x53AB) id = uint(b, c.data, c.size); if (c.id === 0x53AC) pos = uint(b, c.data, c.size); });
+      if (id != null && pos != null && !seeks.has(id)) seeks.set(id, pos);
+    });
+    const readTracks = (b, from, to) => children(b, from, to, t => {
+      if (t.id !== 0xAE) return;
+      let num = 0, type = 0, lang = 'eng', cid = '', priv = null, pw = 0, ph = 0;
+      children(b, t.data, t.end, c => {
+        if (c.id === 0xD7) num = uint(b, c.data, c.size);
+        else if (c.id === 0x83) type = uint(b, c.data, c.size);
+        else if (c.id === 0x22B59C || c.id === 0x22B59D) lang = String.fromCharCode.apply(null, b.subarray(c.data, c.end));
+        else if (c.id === 0x86) cid = String.fromCharCode.apply(null, b.subarray(c.data, c.end));
+        else if (c.id === 0x63A2) priv = b.slice(c.data, c.end);
+        else if (c.id === 0xE0) children(b, c.data, c.end, v => { if (v.id === 0xB0) pw = uint(b, v.data, v.size); if (v.id === 0xBA) ph = uint(b, v.data, v.size); });
+      });
+      if (type === 17) subs.set(num, { lang, at: [] });
+      if (type === 1 && track == null) { track = num; codec = cid; config = priv; w = pw; h = ph; }
+    });
+    const readInfo = (b, from, to) => children(b, from, to, c => {
+      if (c.id === 0x2AD7B1) scale = uint(b, c.data, c.size);
+      if (c.id === 0x4489) duration = float(b, c.data, c.size);
+    });
+    // the top of the Segment: SeekHead, Info, Tracks (until the first Cluster)
+    let i = seg.data;
+    while (i < head.length - 12) {
+      const e = elem(head, i);
+      if (!e || e.id === CLUSTER || e.size == null) break;
+      if (e.end > head.length) {
+        if (e.id === TRACKS || e.id === INFO || e.id === SEEKHEAD) {
+          const b = await read(i, Math.min(e.end - i, 4 * 1024 * 1024)), inner = elem(b, 0);
+          if (!inner) break;
+          if (e.id === TRACKS) readTracks(b, inner.data, b.length); else if (e.id === INFO) readInfo(b, inner.data, b.length); else readSeekHead(b, inner.data, b.length);
+        }
+        i = e.end; if (i >= head.length) break; else continue;
+      }
+      if (e.id === SEEKHEAD) readSeekHead(head, e.data, e.end);
+      else if (e.id === INFO) readInfo(head, e.data, e.end);
+      else if (e.id === TRACKS) readTracks(head, e.data, e.end);
+      i = e.end;
+    }
+    // an element further on: one read when it fits the guess
+    const at = async (pos, max, guess = 256 * 1024) => {
+      let b = await read(segStart + pos, guess);
+      const e = elem(b, 0); if (!e || e.size == null || e.size > max) return null;
+      const need = e.data + e.size;
+      b = b.length < need ? await read(segStart + pos, need) : b.subarray(0, need);
+      return [b, e];
+    };
+    if (track == null && seeks.has(TRACKS)) { const r = await at(seeks.get(TRACKS), 4 * 1024 * 1024); if (r) readTracks(r[0], r[1].data, r[0].length); }
+    if (!seeks.has(CUES) && seeks.has(SEEKHEAD)) { const r = await at(seeks.get(SEEKHEAD), 1024 * 1024, 4096); if (r && r[1].id === SEEKHEAD) readSeekHead(r[0], r[1].data, r[0].length); }
+    if (track == null) no('no video track found');
+    if (!seeks.has(CUES)) no('no index of key pictures listed (' + seeks.size + ' entries)');
+    const cr = await at(seeks.get(CUES), 32 * 1024 * 1024); if (!cr || cr[1].id !== CUES) no('the index is not where the file says');
+    const [cues, ce] = cr, keys = [];
+    children(cues, ce.data, cues.length, p => {
+      if (p.id !== 0xBB) return;
+      let time = -1; const pos = [];
+      children(cues, p.data, p.end, c => {
+        if (c.id === 0xB3) time = uint(cues, c.data, c.size);
+        if (c.id === 0xB7) {
+          let tr = 0, cl = -1, rel = null;
+          children(cues, c.data, c.end, q => { if (q.id === 0xF7) tr = uint(cues, q.data, q.size); else if (q.id === 0xF1) cl = uint(cues, q.data, q.size); else if (q.id === 0xF0) rel = uint(cues, q.data, q.size); });
+          pos.push([tr, cl, rel]);
+        }
+      });
+      if (time >= 0) for (const x of pos) if (subs.has(x[0])) subs.get(x[0]).at.push(time * scale / 1e6);
+      const hit = pos.find(x => x[0] === track && x[1] >= 0);
+      if (hit && time >= 0) keys.push({ ms: time * scale / 1e6, cluster: segStart + hit[1], rel: hit[2] });
+    });
+    if (!keys.length) no('the index lists no key pictures of the video');
+    keys.sort((a, b) => a.ms - b.ms);
+    return { track, codec, config, width: w, height: h, durationMs: duration * scale / 1e6, keys, subs: [...subs].map(([track, x]) => ({ track, lang: x.lang, at: x.at.sort((a, b) => a - b) })) };
+  }
+  let last = null;
+  /**
+   * When the film's own subtitles have their lines ([ms…] per complete track, English first, three at most): what another
+   * subtitle is lined up with. One small read of the top and one of the index, 8 s at most; [] when it can't be read.
+   */
+  function lines(url) {
+    if (last && last.url === url) return last.p;
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+    const read = async (off, len) => {
+      const r = await fetch(url, { headers: { Range: `bytes=${off}-${off + len - 1}` }, signal: c.signal });
+      if (r.status !== 206) { c.abort(); throw new Error('no parts'); }      // not the whole film
+      return new Uint8Array(await r.arrayBuffer());
+    };
+    const p = index(read).then(x => {
+      const most = Math.max(0, ...x.subs.map(s => s.at.length));
+      return x.subs.filter(s => s.at.length >= 20 && s.at.length >= most * .4).sort((a, b) => /^en/.test(b.lang) - /^en/.test(a.lang)).slice(0, 3).map(s => s.at);
+    }).catch(() => []).finally(() => clearTimeout(t));
+    last = { url, p };
+    return p;
+  }
+  return { vint, elem, children, index, CLUSTER, lines };
+})();
+/* mkv: end */
 /* sub-sync: begin */
-// ---- automatic subtitles: the right file, lined up. The same rules as the apps (SubSearch.rank, SubText.align,
-// SubLoader.fit, SubFixes): a browser can't hear a video from another site, so a subtitle is lined up with an English
-// subtitle of the same video, or given the timing other viewers fixed for this very file and subtitle.
-const SUB_SCALES = [1, 25 / 23.976, 23.976 / 25, 24 / 23.976, 23.976 / 24, 25 / 24, 24 / 25];
+// ---- automatic subtitles: the right file, lined up. The same rules as the apps (SubSearch.rank, SubText.alignTo,
+// SubLoader.pick, SubFixes): a subtitle is lined up with the film's own subtitle times (read from the MKV's index), else
+// with the subtitle made for the release most like the playing file, or given the timing other viewers fixed for it.
 /** Bytes → text: UTF-8 / UTF-16 when that's what they are, else the old code page for the language (Arabic files are
  *  often Windows-1256: read as anything else they come out as gibberish). */
 function subDecode(buf, lang) {
@@ -4802,69 +4944,162 @@ function subCues(text) {
   }
   return out.sort((x, y) => x.s - y.s);
 }
-/** Lines → WebVTT with a timing applied (film = file × scale + off). */
+/** A file's time → the film's: film = file × scale + off, with another off from each of [steps] on ({at: file ms, off}). */
+function subTime(t, tm) {
+  let off = tm.off;
+  for (const st of tm.steps || []) if (t >= st.at) off = st.off;
+  return t * tm.scale + off;
+}
+/** Lines → WebVTT with a timing applied. */
 function subVtt(cues, tm = { off: 0, scale: 1 }) {
   const f = v => { v = Math.max(0, Math.round(v)); const p = (n, w = 2) => String(n).padStart(w, '0'); return `${p(Math.floor(v / 3600000))}:${p(Math.floor(v / 60000) % 60)}:${p(Math.floor(v / 1000) % 60)}.${p(v % 1000, 3)}`; };
-  return 'WEBVTT\n\n' + cues.map(c => `${f(c.s * tm.scale + tm.off)} --> ${f(c.e * tm.scale + tm.off)}\n${c.t}\n`).join('\n');
+  return 'WEBVTT\n\n' + cues.map(c => { const at = subTime(c.s, tm); return `${f(at)} --> ${f(at + (c.e - c.s) * tm.scale)}\n${c.t}\n`; }).join('\n');
 }
-/** Lines [target] up with [ref] (another subtitle of this video): frame-rate fixes and shifts up to ±2 minutes,
- *  scored by how many line starts land within 0.4 s of a reference line start. A translation has its lines at the
- *  same moments, so this works across languages. → {timing, share, before} or null with too little to go on. */
-function subAlign(target, ref, scales) {
-  if (target.length < 20 || ref.length < 20) return null;
-  const R = Float64Array.from(ref.map(c => c.s)).sort();
-  const starts = target.map(c => c.s);
+const SUB_AR = /[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFC]/, SUB_MARKS = /[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g;
+/** A translator's credit or a site's line: nobody says it, so it isn't lined up with anything. */
+const SUB_CREDIT = /https?:\/\/|www\.|\.(com|net|org|tv)\b|subtitle|translated by|sync|ترجمة|تعديل|ضبط|توقيت/i;
+/** The file really is in [lang]: some listed as Arabic hold Polish, or letters broken beyond reading. */
+function subIsIn(cues, lang) {
+  if (String(lang || '').slice(0, 2).toLowerCase() !== 'ar') return true;
+  let ar = 0, all = 0;
+  for (const c of cues) { all += (c.t.match(/\p{L}/gu) || []).length; ar += (c.t.match(/[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFC]/g) || []).length; }
+  return ar >= all * .4;
+}
+/** The lines as they show: Arabic goes right to left whatever it starts with, and files made for old players (each line's
+ *  full stop kept at its start) get it back at the end. The same as the apps (SubText.shown). */
+function subShown(cues) {
+  const clean = l => l.replace(SUB_MARKS, '').trim(), plain = l => clean(l).replace(/<[^>]*>/g, '').trim();
+  const lines = cues.flatMap(c => c.t.split('\n')).filter(l => SUB_AR.test(l)).map(plain).filter(Boolean);
+  if (!lines.length) return cues;
+  const flipped = lines.filter(l => '.،,!؟?:؛…'.includes(l[0]) && !l.startsWith('..')).length > lines.length * .05;
+  const fix = l => l.replace(/^((?:<[^>]*>)*)([.،,!؟?:؛…]*)\s*(.*?)\s*(-?)((?:<[^>]*>)*)$/, (_, open, end, text, dash, close) => open + (dash ? '- ' : '') + text + end + close);
+  return cues.map(c => SUB_AR.test(c.t) ? { ...c, t: c.t.split('\n').map(l => '\u200F' + (flipped ? fix(clean(l)) : clean(l))).join('\n') } : c);
+}
+/** Line starts [at] lined up with [times], the moments another subtitle of this video has its lines (ms, both sorted):
+ *  frame-rate differences, shifts up to ±3 minutes, and cuts (another shift from there on). The same as the apps
+ *  (SubText.alignTo). → {timing, share, before, chance, fits} or null with too little to go on. */
+function subAlign(at, times) {
+  if (at.length < 20 || times.length < 20) return null;
+  const REACH = 180000, BIN = 50, NEAR = 300, ref = Float64Array.from(times), bins = 2 * REACH / BIN + 1;
   const gap = x => {
-    let lo = 0, hi = R.length - 1;
-    while (lo <= hi) { const m = (lo + hi) >> 1; if (R[m] < x) lo = m + 1; else hi = m - 1; }
-    const after = lo < R.length ? R[lo] - x : Infinity, before = lo > 0 ? x - R[lo - 1] : Infinity;
+    let lo = 0, hi = ref.length - 1;
+    while (lo <= hi) { const m = (lo + hi) >> 1; if (ref[m] < x) lo = m + 1; else hi = m - 1; }
+    const after = lo < ref.length ? ref[lo] - x : Infinity, before = lo > 0 ? x - ref[lo - 1] : Infinity;
     return after <= before ? after : -before;
   };
-  const score = (off, sc) => { let n = 0; for (const s of starts) if (Math.abs(gap(Math.trunc(s * sc) + off)) <= 400) n++; return n; };
-  let best = { off: 0, scale: 1 }, bestScore = score(0, 1);
-  const before = bestScore / starts.length;
-  for (const sc of scales) {
-    let lb = 0, ls = -1;
-    for (let o = -120000; o <= 120000; o += 200) { const v = score(o, sc); if (v > ls) { ls = v; lb = o; } }
-    for (let o = lb - 200; o <= lb + 200; o += 20) { const v = score(o, sc); if (v > ls) { ls = v; lb = o; } }
-    if (ls > bestScore) { bestScore = ls; best = { off: lb, scale: sc }; }
+  const middle = (from, to, sc, off, within) => { const g = []; for (let i = from; i < to; i++) { const d = gap(at[i] * sc + off); if (Math.abs(d) <= within) g.push(d); } g.sort((a, b) => a - b); return g.length ? g[g.length >> 1] : 0; };
+  // for each speed, how many line starts meet at each shift (within ±200 ms of it)
+  const meets = sc => {
+    const h = new Int32Array(bins + 1), out = new Int32Array(bins); let lo = 0;
+    for (const t of at) {
+      const x = t * sc;
+      while (lo < ref.length && ref[lo] < x - REACH) lo++;
+      for (let j = lo; j < ref.length && ref[j] <= x + REACH; j++) h[Math.floor((ref[j] - x + REACH) / BIN) + 1]++;
+    }
+    for (let i = 1; i <= bins; i++) h[i] += h[i - 1];
+    for (let i = 0; i < bins; i++) out[i] = h[Math.min(bins, i + 5)] - h[Math.max(0, i - 4)];
+    return out;
+  };
+  const max = a => a.reduce((m, x) => x > m ? x : m, 0);
+  let scale = 1, near = meets(1), best = max(near);
+  for (const sc of [25 / 23.976, 23.976 / 25, 24 / 23.976, 23.976 / 24, 25 / 24, 24 / 25]) { const m = meets(sc), top = max(m) * .93; if (top > best) { best = top; near = m; scale = sc; } }
+  // the shifts that could hold for some part of the film
+  const floor = Math.max(12, .05 * at.length, .25 * max(near)), shifts = [];
+  while (shifts.length < 8) {
+    let i = 0; for (let k = 1; k < bins; k++) if (near[k] > near[i]) i = k;
+    if (near[i] < floor && shifts.length) break;
+    const o = i * BIN - REACH + BIN / 2;
+    shifts.push(o + middle(0, at.length, scale, o, 250));
+    for (let k = Math.max(0, i - 12); k <= Math.min(bins - 1, i + 12); k++) near[k] = 0;
   }
-  const gaps = starts.map(s => gap(Math.trunc(s * best.scale) + best.off)).filter(g => Math.abs(g) <= 400).sort((a, b) => a - b);
-  if (gaps.length) best.off += gaps[gaps.length >> 1];
-  return { timing: best, share: bestScore / starts.length, before };
+  // which shift holds where: the best path through the lines, a change of shift costing as much as ten good lines
+  const n = shifts.length, top = a => a.reduce((m, x, i) => x > a[m] ? i : m, 0), from = []; let sum = new Array(n).fill(0);
+  for (const t of at) {
+    const b = top(sum), row = [];
+    sum = sum.map((x, k) => {
+      const stay = x >= sum[b] - 10, d = Math.abs(gap(t * scale + shifts[k])); row.push(stay ? k : b);
+      return (stay ? x : sum[b] - 10) + (d < NEAR ? 1 - d / NEAR : -.25);
+    });
+    from.push(row);
+  }
+  const path = []; for (let i = at.length - 1, k = top(sum); i >= 0; i--) { path[i] = k; k = from[i][k]; }
+  const steps = [];
+  for (let i = 0, j; i < at.length; i = j) { j = i; while (j < at.length && path[j] === path[i]) j++; const o = shifts[path[i]]; steps.push({ at: i ? at[i] : -Infinity, off: o + middle(i, j, scale, o, NEAR) }); }
+  const timing = { off: steps[0].off, scale }; if (steps.length > 1) timing.steps = steps;
+  const timed = t => { let off = steps[0].off; for (const st of steps) if (t >= st.at) off = st.off; return t * scale + off; };
+  let covered = 0, last = -1e12; for (const r of ref) { covered += Math.min(2 * NEAR, r + NEAR - Math.max(last, r - NEAR)); last = r + NEAR; }
+  const part = f => at.filter(t => Math.abs(gap(f(t))) <= NEAR).length / at.length, share = part(timed), chance = Math.min(1, covered / Math.max(1, ref[ref.length - 1]));
+  // the same film, not luck: another film's subtitle never stood more than 0.19 above chance (254 tried), the right one's ~0.6
+  return { timing, share, before: part(t => t), chance, fits: share >= .4 && share - chance >= .25 };
 }
-/** How [target] fits the best of [refs]: moved (with its timing), already in time, or null when it doesn't fit. */
+const subStarts = cues => cues.filter(c => !SUB_CREDIT.test(c.t)).map(c => c.s);
+/** How [target] fits the best of [refs] (each the times of a subtitle in time with this video), or null when it doesn't. */
 async function subFit(target, refs) {
-  let a = null;
-  for (const ref of refs) { const x = await subAlignOff(target, ref); if (x && (!a || Math.max(x.share, x.before) > Math.max(a.share, a.before))) a = x; }
-  if (!a) return null;
-  if (a.share >= 0.45 && a.share - a.before >= 0.15) return { timing: a.timing, share: a.share, moved: true };
-  if (a.before >= 0.45) return { timing: { off: 0, scale: 1 }, share: a.before, moved: false };
-  return null;
+  const at = subStarts(target), all = (await Promise.all(refs.map(r => subAlignOff(at, r)))).filter(x => x && x.fits).sort((a, b) => b.share - a.share)[0];
+  return all ? { timing: all.timing, share: all.share, moved: Math.abs(all.timing.off) >= 250 || all.timing.scale !== 1 || !!all.timing.steps } : null;
 }
 /** The line-up runs off the page's thread (a TV's processor would stutter for a second or two otherwise). */
 function subAlignOff(target, ref) {
   try {
     if (!subAlignOff.w) {
-      const src = `${subAlign.toString()}\nonmessage = e => postMessage({ id: e.data.id, r: subAlign(e.data.t, e.data.r, e.data.sc) });`;
+      const src = `${subAlign.toString()}\nonmessage = e => postMessage({ id: e.data.id, r: subAlign(e.data.t, e.data.r) });`;
       subAlignOff.w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
       subAlignOff.n = 0; subAlignOff.wait = new Map();
       subAlignOff.w.onmessage = e => { const f = subAlignOff.wait.get(e.data.id); subAlignOff.wait.delete(e.data.id); if (f) f(e.data.r); };
     }
     const id = ++subAlignOff.n;
-    return new Promise(res => { subAlignOff.wait.set(id, res); subAlignOff.w.postMessage({ id, t: target, r: ref, sc: SUB_SCALES }); setTimeout(() => { if (subAlignOff.wait.delete(id)) res(null); }, 30000); });
-  } catch { return Promise.resolve(subAlign(target, ref, SUB_SCALES)); }
+    return new Promise(res => { subAlignOff.wait.set(id, res); subAlignOff.w.postMessage({ id, t: target, r: ref }); setTimeout(() => { if (subAlignOff.wait.delete(id)) res(null); }, 30000); });
+  } catch { return Promise.resolve(subAlign(target, ref)); }
 }
-/** Best first: the subtitles whose release name shares the most words with the playing file's name. */
+/** How likely a subtitle [made] for that release is in time with the playing [file]: same group, kind of copy and cut (SubSearch.fitsName). */
+function subName(file, made) {
+  const flat = x => String(x).toLowerCase().replace(/[._]/g, ' '), words = x => new Set(String(x).toLowerCase().replace(/\.(mkv|mp4)$/, '').split(/[^a-z0-9]+/).filter(w => w.length >= 2));
+  const SRC = [['cam', /\b(cam|hdcam|hdts|ts|telesync|hc)\b/], ['disc', /blu ?-?ray|bdrip|brrip|remux|\bbd\b|uhd/], ['web', /web ?-?dl|web ?-?rip|\bweb\b|amzn|\bnf\b|dsnp|hmax|\bmax\b|atvp|hulu/], ['tv', /hdtv|pdtv|dsr/], ['dvd', /dvd/]];
+  const src = x => (SRC.find(y => y[1].test(flat(x))) || [])[0], eds = x => new Set(flat(x).match(/extended|director|theatrical|unrated|imax|remaster|uncut|final cut|encore/g) || []);
+  const f = words(file), m = words(made), g = (/-([a-z0-9]{2,})(?:\[[^\]]*\])?(?:_\d+)?(?:\.(?:mkv|mp4|srt))?$/.exec(String(file).toLowerCase().trim()) || [])[1];
+  let s = g && m.has(g) ? 6 : 0;
+  for (const w of f) if (m.has(w)) s += .3 + (/^(amzn|nf|dsnp|hmax|max|atvp|hulu|pcok)$/.test(w) ? 2 : 0);
+  const a = src(file), b = src(made); if (a && b) s += a === b ? 4 : -4;
+  const ea = eds(file), eb = eds(made); for (const w of new Set([...ea, ...eb])) s += ea.has(w) && eb.has(w) ? 2 : -3;
+  return s;
+}
+/** Best first: found by this very file, then made for a release like the playing one. */
 function subRank(list, filename) {
-  const words = x => new Set(String(x).toLowerCase().replace(/\.(mkv|mp4)$/, '').split(/[^a-z0-9]+/).filter(w => w.length >= 2));
-  const f = filename ? words(filename) : new Set();
-  if (!f.size) return list;
-  const hits = x => { if (!x.id) return 0; let n = 0; for (const w of words(x.id)) if (f.has(w)) n++; return n; };
-  return list.map((x, i) => [x, hits(x), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(a => a[0]);
+  const v = x => (x.m === 'h' ? 100 : 0) + (filename ? subName(filename, x.movieReleaseName || x.id || '') : 0);
+  return list.map((x, i) => [x, v(x), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(a => a[0]);
 }
-/** The playing file's name (from its link), when it looks like a video file. */
+/** The automatic subtitle, in time from its first line (the same as the apps, SubLoader.pick): of [ranked], those really in
+ *  their language, lined up with the film's own subtitle [lines], else with the subtitle (any language) made for the
+ *  release most like the playing [file]. → {sub, cues, fit, exact} */
+async function subPick(ranked, all, lines, file) {
+  const load = async l => (await Promise.all(l.map(async s => { const c = await subFetch(s.url, s.lang); return c && c.length >= 10 && subIsIn(c, s.lang) ? { sub: s, cues: c } : null; }))).filter(Boolean);
+  const best = async (from, refs, exact) => {
+    const whole = Math.max(1, ...from.map(x => x.cues.length)), out = [];
+    for (const x of from) { const fit = await subFit(x.cues, refs); if (fit) out.push({ ...x, fit, exact }); }
+    return out.sort((a, b) => b.fit.share + .3 * b.cues.length / whole - a.fit.share - .3 * a.cues.length / whole)[0];
+  };
+  const first = await load(ranked.slice(0, 8));
+  if (lines.length) {
+    let p = await best(first, lines, true);
+    if (!p || p.fit.share < .6) p = await best(first.concat(await load(ranked.slice(8, 20))), lines, true) || p;
+    if (p) return p;
+  }
+  let ref = null;
+  for (const s of subRank([...new Set(ranked.concat(all.filter(x => /^en/i.test(x.lang))))], file).slice(0, 3)) { ref = first.find(x => x.sub === s) || (await load([s]))[0]; if (ref) break; }
+  if (ref && first.includes(ref)) return ref;                          // it is one of yours: as it is
+  return (ref && await best(first, [subStarts(ref.cues)])) || first[0] || null;
+}
+/** The copies' own names as the add-ons gave them, by link: many links (debrid ones) don't say what file they are. */
+const SUB_NAMES = new Map();
+function subNamed(url, file, details) {
+  const n = file || String(details).split('\n').filter(l => /\d{3,4}p|blu-?ray|web|hdtv|remux|[a-z0-9]\.[a-z0-9]+\./i.test(l)).sort((a, b) => b.length - a.length)[0];
+  if (n) SUB_NAMES.set(url, n.trim().slice(0, 190));
+}
+/** The playing file's name (from its link), when it looks like a video file; else as its add-on named it. */
 function subFileName(url) {
+  const n = subLinkName(url); return n || SUB_NAMES.get(url) || null;
+}
+function subLinkName(url) {
   try { const n = decodeURIComponent(String(url).split('?')[0].split('/').pop() || ''); return /\.(mkv|mp4|avi|m4v|mov|ts|webm)$/i.test(n) ? n : null; } catch { return null; }
 }
 /** Shared timing fixes (supabase/sub_fixes.sql), as the apps key them: the video file and the subtitle's own lines. */
@@ -4962,10 +5197,14 @@ function startPlayer(req) {
   if (location.hash !== '#/play') location.hash = '#/play';
   openPlayer();
 }
+/** Full screen on / off. The whole page, not only the player: its panels and menus are beside the player, and would stay behind. */
+const fullScreen = () => (document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.())?.catch?.(() => { });
 function closePlayer(fromRoute, skipSave) {
   if (!PLAYER.el) return;
+  if (!skipSave && document.fullscreenElement) fullScreen();            // (the next episode, or another copy, stays full screen)
   if (!skipSave) saveProgress();
   try { PLAYER.hls?.destroy(); PLAYER.hls = null; PLAYER.v.pause(); PLAYER.v.removeAttribute('src'); PLAYER.v.load(); } catch { /* ignore */ }
+  if (PLAYER.panelOff) closeSheet();
   PLAYER.thumbs?.close(); PLAYER.thumbs = undefined;
   clearInterval(PLAYER.saveT); clearInterval(PLAYER.partyT);
   PLAYER.el.remove(); PLAYER.el = null; PLAYER.v = null;
@@ -5259,7 +5498,7 @@ function openPlayer() {
   $('#ppip', el).onclick = async () => {
     try { if (v.webkitSupportsPresentationMode && v.webkitSupportsPresentationMode('picture-in-picture')) v.webkitSetPresentationMode(v.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture'); else if (document.pictureInPictureEnabled) await v.requestPictureInPicture(); else toast('Picture in Picture is not available here'); } catch { toast('Picture in Picture is not available here'); }
   };
-  $('#bfull', el).onclick = () => { if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); else (el.requestFullscreen ? el.requestFullscreen() : null)?.catch?.(() => {}); };
+  $('#bfull', el).onclick = () => { if (v.webkitEnterFullscreen && (isIOS() || SAFARI || !document.documentElement.requestFullscreen)) v.webkitEnterFullscreen(); else fullScreen(); };
   $('#bspd', el) && ($('#bspd', el).onclick = () => sheet('Playback speed', [.5, .75, 1, 1.25, 1.5, 1.75, 2].map(x => ({ t: x === 1 ? 'Normal' : x + 'x', on: v.playbackRate === x, fn: () => v.playbackRate = x }))));
   $('#bsize', el).onclick = () => sheet('Video size', [['Fit', 'Whole picture', ''], ['Zoom / Crop', 'Fills the screen', 'zoom'], ['Stretch', 'Fills screen, distorts picture', 'fill']].map(([t, s, c]) => ({ t, s, on: el.classList.contains(c) || (!c && !el.classList.contains('zoom') && !el.classList.contains('fill')), fn: () => { el.classList.remove('zoom', 'fill'); c && el.classList.add(c); } })));
   $('#baud', el).onclick = () => {
@@ -5267,28 +5506,13 @@ function openPlayer() {
     if (!at || at.length < 2) return sheet('Audio', [{ t: 'Default audio track', s: at && at.length === 1 ? (at[0].label || langName(at[0].language) || 'Track 1') : 'Only one audio track in this stream', on: true }]);
     sheet('Audio', Array.from(at).map((t, i) => ({ t: t.label || langName(t.language) || `Track ${i + 1}`, s: langName(t.language) || '', on: t.enabled, fn: () => { for (let j = 0; j < at.length; j++) at[j].enabled = j === i; } })));
   };
-  $('#bsub', el).onclick = subtitlesSheet;
+  // Sources and Subtitles: their own panels (panels.js), with the film beside them
+  let panels = null;
+  const withPanels = fn => loadPanels().then(make => { if (PLAYER.el === el) fn(panels = panels || make({ el, v, r, st, SUBS, showUI, selectText, alignSubs, retime, showCues, addFromText, online, filmLines })); }, () => toast("Couldn't load this. Check your connection."));
+  const sourcesSheet = () => withPanels(p => p.sources());
+  $('#bsub', el).onclick = () => withPanels(p => p.subtitles());
   $('#bsrc', el) && ($('#bsrc', el).onclick = sourcesSheet);
-  /**
-   * Sources: every copy your addons have for this title or episode, sharpest first (4K, 1080p, 720p…, the best of each
-   * first); pick one to switch to it at the same spot. On the Samsung TV a copy it can't show right says so.
-   */
-  async function sourcesSheet() {
-    sheet('Sources', [{ t: 'Finding servers…', icon: 'sync', keep: true }]);
-    const list = await playerStreams(r).catch(() => null);
-    if (PLAYER.el !== el || !$('.sheet')) return;
-    if (!list || !list.length) return sheet('Sources', [{ t: list ? "Other sources aren't available for this video." : "Couldn't load sources.", icon: 'info' }]);
-    const RES = ['4K', '1080p', '720p'], rank = x => RES.includes(x.q) ? RES.indexOf(x.q) : 3;
-    const shown = [...list].map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
-    const kept = RES.concat('').flatMap(q => shown.filter(x => (RES.includes(x.q) ? x.q : '') === q).slice(0, 20));
-    sheet('Sources', kept.map(x => {
-      const n = srcInfo(x), up = (x.label + ' ' + x.details).toUpperCase();
-      const warn = window.LumioTV && x.h === 'Dolby Vision' && !/HDR/.test(up) ? T('Dolby Vision only: shows purple on Samsung TVs') : '';
-      return { t: [x.q || 'SD', x.imax && 'IMAX', x.h, x.a, n.source].filter(Boolean).join(' · '),
-        s: [warn ? '⚠ ' + warn : '', n.size, n.codec, n.multi && T('Multi audio'), x.addon, n.site].filter(Boolean).join('  ·  '),
-        on: x.url === r.url, fn: () => { if (x.url !== r.url) startPlayer(Object.assign({}, r, { url: x.url, addon: x.addon, traits: playTraits(x), tags: streamTags(x), alts: [], resumeAt: v.currentTime || (r.start ? r.start / 1000 : undefined) })); } };
-    }));
-  }
+  loadPanels().catch(() => {});
 
   $('#bscn', el) && ($('#bscn', el).onclick = scenesSheet);
   $('#bopen', el).onclick = openIn;
@@ -5351,60 +5575,51 @@ function openPlayer() {
     if (airplaying()) airplaySubs(); else airplaySubsOff();
   });
   let subN = 0;
-  function addTrack(vttText, label, lang, select = true) {
+  /** [raw]: its lines as the file has them; [tm]: the timing they show with; [exact]: lined up with the film's own lines. */
+  function addTrack(vttText, label, lang, { raw = null, tm = { off: 0, scale: 1 }, exact = false, url: from = '', quiet = false } = {}) {
     if (!PLAYER.el || PLAYER.el !== el) return;
     const url = URL.createObjectURL(new Blob([vttText], { type: 'text/vtt' }));
     const tr = document.createElement('track'); tr.kind = 'subtitles'; tr.label = label; tr.srclang = lang || 'und'; tr.src = url;
+    if (exact) tr.track.exact = true;                                    // lined up with the film's own lines: the TV needn't check it
     v.appendChild(tr);
-    SUBS.set(tr.track, { vtt: vttText, label, lang: lang || 'und', key: ++subN });
-    setTimeout(() => { if (select) selectText(Array.from(v.textTracks).indexOf(tr.track)); }, 60);
-    toast('Added subtitle: ' + label);
+    SUBS.set(tr.track, { vtt: vttText, label, lang: lang || 'und', key: ++subN, url: from, raw, el: tr,
+      shown: raw && subShown(raw).map(c => { const at = subTime(c.s, tm); return { s: at, e: at + (c.e - c.s) * tm.scale, t: c.t }; }).sort((x, y) => x.s - y.s) });
+    setTimeout(() => { if (PLAYER.el === el) selectText(Array.from(v.textTracks).indexOf(tr.track)); }, 60);
+    if (!quiet) toast(T('Added subtitle: %s').replace('%s', label));
   }
+  /** The same subtitle with another timing, in place of the one showing. */
+  function retime(track, tm, exact) {
+    const s = SUBS.get(track); if (!s?.raw) return;
+    try { v.removeChild(s.el); } catch { /* gone */ }
+    addTrack(subVtt(subShown(s.raw), tm), s.label, s.lang, { raw: s.raw, tm, exact, url: s.url, quiet: true });
+  }
+  /** The TV's player moved a subtitle by itself (the film's own as the ruler): the panels and the timing bar go by its new times. */
+  v.onmoved = (track, lines) => { const s = SUBS.get(track); if (s) s.shown = lines; };
   function selectText(idx) {
     for (let i = 0; i < v.textTracks.length; i++) v.textTracks[i].mode = i === idx ? 'showing' : 'disabled';
     if (airplaying()) { if (idx < 0) airplaySubsOff(); else airplaySubs(); }
-    if (st.subDelay) { setTimeout(alignSubs, 300); setTimeout(alignSubs, 1500); }   // a track's lines arrive a moment after it's picked
+    if (st.subDelay || S.subRaise) { setTimeout(alignSubs, 300); setTimeout(alignSubs, 1500); }   // a track's lines arrive a moment after it's picked
   }
   /** Subtitle timing: the TV's player moves them itself; in a browser each line of the tracks is moved. */
   function alignSubs() {
     const d = st.subDelay || 0;
     if ('subDelay' in v) { v.subDelay = d; return; }
+    const up = S.subRaise || 0;                                           // lifted above their usual place
     for (const t of Array.from(v.textTracks)) {
+      if (t.mode === 'showing' && t.cues && (up || t._up)) { t._up = up; for (const c of Array.from(t.cues)) try { c.snapToLines = !up; c.line = up ? 92 - up * 100 : 'auto'; c.lineAlign = up ? 'end' : 'start'; } catch { /* this browser keeps its own place */ } }
       const by = (d - (t._shift || 0)) / 1000;
       if (!by || !t.cues || !t.cues.length) continue;
       for (const c of Array.from(t.cues)) { c.endTime = Math.max(0, c.endTime + by); c.startTime = Math.max(0, c.startTime + by); }
       t._shift = d;
     }
   }
-  function shiftSubs(ms) {
-    st.subDelay = Math.max(-30000, Math.min(30000, (st.subDelay || 0) + ms));
-    alignSubs();
+  const delayText = d => `${d > 0 ? '+' : '−'}${(Math.abs(d) / 1000).toFixed(2)} s`;
+  async function addFromText(text, name, lang) {
+    const cues = subCues(text); if (!cues.length) return toast("Couldn't load that subtitle");
+    addTrack(subVtt(subShown(cues)), name, lang, { raw: cues });
   }
-  const delayText = d => !d ? T('In sync') : `${d > 0 ? '+' : '−'}${(Math.abs(d) / 1000).toFixed(2)} s`;
-  async function addFromText(text, name, lang) { const vtt = /\.(ass|ssa)$/i.test(name) || /^\[Script Info\]/m.test(text) ? assToVtt(text) : srtToVtt(text); addTrack(vtt, name, lang); }
-  function subtitlesSheet() {
-    const tt = Array.from(v.textTracks).filter(t => t.kind === 'subtitles' || t.kind === 'captions');
-    const opts = [{ t: 'Off', icon: 'close', on: tt.every(t => t.mode !== 'showing'), fn: () => selectText(-1) }];
-    Array.from(v.textTracks).forEach((t, i) => { if (t.kind === 'subtitles' || t.kind === 'captions') opts.push({ t: t.label || langName(t.language) || `Track ${i + 1}`, s: langName(t.language) || '', on: t.mode === 'showing', fn: () => selectText(i) }); });
-    opts.push({ t: 'Import subtitle file…', s: '.srt  .vtt  .ass  .ssa', icon: 'folder', fn: () => pickFile('.srt,.vtt,.ass,.ssa,.txt,text/*', f => f.text().then(t => addFromText(t, f.name, 'und'))) });
-    opts.push({ t: 'Load subtitle from URL…', icon: 'link', fn: () => promptSheet('Subtitle URL', 'https://…/subtitle.srt', u => fetch(u).then(x => x.text()).then(t => addFromText(t, u.split('/').pop().split('?')[0] || 'Subtitle', 'und')).catch(() => toast("Couldn't load that subtitle (the site may block it)"))) });
-    if (r.imdb) opts.push({ t: 'Search online subtitles', s: 'From your installed addons', icon: 'search', fn: onlineSubs });
-    // subtitles out of step with the voices: move them a quarter of a second at a time
-    opts.push({ t: 'Subtitles sooner', s: delayText(st.subDelay || 0), icon: 'rew', keep: true, fn: () => { shiftSubs(-250); subtitlesSheet(); } });
-    opts.push({ t: 'Subtitles later', s: delayText(st.subDelay || 0), icon: 'fwd', keep: true, fn: () => { shiftSubs(250); subtitlesSheet(); } });
-    opts.push({ t: `${T('Subtitle size')}: ${Math.round(S.subScale * 100)}%`, s: 'Tap to cycle', icon: 'subs', keep: true, fn: () => { S.subScale = S.subScale >= 2 ? .6 : Math.round((S.subScale + .2) * 10) / 10; saveSettings(); subtitlesSheet(); } });
-    opts.push({ t: `${T('Subtitle font')}: ${T((SUB_FONTS.find(f => f[0] === S.subFont) || SUB_FONTS[0])[1])}`, icon: 'subs', keep: true, fn: () => subFontSheet(subtitlesSheet) });
-    sheet('Subtitles', opts);
-  }
-  async function onlineSubs() {
-    sheet('Online subtitles', [{ t: 'Searching…' }]);
-    const list = await getSubtitles(r.type, r.imdb, r.season, r.episode);
-    const pref = (S.subLang || 'ar').slice(0, 2);
-    list.sort((a, b) => (String(b.lang).startsWith(pref) ? 1 : 0) - (String(a.lang).startsWith(pref) ? 1 : 0));
-    if (!list.length) return sheet('Online subtitles', [{ t: 'No subtitles found', s: 'Install a subtitles addon in Settings' }]);
-    sheet('Online subtitles', list.slice(0, 60).map((s, i) => ({ t: `${langName(s.lang) || s.lang} #${i + 1}`, s: s.id || '', fn: () => fetch(s.url).then(x => x.text()).then(t => addFromText(t, `${langName(s.lang) || s.lang} #${i + 1}`, s.lang)).catch(() => toast("Couldn't load that subtitle")) })));
-  }
-
+  /** Every subtitle your add-ons have for this title, asked for once while it plays. */
+  const online = again => st.online && !again ? st.online : st.online = r.imdb ? getSubtitles(r.type, r.imdb, r.season, r.episode).catch(() => []) : Promise.resolve([]);
   // ---- scenes (skip intro / nudity filters)
   const saveFilters = list => { st.filters = list.sort((a, b) => a.start - b.start); const k = titleKey(r); if (!k) return toast('Filters are saved only for catalog titles'); const all = store.get('filters', {}); if (list.length) all[k] = st.filters; else delete all[k]; store.set('filters', all); };
   function scenesSheet() {
@@ -5637,35 +5852,21 @@ function openPlayer() {
     if (tt.some(t => t.mode === 'showing')) selectText(-1);
     const none = () => { if (fileEn >= 0 && PLAYER.el === el && !Array.from(v.textTracks).some(t => t.mode === 'showing')) selectText(fileEn); };
     if (!r.imdb) return none();
-    // every subtitle in your language, best match for this file's release first; the first few are checked against
-    // an English subtitle of this video and the one that lines up wins (the same as the apps)
-    const all = await getSubtitles(r.type, r.imdb, r.season, r.episode).catch(() => []);
-    const file = subFileName(r.url);
-    const ranked = subRank(all.filter(x => langIs(x.lang, pref)), file);
-    if (!ranked.length || PLAYER.el !== el) return none();
-    const label = `${langName(pref) || pref} · ${T('auto')}`;
-    const refUrls = pref === 'en' ? [] : all.filter(x => langIs(x.lang, 'en')).slice(0, 3);
-    let refs = null, first = null, best = null;
-    for (const sub of ranked.slice(0, 4)) {
-      const cues = await subFetch(sub.url, pref);
-      if (PLAYER.el !== el) return;
-      if (!cues || cues.length < 10) continue;
-      if (!first) first = { cues, fit: null };
-      if (!refs) refs = (await Promise.all(refUrls.filter(x => x.url !== sub.url).map(x => subFetch(x.url, 'en')))).filter(Boolean);
-      if (!refs.length) break;
-      const fit = await subFit(cues, refs);
-      if (PLAYER.el !== el) return;
-      if (fit && fit.share > (best?.fit?.share ?? -1)) best = { cues, fit };
-      if (fit && fit.share >= 0.7) break;
-    }
-    const pick = best || first;
-    if (!pick) return none();
-    // other viewers fixed this subtitle's timing on this very file: that first; else the line-up, if it moved it
-    const shared = await subSharedFix(file, pick.cues);
+    const [all, lines] = await Promise.all([online(), filmLines()]);
+    const file = subFileName(r.url), pick = PLAYER.el === el && await subPick(subRank(all.filter(x => langIs(x.lang, pref)), file), all, lines, file);
     if (PLAYER.el !== el) return;
-    const tm = shared || (pick.fit && pick.fit.moved ? pick.fit.timing : null);
-    addTrack(subVtt(pick.cues, tm || undefined), label, pref);
-    if (tm && (tm.off || tm.scale !== 1)) setTimeout(() => toast(`${T(shared ? 'Subtitle timing fixed by other viewers' : 'Subtitles lined up with the video')} (${delayText(Math.round(tm.off))})`), 900);
+    if (!pick) return none();
+    await showCues(pick.cues, `${langName(pref) || pref} · ${T('auto')}`, pref, pick);
+  }
+  /** When the film's own subtitles have their lines (what the others are lined up with). */
+  const filmLines = () => live || r.local || !/^http/.test(r.url) ? Promise.resolve([]) : MkvIndex.lines(r.url);
+  /** Shows a subtitle's lines in time: by the film's own lines ([exact]), as other viewers fixed it on this file, or by its [fit]. */
+  async function showCues(cues, label, lang, { fit, exact, sub } = {}) {
+    const shared = exact ? null : await subSharedFix(subFileName(r.url), cues);
+    if (PLAYER.el !== el) return;
+    const tm = shared || fit?.timing;
+    addTrack(subVtt(subShown(cues), tm || undefined), label, lang, { raw: cues, tm: tm || undefined, exact, url: sub?.url });
+    if (shared || fit?.moved) setTimeout(() => toast(`${T(shared ? 'Subtitle timing fixed by other viewers' : 'Subtitles lined up with the video')} (${delayText(Math.round(tm.off))})`), 900);
   }
 
   // ---- tap / double-tap gestures
@@ -5676,7 +5877,7 @@ function openPlayer() {
     if (pointer === 'mouse') {
       // computers: a click plays / pauses (the mouse already shows the controls), a double-click goes full screen
       clearTimeout(tapT);
-      if (e.detail >= 2) { document.fullscreenElement ? document.exitFullscreen?.() : el.requestFullscreen?.().catch(() => { }); return; }
+      if (e.detail >= 2) { fullScreen(); return; }
       tapT = setTimeout(() => { v.paused ? v.play() : v.pause(); showUI(); }, 220);
       return;
     }

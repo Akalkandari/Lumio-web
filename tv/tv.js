@@ -132,6 +132,8 @@
       if (tab && !player()) { scrollTo(0, 0); focus(tab); return true; }
     }
     if (!best) pass(true); if (!best) pass(false);
+    // past either end of a row the highlight stays: quick presses never throw it into another row
+    if (best && !vert && bestKey[1] && cur.closest('.rail.gutter, .lib-rail')) return true;
     if (best && best.closest('#nav') && !cur.closest('#nav') && scrollY > 4 && !player()) { scrollTo(0, 0); return true; }
     if (best) { focus(best); tabFollow(best); return true; }
     if (dir === 'ArrowUp' && !player()) { scrollTo(0, 0); return true; }   // nothing above: show the top of the page
@@ -220,6 +222,9 @@
     if (k === 'ChannelUp' || k === 'ChannelDown') { if (p) { e.preventDefault(); e.stopPropagation(); fire(k, p); } return; }
 
     const arrow = k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown';
+    // subtitle timing: the arrows move the subtitles, OK is "I hear this line now" (panels.js)
+    const tb = p && document.querySelector('.ppx .tb');
+    if (tb && (arrow || k === 'Enter')) { e.preventDefault(); e.stopPropagation(); if (arrow || !e.repeat) fire(k, tb); return; }
     if (p && !document.querySelector('.sheet') && !p.querySelector('.p-err')) {
       // In the player: with the controls hidden ←/→ skip 10 s and ↑/↓/OK show the controls; with them showing,
       // the arrows move between the buttons
@@ -324,8 +329,11 @@
     } })));
   }
 
-  // the pointer (Samsung's air mouse) still works: what's under it gets the highlight
-  addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest(FOCUSABLE); if (el && visible(el)) try { el.focus({ preventScroll: true }); } catch (x) { /* ignore */ } }, { passive: true });
+  // the pointer (Samsung's air mouse) still works: what's under it gets the highlight. Only when it moved itself: the
+  // browser says the same when the page scrolls under a pointer at rest, and that took the highlight from the remote
+  let ptX = 0, ptY = 0;
+  addEventListener('mousemove', e => { if (e.isTrusted) { ptX = e.clientX; ptY = e.clientY; } }, { passive: true });
+  addEventListener('mouseover', e => { if (e.clientX === ptX && e.clientY === ptY) return; ptX = e.clientX; ptY = e.clientY; const el = e.target.closest && e.target.closest(FOCUSABLE); if (el && visible(el)) try { el.focus({ preventScroll: true }); } catch (x) { /* ignore */ } }, { passive: true });
 
   // a new screen: put the highlight on its first thing (once it's drawn)
   let lastHash = location.hash;
@@ -670,7 +678,8 @@
       this.host = host;
       const obj = document.createElement('object'); obj.type = 'application/avplayer'; obj.className = 'tv-av';
       const old = host.querySelector('video'); if (old) old.replaceWith(obj); else host.prepend(obj);
-      this.sub = document.createElement('div'); this.sub.className = 'tv-sub'; host.appendChild(this.sub);
+      this.film = document.createElement('div'); this.film.className = 'tv-film'; host.appendChild(this.film);
+      this.sub = document.createElement('div'); this.sub.className = 'tv-sub'; this.film.appendChild(this.sub);
       this._src = ''; this._paused = true; this._t = 0; this._dur = NaN; this._rate = 1; this._want = false; this._state = 'NONE';
       this.readyState = 0; this.videoWidth = 0; this.videoHeight = 0; this.seeking = false; this.ended = false; this.volume = 1; this.muted = false; this.style = obj.style;
       this._tracks = []; this._audio = []; this._audioOn = -1; this._textOn = -2; this._ext = new Map(); this._subTimer = null; this._lastTu = 0; this._tAt = 0; this._buf = false; this._delay = 0;
@@ -760,6 +769,15 @@
       }).catch(() => {});
       return tr;
     }
+    removeChild(tr) { const t = tr.track; this._tracks = this._tracks.filter(x => x !== t); this._ext.delete(t); if (t) t.mode = 'disabled'; this._lastExt = null; return tr; }
+    /** The film in one part of the screen beside a panel ([f] in the page's px, W × H the page), or all of it again (null). */
+    place(f) {
+      const r = f ? [f.x / f.W, f.y / f.H, f.w / f.W, f.h / f.H] : [0, 0, 1, 1], at = [1920, 1080, 1920, 1080].map((n, i) => Math.round(n * r[i]));
+      this.film.style.transform = f ? `translate(${f.x}px, ${f.y}px) scale(${r[2]}, ${r[3]})` : '';
+      if (this._state === 'NONE' || this._state === 'IDLE') return;
+      const t0 = Date.now();
+      try { avplay.setDisplayRect(...at); step('film at ' + at.join(' ') + (Date.now() - t0 > 300 ? ' after ' + (Date.now() - t0) + ' ms' : '')); } catch (e) { step('film not moved: ' + e.message); }
+    }
     play() {
       this._want = true;
       if (this._state === 'READY' || this._state === 'PAUSED') {
@@ -847,7 +865,7 @@
      * time with this file, and the added subtitle is lined up with them (the page's subFit). Nothing of it is drawn.
      */
     _startRuler(ext) {
-      if (this._rulerFor === ext || this._textOn >= 0 || typeof subFit !== 'function') return;
+      if (ext.exact || this._rulerFor === ext || this._textOn >= 0 || typeof subFit !== 'function') return;
       const own = this._tracks.filter(t => t._av != null);
       if (!own.length) return;
       const pick = own.find(t => /^en/i.test(t.language || '')) || own[0];
@@ -865,10 +883,11 @@
     async _lineUp() {
       const ext = this._rulerFor, cues = ext && this._ext.get(ext);
       if (!cues || cues.length < 20 || !cues._file) return;
-      const fit = await subFit(cues._file, [this._ruler.slice().sort((a, b) => a.s - b.s)]);
+      const fit = await subFit(cues._file, [this._ruler.map(x => x.s).sort((a, b) => a - b)]);
       if (!fit || !fit.moved || this._rulerFor !== ext || this._ext.get(ext) !== cues) return;
       const tm = fit.timing;
-      for (const c of cues) { c.from = c._s * tm.scale + tm.off; c.to = c._e * tm.scale + tm.off; }
+      for (const c of cues) { c.from = subTime(c._s, tm); c.to = c.from + (c._e - c._s) * tm.scale; }
+      if (this.onmoved) this.onmoved(ext, cues.map(c => ({ s: c.from, e: c.to, t: c.text })).sort((a, b) => a.s - b.s));
       this._lastExt = null; step('ruler moved ' + Math.round(tm.off) + ' ms');
       toast(`${T("Subtitles matched to the video's own subtitles")} (${tm.off >= 0 ? '+' : '−'}${(Math.abs(tm.off) / 1000).toFixed(1)} s)`);
     }
@@ -893,6 +912,7 @@
       const st = settings();
       this.sub.style.fontSize = `${Math.round(44 * (st.subScale || 1))}px`;
       this.sub.classList.toggle('box', st.subBg !== false);
+      this.sub.style.color = subHex(); this.sub.style.marginBottom = `${Math.round((st.subRaise || 0) * 720)}px`;
       this.sub.innerHTML = `<span>${subHtml(text)}</span>`;
     }
     _fit() {
@@ -936,114 +956,8 @@
    * to, then around where the film is, then spread over the film; nothing in the background while it's loading.
    */
   const Mkv = (() => {
-    const EBML = 0x1A45DFA3, SEGMENT = 0x18538067, SEEKHEAD = 0x114D9B74, INFO = 0x1549A966, TRACKS = 0x1654AE6B,
-      CUES = 0x1C53BB6B, CLUSTER = 0x1F43B675;
-    /** A variable-length number (EBML): value, length; ids keep their marker bits; unknown = all value bits set. */
-    function vint(b, i, id) {
-      if (i >= b.length) return null;
-      const first = b[i];
-      let len = 1, mask = 0x80;
-      while (len <= 8 && !(first & mask)) { mask >>= 1; len++; }
-      if (len > 8 || i + len > b.length) return null;
-      let v = id ? first : first & (mask - 1), ones = (first & (mask - 1)) === mask - 1;
-      for (let j = 1; j < len; j++) { v = v * 256 + b[i + j]; if (b[i + j] !== 255) ones = false; }
-      return { value: v, len, unknown: !id && ones };
-    }
-    function elem(b, i) {
-      const id = vint(b, i, true); if (!id) return null;
-      const sz = vint(b, i + id.len); if (!sz) return null;
-      const data = i + id.len + sz.len, size = sz.unknown ? null : sz.value;
-      return { id: id.value, data, size, end: data + (size || 0) };
-    }
-    const uint = (b, from, len) => { let v = 0; for (let j = 0; j < len; j++) v = v * 256 + b[from + j]; return v; };
-    const float = (b, from, len) => { const d = new DataView(b.buffer, b.byteOffset + from, len); return len === 4 ? d.getFloat32(0) : len === 8 ? d.getFloat64(0) : 0; };
-    function children(b, from, to, each) {
-      let i = from;
-      while (i < to) {
-        const e = elem(b, i); if (!e || e.size == null || e.data + e.size > b.length) return;
-        each(e); i = e.data + e.size;
-      }
-    }
-    /** The film's index, or null (not an MKV, no index, or no video track). read(offset, len) → Uint8Array. */
-    async function index(read) {
-      const head = await read(0, 128 * 1024);
-      const no = why => { throw new Error(why + ' · starts ' + Array.from(head.subarray(0, 12), x => (x < 16 ? '0' : '') + x.toString(16)).join(' ')); };
-      const ebml = elem(head, 0); if (!ebml || ebml.id !== EBML || ebml.size == null) no('not an MKV');
-      const seg = elem(head, ebml.end); if (!seg || seg.id !== SEGMENT) no('no MKV segment');
-      const segStart = seg.data, seeks = new Map();
-      let scale = 1e6, duration = 0, track = null, codec = '', config = null, w = 0, h = 0;
-      const readSeekHead = (b, from, to) => children(b, from, to, s => {
-        if (s.id !== 0x4DBB) return;
-        let id = null, pos = null;
-        children(b, s.data, s.end, c => { if (c.id === 0x53AB) id = uint(b, c.data, c.size); if (c.id === 0x53AC) pos = uint(b, c.data, c.size); });
-        if (id != null && pos != null && !seeks.has(id)) seeks.set(id, pos);
-      });
-      const readTracks = (b, from, to) => children(b, from, to, t => {
-        if (t.id !== 0xAE || track != null) return;
-        let num = 0, type = 0, cid = '', priv = null, pw = 0, ph = 0;
-        children(b, t.data, t.end, c => {
-          if (c.id === 0xD7) num = uint(b, c.data, c.size);
-          else if (c.id === 0x83) type = uint(b, c.data, c.size);
-          else if (c.id === 0x86) cid = String.fromCharCode.apply(null, b.subarray(c.data, c.end));
-          else if (c.id === 0x63A2) priv = b.slice(c.data, c.end);
-          else if (c.id === 0xE0) children(b, c.data, c.end, v => { if (v.id === 0xB0) pw = uint(b, v.data, v.size); if (v.id === 0xBA) ph = uint(b, v.data, v.size); });
-        });
-        if (type === 1) { track = num; codec = cid; config = priv; w = pw; h = ph; }
-      });
-      const readInfo = (b, from, to) => children(b, from, to, c => {
-        if (c.id === 0x2AD7B1) scale = uint(b, c.data, c.size);
-        if (c.id === 0x4489) duration = float(b, c.data, c.size);
-      });
-      // the top of the Segment: SeekHead, Info, Tracks (until the first Cluster)
-      let i = seg.data;
-      while (i < head.length - 12) {
-        const e = elem(head, i);
-        if (!e || e.id === CLUSTER || e.size == null) break;
-        if (e.end > head.length) {
-          if (e.id === TRACKS || e.id === INFO || e.id === SEEKHEAD) {
-            const b = await read(i, Math.min(e.end - i, 4 * 1024 * 1024)), inner = elem(b, 0);
-            if (!inner) break;
-            if (e.id === TRACKS) readTracks(b, inner.data, b.length); else if (e.id === INFO) readInfo(b, inner.data, b.length); else readSeekHead(b, inner.data, b.length);
-          }
-          i = e.end; if (i >= head.length) break; else continue;
-        }
-        if (e.id === SEEKHEAD) readSeekHead(head, e.data, e.end);
-        else if (e.id === INFO) readInfo(head, e.data, e.end);
-        else if (e.id === TRACKS) readTracks(head, e.data, e.end);
-        i = e.end;
-      }
-      // an element further on: one read when it fits the guess
-      const at = async (pos, max, guess = 256 * 1024) => {
-        let b = await read(segStart + pos, guess);
-        const e = elem(b, 0); if (!e || e.size == null || e.size > max) return null;
-        const need = e.data + e.size;
-        b = b.length < need ? await read(segStart + pos, need) : b.subarray(0, need);
-        return [b, e];
-      };
-      if (track == null && seeks.has(TRACKS)) { const r = await at(seeks.get(TRACKS), 4 * 1024 * 1024); if (r) readTracks(r[0], r[1].data, r[0].length); }
-      if (!seeks.has(CUES) && seeks.has(SEEKHEAD)) { const r = await at(seeks.get(SEEKHEAD), 1024 * 1024, 4096); if (r && r[1].id === SEEKHEAD) readSeekHead(r[0], r[1].data, r[0].length); }
-      if (track == null) no('no video track found');
-      if (!seeks.has(CUES)) no('no index of key pictures listed (' + seeks.size + ' entries)');
-      const cr = await at(seeks.get(CUES), 32 * 1024 * 1024); if (!cr || cr[1].id !== CUES) no('the index is not where the file says');
-      const [cues, ce] = cr, keys = [];
-      children(cues, ce.data, cues.length, p => {
-        if (p.id !== 0xBB) return;
-        let time = -1; const pos = [];
-        children(cues, p.data, p.end, c => {
-          if (c.id === 0xB3) time = uint(cues, c.data, c.size);
-          if (c.id === 0xB7) {
-            let tr = 0, cl = -1, rel = null;
-            children(cues, c.data, c.end, q => { if (q.id === 0xF7) tr = uint(cues, q.data, q.size); else if (q.id === 0xF1) cl = uint(cues, q.data, q.size); else if (q.id === 0xF0) rel = uint(cues, q.data, q.size); });
-            pos.push([tr, cl, rel]);
-          }
-        });
-        const hit = pos.find(x => x[0] === track && x[1] >= 0);
-        if (hit && time >= 0) keys.push({ ms: time * scale / 1e6, cluster: segStart + hit[1], rel: hit[2] });
-      });
-      if (!keys.length) no('the index lists no key pictures of the video');
-      keys.sort((a, b) => a.ms - b.ms);
-      return { track, codec, config, width: w, height: h, durationMs: duration * scale / 1e6, keys };
-    }
+    // the reader itself is in web/app.js (it lines the subtitles up too), which the TV loads after this file: asked for when used
+    const vint = (...x) => MkvIndex.vint(...x), elem = (...x) => MkvIndex.elem(...x), children = (...x) => MkvIndex.children(...x), index = (...x) => MkvIndex.index(...x);
     /** The video frame in the SimpleBlock / BlockGroup at [at] of [b] (read from [base]); fetches the rest if cut off. */
     async function block(read, b, at, base, track) {
       const e = elem(b, at); if (!e || e.size == null) return null;
@@ -1065,11 +979,11 @@
     async function keyframe(read, idx, k, guess) {
       if (k.rel != null) {
         const b = await read(k.cluster, 16 + k.rel + guess), cl = elem(b, 0);
-        if (!cl || cl.id !== CLUSTER) return null;
+        if (!cl || cl.id !== MkvIndex.CLUSTER) return null;
         return block(read, b, cl.data + k.rel, k.cluster, idx.track);
       }
       const b = await read(k.cluster, guess + 64 * 1024), cl = elem(b, 0);
-      if (!cl || cl.id !== CLUSTER) return null;
+      if (!cl || cl.id !== MkvIndex.CLUSTER) return null;
       let i = cl.data;
       while (i < b.length - 8) {
         const e = elem(b, i); if (!e || e.size == null) return null;
