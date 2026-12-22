@@ -529,3 +529,22 @@ html.tv .svx-w .art, html.tv .svx-rl .art { height: auto; aspect-ratio: 16 / 9; 
 html.tv .svx-rl { grid-template-columns: 40px 176px minmax(0, 1fr); padding: 10px 6px; }
 html.tv .svx-top { padding-top: 18px; padding-inline-start: 40px; }
 html.tv .svx-k-badge .poster:focus .art, html.tv .svx-k-corner .poster:focus .art, html.tv .svx-k-box .poster:focus .art { transform: none; }   /* the number stays on its corner */
+
+/* rows with room for the highlight */
+/* Diwaniya's panels: a row that scrolls sideways cuts off whatever is drawn past its edges, and the highlight is drawn
+   outside the thing it's on. So each row reaches further out, into the space around it, and keeps its things as far in:
+   they line up as before (as sideScroll() on Android TV). The room after the last thing is a thing of its own: older TVs
+   leave out padding there. */
+html.tv .rx-days, html.tv .rx-ppl, html.tv .dw-fr, html.tv .dw-week, html.tv .dw-posters, html.tv .dwp .dm-quick {
+  margin: -10px -12px; padding: 10px 0; padding-inline-start: 12px; }
+html.tv .rx-days::after, html.tv .rx-ppl::after, html.tv .dw-fr::after, html.tv .dw-week::after, html.tv .dw-posters::after, html.tv .dwp .dm-quick::after { content: ""; flex: none; width: 6px; }
+html.tv .dwp .dm-quick { margin-top: -2px; margin-bottom: -2px; }   /* it had 8px above and below already */
+/* the Diwaniya page's own rows have room at the sides already: only above and below */
+html.tv .dw-chips { padding-top: 10px; padding-bottom: 10px; }
+html.tv .dw-hero > .dw-chips { margin-top: 0; }
+html.tv .dw .rail.dw-faces { padding-top: 10px; padding-bottom: 10px; margin-top: -6px; }
+/* a full Share window scrolls; it doesn't squash these rows (and the highlight with them) to a strip */
+html.tv .rx-main { grid-auto-rows: max-content; }
+/* what the remote lands on is scrolled in with its highlight, not just itself */
+html.tv .sheet.dws :focus, html.tv .sheet.rx :focus, html.tv .dwp :focus, html.tv .dw-chips :focus, html.tv .dw-faces :focus { scroll-margin: 12px; }
+/* end of rows with room */
