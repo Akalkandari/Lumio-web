@@ -1506,6 +1506,7 @@ window.LUMIO_AR = {
 "Skip button": "زر التخطي",
 "Intro and recap": "المقدمة والملخص",
 "Skips by itself": "يتخطى تلقائيًا",
+"New": "جديد",
 "%s wants to join your diwaniya": "%s يريد الانضمام إلى ديوانيتك",
 "Tap to accept or decline": "اضغط للقبول أو الرفض",
 "Friend requests from your people": "طلبات الصداقة من ناسك",

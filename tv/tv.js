@@ -468,12 +468,14 @@
   // ---------------------------------------------------------------------------------------------- the banner
   // ← on its first button shows the previous title, → on its last the next one (it stays put while you're on it)
   function heroStep(dir) {
-    const act = document.activeElement, info = act && act.closest('.hero-info'), track = document.getElementById('hero-track');
+    // Home's banner, or a streaming service's cards (svx-info / svx-track)
+    const act = document.activeElement, info = act && act.closest('.hero-info, .svx-info');
+    const track = info && document.getElementById(info.classList.contains('svx-info') ? 'svx-track' : 'hero-track');
     if (!info || !track) return false;
     const btns = candidates(info), i = btns.indexOf(act), rtl = document.dir === 'rtl';
     const back = (dir === 'ArrowLeft') !== rtl;
     if (back ? i > 0 : i < btns.length - 1) return false;
-    const n = track.children.length, w = track.clientWidth, at = Math.round(Math.abs(track.scrollLeft) / w);
+    const c = track.children, n = c.length, w = c[1] ? Math.abs(c[1].offsetLeft - c[0].offsetLeft) : track.clientWidth, at = Math.round(Math.abs(track.scrollLeft) / w);
     const to = back ? (at - 1 + n) % n : (at + 1) % n;
     track.scrollTo({ left: (rtl ? -1 : 1) * to * w, behavior: 'smooth' });
     return true;
@@ -497,7 +499,7 @@
     if (live && live.p === p) return;
     posterOff();
     const type = p.dataset.type, id = +p.dataset.id, mode = settings().trailers || 'sound';
-    if (!type || !id || mode === 'off' || !p.closest('.rail')) return;
+    if (!type || !id || mode === 'off' || !p.closest('.rail') || p.classList.contains('svx-w')) return;   // (a wide card is already wide)
     const me = live = { p };
     me.t1 = setTimeout(async () => {
       if (live !== me || typeof api === 'undefined') return;
@@ -1492,7 +1494,7 @@
   }
   /** A catalog's page (genre, franchise, studio, decade, list, streaming service), drawn with Lightning too. */
   function fastCatalog(kind, key) {
-    if (!fastWanted() || FAST.failed) return false;
+    if (!fastWanted() || FAST.failed || kind === 'service') return false;   // a service's page has its own look: drawn as the website's
     const act = document.activeElement; if (act && act.blur) act.blur();
     const at = location.hash;
     return fastLoad(() => { if (location.hash === at) window.LumioFast.showCatalog(kind, key); });
@@ -1503,7 +1505,10 @@
   function fastSoccer() { return fastTab(/^#\/soccer/, (m) => window.LumioFast.showSoccer(m)); }
   /** Settings' hub (and its Language, Playback and About pages), drawn with Lightning too. */
   /** A title's page, drawn with Lightning. */
-  function fastTitle(type, id) { return fastTab(/^#\/details\//, () => window.LumioFast.showTitle(type, id)); }
+  function fastTitle(type, id) {
+    if (typeof isHP === 'function' && isHP(type, id)) return false;   // Harry Potter's page is enchanted (hp.js): drawn as the website's
+    return fastTab(/^#\/details\//, () => window.LumioFast.showTitle(type, id));
+  }
   function fastSettings() { return fastTab(/^#\/settings\/?$/, (m) => window.LumioFast.showSettings(m)); }
   /** Search and Library, drawn with Lightning too. */
   function fastSearch() { return fastTab(/^#\/search/, (m) => window.LumioFast.showSearch(m)); }

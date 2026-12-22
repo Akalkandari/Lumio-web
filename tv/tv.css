@@ -522,3 +522,10 @@ html.tv .glass-nav.compact.labels { padding: 4px 8px; border-radius: 25px; }
 html.tv .glass-nav.compact.labels .nav-item { height: 40px; border-radius: 20px; }
 html.tv .glass-nav.compact.labels .nav-item:not(:focus) { width: 54px; }   /* the highlighted one still opens up to show its name */
 html.tv .glass-nav.compact.labels .nav-item svg { width: 26px; height: 26px; }
+
+/* A streaming service's page (app.css .svx): wide cards and the numbered list keep their wide pictures (not the TV's
+   tall poster), and the page starts under the top edge as the other TV pages */
+html.tv .svx-w .art, html.tv .svx-rl .art { height: auto; aspect-ratio: 16 / 9; }
+html.tv .svx-rl { grid-template-columns: 40px 176px minmax(0, 1fr); padding: 10px 6px; }
+html.tv .svx-top { padding-top: 18px; padding-inline-start: 40px; }
+html.tv .svx-k-badge .poster:focus .art, html.tv .svx-k-corner .poster:focus .art, html.tv .svx-k-box .poster:focus .art { transform: none; }   /* the number stays on its corner */

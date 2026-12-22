@@ -1907,8 +1907,55 @@ document.addEventListener('click', e => {
 });
 
 // ============================================================================ home
+/**
+ * Harry Potter: the eight films and the HBO series (TMDB ids), and only those, get the enchanted banner and Play button
+ * (hp.js, loaded the first time one is shown). The apps use the same list (Enchanted.kt).
+ */
+const HP_IDS = new Set(['movie:671', 'movie:672', 'movie:673', 'movie:674', 'movie:675', 'movie:767', 'movie:12444', 'movie:12445', 'tv:224377']);
+const isHP = (type, id) => HP_IDS.has(`${type === 'tv' ? 'tv' : 'movie'}:${id}`);
+let hpLoading = null;
+function loadHP() {
+  if (window.LumioHP) return Promise.resolve(window.LumioHP);
+  return hpLoading || (hpLoading = new Promise((ok, fail) => {
+    const s = document.createElement('script'), v = (document.querySelector('script[src*="app.js"]')?.src.match(/\?v=[^&]+/) || [''])[0];
+    s.src = 'hp.js' + v; s.onload = () => ok(window.LumioHP); s.onerror = () => { hpLoading = null; fail(); };
+    document.head.appendChild(s);
+  }));
+}
+/** Puts the enchanted layer on [host] and dresses [pill] when [type]/[id] is Harry Potter; [slot] keeps what's mounted. */
+function hpEnchant(slot, type, id, host, pill) {
+  if (slot.on) { slot.on.destroy(); slot.on = null; }
+  const want = slot.want = {};
+  if (!isHP(type, id) || !host) return;
+  loadHP().then(HP => { if (slot.want === want && host.isConnected) slot.on = HP.mount(host, pill && pill.isConnected ? pill : null); }).catch(() => {});
+}
+/**
+ * A banner's buttons for title [x], as on Home: Play plays (Resume with what's left; a series names the episode; hold it
+ * for the list of copies), My List adds or takes it off (the tick shows), Details opens its page. [tint]: Play's colour.
+ */
+function heroButtons(x, { tint = null, cls = 'hero-pp' } = {}) {
+  const e = libEntry(x.media_type, x.id), res = e && resuming(e) ? e : null, tv = x.media_type === 'tv';
+  const ps = res && tv ? res.season : tv ? 1 : null, pe = res && tv ? res.episode : tv ? 1 : null, mine = !!(e && e.watch);
+  const html = `${playPill({ cls: cls + ' hb-play', label: res ? T('Resume') : T('Play'), tint,
+      sub: tv ? `S${ps} · E${pe}` : '', progress: res && res.dur ? res.pos / res.dur : null, left: res && res.dur ? `${minutesLeft(res.pos, res.dur)} ${T('min left')}` : '' })}
+    <button class="hb-glass hb-list${mine ? ' on' : ''}" aria-label="${esc(T('My List'))}">${ic(mine ? 'check' : 'plus')}</button>
+    <a class="hb-glass" href="#/details/${x.media_type}/${x.id}" aria-label="${esc(T('Details'))}">${ic('info')}</a>`;
+  const bind = root => {
+    const play = $('.hb-play', root), list = $('.hb-list', root);
+    if (play) tapOrHold(play, () => quickPlay(x.media_type, x.id, ps, pe), () => { location.hash = tv ? `#/streams/tv/${x.id}/${ps}/${pe}` : `#/streams/movie/${x.id}/-/-`; });
+    if (list) list.onclick = ev => {
+      ev.preventDefault();
+      updateLib(x.media_type, x.id, cur => Object.assign(cur || { type: x.media_type, id: x.id, title: titleOf(x), poster: x.poster_path, backdrop: x.backdrop_path, pos: 0, dur: 0 }, cur && cur.watch ? { watch: false } : { watch: true, noUp: false }));
+      const on = !!libEntry(x.media_type, x.id)?.watch;
+      list.classList.toggle('on', on); list.innerHTML = ic(on ? 'check' : 'plus');
+      toast(on ? 'Added to My List' : 'Removed from My List');
+    };
+  };
+  return { html, bind };
+}
 // (the Samsung TV app: the full-size picture, sharp on a big screen)
 const heroSrc = (x, wide) => wide ? IMG + (window.LumioTV ? 'original' : 'w1280') + x.backdrop_path : IMG + 'w780' + (x.poster_path || x.backdrop_path);
+const hpHome = {};
 async function homeView(token) {
   setTimeout(handoffOffer, 1600);   // "Continue from 42:13 — from another device", once
   if (window.LumioTV && LumioTV.fastHome && LumioTV.fastHome()) { view.innerHTML = ''; return; }   // Samsung TV: the fast home (test)
@@ -1939,23 +1986,13 @@ async function homeView(token) {
     if (i === idx || !hero[i]) return; idx = i; const x = hero[i];
     // as in the apps: IMDb and Rotten Tomatoes beside what it is; Play plays (Resume with what's left; a series names
     // the episode), My List and Details beside it; the ring, the lit dot and My List's tick in the title's own colour
-    const e = libEntry(x.media_type, x.id), res = e && resuming(e) ? e : null, tv = x.media_type === 'tv';
-    const ps = res && tv ? res.season : tv ? 1 : null, pe = res && tv ? res.episode : tv ? 1 : null, mine = !!(e && e.watch);
+    const hb = heroButtons(x);
     info.innerHTML = `<div class="hero-logo" id="hero-logo"></div><div class="meta hero-meta">${scoreSlot(x.media_type, x.id, 'hero-sc')}<span>${esc(metaLine(x))}</span></div>
       ${wide ? `<p class="dim" style="margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(x.overview)}</p>` : ''}
-      <div class="row-btns hb-btns" style="justify-content:${wide ? 'flex-start' : 'center'}">${playPill({ id: 'hero-play', cls: 'hero-pp', label: res ? T('Resume') : T('Play'),
-        sub: tv ? `S${ps} · E${pe}` : '', progress: res && res.dur ? res.pos / res.dur : null, left: res && res.dur ? `${minutesLeft(res.pos, res.dur)} ${T('min left')}` : '' })}
-        <button class="hb-glass${mine ? ' on' : ''}" id="hero-list" aria-label="${esc(T('My List'))}">${ic(mine ? 'check' : 'plus')}</button>
-        <a class="hb-glass" href="#/details/${x.media_type}/${x.id}" aria-label="${esc(T('Details'))}">${ic('info')}</a></div>
+      <div class="row-btns hb-btns" style="justify-content:${wide ? 'flex-start' : 'center'}">${hb.html}</div>
       <div class="dots">${hero.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>`;
-    tapOrHold($('#hero-play', info), () => quickPlay(x.media_type, x.id, ps, pe), () => { location.hash = tv ? `#/streams/tv/${x.id}/${ps}/${pe}` : `#/streams/movie/${x.id}/-/-`; });
-    $('#hero-list', info).onclick = ev => {
-      ev.preventDefault();
-      updateLib(x.media_type, x.id, cur => Object.assign(cur || { type: x.media_type, id: x.id, title: titleOf(x), poster: x.poster_path, backdrop: x.backdrop_path, pos: 0, dur: 0 }, cur && cur.watch ? { watch: false } : { watch: true, noUp: false }));
-      const on = !!libEntry(x.media_type, x.id)?.watch, b = $('#hero-list', info);
-      if (b) { b.classList.toggle('on', on); b.innerHTML = ic(on ? 'check' : 'plus'); }
-      toast(on ? 'Added to My List' : 'Removed from My List');
-    };
+    hb.bind(info);
+    hpEnchant(hpHome, x.media_type, x.id, track.parentElement, $('.hb-play', info));
     info.style.removeProperty('--pt'); info.style.removeProperty('--pi');
     artTint(x.poster_path).then(c => { if (c && idx === i) { const t = themed(c); info.style.setProperty('--pt', t); info.style.setProperty('--pi', inkOn(t)); } });
     info.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
@@ -3040,34 +3077,122 @@ async function catalogView(kind, key, token) {
   load();
 }
 /**
- * A streaming service's page, laid out like Home: its Top 10 movies and series (with rank numbers), then the newest and
- * the most popular movies and series on it. Rows fill in as they arrive; a row with nothing in it is left out.
+ * Each streaming service's page in its own look, so you know at a glance which one you're in: its colours, its type, its
+ * kind of banner, its kind of Top 10, which rows show wide pictures, and one touch of motion. The service's name and
+ * logo stay TMDB's own. The same table is in the apps (ServiceLook.kt): change both together.
+ *   hero: billboard (a full picture), carousel (cards you swipe), split (picture beside the words), letterbox (wide
+ *   screen under a moving light), minimal (one big rounded card), panels (a collage of three)
+ *   rank: outline, badge, circle, arabic (Arabic digits), list (numbered list), slim, corner, box, deco (Roman numerals)
+ */
+const SVC_LOOK = {
+  netflix:     { bg: ['#000000', '#000000'], acc: '#E50914', btn: '#FFFFFF', head: 'bebas', up: 1, r: 4, hero: 'billboard', rank: 'outline', wide: ['new-tv'] },
+  disney:      { bg: ['#14245E', '#040714'], acc: '#3D8BFF', btn: '#F9F9F9', head: 'nunito', r: 10, hero: 'carousel', rank: 'badge', wide: ['new-movie'], fx: 'stars' },
+  prime:       { bg: ['#0F171E', '#0F171E'], acc: '#00A8E1', btn: '#00A8E1', head: 'inter', r: 6, hero: 'split', rank: 'circle', wide: ['new-movie', 'new-tv'], fx: 'shine' },
+  shahid:      { bg: ['#06281F', '#03110D'], acc: '#00C29A', btn: '#00C29A', head: 'kufi', r: 8, hero: 'billboard', rank: 'arabic', wide: ['pop-movie'], fx: 'lattice', gold: 1 },
+  apple:       { bg: ['#000000', '#000000'], acc: '#F5F5F7', btn: '#F5F5F7', head: 'inter', r: 14, hero: 'minimal', rank: 'list', wide: ['new-tv', 'new-movie'] },
+  max:         { bg: ['#000000', '#0A1450'], acc: '#6F86FF', btn: '#FFFFFF', head: 'inter', up: 1, ls: .14, r: 4, hero: 'letterbox', rank: 'slim', wide: ['pop-tv'], fx: 'beam' },
+  hulu:        { bg: ['#0B0C0F', '#0B0C0F'], acc: '#1CE783', btn: '#1CE783', head: 'sora', low: 1, r: 16, hero: 'carousel', rank: 'corner', wide: ['new-tv'] },
+  paramount:   { bg: ['#001E5C', '#00060F'], acc: '#4D8DFF', btn: '#0064FF', head: 'inter', r: 8, hero: 'split', rank: 'circle', wide: ['new-tv'], fx: 'horizon' },
+  peacock:     { bg: ['#000000', '#000000'], acc: '#FFB800', btn: '#FFB800', head: 'sora', r: 10, hero: 'carousel', rank: 'badge', wide: ['pop-movie'], fx: 'halo' },
+  crunchyroll: { bg: ['#000000', '#000000'], acc: '#F47521', btn: '#F47521', head: 'inter', r: 2, hero: 'panels', rank: 'corner', wide: [], fx: 'skew' },
+  starz:       { bg: ['#000000', '#000000'], acc: '#FFFFFF', btn: '#FFFFFF', head: 'inter', up: 1, ls: .06, r: 0, hero: 'billboard', rank: 'box', wide: ['pop-movie'], fx: 'glint' },
+  amc:         { bg: ['#000B11', '#000B11'], acc: '#00B2FF', btn: '#00B2FF', head: 'bebas', up: 1, r: 4, hero: 'billboard', rank: 'slim', wide: ['pop-tv'], fx: 'grain' },
+  mgm:         { bg: ['#0A0805', '#0A0805'], acc: '#C8A24B', btn: '#C8A24B', head: 'playfair', up: 1, ls: .06, r: 0, hero: 'letterbox', rank: 'deco', wide: ['new-tv'], fx: 'sunburst' },
+  discovery:   { bg: ['#051C40', '#020814'], acc: '#5AA0FF', btn: '#1A73E8', head: 'atkinson', r: 12, hero: 'split', rank: 'badge', wide: ['new-tv', 'pop-tv'], fx: 'contour' },
+  osn:         { bg: ['#2A0018', '#0D0008'], acc: '#FF3D9E', btn: '#E2007A', head: 'inter', r: 6, hero: 'billboard', rank: 'box', wide: ['pop-movie'], fx: 'glow' },
+};
+const svcLook = key => SVC_LOOK[key] || { bg: ['#0B0B0F', '#0B0B0F'], acc: '#FFFFFF', btn: null, head: 'inter', r: 12, hero: 'billboard', rank: 'outline', wide: [] };
+/** A Top 10 number in a service's style: Arabic digits, Roman numerals or plain. */
+const svcRankNum = (rank, i) => rank === 'arabic' ? (i + 1).toLocaleString('ar-EG') : rank === 'deco' ? ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][i] : String(i + 1);
+/** A wide card: the title's picture with its name on it (the rows a service shows wide). */
+function wideCard(x, i = 0) {
+  const t = x.media_type || 'movie';
+  return `<a class="poster lw svx-w fly" style="animation-delay:${Math.min(i, 12) * 28}ms" href="#/details/${t}/${x.id}" data-k="${t}-${x.id}" data-type="${t}" data-id="${x.id}" data-title="${esc(titleOf(x))}" data-poster="${esc(x.poster_path || '')}" data-year="${yearOf(x)}">
+    <div class="art">${img(IMG + 'w780' + x.backdrop_path, titleOf(x))}<span class="badges">${badgesHTML(libEntry(t, x.id))}</span><b class="svx-wt">${esc(titleOf(x))}</b></div>
+    <div class="t">${esc(titleOf(x))}</div><div class="y">${esc(metaLine(x))}</div></a>`;
+}
+/**
+ * A streaming service's page, in the service's own look (SVC_LOOK): its banner shows its number one title (Play, My List,
+ * Details work as on Home), then its Top 10 movies and series, then the newest and the most popular on it. Rows fill in
+ * as they arrive; a row with nothing in it is left out.
  */
 function serviceRows(info, head, token) {
-  const s = info.service, q = serviceQuery(s);
+  const s = info.service, q = serviceQuery(s), L = svcLook(s.key);
   const rows = [['top', 'movie'], ['top', 'tv'], ['new', 'movie'], ['new', 'tv'], ['pop', 'movie'], ['pop', 'tv']];
   const sk = `<div class="rail-title gutter"><span class="sk sk-t"></span></div><div class="rail gutter">${'<div class="sk sk-p"></div>'.repeat(6)}</div>`;
-  view.innerHTML = head + rows.map(([r, k]) => `<section class="svc-row" id="sr-${r}-${k}">${sk}</section>`).join('') + '<div id="svc-none" hidden></div>';
-  mountShowcases(view, [s]);   // the banner: the service's top titles in turn, as on its card
+  const font = `'Lumio F ${L.head}', ${L.head === 'kufi' ? "'Lumio F inter', " : ''}var(--display)`;   // (single quotes: it goes in a style attribute)
+  const vars = `--sx-bg1:${L.bg[0]};--sx-bg2:${L.bg[1]};--sx-acc:${L.acc};--sx-r:${L.r}px;--sx-head:${font};--sx-ls:${L.ls || 0}em;--sx-tt:${L.up ? 'uppercase' : L.low ? 'lowercase' : 'none'};--c1:${L.acc}`;
+  view.innerHTML = `<div class="svx svx-${esc(s.key)} svx-h-${L.hero} svx-k-${L.rank}${L.fx ? ' svx-fx-' + L.fx : ''}" style="${vars}">
+    <i class="svx-deco" aria-hidden="true"></i>
+    <a class="icon-btn back" href="#" data-act="back" aria-label="${esc(T('Back'))}">${ic('back')}</a>
+    <div class="svx-top gutter">${s.logo ? `<img class="svx-logo" src="${IMG}w154${s.logo}" alt="">` : ''}<h1 class="svx-name">${esc(s.name)}</h1></div>
+    <section class="svx-hero" id="svx-hero" aria-label="${esc(s.name)}"><div class="sk svx-hsk"></div></section>
+    ${rows.map(([r, k]) => `<section class="svc-row" id="sr-${r}-${k}">${sk}</section>`).join('')}<div id="svc-none" hidden></div></div>`;
   let pending = rows.length, shown = 0;
   const fill = (id, label, items, ranked) => {
     const el = $('#sr-' + id); pending--;
     if (token !== routeToken || !el) return;
-    const title = `${T(label)} ${s.name}`;
+    const title = `<div class="rail-title gutter">${esc(`${T(label)} ${s.name}`)}</div>`;
+    const wide = !ranked && L.wide.includes(id);
+    if (wide) items = items.filter(x => x.backdrop_path);
     if (!items.length) el.remove();
     else {
       shown++;
-      el.innerHTML = ranked ? `<div class="rail-title gutter">${esc(title)}</div><div class="rail gutter ranked" style="--c1:${info.c1}">${items.slice(0, 10).map((x, i) => `<div class="rank-item"><span class="rank-n" aria-hidden="true">${i + 1}</span>${posterCard(x, i)}</div>`).join('')}</div>`
-        : `<div class="rail-title gutter">${esc(title)}</div><div class="rail gutter">${items.map((x, i) => posterCard(x, i)).join('')}</div>`;
+      const top = items.slice(0, 10);
+      el.innerHTML = !ranked ? `${title}<div class="rail gutter${wide ? ' svx-wide' : ''}">${items.map((x, i) => wide ? wideCard(x, i) : posterCard(x, i)).join('')}</div>`
+        : L.rank === 'list' ? `${title}<div class="svx-list gutter">${top.filter(x => x.backdrop_path).map((x, i) => `<a class="poster svx-rl" href="#/details/${x.media_type}/${x.id}" data-k="${x.media_type}-${x.id}" data-type="${x.media_type}" data-id="${x.id}" data-title="${esc(titleOf(x))}" data-poster="${esc(x.poster_path || '')}">
+            <span class="svx-rn" aria-hidden="true">${i + 1}</span><div class="art">${img(IMG + 'w780' + x.backdrop_path, titleOf(x))}</div><span class="svx-rt"><b>${esc(titleOf(x))}</b><i>${esc(metaLine(x))}</i></span></a>`).join('')}</div>`
+        : `${title}<div class="rail gutter ranked">${top.map((x, i) => `<div class="rank-item"><span class="rank-n" aria-hidden="true">${svcRankNum(L.rank, i)}</span>${posterCard(x, i)}</div>`).join('')}</div>`;
     }
     if (!pending && !shown) { const n = $('#svc-none'); n.hidden = false; n.innerHTML = `<div class="gutter">${msg('Nothing here', 'Try another region (Settings → Region).')}</div>`; }
   };
-  serviceTop10(s).then(t => ['movie', 'tv'].forEach(k => fill('top-' + k, top10Label(k, t[k].source), t[k].items, true)));
+  serviceTop10(s).then(t => {
+    ['movie', 'tv'].forEach(k => fill('top-' + k, top10Label(k, t[k].source), t[k].items, true));
+    if (token === routeToken) svcHero(s, L, showcaseMix(t.tv.items, t.movie.items).filter(x => x.backdrop_path));
+  });
   const sorts = { new: SORTS.find(x => x[0] === 'new'), pop: SORTS.find(x => x[0] === 'popular') };
   const label = { new: { movie: 'Newest movies on', tv: 'Newest series on' }, pop: { movie: 'Popular movies on', tv: 'Popular series on' } };
   for (const r of ['new', 'pop']) for (const k of ['movie', 'tv'])
     api.discover(k, q, k === 'movie' ? sorts[r][2] : sorts[r][3], 1).catch(() => [])
       .then(l => fill(`${r}-${k}`, label[r][k], l.filter(x => x.poster_path), false));
+}
+const hpSvc = {};
+/** The service page's banner: its top titles (the carousel and panels show several), with the buttons for the one in front. */
+function svcHero(s, L, picks) {
+  const box = $('#svx-hero'); if (!box) return;
+  if (!picks.length) { box.remove(); return; }
+  const many = L.hero === 'carousel' ? picks.slice(0, 6) : L.hero === 'panels' ? picks.slice(0, 3) : picks.slice(0, 1);
+  const wide = innerWidth >= 700 || document.documentElement.classList.contains('tv');
+  const pic = (x, i) => img(IMG + (wide ? 'w1280' : 'w780') + x.backdrop_path, titleOf(x), i === 0);
+  box.innerHTML = (L.hero === 'carousel' ? `<div class="svx-track" id="svx-track">${many.map((x, i) => `<div class="svx-slide">${pic(x, i)}</div>`).join('')}</div>`
+    : L.hero === 'panels' ? `<div class="svx-panels">${many.map((x, i) => `<div class="svx-pn">${pic(x, i)}</div>`).join('')}<div class="svx-pn svx-pnew" aria-hidden="true">${esc(T('New'))}</div></div>`
+    : `<div class="svx-art">${pic(many[0], 0)}<i class="svx-beam" aria-hidden="true"></i></div>`) + `<div class="svx-info" id="svx-info"></div>`;
+  const info = $('#svx-info', box);
+  let at = -1;
+  const show = i => {
+    if (i === at || !many[i] || !info.isConnected) return; at = i; const x = many[i];
+    const hb = heroButtons(x, { tint: L.btn, cls: 'svx-pp' });
+    const rank = picks.indexOf(x) + 1;
+    info.innerHTML = `<span class="svx-tag">${esc(`${s.name} · ${T(x.media_type === 'tv' ? 'Series' : 'Movie')}`)}${rank ? ` · #${rank}` : ''}</span>
+      <div class="svx-tl" id="svx-tl"><h2 class="svx-ttl">${esc(titleOf(x))}</h2></div>
+      <div class="meta svx-meta">${scoreSlot(x.media_type, x.id, 'hero-sc')}<span>${esc(metaLine(x))}</span></div>
+      ${x.overview ? `<p class="svx-ov">${esc(x.overview)}</p>` : ''}
+      <div class="row-btns hb-btns">${hb.html}</div>
+      ${many.length > 1 && L.hero === 'carousel' ? `<div class="dots">${many.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>` : ''}`;
+    hb.bind(info);
+    hpEnchant(hpSvc, x.media_type, x.id, box, $('.hb-play', info));
+    logoPath(x.media_type, x.id).then(path => { const t = $('#svx-tl', info); if (path && t && at === i) t.innerHTML = titleArt(path, titleOf(x)); }).catch(() => {});
+  };
+  show(0);
+  const track = $('#svx-track', box);
+  if (!track) return;
+  const step = () => { const c = track.children; return c[1] ? Math.abs(c[1].offsetLeft - c[0].offsetLeft) : track.clientWidth; };   // a card and the gap after it
+  track.addEventListener('scroll', () => show(Math.round(Math.abs(track.scrollLeft) / step())), { passive: true });
+  const timer = setInterval(() => {
+    if (!track.isConnected) return clearInterval(timer);
+    if (document.hidden || box.contains(document.activeElement)) return;   // not while you're on its buttons
+    track.scrollTo({ left: (document.dir === 'rtl' ? -1 : 1) * ((at + 1) % many.length) * step(), behavior: 'smooth' });
+  }, 7000);
 }
 async function forYou() {
   const seeds = LIB.slice().sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6);
@@ -3123,6 +3248,7 @@ const epRating = ep => ep && ep.vote_average > 0 && (ep.vote_count || 0) >= 5 ? 
  * Trailer, Cast, Download, Share), seasons and episodes, and the cast. Scroll, and a bar keeps Back and the logo
  * pinned at the top.
  */
+const hpTitle = {};
 async function detailsView(type, id, token) {
   // placeholder shapes where the picture, logo, story, Play and the buttons will be, until the title arrives
   view.innerHTML = `<div class="tp-sk" aria-hidden="true"><div class="sk tp-sk-hero"></div><div class="tp-sk-body">
@@ -3231,7 +3357,8 @@ async function detailsView(type, id, token) {
   addEventListener('resize', reshape);
   // Watch: the best stream straight away; hold / right-click: the sources list
   tapOrHold($('#d-play'), () => quickPlay(type, id, ps, pe), () => { location.hash = playHref; });
-  tintPill($('#d-play'), d.poster_path);
+  if (isHP(type, id)) hpEnchant(hpTitle, type, id, $('#d-top'), $('#d-play'));   // Harry Potter: the enchanted look
+  else tintPill($('#d-play'), d.poster_path);
   // the first title page you open: one tip about Play, then never again (TV: it goes when you press a button)
   if (!raw.get('lumio.tip.play', false)) {
     raw.set('lumio.tip.play', true);
