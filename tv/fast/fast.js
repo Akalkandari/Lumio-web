@@ -10267,7 +10267,7 @@ var Eu = null, Du = null, Ou = null, ku = !1, Au = null, ju = null, Mu = null, N
 			} }, c[1].h = 330, c[1].rounded = 16, c[1].color = "0x1c1c24ff", s[1].populate(c[1]), e = s[1], c[2] = {}, s[2] = this.element({ parent: e || "root" }, t), c[2].w = 220, c[2].h = 330, c[2].src = t.item.poster, c[2].rounded = 16, s[2].populate(c[2]), e = s[1], c[3] = {}, s[3] = this.element({ parent: e || "root" }, t), c[3].show = !!(t.big && t.item.still), c[3].w = 587, c[3].h = 330, c[3].src = t.item.still, c[3].rounded = 16, s[3].populate(c[3]), e = s[1], c[4] = {}, s[4] = this.element({ parent: e || "root" }, t), c[4].show = !!t.big, c[4].w = 587, c[4].h = 330, c[4].src = t.pic, c[4].rounded = 16, c[4].alpha = { transition: {
 				value: +!!t.pic,
 				duration: 320
-			} }, s[4].populate(c[4]), e = s[1], c[5] = {}, s[5] = this.element({ parent: e || "root" }, t), c[5].show = !!t.big, c[5].w = 587, c[5].h = 150, c[5].y = 180, c[5].rounded = 16, c[5].color = "{top: '0x00000000', bottom: '0x000000c0'}", s[5].populate(c[5]), e = s[1], c[6] = {}, s[6] = this.element({ parent: e || "root" }, t), c[6].show = !!(t.open && t.logo), c[6].x = 20, c[6].y = 310 - t.logoH, c[6].w = t.logoW, c[6].h = t.logoH, c[6].src = t.logo, c[6]["@loaded"] = t.logoLoaded && t.logoLoaded.bind(t), s[6].populate(c[6]), e = s[1], c[7] = {}, s[7] = this.element({ parent: e || "root" }, t), c[7].show = !(!t.big || t.open && t.logo), c[7].content = t.item.title, c[7].size = 36, c[7].x = 20, c[7].y = 262, c[7].maxwidth = 540, c[7].maxlines = 1, c[7].font = "lumio", c[7].color = "0xffffffff", c[7].__textnode = !0, s[7].populate(c[7]), e = s[1], c[8] = {}, s[8] = this.element({ parent: e || "root" }, t), c[8].show = t.item.progress > 0, c[8].x = 14, c[8].y = 314, c[8].w = 192, c[8].h = 6, c[8].rounded = 3, c[8].color = "0xffffff55", c[8].alpha = +!t.big, s[8].populate(c[8]), e = s[1], c[9] = {}, s[9] = this.element({ parent: e || "root" }, t), c[9].show = t.item.progress > 0, c[9].x = 14, c[9].y = 314, c[9].w = Math.round(192 * t.item.progress), c[9].h = 6, c[9].rounded = 3, c[9].color = "0xffffffff", c[9].alpha = +!t.big, s[9].populate(c[9]), e = s[1], c[10] = {}, s[10] = this.element({ parent: e || "root" }, t), c[10].show = !(!t.item.imdb && !t.item.rt || t.big), c[10].x = 10, c[10].y = 10, c[10].w = t.item.imdb && t.item.rt ? 162 : 84, c[10].h = 30, c[10].rounded = 9, c[10].color = "0x000000b8", s[10].populate(c[10]), e = s[10], c[11] = {}, s[11] = this.element({ parent: e || "root" }, t), c[11].show = !!t.item.imdb, c[11].x = 5, c[11].y = 5, c[11].w = 40, c[11].h = 20, c[11].rounded = 5, c[11].color = "0xf5c518ff", s[11].populate(c[11]), e = s[10], c[12] = {}, s[12] = this.element({ parent: e || "root" }, t), c[12].show = !!t.item.imdb, c[12].content = "IMDb", c[12].x = 9, c[12].y = 7, c[12].size = 13, c[12].font = "lumio", c[12].color = "0x000000ff", c[12].__textnode = !0, s[12].populate(c[12]), e = s[10], c[13] = {}, s[13] = this.element({ parent: e || "root" }, t), c[13].show = !!t.item.imdb, c[13].content = t.item.imdb, c[13].x = 50, c[13].y = 4, c[13].size = 19, c[13].font = "lumio", c[13].color = "0xffffffff", c[13].__textnode = !0, s[13].populate(c[13]), e = s[10], c[14] = {}, s[14] = this.element({ parent: e || "root" }, t), c[14].show = !!t.item.rt, c[14].x = t.item.imdb ? 92 : 8, c[14].y = 8, c[14].w = 14, c[14].h = 14, c[14].rounded = 7, c[14].color = t.item.rtFresh ? "0xfa320aff" : "0x3bb54aff", s[14].populate(c[14]), e = s[10], c[15] = {}, s[15] = this.element({ parent: e || "root" }, t), c[15].show = !!t.item.rt, c[15].content = t.item.rt, c[15].x = t.item.imdb ? 110 : 26, c[15].y = 4, c[15].size = 19, c[15].font = "lumio", c[15].color = "0xffffffff", c[15].__textnode = !0, s[15].populate(c[15]), e = s[1], c[16] = {}, s[16] = this.element({ parent: e || "root" }, t), c[16].show = !!t.focused, c[16].w = t.big ? 587 : 220, c[16].h = 330, c[16].rounded = 16, c[16].color = "0x00000001", c[16].border = "{w: 5, color: '0xffffffff'}", s[16].populate(c[16]), e = s[0], c[17] = {}, s[17] = this.element({ parent: e || "root" }, t), c[17].show = !!t.item.rank, c[17].content = t.item.rank, c[17].x = (t.item.rank || "").length > 1 ? -140 : -118, c[17].y = 130, c[17].size = (t.item.rank || "").length > 1 ? 150 : 210, c[17].font = "lumio", c[17].color = t.item.rankColor || "0xe50914ff", c[17].alpha = .55, c[17].__textnode = !0, s[17].populate(c[17]), e = s[0], c[18] = {}, s[18] = this.element({ parent: e || "root" }, t), c[18].show = !!t.item.rank, c[18].content = t.item.rank, c[18].x = (t.item.rank || "").length > 1 ? -146 : -124, c[18].y = 124, c[18].size = (t.item.rank || "").length > 1 ? 150 : 210, c[18].font = "lumio", c[18].color = "0xffffffd0", c[18].__textnode = !0, s[18].populate(c[18]), e = s[0], c[19] = {}, s[19] = this.element({ parent: e || "root" }, t), c[19].alpha = t.open && t.bare ? 0 : 1, c[19].content = t.item.title, c[19].size = t.big && !t.bare ? 30 : 25, c[19].y = 346, c[19].maxwidth = t.big ? 560 : 220, c[19].maxlines = 1, c[19].color = t.focused ? "0xffffffff" : "0xdcdce6ff", c[19].font = "lumio", c[19].__textnode = !0, s[19].populate(c[19]), e = s[0], c[20] = {}, s[20] = this.element({ parent: e || "root" }, t), c[20].alpha = +!t.big, c[20].content = t.item.year, c[20].size = 21, c[20].y = 380, c[20].color = "0xb4b4c4ff", c[20].font = "lumio", c[20].__textnode = !0, s[20].populate(c[20]), {
+			} }, s[4].populate(c[4]), e = s[1], c[5] = {}, s[5] = this.element({ parent: e || "root" }, t), c[5].show = !!t.big, c[5].w = 587, c[5].h = 150, c[5].y = 180, c[5].rounded = 16, c[5].color = "{top: '0x00000000', bottom: '0x000000c0'}", s[5].populate(c[5]), e = s[1], c[6] = {}, s[6] = this.element({ parent: e || "root" }, t), c[6].show = !!(t.open && t.logo), c[6].x = 20, c[6].y = 310 - t.logoH, c[6].w = t.logoW, c[6].h = t.logoH, c[6].src = t.logo, c[6]["@loaded"] = t.logoLoaded && t.logoLoaded.bind(t), s[6].populate(c[6]), e = s[1], c[7] = {}, s[7] = this.element({ parent: e || "root" }, t), c[7].show = !(!t.big || t.open && t.logo), c[7].content = t.item.title, c[7].size = 36, c[7].x = 20, c[7].y = 262, c[7].maxwidth = 540, c[7].maxlines = 1, c[7].font = "lumio", c[7].color = "0xffffffff", c[7].__textnode = !0, s[7].populate(c[7]), e = s[1], c[8] = {}, s[8] = this.element({ parent: e || "root" }, t), c[8].x = 14, c[8].y = 314, c[8].w = 192, c[8].h = 6, c[8].rounded = 3, c[8].color = "0xffffff55", c[8].alpha = +(t.item.progress > 0 && !t.big), s[8].populate(c[8]), e = s[1], c[9] = {}, s[9] = this.element({ parent: e || "root" }, t), c[9].x = 14, c[9].y = 314, c[9].w = Math.round(192 * t.item.progress), c[9].h = 6, c[9].rounded = 3, c[9].color = "0xffffffff", c[9].alpha = +(t.item.progress > 0 && !t.big), s[9].populate(c[9]), e = s[1], c[10] = {}, s[10] = this.element({ parent: e || "root" }, t), c[10].show = !(!t.item.imdb && !t.item.rt || t.big), c[10].x = 10, c[10].y = 10, c[10].w = t.item.imdb && t.item.rt ? 162 : 84, c[10].h = 30, c[10].rounded = 9, c[10].color = "0x000000b8", s[10].populate(c[10]), e = s[10], c[11] = {}, s[11] = this.element({ parent: e || "root" }, t), c[11].show = !!t.item.imdb, c[11].x = 5, c[11].y = 5, c[11].w = 40, c[11].h = 20, c[11].rounded = 5, c[11].color = "0xf5c518ff", s[11].populate(c[11]), e = s[10], c[12] = {}, s[12] = this.element({ parent: e || "root" }, t), c[12].show = !!t.item.imdb, c[12].content = "IMDb", c[12].x = 9, c[12].y = 7, c[12].size = 13, c[12].font = "lumio", c[12].color = "0x000000ff", c[12].__textnode = !0, s[12].populate(c[12]), e = s[10], c[13] = {}, s[13] = this.element({ parent: e || "root" }, t), c[13].show = !!t.item.imdb, c[13].content = t.item.imdb, c[13].x = 50, c[13].y = 4, c[13].size = 19, c[13].font = "lumio", c[13].color = "0xffffffff", c[13].__textnode = !0, s[13].populate(c[13]), e = s[10], c[14] = {}, s[14] = this.element({ parent: e || "root" }, t), c[14].show = !!t.item.rt, c[14].x = t.item.imdb ? 92 : 8, c[14].y = 8, c[14].w = 14, c[14].h = 14, c[14].rounded = 7, c[14].color = t.item.rtFresh ? "0xfa320aff" : "0x3bb54aff", s[14].populate(c[14]), e = s[10], c[15] = {}, s[15] = this.element({ parent: e || "root" }, t), c[15].show = !!t.item.rt, c[15].content = t.item.rt, c[15].x = t.item.imdb ? 110 : 26, c[15].y = 4, c[15].size = 19, c[15].font = "lumio", c[15].color = "0xffffffff", c[15].__textnode = !0, s[15].populate(c[15]), e = s[1], c[16] = {}, s[16] = this.element({ parent: e || "root" }, t), c[16].show = !!t.focused, c[16].w = t.big ? 587 : 220, c[16].h = 330, c[16].rounded = 16, c[16].color = "0x00000001", c[16].border = "{w: 5, color: '0xffffffff'}", s[16].populate(c[16]), e = s[0], c[17] = {}, s[17] = this.element({ parent: e || "root" }, t), c[17].show = !!t.item.rank, c[17].content = t.item.rank, c[17].x = (t.item.rank || "").length > 1 ? -140 : -118, c[17].y = 130, c[17].size = (t.item.rank || "").length > 1 ? 150 : 210, c[17].font = "lumio", c[17].color = t.item.rankColor || "0xe50914ff", c[17].alpha = .55, c[17].__textnode = !0, s[17].populate(c[17]), e = s[0], c[18] = {}, s[18] = this.element({ parent: e || "root" }, t), c[18].show = !!t.item.rank, c[18].content = t.item.rank, c[18].x = (t.item.rank || "").length > 1 ? -146 : -124, c[18].y = 124, c[18].size = (t.item.rank || "").length > 1 ? 150 : 210, c[18].font = "lumio", c[18].color = "0xffffffd0", c[18].__textnode = !0, s[18].populate(c[18]), e = s[0], c[19] = {}, s[19] = this.element({ parent: e || "root" }, t), c[19].alpha = t.open && t.bare ? 0 : 1, c[19].content = t.item.title, c[19].size = t.big && !t.bare ? 30 : 25, c[19].y = 346, c[19].maxwidth = t.big ? 560 : 220, c[19].maxlines = 1, c[19].color = t.focused ? "0xffffffff" : "0xdcdce6ff", c[19].font = "lumio", c[19].__textnode = !0, s[19].populate(c[19]), e = s[0], c[20] = {}, s[20] = this.element({ parent: e || "root" }, t), c[20].alpha = +!t.big, c[20].content = t.item.year, c[20].size = 21, c[20].y = 380, c[20].color = "0xb4b4c4ff", c[20].font = "lumio", c[20].__textnode = !0, s[20].populate(c[20]), {
 				elms: s,
 				cleanup: () => {
 					e = null, t = null, f.length = 0, s.length = 0, r.length = 0, c.length = 0, l.length = 0, u.length = 0, d.length = 0;
@@ -10294,7 +10294,7 @@ var Eu = null, Du = null, Ou = null, ku = !1, Au = null, ju = null, Mu = null, N
 				t[2].set("src", e.item.poster);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[3].set("show", !!(e.big && e.item.still));
+				lumioRead(e.big, e.item?.still), t[3].set("show", !!(e.big && e.item.still));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[3].set("src", e.item.still);
@@ -10315,7 +10315,7 @@ var Eu = null, Du = null, Ou = null, ku = !1, Au = null, ju = null, Mu = null, N
 				t[5].set("show", !!e.big);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[6].set("show", !!(e.open && e.logo));
+				lumioRead(e.open, e.logo), t[6].set("show", !!(e.open && e.logo));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[6].set("y", 310 - e.logoH);
@@ -10330,31 +10330,25 @@ var Eu = null, Du = null, Ou = null, ku = !1, Au = null, ju = null, Mu = null, N
 				t[6].set("src", e.logo);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[7].set("show", !(!e.big || e.open && e.logo));
+				lumioRead(e.big, e.open, e.logo), t[7].set("show", !(!e.big || e.open && e.logo));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[7].set("content", e.item.title);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[8].set("show", e.item.progress > 0);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[8].set("alpha", +!e.big);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[9].set("show", e.item.progress > 0);
+				lumioRead(e.item?.progress, e.big), t[8].set("alpha", +(e.item.progress > 0 && !e.big));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[9].set("w", Math.round(192 * e.item.progress));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("alpha", +!e.big);
+				lumioRead(e.item?.progress, e.big), t[9].set("alpha", +(e.item.progress > 0 && !e.big));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[10].set("show", !(!e.item.imdb && !e.item.rt || e.big));
+				lumioRead(e.item?.imdb, e.item?.rt, e.big), t[10].set("show", !(!e.item.imdb && !e.item.rt || e.big));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[10].set("w", e.item.imdb && e.item.rt ? 162 : 84);
+				lumioRead(e.item?.imdb, e.item?.rt), t[10].set("w", e.item.imdb && e.item.rt ? 162 : 84);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[11].set("show", !!e.item.imdb);
@@ -10420,13 +10414,13 @@ var Eu = null, Du = null, Ou = null, ku = !1, Au = null, ju = null, Mu = null, N
 				t[18].set("size", (e.item.rank || "").length > 1 ? 150 : 210);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[19].set("alpha", e.open && e.bare ? 0 : 1);
+				lumioRead(e.open, e.bare), t[19].set("alpha", e.open && e.bare ? 0 : 1);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[19].set("content", e.item.title);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[19].set("size", e.big && !e.bare ? 30 : 25);
+				lumioRead(e.big, e.bare), t[19].set("size", e.big && !e.bare ? 30 : 25);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[19].set("maxwidth", e.big ? 560 : 220);
@@ -10491,7 +10485,7 @@ var Eu = null, Du = null, Ou = null, ku = !1, Au = null, ju = null, Mu = null, N
 	["settings", null]
 ];
 function Vu(e) {
-	e === "home" || e === "livetv" || (window.LumioFast && window.LumioFast.hide(), window.LumioTV && window.LumioTV.focusTab && window.LumioTV.focusTab(e)), location.hash = "#/" + e;
+	e === "home" || (window.LumioFast && window.LumioFast.hide(), window.LumioTV && window.LumioTV.focusTab && window.LumioTV.focusTab(e)), location.hash = "#/" + e;
 }
 var Y = (e) => {
 	let t = J.T;
@@ -10552,10 +10546,16 @@ function $u(e, t, n) {
 		backdrop: Ju(e),
 		still: Ju(e, "w780"),
 		raw: e,
-		progress: n || 0
+		progress: n || 0,
+		imdb: "",
+		rt: "",
+		rtFresh: !0,
+		rank: "",
+		rankColor: ""
 	};
 }
-async function ed() {
+var ed = (e, t) => !!e && !!t && e.type === t.type && e.id === t.id;
+async function td() {
 	let e = J.api, [t, n, r, i, a, o, s, c, l] = await Promise.all([
 		e.trending(),
 		e.list("movie", "popular"),
@@ -10595,7 +10595,7 @@ async function ed() {
 		}))
 	};
 }
-async function td(e) {
+async function nd(e) {
 	try {
 		let t = J.logoPath ? await J.logoPath(e.type, e.id) : null;
 		return t ? Uu() + "w500" + t : "";
@@ -10603,22 +10603,22 @@ async function td(e) {
 		return "";
 	}
 }
-async function nd(e) {
+async function rd(e) {
 	try {
 		return await J.api.details(e.type, e.id);
 	} catch {
 		return null;
 	}
 }
-var X = /* @__PURE__ */ new Map(), rd = (e) => {
+var X = /* @__PURE__ */ new Map(), id = (e) => {
 	try {
 		return Promise.resolve(e.toDataURL("image/png"));
 	} catch {
 		return Promise.resolve("");
 	}
-}, id = { chevR: "M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" }, ad = /* @__PURE__ */ new Set(["chevR", "back"]);
-function od(e, t = 64, n = "#ffffff", r = !0) {
-	let i = r && (J.S || {}).lang === "ar" && ad.has(e), a = [
+}, ad = { chevR: "M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" }, od = /* @__PURE__ */ new Set(["chevR", "back"]);
+function sd(e, t = 64, n = "#ffffff", r = !0) {
+	let i = r && (J.S || {}).lang === "ar" && od.has(e), a = [
 		"i",
 		e,
 		t,
@@ -10626,14 +10626,14 @@ function od(e, t = 64, n = "#ffffff", r = !0) {
 		i
 	].join(":");
 	if (X.has(a)) return X.get(a);
-	let o = (J.P || {})[e] || id[e], s = document.createElement("canvas");
+	let o = (J.P || {})[e] || ad[e], s = document.createElement("canvas");
 	s.width = s.height = t;
 	let c = s.getContext("2d");
 	i && (c.translate(t, 0), c.scale(-1, 1)), o && (c.scale(t / 24, t / 24), c.fillStyle = n, c.fill(new Path2D(o)));
-	let l = rd(s);
+	let l = id(s);
 	return X.set(a, l), l;
 }
-function sd(e = 96) {
+function cd(e = 96) {
 	let t = J.activeProfile ? J.activeProfile() : null, n = [
 		"a",
 		t && t.id,
@@ -10645,7 +10645,7 @@ function sd(e = 96) {
 	let r = new Promise((n) => {
 		let r = document.createElement("canvas");
 		r.width = r.height = e;
-		let i = r.getContext("2d"), a = () => rd(r).then(n), o = t && (t.avatarUrl || (J.avatarSrc ? J.avatarSrc(t.avatar, "png") : null));
+		let i = r.getContext("2d"), a = () => id(r).then(n), o = t && (t.avatarUrl || (J.avatarSrc ? J.avatarSrc(t.avatar, "png") : null));
 		if (o) {
 			let t = new Image();
 			t.crossOrigin = "anonymous", t.onload = () => {
@@ -10666,7 +10666,7 @@ function sd(e = 96) {
 	});
 	return X.set(n, r), r;
 }
-async function cd(e) {
+async function ld(e) {
 	let [t, n] = await Promise.all([wd([e]).catch(() => [e]), J.ageRating ? J.ageRating(e.type, e.id).catch(() => null) : null]), r = t[0] || e;
 	return [
 		String(e.meta || "").replace(/\s*•\s*/g, " · "),
@@ -10675,7 +10675,7 @@ async function cd(e) {
 		n && n.label ? n.label : ""
 	].filter(Boolean).join(" · ");
 }
-async function ld(e, t) {
+async function ud(e, t) {
 	let n = Uu() + "w300" + e;
 	if (t && J.WHITE_INK && J.WHITE_INK.has(t) && J.whiteInk) return {
 		url: await J.whiteInk(n).catch(() => n),
@@ -10704,8 +10704,8 @@ async function ld(e, t) {
 		plate: !1
 	};
 }
-function ud(e, t, n, r) {
-	let i = Promise.race([td(e).catch(() => ""), new Promise((e) => setTimeout(() => e(""), 1500))]), a = async (a) => {
+function dd(e, t, n, r) {
+	let i = Promise.race([nd(e).catch(() => ""), new Promise((e) => setTimeout(() => e(""), 1500))]), a = async (a) => {
 		if (!a || !t()) return;
 		let o = await i;
 		t() && (n({
@@ -10713,13 +10713,13 @@ function ud(e, t, n, r) {
 			wide: a.replace("/w1280/", "/w780/"),
 			logo: o || "",
 			about: e.overview || ""
-		}), cd(e).then((e) => {
+		}), ld(e).then((e) => {
 			t() && e && n({ info: e });
 		}), window.LumioFast && window.LumioFast.trailerFor(e, t, r));
 	};
-	e.backdrop ? a(e.backdrop) : nd(e).then((e) => a(e ? Ju(e) : "")).catch(() => {});
+	e.backdrop ? a(e.backdrop) : rd(e).then((e) => a(e ? Ju(e) : "")).catch(() => {});
 }
-var dd = {
+var fd = {
 	d_1960: {
 		font: "700 {s}px cursive",
 		fill: ["#FFF3B0"],
@@ -10809,7 +10809,7 @@ var dd = {
 		across: !0
 	}
 };
-function fd(e, t, n) {
+function pd(e, t, n) {
 	let r = [
 		"d",
 		e,
@@ -10817,7 +10817,7 @@ function fd(e, t, n) {
 		n
 	].join(":");
 	if (X.has(r)) return X.get(r);
-	let i = dd[e] || dd.d_2010, a = document.createElement("canvas"), o = a.getContext("2d"), s = i.font.replace("{s}", 62);
+	let i = fd[e] || fd.d_2010, a = document.createElement("canvas"), o = a.getContext("2d"), s = i.font.replace("{s}", 62);
 	o.font = s;
 	let c = Math.ceil(o.measureText(t).width) + 24, l = 62 + (n ? 30 : 16);
 	a.width = c * 2, a.height = l * 2, o.scale(2, 2), o.font = s, o.textBaseline = "top";
@@ -10825,10 +10825,10 @@ function fd(e, t, n) {
 	o.shadowOffsetX = u, o.shadowOffsetY = d, o.shadowBlur = f, o.shadowColor = p;
 	let m = i.across ? o.createLinearGradient(4, 0, c - 8, 0) : o.createLinearGradient(0, 4, 0, 66);
 	i.fill.forEach((e, t) => m.addColorStop(i.fill.length > 1 ? t / (i.fill.length - 1) : 0, e)), o.fillStyle = m, o.fillText(t, 4, 4), n && (o.shadowColor = "rgba(0,0,0,.5)", o.shadowOffsetX = 0, o.shadowOffsetY = 1, o.shadowBlur = 3, o.font = "700 20px lumio, sans-serif", o.fillStyle = "rgba(255,255,255,.85)", o.fillText(n, 6, 68));
-	let h = rd(a);
+	let h = id(a);
 	return X.set(r, h), h;
 }
-function pd(e, t = 96) {
+function md(e, t = 96) {
 	let n = [
 		"e",
 		e,
@@ -10839,10 +10839,10 @@ function pd(e, t = 96) {
 	r.width = r.height = t;
 	let i = r.getContext("2d");
 	i.font = Math.round(t * .8) + "px sans-serif", i.textAlign = "center", i.textBaseline = "middle", i.fillText(e, t / 2, t / 2 + t * .05);
-	let a = rd(r);
+	let a = id(r);
 	return X.set(n, a), a;
 }
-var md = import.meta.url.replace(/tv\/fast\/[^/]*$/, "") + "marks/", hd = (e) => md + e + ".webp", gd = (e, t, n) => Object.assign({
+var hd = import.meta.url.replace(/tv\/fast\/[^/]*$/, "") + "marks/", gd = (e) => hd + e + ".webp", _d = (e, t, n) => Object.assign({
 	k: e + ":" + t.key,
 	kind: e,
 	key: t.key,
@@ -10857,45 +10857,45 @@ var md = import.meta.url.replace(/tv\/fast\/[^/]*$/, "") + "marks/", hd = (e) =>
 	sub: "",
 	logoOnly: !1
 }, n);
-async function _d() {
+async function vd() {
 	return [
-		["Streaming Services", (await Promise.resolve(J.loadServices ? J.loadServices() : []).catch(() => []) || []).filter((e) => e.logo).map((e) => gd("service", e, {
+		["Streaming Services", (await Promise.resolve(J.loadServices ? J.loadServices() : []).catch(() => []) || []).filter((e) => e.logo).map((e) => _d("service", e, {
 			name: e.name,
 			sub: Y("Streaming now"),
 			logo: Uu() + "w154" + e.logo,
 			svc: e
 		}))],
-		["Discover", (J.DISCOVER || []).map((e) => gd("discover", e, {
+		["Discover", (J.DISCOVER || []).map((e) => _d("discover", e, {
 			name: Y(e.name),
 			sub: Y(e.sub || ""),
 			art: ["discover", e.key],
-			emoji: hd(e.key),
+			emoji: gd(e.key),
 			cat: ["discover", e.key]
 		}))],
-		["Franchises", (J.FRANCHISES || []).map((e) => gd("franchise", e, {
+		["Franchises", (J.FRANCHISES || []).map((e) => _d("franchise", e, {
 			name: Y(e.name),
 			sub: Y("Every saga, film by film"),
 			art: ["tile", e.key],
 			cat: ["franchise", e.key]
 		}))],
-		["Genres", (J.GENRES || []).map((e) => gd("genre", e, {
+		["Genres", (J.GENRES || []).map((e) => _d("genre", e, {
 			name: Y(e.name),
 			sub: Y("Something for every mood"),
 			art: ["genres", e.key],
-			emoji: hd(e.key),
+			emoji: gd(e.key),
 			cat: ["genre", e.key]
 		}))],
-		["Production Studios", (J.STUDIOS || []).map((e) => gd("studio", e, {
+		["Production Studios", (J.STUDIOS || []).map((e) => _d("studio", e, {
 			name: e.name,
 			logoOnly: !0,
 			art: ["logo", e.key],
 			cat: ["studio", e.key]
 		}))],
-		["Decades", (J.DECADES || []).map((e) => gd("decade", e, {
+		["Decades", (J.DECADES || []).map((e) => _d("decade", e, {
 			name: Y(e.label),
 			sub: Y("Movies from every era"),
 			art: ["decades", e.key],
-			emoji: hd(e.key),
+			emoji: gd(e.key),
 			cat: ["decade", e.key]
 		}))]
 	].filter(([, e]) => e.length).map(([e, t]) => ({
@@ -10904,19 +10904,19 @@ async function _d() {
 		tiles: !0
 	}));
 }
-async function vd(e, t) {
+async function yd(e, t) {
 	let n = {};
 	t(await Promise.all(e.items.map(async (e) => {
 		let t = Object.assign({}, e, { k: e.k + "+" });
 		try {
-			if (e.em && (t.emoji = await pd(e.em)), e.kind === "franchise" && J.franchiseLogo) {
+			if (e.em && (t.emoji = await md(e.em)), e.kind === "franchise" && J.franchiseLogo) {
 				let n = await J.franchiseLogo(e.key).catch(() => null);
 				if (n) {
 					let r = n.startsWith("/") ? Uu() + "w300" + n : n;
 					t.nameLogo = J.WHITE_INK && J.WHITE_INK.has(e.key) && J.whiteInk ? await J.whiteInk(r).catch(() => r) : r;
 				}
 			}
-			if (e.dec && (t.label = await fd(e.key, e.name, e.sub)), e.svc) {
+			if (e.dec && (t.label = await pd(e.key, e.name, e.sub)), e.svc) {
 				let n = e.svc, r = J.SHOWCASE || {}, i = n.key + "|" + J.serviceQuery(n);
 				t.shows = (await (r[i] || (r[i] = J.serviceTop10(n).then((e) => J.showcaseMix(e.tv.items, e.movie.items)))).catch(() => []) || []).map((e) => ({
 					pic: Uu() + "w780" + e.backdrop_path,
@@ -10927,7 +10927,7 @@ async function vd(e, t) {
 				let [r, i] = e.art;
 				if (r === "tile" || r === "logo") {
 					let e = J.tileArt ? await J.tileArt(i) : null;
-					e && (r === "logo" ? t.logo = (await ld(e, i)).url : t.pic = Uu() + "w780" + e);
+					e && (r === "logo" ? t.logo = (await ud(e, i)).url : t.pic = Uu() + "w780" + e);
 				} else {
 					n[r] = n[r] || (J.rowArt ? J.rowArt(r) : Promise.resolve({}));
 					let e = (await n[r])[i];
@@ -10938,7 +10938,7 @@ async function vd(e, t) {
 		return t;
 	})));
 }
-async function yd(e, t, n = "w500") {
+async function bd(e, t, n = "w500") {
 	let r = [];
 	if (e === "service") {
 		let e = (await Promise.resolve(J.loadServices ? J.loadServices() : []).catch(() => []) || []).find((e) => e.key === t);
@@ -10952,11 +10952,6 @@ async function yd(e, t, n = "w500") {
 		title: Y("Now") + ": " + Yu(e)
 	}));
 }
-var bd = (e, t) => Object.assign($u(e, t), {
-	imdb: "",
-	rt: "",
-	rtFresh: !0
-});
 async function xd(e, t) {
 	let n = J.catalogInfo ? J.catalogInfo(e, t) : null;
 	if (!n) return null;
@@ -10982,7 +10977,7 @@ async function xd(e, t) {
 	}] : [], l = Promise.resolve("");
 	n.row && J.rowArt && e !== "discover" ? l = J.rowArt(n.row).then((e) => e && e[t] ? Uu() + "w1280" + e[t] : "").catch(() => "") : n.franchise && J.tileArt && (l = J.tileArt(n.franchise.key).then((e) => e ? Uu() + "w1280" + e : "").catch(() => ""));
 	let u = Promise.resolve("");
-	return n.service && n.service.logo ? u = Promise.resolve(Uu() + "w300" + n.service.logo) : n.studio && J.tileArt ? u = J.tileArt(n.studio.key).then((e) => e ? ld(e, n.studio.key).then((e) => e.url) : "").catch(() => "") : n.franchise && J.franchiseLogo && (u = J.franchiseLogo(n.franchise.key).then(async (e) => {
+	return n.service && n.service.logo ? u = Promise.resolve(Uu() + "w300" + n.service.logo) : n.studio && J.tileArt ? u = J.tileArt(n.studio.key).then((e) => e ? ud(e, n.studio.key).then((e) => e.url) : "").catch(() => "") : n.franchise && J.franchiseLogo && (u = J.franchiseLogo(n.franchise.key).then(async (e) => {
 		if (!e) return "";
 		let t = e.startsWith("/") ? Uu() + "w500" + e : e;
 		return J.WHITE_INK && J.WHITE_INK.has(n.franchise.key) && J.whiteInk ? J.whiteInk(t).catch(() => t) : t;
@@ -11007,7 +11002,7 @@ async function xd(e, t) {
 	};
 }
 async function Sd(e, t, n, r) {
-	return (await J.catalogPage(e.kind, e.key, e.info, e.allSorts, t, n, r) || []).filter((e) => e.poster_path).map((e) => bd(e, e.media_type || t));
+	return (await J.catalogPage(e.kind, e.key, e.info, e.allSorts, t, n, r) || []).filter((e) => e.poster_path).map((e) => $u(e, e.media_type || t));
 }
 function Cd(e, t) {
 	let n = e.info.service, r = J.serviceQuery(n), i = J.SORTS || [], a = [
@@ -11029,7 +11024,7 @@ function Cd(e, t) {
 	}, s = (e, r, i, o) => t(a.indexOf(e), {
 		title: Y(r) + " " + n.name,
 		loop: !o,
-		items: i.filter((e) => e.poster_path).slice(0, o ? 10 : 20).map((t, r) => Object.assign(bd(t, t.media_type || e.split("-")[1]), o ? {
+		items: i.filter((e) => e.poster_path).slice(0, o ? 10 : 20).map((t, r) => Object.assign($u(t, t.media_type || e.split("-")[1]), o ? {
 			rank: String(r + 1),
 			rankColor: n.c1
 		} : {}))
@@ -11044,18 +11039,28 @@ function Cd(e, t) {
 async function wd(e) {
 	if (!J.scoresFor || !e.length) return e;
 	let t = e.map((e) => J.scoreKey(e.type, e.id)), n = await J.scoresFor(t).catch(() => ({}));
-	return e.map((e, r) => {
-		let i = n[t[r]];
-		if (!i) return e;
-		let a = typeof i.rt == "number" ? Math.round(Math.min(100, Math.max(0, i.rt))) : null;
-		return Object.assign({}, e, {
-			imdb: typeof i.imdb == "number" && i.imdb > 0 ? i.imdb.toFixed(1) : "",
-			rt: a == null ? "" : a + "%",
-			rtFresh: a == null || a >= 60
-		});
+	return e.map((e, r) => Td(e, n[t[r]]));
+}
+function Td(e, t) {
+	if (!t) return e;
+	let n = typeof t.rt == "number" ? Math.round(Math.min(100, Math.max(0, t.rt))) : null;
+	return Object.assign({}, e, {
+		imdb: typeof t.imdb == "number" && t.imdb > 0 ? t.imdb.toFixed(1) : "",
+		rt: n == null ? "" : n + "%",
+		rtFresh: n == null || n >= 60
 	});
 }
-function Td() {
+function Ed(e, t) {
+	let n = !1, r = e.map((e) => {
+		let r = !e.kind && !e.imdb && !e.rt && t[J.scoreKey(e.type, e.id)];
+		if (!r) return e;
+		n = !0;
+		let i = Td(e, r);
+		return i.k += "*", i;
+	});
+	return n ? r : null;
+}
+function Dd() {
 	let e = J.S || {}, t = [], n = [
 		["#2563EB", "#0B1E45"],
 		["#9333EA", "#2A0B45"],
@@ -11117,7 +11122,7 @@ function Td() {
 		count: ""
 	})), t;
 }
-async function Ed(e) {
+async function Od(e) {
 	let t = J.S || {}, [n, r] = [e.slice(0, e.indexOf(":")), e.slice(e.indexOf(":") + 1)], i = [];
 	if (n === "my") i = ((r === "fav" ? t.favs : t.recents) || []).map(J.savedToCh);
 	else if (n === "free") {
@@ -11149,30 +11154,30 @@ async function Ed(e) {
 		groups: c
 	};
 }
-function Dd(e) {
+function kd(e) {
 	let t = J.S;
-	!t || vf(e).length < 2 || (t.recentSearches = bf(t.recentSearches, e, Date.now()), J.saveSettings());
+	!t || bf(e).length < 2 || (t.recentSearches = Sf(t.recentSearches, e, Date.now()), J.saveSettings());
 }
-function Od(e) {
+function Ad(e) {
 	let t = J.S;
-	t && (t.recentSearches = xf(t.recentSearches, e), J.saveSettings());
+	t && (t.recentSearches = Cf(t.recentSearches, e), J.saveSettings());
 }
-function kd() {
+function jd() {
 	let e = J.S;
 	e && (e.recentSearches = [], J.saveSettings());
 }
-var Ad = (e) => vf(e) ? Cf((J.S || {}).recentSearches, e) : Sf((J.S || {}).recentSearches);
-async function jd() {
+var Md = (e) => bf(e) ? Tf((J.S || {}).recentSearches, e) : wf((J.S || {}).recentSearches);
+async function Nd() {
 	let e = (await J.api.trending("all", "week").catch(() => []) || []).filter((e) => e.poster_path && (e.media_type === "movie" || e.media_type === "tv")).slice(0, 10).map((e) => $u(e, e.media_type));
 	return e.length ? {
 		title: Y("Trending this week"),
 		items: e
 	} : null;
 }
-async function Md(e) {
-	return (await J.api.search(e).catch(() => []) || []).filter((e) => e.poster_path && (e.media_type === "movie" || e.media_type === "tv")).map((e) => bd(e, e.media_type));
+async function Pd(e) {
+	return (await J.api.search(e).catch(() => []) || []).filter((e) => e.poster_path && (e.media_type === "movie" || e.media_type === "tv")).map((e) => $u(e, e.media_type));
 }
-function Nd(e) {
+function Fd(e) {
 	return [[...e ? "ابتثجحخدذرزسشصضطظعغفقكلمنهوي" : "abcdefghijklmnopqrstuvwxyz"].map((e) => ({
 		k: e,
 		label: e,
@@ -11204,15 +11209,15 @@ function Nd(e) {
 		}
 	])];
 }
-var Pd = [
+var Id = [
 	["watchlist", "My List"],
 	["continue", "Continue watching"],
 	["upcoming", "Coming up"],
 	["history", "History"]
-], Fd = () => Pd.map(([e, t]) => ({
+], Ld = () => Id.map(([e, t]) => ({
 	k: e,
 	label: Y(t)
-})), Id = (e, t) => $u({
+})), Rd = (e, t) => $u({
 	id: e.id,
 	media_type: e.type,
 	title: e.title,
@@ -11220,10 +11225,10 @@ var Pd = [
 	poster_path: e.poster,
 	backdrop_path: e.backdrop || null
 }, e.type, t);
-function Ld(e) {
-	return (J.libShelf ? J.libShelf(e) : []).filter((e) => e.poster).map((t) => Id(t, e === "watchlist" ? 0 : J.progressOf(t)));
+function zd(e) {
+	return (J.libShelf ? J.libShelf(e) : []).filter((e) => e.poster).map((t) => Rd(t, e === "watchlist" ? 0 : J.progressOf(t)));
 }
-async function Rd() {
+async function Bd() {
 	let e = /* @__PURE__ */ new Date(), t = `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`, n = J.upCandidates(J.LIB || []), r = [];
 	for (let e = 0; e < n.length; e += 5) {
 		let i = await Promise.all(n.slice(e, e + 5).map((e) => J.upNext(e.type, e.id).then((n) => J.upItem(e, n, t), () => null)));
@@ -11231,10 +11236,10 @@ async function Rd() {
 	}
 	return J.upGroups(r, t).map((e) => ({
 		title: Y(e.bucket),
-		items: e.items.filter((e) => e.poster).map((e) => Object.assign(Id(e, 0), { year: [e.season == null ? "" : `S${e.season} E${e.episode}`, e.date].filter(Boolean).join(" · ") }))
+		items: e.items.filter((e) => e.poster).map((e) => Object.assign(Rd(e, 0), { year: [e.season == null ? "" : `S${e.season} E${e.episode}`, e.date].filter(Boolean).join(" · ") }))
 	})).filter((e) => e.items.length);
 }
-function zd(e, t) {
+function Vd(e, t) {
 	let n = [
 		"m",
 		e,
@@ -11245,47 +11250,47 @@ function zd(e, t) {
 	r.width = 448, r.height = 252, i.fillStyle = t || e, i.fillRect(0, 0, 448, 252), t && (i.beginPath(), i.moveTo(0, 0), i.lineTo(448 * .56, 0), i.lineTo(197.12, 252), i.lineTo(0, 252), i.closePath(), i.fillStyle = e, i.fill());
 	let a = i.createLinearGradient(0, 0, 0, 252);
 	a.addColorStop(0, "rgba(255,255,255,.06)"), a.addColorStop(1, "rgba(0,0,0,.28)"), i.fillStyle = a, i.fillRect(0, 0, 448, 252);
-	let o = rd(r);
+	let o = id(r);
 	return X.set(n, o), o;
 }
-var Bd = (e) => (J.S || {}).lang === "ar" ? e.ar : e.name, Vd = (e) => e.short || e.name, Hd = (e) => String(e.short || e.name || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase(), Ud = () => J.soccerMatches().catch(() => []);
-function Wd(e) {
+var Hd = (e) => (J.S || {}).lang === "ar" ? e.ar : e.name, Ud = (e) => e.short || e.name, Wd = (e) => String(e.short || e.name || "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 3).toUpperCase(), Gd = () => J.soccerMatches().catch(() => []);
+function Kd(e) {
 	let t = (J.LEAGUES || []).filter((t) => e.some((e) => e.league.key === t.key));
 	return t.length > 1 ? [{
 		key: "",
 		label: Y("All competitions")
 	}, ...t.map((e) => ({
 		key: e.key,
-		label: Bd(e)
+		label: Hd(e)
 	}))] : [];
 }
-async function Gd(e, t) {
-	let n = e.filter((e) => !t || e.league.key === t), r = (J.S || {}).teams || [], i = new Set(r.map((e) => String(e.id))), a = await pd("⭐", 40), o = async (e) => {
+async function qd(e, t) {
+	let n = e.filter((e) => !t || e.league.key === t), r = (J.S || {}).teams || [], i = new Set(r.map((e) => String(e.id))), a = await md("⭐", 40), o = async (e) => {
 		let t = e.upcoming || e.home.score == null ? J.kickoff(e.start) : `${e.home.score} - ${e.away.score}`, n = e.live ? Y("Live now") : e.finished ? `${e.detail || "FT"} · ${J.dayLabel(e.start)}` : `${J.dayLabel(e.start)} ${J.kickoff(e.start)}`;
 		return {
 			k: "m" + e.id,
 			kind: "match",
 			m: e,
-			bg: await zd(J.teamColor(e.home.color, e.home.id), J.teamColor(e.away.color, e.away.id)),
+			bg: await Vd(J.teamColor(e.home.color, e.home.id), J.teamColor(e.away.color, e.away.id)),
 			crestA: e.home.logo || "",
 			crestB: e.away.logo || "",
-			iniA: Hd(e.home),
-			iniB: Hd(e.away),
+			iniA: Wd(e.home),
+			iniB: Wd(e.away),
 			mid: t,
 			live: e.live ? e.clock || e.detail || Y("LIVE") : "",
-			name: `${Vd(e.home)} ${Y("vs")} ${Vd(e.away)}`,
+			name: `${Ud(e.home)} ${Y("vs")} ${Ud(e.away)}`,
 			star: i.has(e.home.id) || i.has(e.away.id) ? a : "",
-			when: `${n} · ${Bd(e.league)}`
+			when: `${n} · ${Hd(e.league)}`
 		};
 	}, s = async (t) => {
-		let n = String(t.id), r = e.filter((e) => (e.home.id === n || e.away.id === n) && !e.finished).sort((e, t) => e.start - t.start)[0], i = r && (r.home.id === n ? r.away : r.home), a = r ? r.live ? `${Y("Live now")} ${r.home.score}-${r.away.score}` : `${J.dayLabel(r.start)} ${J.kickoff(r.start)} · ${Y("vs")} ${Vd(i)}` : Y("No matches in the next few days");
+		let n = String(t.id), r = e.filter((e) => (e.home.id === n || e.away.id === n) && !e.finished).sort((e, t) => e.start - t.start)[0], i = r && (r.home.id === n ? r.away : r.home), a = r ? r.live ? `${Y("Live now")} ${r.home.score}-${r.away.score}` : `${J.dayLabel(r.start)} ${J.kickoff(r.start)} · ${Y("vs")} ${Ud(i)}` : Y("No matches in the next few days");
 		return {
 			k: "t" + n,
 			kind: "team",
 			tm: t,
-			bg: await zd(J.teamColor(t.color, t.id)),
+			bg: await Vd(J.teamColor(t.color, t.id)),
 			crest: t.logo || "",
-			iniA: Hd(t),
+			iniA: Wd(t),
 			live: r && r.live ? r.clock || Y("LIVE") : "",
 			name: t.name,
 			when: a
@@ -11293,7 +11298,7 @@ async function Gd(e, t) {
 	}, c = {
 		k: "add",
 		kind: "add",
-		plus: await od("plus", 88),
+		plus: await sd("plus", 88),
 		name: Y("Add"),
 		when: Y(r.length ? "Follow another team" : "Follow a team for reminders")
 	}, l = J.soccerRows(n).map(([e, t]) => ({
@@ -11315,7 +11320,7 @@ async function Gd(e, t) {
 		items: e.teams ? [...await Promise.all(e.teams.map(s)), c] : await Promise.all(e.list.map(o))
 	})));
 }
-function Kd(e, t = 26, n = "#ffffff", r = 500) {
+function Jd(e, t = 26, n = "#ffffff", r = 500) {
 	let i = [
 		"t",
 		e,
@@ -11326,22 +11331,22 @@ function Kd(e, t = 26, n = "#ffffff", r = 500) {
 	if (X.has(i)) return X.get(i);
 	let a = document.createElement("canvas"), o = a.getContext("2d"), s = `${r} ${t * 2}px lumio, "Noto Sans Arabic", "Samsung One Arabic", sans-serif`;
 	o.font = s, a.width = Math.ceil(o.measureText(e).width) + 8, a.height = Math.ceil(t * 1.4 * 2), o.font = s, o.fillStyle = n, o.textBaseline = "middle", o.fillText(e, 4, a.height / 2);
-	let c = a.width / 2, l = a.height / 2, u = rd(a).then((e) => ({
+	let c = a.width / 2, l = a.height / 2, u = id(a).then((e) => ({
 		src: e,
 		w: c,
 		h: l
 	}));
 	return X.set(i, u), u;
 }
-var qd = (e, t, n) => {
+var Yd = (e, t, n) => {
 	let r = parseInt(String(e).slice(1, 7), 16) || 0, i = parseInt(t.slice(1), 16);
 	return `rgb(${[
 		16,
 		8,
 		0
 	].map((e) => Math.round((r >> e & 255) * (1 - n) + (i >> e & 255) * n)).join(",")})`;
-}, Jd = (e, t) => `${e} ${t}px lumio, "Noto Sans Arabic", "Samsung One Arabic", sans-serif`;
-function Yd({ tint: e = "#2EE6D6", label: t, sub: n = "", left: r = "", progress: i = 0, h: a = 81 }) {
+}, Xd = (e, t) => `${e} ${t}px lumio, "Noto Sans Arabic", "Samsung One Arabic", sans-serif`;
+function Zd({ tint: e = "#2EE6D6", label: t, sub: n = "", left: r = "", progress: i = 0, h: a = 81 }) {
 	let o = [
 		"pill",
 		e,
@@ -11353,29 +11358,29 @@ function Yd({ tint: e = "#2EE6D6", label: t, sub: n = "", left: r = "", progress
 	].join(":");
 	if (X.has(o)) return X.get(o);
 	let s = document.createElement("canvas"), c = s.getContext("2d"), l = (J.inkOn ? J.inkOn(e) : "#000000") || "#000000", u = a - 21;
-	c.font = Jd(800, 54);
+	c.font = Xd(800, 54);
 	let d = c.measureText(t).width / 2;
-	c.font = Jd(700, 40);
+	c.font = Xd(700, 40);
 	let f = n ? c.measureText(n).width / 2 : 0;
-	c.font = Jd(700, 38);
+	c.font = Xd(700, 38);
 	let p = r ? c.measureText(r).width / 2 : 0, m = Math.ceil(10 + u + 15 + d + (n ? 12 + f : 0) + (r ? 15 + p + 30 : 0) + 30);
 	s.width = m * 2, s.height = a * 2, c.scale(2, 2);
 	let h = c.createLinearGradient(0, 0, 0, a);
-	h.addColorStop(0, e), h.addColorStop(1, qd(e, "#000000", .2)), cf(c, 0, 0, m, a, a / 2), c.fillStyle = h, c.fill();
+	h.addColorStop(0, e), h.addColorStop(1, Yd(e, "#000000", .2)), uf(c, 0, 0, m, a, a / 2), c.fillStyle = h, c.fill();
 	let g = 10 + u / 2, _ = a / 2;
 	c.beginPath(), c.arc(g, _, u / 2, 0, Math.PI * 2), c.fillStyle = "#0B0B0F", c.fill(), i > 0 && (c.lineWidth = 4.5, c.strokeStyle = "rgba(255,255,255,.18)", c.beginPath(), c.arc(g, _, u / 2 - 4, 0, Math.PI * 2), c.stroke(), c.strokeStyle = e, c.lineCap = "round", c.beginPath(), c.arc(g, _, u / 2 - 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, Math.max(.03, i))), c.stroke());
 	let v = u * .2;
 	c.beginPath(), c.moveTo(g - v * .75, _ - v), c.lineTo(g + v * 1.05, _), c.lineTo(g - v * .75, _ + v), c.closePath(), c.fillStyle = "#ffffff", c.fill();
 	let y = 10 + u + 15;
-	c.textBaseline = "middle", c.fillStyle = l, c.font = Jd(800, 27), c.fillText(t, y, _ + 1), y += d, n && (y += 12, c.globalAlpha = .62, c.font = Jd(700, 20), c.fillText(n, y, _ + 1), c.globalAlpha = 1, y += f), r && (y += 15, cf(c, y, _ - 16, p + 30, 32, 16), c.globalAlpha = .14, c.fill(), c.globalAlpha = 1, c.font = Jd(700, 19), c.fillText(r, y + 15, _ + 1));
-	let b = rd(s).then((e) => ({
+	c.textBaseline = "middle", c.fillStyle = l, c.font = Xd(800, 27), c.fillText(t, y, _ + 1), y += d, n && (y += 12, c.globalAlpha = .62, c.font = Xd(700, 20), c.fillText(n, y, _ + 1), c.globalAlpha = 1, y += f), r && (y += 15, uf(c, y, _ - 16, p + 30, 32, 16), c.globalAlpha = .14, c.fill(), c.globalAlpha = 1, c.font = Xd(700, 19), c.fillText(r, y + 15, _ + 1));
+	let b = id(s).then((e) => ({
 		src: e,
 		w: m,
 		h: a
 	}));
 	return X.set(o, b), b;
 }
-async function Xd(e, t, n, r = !1, i = 81) {
+async function Qd(e, t, n, r = !1, i = 81) {
 	let a = [
 		"glass",
 		e,
@@ -11387,24 +11392,24 @@ async function Xd(e, t, n, r = !1, i = 81) {
 	if (X.has(a)) return X.get(a);
 	let o = (async () => {
 		let a = document.createElement("canvas"), o = a.getContext("2d");
-		o.font = Jd(700, 52);
+		o.font = Xd(700, 52);
 		let s = o.measureText(n).width / 2, c = Math.ceil((e ? 72 : 30) + s + 30);
-		if (a.width = c * 2, a.height = i * 2, o.scale(2, 2), cf(o, 1, 1, c - 2, i - 2, (i - 2) / 2), o.fillStyle = r ? "rgba(255,201,77,.14)" : "rgba(255,255,255,.09)", o.fill(), o.lineWidth = 2, o.strokeStyle = r ? t : "rgba(255,255,255,.16)", o.stroke(), e) {
-			let n = await od(e, 72, t), r = await new Promise((e) => {
+		if (a.width = c * 2, a.height = i * 2, o.scale(2, 2), uf(o, 1, 1, c - 2, i - 2, (i - 2) / 2), o.fillStyle = r ? "rgba(255,201,77,.14)" : "rgba(255,255,255,.09)", o.fill(), o.lineWidth = 2, o.strokeStyle = r ? t : "rgba(255,255,255,.16)", o.stroke(), e) {
+			let n = await sd(e, 72, t), r = await new Promise((e) => {
 				let t = new Image();
 				t.onload = () => e(t), t.onerror = () => e(null), t.src = n;
 			});
 			r && o.drawImage(r, 24, (i - 36) / 2, 36, 36);
 		}
-		return o.textBaseline = "middle", o.fillStyle = "#ffffff", o.font = Jd(700, 26), o.fillText(n, e ? 72 : 30, i / 2 + 1), {
-			src: await rd(a).then((e) => e),
+		return o.textBaseline = "middle", o.fillStyle = "#ffffff", o.font = Xd(700, 26), o.fillText(n, e ? 72 : 30, i / 2 + 1), {
+			src: await id(a).then((e) => e),
 			w: c,
 			h: i
 		};
 	})();
 	return X.set(a, o), o;
 }
-async function Zd(e, t = 76, n = 1100, r = 2, i = "#ffffff") {
+async function $d(e, t = 76, n = 1100, r = 2, i = "#ffffff") {
 	let a = [
 		"serif",
 		e,
@@ -11434,14 +11439,14 @@ async function Zd(e, t = 76, n = 1100, r = 2, i = "#ffffff") {
 		}
 		let f = Math.round(t * 1.08), p = Math.ceil(Math.max(...u.map((e) => s.measureText(e).width / 2)) + 12), m = f * u.length + Math.round(t * .3);
 		return o.width = p * 2, o.height = m * 2, s.font = c, s.fillStyle = i, s.textBaseline = "alphabetic", s.shadowColor = "rgba(0,0,0,.45)", s.shadowBlur = 36, u.forEach((e, n) => s.fillText(e, 8, (f * (n + 1) - Math.round(t * .12)) * 2)), {
-			src: await rd(o),
+			src: await id(o),
 			w: p,
 			h: m
 		};
 	})();
 	return X.set(a, o), o;
 }
-async function Qd(e, t = "#2EE6D6") {
+async function ef(e, t = "#2EE6D6") {
 	try {
 		let n = e && J.artTint ? await J.artTint(e) : null;
 		return n ? J.themed ? J.themed(n) : n : t;
@@ -11449,7 +11454,7 @@ async function Qd(e, t = "#2EE6D6") {
 		return t;
 	}
 }
-var $d = [
+var tf = [
 	"ar",
 	"en",
 	"fr",
@@ -11465,13 +11470,13 @@ var $d = [
 	"ja",
 	"ko",
 	"zh"
-], ef = (e) => {
+], nf = (e) => {
 	try {
 		return new Intl.DisplayNames(["en"], { type: "language" }).of(e);
 	} catch {
 		return e;
 	}
-}, tf = {
+}, rf = {
 	listX: 1150,
 	listW: 680,
 	listTop: 230,
@@ -11484,28 +11489,28 @@ var $d = [
 	tileW: 225,
 	tileH: 140,
 	tileGap: 20
-}, nf = [
+}, af = [
 	["Watching|group", "#2DD4BF"],
 	["Look", "#F472B6"],
 	["Sources & Live TV", "#FBBF24"],
 	["Account", "#A78BFA"]
-], rf = (e) => Y(e) === e ? e.split("|")[0] : Y(e);
-async function af() {
-	let e = J.S || {}, t = J.SET_PAGES || {}, [n, r, i, a] = nf.map((e) => e[1]), o = await od("chevR", 36, "#8a8a9a"), s = async (e, t) => e ? Kd(e, 22, t ? "#FFD48A" : "#9a9aaa", t ? 600 : 500) : null, c = async (e, t, n, r, i, a, c) => ({
+], of = (e) => Y(e) === e ? e.split("|")[0] : Y(e);
+async function sf() {
+	let e = J.S || {}, t = J.SET_PAGES || {}, [n, r, i, a] = af.map((e) => e[1]), o = await sd("chevR", 36, "#8a8a9a"), s = async (e, t) => e ? Jd(e, 22, t ? "#FFD48A" : "#9a9aaa", t ? 600 : 500) : null, c = async (e, t, n, r, i, a, c) => ({
 		kind: "link",
 		k: e,
 		title: Y(t),
 		sub: i ? Y(i) : "",
 		tint: r,
-		icon: await od(n, 40, r),
+		icon: await sd(n, 40, r),
 		chev: o,
 		right: await s(a, c),
 		warn: !!c,
 		h: i ? 96 : 84
 	}), l = (e) => ({
 		kind: "label",
-		text: rf(nf[e][0]),
-		tint: nf[e][1],
+		text: of(af[e][0]),
+		tint: af[e][1],
 		grp: e,
 		h: 62
 	}), u = (() => {
@@ -11520,7 +11525,7 @@ async function af() {
 	}, f = [{
 		kind: "ticket",
 		k: "me",
-		src: await df(tf.listW, 214),
+		src: await pf(rf.listW, 214),
 		tint: i,
 		h: 230
 	}];
@@ -11529,11 +11534,11 @@ async function af() {
 		k: "subScale",
 		title: Y("Subtitle size"),
 		tint: n,
-		icon: await od("subs", 40, n),
+		icon: await sd("subs", 40, n),
 		value: Math.round((e.subScale || 1) * 100) + "%",
 		h: 84
 	}, await c("playback", t.playback[0], "subs", n, "Player, subtitles and skipping", u)), f.push(l(1), await c("appearance", "Appearance", "palette", r, "Background, colour, font and app icon", Y(((J.BG_THEMES || []).find((t) => t[0] === (J.bgThemeKey || ((e) => e))(e.bgTheme)) || [, ""])[1])), await c("language", t.language[0], "lang", r, "", e.lang === "ar" ? "العربية" : "English")), f.push(l(2), await c("addons", t.addons[0], "ext", i, "Where titles play from", d.text, d.warn), await c("playlists", "Live TV playlists", "livetv", i, "Your TV subscription's channels", (e.iptv || []).length ? `${e.iptv.length} ${Y("playlists")}` : ""), await c("content", t.content[0], "movie", i, "What's popular where you are", J.regionName ? J.regionName(e.region) : e.region)), f.push(l(3), await c("profiles", "Profiles", "user", a, "Switch or add a profile", ""), await c("account", t.account[0], "user", a, "Email, sign out and delete account", ""), await c("party", t.party[0], "group", a, "", ""), await c("about", t.about[0], "info", a, "Version and this TV", "")), J.SESSION && f.push(await c("signout", "Sign out", "logout", "#8a8a9a", "", ""));
-	let p = hf(f, tf.listTop + 10, tf.listX, tf.listW), m = await Promise.all([
+	let p = _f(f, rf.listTop + 10, rf.listX, rf.listW), m = await Promise.all([
 		[
 			"autoNext",
 			"playC",
@@ -11568,36 +11573,36 @@ async function af() {
 			k: t,
 			on: s,
 			tint: r,
-			x: tf.leftX + o * (tf.tileW + tf.tileGap),
-			src: await pf(n, r, Y(i), Y(s ? a : "Off"), s),
-			key: t + s + (t === "skip" ? e.skipIntro : "") + e.lang + of()
+			x: rf.leftX + o * (rf.tileW + rf.tileGap),
+			src: await hf(n, r, Y(i), Y(s ? a : "Off"), s),
+			key: t + s + (t === "skip" ? e.skipIntro : "") + e.lang + cf()
 		};
-	})), h = tf.listX, g = await Promise.all(nf.map(async ([e, t], n) => ({
+	})), h = rf.listX, g = await Promise.all(af.map(async ([e, t], n) => ({
 		g: n,
 		tint: t,
-		pic: await Kd(rf(e), 22, "#ffffff", 700),
-		picDim: await Kd(rf(e), 22, "#9a9aaa", 700)
+		pic: await Jd(of(e), 22, "#ffffff", 700),
+		picDim: await Jd(of(e), 22, "#9a9aaa", 700)
 	})));
 	return g.forEach((e) => {
 		e.w = Math.round(e.pic.w) + 54, e.x = h, h += e.w + 12;
 	}), Object.assign(p, {
 		tiles: m,
 		chips: g,
-		preview: await ff(tf.prevW, tf.prevH),
-		glow: of()
+		preview: await mf(rf.prevW, rf.prevH),
+		glow: cf()
 	});
 }
-var of = () => {
+var cf = () => {
 	let e = J.S || {};
 	return !!e.neonGlow && !e.amoled;
-}, sf = (e) => new Promise((t) => {
+}, lf = (e) => new Promise((t) => {
 	if (!e) return t(null);
 	let n = new Image();
 	n.crossOrigin = "anonymous", n.onload = () => t(n), n.onerror = () => t(null), n.src = e;
-}), cf = (e, t, n, r, i, a) => {
+}), uf = (e, t, n, r, i, a) => {
 	e.beginPath(), e.moveTo(t + a, n), e.arcTo(t + r, n, t + r, n + i, a), e.arcTo(t + r, n + i, t, n + i, a), e.arcTo(t, n + i, t, n, a), e.arcTo(t, n, t + r, n, a), e.closePath();
-}, lf = (e, t) => `${e} ${t}px lumio, "Noto Sans Arabic", "Samsung One Arabic", sans-serif`, uf = (e) => e.split("").join(" ");
-async function df(e, t) {
+}, df = (e, t) => `${e} ${t}px lumio, "Noto Sans Arabic", "Samsung One Arabic", sans-serif`, ff = (e) => e.split("").join(" ");
+async function pf(e, t) {
 	let n = J.S || {}, r = (J.activeProfile ? J.activeProfile() : null) || { name: "" }, i = n.lang === "ar", a = J.SESSION && J.dropSeat ? await J.dropSeat().catch(() => null) : null, o = [
 		"tk",
 		e,
@@ -11613,10 +11618,10 @@ async function df(e, t) {
 	].join(":");
 	if (X.has(o)) return X.get(o);
 	let s = (async () => {
-		let [n, o] = await Promise.all([sd(136).then(sf), sf("drop/mark.png")]), s = document.createElement("canvas");
+		let [n, o] = await Promise.all([cd(136).then(lf), lf("drop/mark.png")]), s = document.createElement("canvas");
 		s.width = e, s.height = t;
 		let c = s.getContext("2d"), l = Math.round(t * .5), u = e - l, d = i ? l : 0, f = (e) => i ? d + u - e : e, p = (e) => i ? e === "left" ? "right" : e === "right" ? "left" : e : e;
-		cf(c, 0, 0, e, t, 16), c.save(), c.clip();
+		uf(c, 0, 0, e, t, 16), c.save(), c.clip();
 		let m = c.createLinearGradient(0, 0, e, t);
 		m.addColorStop(0, "#f7eedc"), m.addColorStop(1, "#e9dcc3"), c.fillStyle = m, c.fillRect(0, 0, e, t);
 		let h = c.createLinearGradient(0, 0, 0, t);
@@ -11624,16 +11629,16 @@ async function df(e, t) {
 		let g = i ? l : u;
 		c.fillStyle = "rgba(255,255,255,.75)";
 		for (let e = 4; e < t; e += 16) c.fillRect(g - 1, e, 3, 9);
-		c.restore(), o && (c.fillStyle = "#000", cf(c, f(22) - (i ? 36 : 0), 18, 36, 36, 9), c.fill(), c.drawImage(o, f(22) - (i ? 36 : 0) + 6, 24, 24, 24)), c.textBaseline = "middle", c.fillStyle = "#1b1511", c.font = lf(500, 16), c.textAlign = p("left"), c.fillText(uf("LUMIO"), f(68), 37), a && a.drop_name && (c.fillStyle = "#b0141f", c.font = lf(700, 17), c.textAlign = p("right"), c.fillText(a.drop_name, f(u - 22), 37)), n && (c.save(), cf(c, f(22) - (i ? 68 : 0), 74, 68, 68, 17), c.clip(), c.drawImage(n, f(22) - (i ? 68 : 0), 74, 68, 68), c.restore()), c.fillStyle = "#1b1511", c.font = lf(800, 32), c.textAlign = p("left"), c.fillText(r.name || "", f(108), 96, u - 330), c.fillStyle = "#6b5a48", c.font = lf(700, 18), c.fillText(a ? Y("Premium membership") : J.SESSION && J.SESSION.email || Y("Not signed in"), f(108), 126, u - 330), c.fillStyle = "#b0141f", c.font = lf(700, 18), c.textAlign = p("right"), c.fillText(Y("Switch profile"), f(u - 22), 110), c.fillStyle = "#b9a98f";
+		c.restore(), o && (c.fillStyle = "#000", uf(c, f(22) - (i ? 36 : 0), 18, 36, 36, 9), c.fill(), c.drawImage(o, f(22) - (i ? 36 : 0) + 6, 24, 24, 24)), c.textBaseline = "middle", c.fillStyle = "#1b1511", c.font = df(500, 16), c.textAlign = p("left"), c.fillText(ff("LUMIO"), f(68), 37), a && a.drop_name && (c.fillStyle = "#b0141f", c.font = df(700, 17), c.textAlign = p("right"), c.fillText(a.drop_name, f(u - 22), 37)), n && (c.save(), uf(c, f(22) - (i ? 68 : 0), 74, 68, 68, 17), c.clip(), c.drawImage(n, f(22) - (i ? 68 : 0), 74, 68, 68), c.restore()), c.fillStyle = "#1b1511", c.font = df(800, 32), c.textAlign = p("left"), c.fillText(r.name || "", f(108), 96, u - 330), c.fillStyle = "#6b5a48", c.font = df(700, 18), c.fillText(a ? Y("Premium membership") : J.SESSION && J.SESSION.email || Y("Not signed in"), f(108), 126, u - 330), c.fillStyle = "#b0141f", c.font = df(700, 18), c.textAlign = p("right"), c.fillText(Y("Switch profile"), f(u - 22), 110), c.fillStyle = "#b9a98f";
 		for (let e = 22; e < u - 22; e += 12) c.fillRect(f(e) - (i ? 7 : 0), t - 46, 7, 1.5);
 		let _ = a ? String(a.seat_no).padStart(4, "0") : "", v = a ? Math.max(0, Math.floor((Date.parse(a.ends_at) - Date.now()) / 864e5)) : 0;
-		c.fillStyle = "#6b5a48", c.font = lf(500, 17), c.textAlign = p("left"), c.fillText(a ? `${Y("Seat")} ${_} · ` + (i ? `باقي ${v} يوم` : `${v} days left`) : Y("Not a member yet"), f(22), t - 22), c.save(), c.translate((i ? 0 : u) + l / 2, t / 2), c.rotate((i ? -90 : 90) * Math.PI / 180), c.textAlign = "center", c.fillStyle = "#fff", c.font = lf(800, i ? 28 : 22), c.fillText(a ? i ? Y("PREMIUM") : uf(uf("PREMIUM")) : "LUMIO", 0, _ ? -10 : 0), _ && (c.globalAlpha = .85, c.font = lf(500, 14), c.fillText(`${Y("No.")} ${_}`, 0, 18)), c.restore(), c.globalCompositeOperation = "destination-out";
+		c.fillStyle = "#6b5a48", c.font = df(500, 17), c.textAlign = p("left"), c.fillText(a ? `${Y("Seat")} ${_} · ` + (i ? `باقي ${v} يوم` : `${v} days left`) : Y("Not a member yet"), f(22), t - 22), c.save(), c.translate((i ? 0 : u) + l / 2, t / 2), c.rotate((i ? -90 : 90) * Math.PI / 180), c.textAlign = "center", c.fillStyle = "#fff", c.font = df(800, i ? 28 : 22), c.fillText(a ? i ? Y("PREMIUM") : ff(ff("PREMIUM")) : "LUMIO", 0, _ ? -10 : 0), _ && (c.globalAlpha = .85, c.font = df(500, 14), c.fillText(`${Y("No.")} ${_}`, 0, 18)), c.restore(), c.globalCompositeOperation = "destination-out";
 		for (let e of [0, t]) c.beginPath(), c.arc(g, e, 13, 0, Math.PI * 2), c.fill();
-		return rd(s);
+		return id(s);
 	})();
 	return X.set(o, s), s;
 }
-async function ff(e, t) {
+async function mf(e, t) {
 	let n = J.S || {}, r = [
 		"pv",
 		e,
@@ -11644,7 +11649,7 @@ async function ff(e, t) {
 	].join(":");
 	if (X.has(r)) return X.get(r);
 	let i = (async () => {
-		let r = await sf("settings-preview.webp"), i = document.createElement("canvas");
+		let r = await lf("settings-preview.webp"), i = document.createElement("canvas");
 		i.width = e, i.height = t;
 		let a = i.getContext("2d");
 		if (a.fillStyle = "#000", a.fillRect(0, 0, e, t), r) {
@@ -11654,13 +11659,13 @@ async function ff(e, t) {
 		let o = a.createLinearGradient(0, t * .55, 0, t);
 		o.addColorStop(0, "rgba(0,0,0,0)"), o.addColorStop(1, "rgba(0,0,0,.55)"), a.fillStyle = o, a.fillRect(0, 0, e, t);
 		let s = n.lang === "ar", c = Y("Live preview");
-		a.font = lf(600, 18);
+		a.font = df(600, 18);
 		let l = a.measureText(c).width + 44;
-		a.fillStyle = "rgba(0,0,0,.55)", cf(a, s ? e - 16 - l : 16, 16, l, 34, 17), a.fill(), a.fillStyle = Hu().accent, a.beginPath(), a.arc(s ? e - 16 - 18 : 34, 33, 5, 0, Math.PI * 2), a.fill(), a.fillStyle = "#fff", a.textBaseline = "middle", a.textAlign = s ? "right" : "left", a.fillText(c, s ? e - 16 - 30 : 46, 34);
+		a.fillStyle = "rgba(0,0,0,.55)", uf(a, s ? e - 16 - l : 16, 16, l, 34, 17), a.fill(), a.fillStyle = Hu().accent, a.beginPath(), a.arc(s ? e - 16 - 18 : 34, 33, 5, 0, Math.PI * 2), a.fill(), a.fillStyle = "#fff", a.textBaseline = "middle", a.textAlign = s ? "right" : "left", a.fillText(c, s ? e - 16 - 30 : 46, 34);
 		let u = Y("Hell answers to me! For I am DOOM!"), d = Math.round(27 * (n.subScale || 1));
-		a.font = lf(600, d), a.textAlign = "center";
+		a.font = df(600, d), a.textAlign = "center";
 		let f = a.measureText(u).width, p = t - 40 - d / 2;
-		n.subBg === !1 ? (a.shadowColor = "#000", a.shadowBlur = 8) : (a.fillStyle = "rgba(0,0,0,.72)", cf(a, e / 2 - f / 2 - 10, p - d * .7, f + 20, d * 1.4, 6), a.fill()), a.fillStyle = "#fff", a.fillText(u, e / 2, p);
+		n.subBg === !1 ? (a.shadowColor = "#000", a.shadowBlur = 8) : (a.fillStyle = "rgba(0,0,0,.72)", uf(a, e / 2 - f / 2 - 10, p - d * .7, f + 20, d * 1.4, 6), a.fill()), a.fillStyle = "#fff", a.fillText(u, e / 2, p);
 		try {
 			return i.toDataURL("image/jpeg", .86);
 		} catch {
@@ -11669,8 +11674,8 @@ async function ff(e, t) {
 	})();
 	return X.set(r, i), i;
 }
-function pf(e, t, n, r, i) {
-	let a = tf.tileW, o = tf.tileH, s = of() && i, c = [
+function hf(e, t, n, r, i) {
+	let a = rf.tileW, o = rf.tileH, s = cf() && i, c = [
 		"tl",
 		e,
 		t,
@@ -11683,17 +11688,17 @@ function pf(e, t, n, r, i) {
 	let l = document.createElement("canvas");
 	l.width = a, l.height = o;
 	let u = l.getContext("2d"), d = (J.S || {}).lang === "ar";
-	cf(u, 1, 1, a - 2, o - 2, 24), u.fillStyle = s ? Gu(t, .12) : "rgba(255,255,255,.05)", u.fill(), u.lineWidth = 1.5, u.strokeStyle = s ? Gu(t, .5) : "rgba(255,255,255,.07)", u.stroke();
+	uf(u, 1, 1, a - 2, o - 2, 24), u.fillStyle = s ? Gu(t, .12) : "rgba(255,255,255,.05)", u.fill(), u.lineWidth = 1.5, u.strokeStyle = s ? Gu(t, .5) : "rgba(255,255,255,.07)", u.stroke();
 	let f = (J.P || {})[e];
 	f && (u.save(), u.translate(d ? a - 20 - 34 : 20, 22), u.scale(34 / 24, 34 / 24), u.fillStyle = i ? t : "#6e6e80", u.fill(new Path2D(f)), u.restore());
 	let p = d ? 20 : a - 20 - 62;
-	cf(u, p, 22, 62, 36, 18), u.fillStyle = i ? t : "rgba(255,255,255,.18)", u.fill(), u.fillStyle = "#fff", u.beginPath(), u.arc(i === d ? p + 18 : p + 62 - 18, 40, 13, 0, Math.PI * 2), u.fill(), u.textBaseline = "middle", u.textAlign = d ? "right" : "left";
+	uf(u, p, 22, 62, 36, 18), u.fillStyle = i ? t : "rgba(255,255,255,.18)", u.fill(), u.fillStyle = "#fff", u.beginPath(), u.arc(i === d ? p + 18 : p + 62 - 18, 40, 13, 0, Math.PI * 2), u.fill(), u.textBaseline = "middle", u.textAlign = d ? "right" : "left";
 	let m = d ? a - 20 : 20;
-	u.fillStyle = i ? "#fff" : "#9a9aaa", u.font = lf(700, 22), u.fillText(n, m, o - 50, a - 40), u.fillStyle = s ? t : i ? "rgba(255,255,255,.62)" : "rgba(255,255,255,.4)", u.font = lf(500, 16), u.fillText(r, m, o - 22, a - 40);
-	let h = rd(l);
+	u.fillStyle = i ? "#fff" : "#9a9aaa", u.font = df(700, 22), u.fillText(n, m, o - 50, a - 40), u.fillStyle = s ? t : i ? "rgba(255,255,255,.62)" : "rgba(255,255,255,.4)", u.font = df(500, 16), u.fillText(r, m, o - 22, a - 40);
+	let h = id(l);
 	return X.set(c, h), h;
 }
-async function mf(e) {
+async function gf(e) {
 	let t = J.S || {}, n = J.SET_PAGES || {}, r = (e, t) => ({
 		kind: "label",
 		text: Y(e).toUpperCase(),
@@ -11728,7 +11733,7 @@ async function mf(e) {
 		kind: "title",
 		text: Y((n[e] || [e])[0]),
 		h: 84,
-		back: await od("back", 40, "#ffffff")
+		back: await sd("back", 40, "#ffffff")
 	}];
 	if (e === "language") o.push({
 		kind: "chips",
@@ -11743,8 +11748,8 @@ async function mf(e) {
 		}, {
 			v: "ar",
 			label: "",
-			pic: await Kd("العربية", 25, "#ffffff"),
-			picOn: await Kd("العربية", 25, "#000000")
+			pic: await Jd("العربية", 25, "#ffffff"),
+			picOn: await Jd("العربية", 25, "#000000")
 		}]
 	});
 	else if (e === "playback") {
@@ -11755,7 +11760,7 @@ async function mf(e) {
 			value: Math.round((t.subScale || 1) * 100) + "%",
 			h: 80
 		});
-		let e = String(t.subLang || "ar").slice(0, 3).toLowerCase(), n = $d.includes(e) ? $d : [e, ...$d];
+		let e = String(t.subLang || "ar").slice(0, 3).toLowerCase(), n = tf.includes(e) ? tf : [e, ...tf];
 		o.push({
 			kind: "chips",
 			k: "subLang",
@@ -11765,7 +11770,7 @@ async function mf(e) {
 			h: 128,
 			opts: n.map((e) => ({
 				v: e,
-				label: ef(e)
+				label: nf(e)
 			}))
 		});
 	} else if (e === "about") {
@@ -11774,7 +11779,7 @@ async function mf(e) {
 			kind: "info",
 			title: "Lumio for Samsung TV",
 			sub: `${Y("Version")} ${e}`,
-			icon: await od("info", 40, "#64748B"),
+			icon: await sd("info", 40, "#64748B"),
 			h: 92
 		}, {
 			kind: "info",
@@ -11799,9 +11804,9 @@ async function mf(e) {
 			h: 96
 		});
 	}
-	return hf(o);
+	return _f(o);
 }
-function hf(e, t = 130, n = 96, r = 1728) {
+function _f(e, t = 130, n = 96, r = 1728) {
 	let i = t, a = [], o = null;
 	return e.forEach((e, t) => {
 		let s = e.kind !== "title" && e.kind !== "label" && e.kind !== "profile" && e.kind !== "ticket";
@@ -11818,7 +11823,7 @@ function hf(e, t = 130, n = 96, r = 1728) {
 		bottom: i + (o ? 8 : 0)
 	};
 }
-function gf(e, t) {
+function vf(e, t) {
 	let n = J.S;
 	if (n) {
 		if (e === "lumio.fasthome" || e === "lumio.speedmeter") {
@@ -11835,11 +11840,11 @@ function gf(e, t) {
 		} else n[e] = t, J.saveSettings();
 	}
 }
-async function _f(e, t) {
+async function yf(e, t) {
 	let n = await J.api.details(e, t), r = J.libEntry(e, t), i = J.isContinue(r) ? r : null, a = (n.seasons || []).filter((e) => e.season_number > 0), o = i && i.season || a[0] && a[0].season_number || 1, s = n.runtime || (n.episode_run_time || [])[0], c = e === "tv" ? i ? i.season : o : null, l = e === "tv" ? i ? i.episode : 1 : null, u = i ? e === "tv" ? `${Y(i.next && !J.resuming(i) ? "Play" : "Resume")} S${i.season} E${i.episode}` : Y("Resume") : e === "tv" ? `${Y("Play")} S${o} E1` : Y("Play"), d = i && J.resuming(i) ? J.minutesLeft(i.pos, i.dur) : null, f = J.pickLogo(n.images && n.images.logos), p = [
 		J.yearsOf(n.release_date || n.first_air_date, e === "tv" ? n.last_air_date : null, n.status === "Ended" || n.status === "Canceled"),
 		e === "movie" && s ? `${Math.floor(s / 60) ? Math.floor(s / 60) + "h " : ""}${s % 60}m` : "",
-		e === "tv" ? `${a.length} ${Y("Seasons")}` : ""
+		e === "tv" ? J.seasonsText(a.length) : ""
 	].filter(Boolean), [m] = await wd([{
 		k: e + "-" + t,
 		type: e,
@@ -11886,31 +11891,31 @@ async function _f(e, t) {
 		}))
 	};
 }
-var vf = (e) => String(e || "").trim().replace(/\s+/g, " "), yf = (e) => vf(e).toLowerCase();
-function bf(e, t, n) {
-	let r = vf(t);
+var bf = (e) => String(e || "").trim().replace(/\s+/g, " "), xf = (e) => bf(e).toLowerCase();
+function Sf(e, t, n) {
+	let r = bf(t);
 	return r.length < 2 ? e || [] : [{
 		q: r,
 		at: n
-	}].concat((e || []).filter((e) => yf(e.q) !== yf(r))).slice(0, 20);
+	}].concat((e || []).filter((e) => xf(e.q) !== xf(r))).slice(0, 20);
 }
-var xf = (e, t) => (e || []).filter((e) => yf(e.q) !== yf(t)), Sf = (e) => (e || []).slice().sort((e, t) => t.at - e.at).slice(0, 10);
-function Cf(e, t) {
-	let n = yf(t);
+var Cf = (e, t) => (e || []).filter((e) => xf(e.q) !== xf(t)), wf = (e) => (e || []).slice().sort((e, t) => t.at - e.at).slice(0, 10);
+function Tf(e, t) {
+	let n = xf(t);
 	if (!n) return [];
-	let r = Sf(e).concat((e || []).slice().sort((e, t) => t.at - e.at).slice(10)).filter((e) => yf(e.q) !== n && yf(e.q).includes(n));
-	return r.filter((e) => yf(e.q).startsWith(n)).concat(r.filter((e) => !yf(e.q).startsWith(n))).slice(0, 3);
+	let r = wf(e).concat((e || []).slice().sort((e, t) => t.at - e.at).slice(10)).filter((e) => xf(e.q) !== n && xf(e.q).includes(n));
+	return r.filter((e) => xf(e.q).startsWith(n)).concat(r.filter((e) => !xf(e.q).startsWith(n))).slice(0, 3);
 }
-function wf(e, t, n) {
+function Ef(e, t, n) {
 	let r = /* @__PURE__ */ new Set(), i = (e || []).filter((e) => e && e.release_date && e.release_date <= t && !r.has(e.id) && r.add(e.id)).sort((e, t) => e.release_date < t.release_date ? -1 : +(e.release_date > t.release_date)).map((e) => ({
 		...e,
 		media_type: "movie"
 	}));
 	return i.length < 2 || !i.some((e) => e.id !== n) ? [] : i;
 }
-async function Tf(e) {
+async function Df(e) {
 	if (!e || !e.belongs_to_collection) return null;
-	let t = await J.api.collection(e.belongs_to_collection.id).catch(() => null), n = wf(t && t.parts, (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), e.id);
+	let t = await J.api.collection(e.belongs_to_collection.id).catch(() => null), n = Ef(t && t.parts, (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), e.id);
 	return n.length ? {
 		title: t && t.name || e.belongs_to_collection.name || "",
 		list: n.map((t) => ({
@@ -11922,11 +11927,11 @@ async function Tf(e) {
 		}))
 	} : null;
 }
-var Ef = (e, t) => J.ageRating ? J.ageRating(e, t).then((e) => e && e.label || "").catch(() => "") : Promise.resolve("");
-async function Df(e, t) {
+var Of = (e, t) => J.ageRating ? J.ageRating(e, t).then((e) => e && e.label || "").catch(() => "") : Promise.resolve("");
+async function kf(e, t) {
 	let n = await J.api.season(e, t).catch(() => []), r = J.S || {}, i = J.libEntry("tv", e);
 	return n.map((e) => {
-		let t = !!(i && i.season === e.season_number && i.episode === e.episode_number), n = t ? J.progressOf(i) : 0, a = (i && i.eps || []).includes(`${e.season_number}:${e.episode_number}`), o = r.antiSpoiler && !a && !(t && n > 0), s = J.epRating(e), c = [
+		let t = !!(i && i.season === e.season_number && i.episode === e.episode_number), n = t ? J.progressOf(i) : 0, a = (i && i.eps || []).includes(`${e.season_number}:${e.episode_number}`), o = r.antiSpoiler && !a && !(t && n > 0), s = J.epRating(e), c = t && !a ? J.minutesLeft(i.pos, i.dur) : null, l = [
 			J.prettyDate(e.air_date),
 			e.runtime ? e.runtime + "m" : "",
 			s ? s + "/10" : ""
@@ -11936,17 +11941,17 @@ async function Df(e, t) {
 			sn: e.season_number,
 			en: e.episode_number,
 			title: `${e.episode_number}. ${e.name || `${Y("Episode")} ${e.episode_number}`}`,
-			sub: c,
+			sub: l,
 			still: o || !e.still_path ? "" : Uu() + "w300" + e.still_path,
 			hidden: !!o,
 			seen: a,
 			cur: t,
 			p: a ? 0 : n,
-			left: t && !a && i.dur ? `${J.minutesLeft(i.pos, i.dur)} ${Y("min left")}` : ""
+			left: c ? `${c} ${Y("min left")}` : ""
 		};
 	});
 }
-function Of(e) {
+function Af(e) {
 	J.updateLib(e.type, e.id, (t) => Object.assign(t || {
 		type: e.type,
 		id: e.id,
@@ -11963,7 +11968,7 @@ function Of(e) {
 	return J.toast && J.toast(t ? "Added to Watchlist" : "Removed from Watchlist"), t;
 }
 // src/slot.js
-function kf(e) {
+function jf(e) {
 	if (!e) return null;
 	let t = {};
 	for (let n in e) {
@@ -11973,11 +11978,11 @@ function kf(e) {
 	return t;
 }
 // src/Row.js
-var Af = 244, jf = {
+var Mf = 244, Nf = {
 	k: "",
 	title: "",
 	poster: ""
-}, Mf = Lu.Component("Row", {
+}, Pf = Lu.Component("Row", {
 	components: { Poster: Ru },
 	code: {
 		render: function(e, t, n, r, i, a, o) {
@@ -12037,7 +12042,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(C), i(C, ["flat"]);
 			let w = () => {
-				t.item;
+				lumioRead(t.item);
 				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12046,7 +12051,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(w), i(w);
 			let T = () => {
-				t.col, t.active, t.open, t.step;
+				lumioRead(t.col, t.active, t.open, t.step);
 				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12055,7 +12060,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(T), i(T);
 			let E = () => {
-				t.col, t.active;
+				lumioRead(t.col, t.active);
 				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12064,7 +12069,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(E), i(E);
 			let D = () => {
-				t.col, t.active, t.open;
+				lumioRead(t.col, t.active, t.open);
 				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12073,7 +12078,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(D), i(D);
 			let O = () => {
-				t.wide, t.col, t.active;
+				lumioRead(t.wide, t.col, t.active);
 				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12082,7 +12087,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(O), i(O);
 			let k = () => {
-				t.logo, t.col, t.active;
+				lumioRead(t.logo, t.col, t.active);
 				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12091,7 +12096,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(k), i(k);
 			let A = () => {
-				t.info, t.col, t.active;
+				lumioRead(t.info, t.col, t.active);
 				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12100,7 +12105,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(A), i(A);
 			let j = () => {
-				t.item;
+				lumioRead(t.item);
 				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12109,7 +12114,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(j), i(j);
 			let M = () => {
-				t.col, t.active, t.open, t.step;
+				lumioRead(t.col, t.active, t.open, t.step);
 				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12118,7 +12123,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(M), i(M);
 			let N = () => {
-				t.col, t.active;
+				lumioRead(t.col, t.active);
 				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12127,7 +12132,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(N), i(N);
 			let P = () => {
-				t.col, t.active, t.open;
+				lumioRead(t.col, t.active, t.open);
 				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12136,7 +12141,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(P), i(P);
 			let F = () => {
-				t.wide, t.col, t.active;
+				lumioRead(t.wide, t.col, t.active);
 				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12145,7 +12150,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(F), i(F);
 			let I = () => {
-				t.logo, t.col, t.active;
+				lumioRead(t.logo, t.col, t.active);
 				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12154,7 +12159,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(I), i(I);
 			let L = () => {
-				t.info, t.col, t.active;
+				lumioRead(t.info, t.col, t.active);
 				for (let e = 0; e < t.flat.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12307,7 +12312,7 @@ var Af = 244, jf = {
 				t[5].set("show", !!e.loop);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[6].set("x", { transition: {
+				lumioRead(e.slide, e.active, e.slideMs), t[6].set("x", { transition: {
 					value: e.slide + (e.active ? 611 : 244),
 					duration: e.slideMs,
 					easing: "cubic-bezier(.2,.8,.2,1)"
@@ -12317,7 +12322,7 @@ var Af = 244, jf = {
 				(a === void 0 || a[7] === void 0 || a[7].indexOf("show") === -1) && t[7].set("show", !!e.s1);
 			},
 			function(e, t, n, r, i, a, o) {
-				(a === void 0 || a[7] === void 0 || a[7].indexOf("item") === -1) && t[7].set("item", e.s1 || e.none);
+				lumioRead(e.s1, e.none), (a === void 0 || a[7] === void 0 || a[7].indexOf("item") === -1) && t[7].set("item", e.s1 || e.none);
 			},
 			function(e, t, n, r, i, a, o) {
 				(a === void 0 || a[7] === void 0 || a[7].indexOf("focused") === -1) && t[7].set("focused", !1);
@@ -12326,7 +12331,7 @@ var Af = 244, jf = {
 				t[8][Symbol.for("props")].show = !!e.s1;
 			},
 			function(e, t, n, r, i, a, o) {
-				t[8][Symbol.for("props")].item = e.s1 || e.none;
+				lumioRead(e.s1, e.none), t[8][Symbol.for("props")].item = e.s1 || e.none;
 			},
 			function(e, t, n, r, i, a, o) {
 				t[8][Symbol.for("props")].focused = !1;
@@ -12335,7 +12340,7 @@ var Af = 244, jf = {
 				(a === void 0 || a[9] === void 0 || a[9].indexOf("show") === -1) && t[9].set("show", !!e.s2);
 			},
 			function(e, t, n, r, i, a, o) {
-				(a === void 0 || a[9] === void 0 || a[9].indexOf("item") === -1) && t[9].set("item", e.s2 || e.none);
+				lumioRead(e.s2, e.none), (a === void 0 || a[9] === void 0 || a[9].indexOf("item") === -1) && t[9].set("item", e.s2 || e.none);
 			},
 			function(e, t, n, r, i, a, o) {
 				(a === void 0 || a[9] === void 0 || a[9].indexOf("focused") === -1) && t[9].set("focused", !1);
@@ -12344,7 +12349,7 @@ var Af = 244, jf = {
 				t[10][Symbol.for("props")].show = !!e.s2;
 			},
 			function(e, t, n, r, i, a, o) {
-				t[10][Symbol.for("props")].item = e.s2 || e.none;
+				lumioRead(e.s2, e.none), t[10][Symbol.for("props")].item = e.s2 || e.none;
 			},
 			function(e, t, n, r, i, a, o) {
 				t[10][Symbol.for("props")].focused = !1;
@@ -12353,7 +12358,7 @@ var Af = 244, jf = {
 				(a === void 0 || a[11] === void 0 || a[11].indexOf("show") === -1) && t[11].set("show", !!e.s3);
 			},
 			function(e, t, n, r, i, a, o) {
-				(a === void 0 || a[11] === void 0 || a[11].indexOf("item") === -1) && t[11].set("item", e.s3 || e.none);
+				lumioRead(e.s3, e.none), (a === void 0 || a[11] === void 0 || a[11].indexOf("item") === -1) && t[11].set("item", e.s3 || e.none);
 			},
 			function(e, t, n, r, i, a, o) {
 				(a === void 0 || a[11] === void 0 || a[11].indexOf("focused") === -1) && t[11].set("focused", !1);
@@ -12362,7 +12367,7 @@ var Af = 244, jf = {
 				t[12][Symbol.for("props")].show = !!e.s3;
 			},
 			function(e, t, n, r, i, a, o) {
-				t[12][Symbol.for("props")].item = e.s3 || e.none;
+				lumioRead(e.s3, e.none), t[12][Symbol.for("props")].item = e.s3 || e.none;
 			},
 			function(e, t, n, r, i, a, o) {
 				t[12][Symbol.for("props")].focused = !1;
@@ -12371,7 +12376,7 @@ var Af = 244, jf = {
 				(a === void 0 || a[13] === void 0 || a[13].indexOf("show") === -1) && t[13].set("show", !!e.s4);
 			},
 			function(e, t, n, r, i, a, o) {
-				(a === void 0 || a[13] === void 0 || a[13].indexOf("item") === -1) && t[13].set("item", e.s4 || e.none);
+				lumioRead(e.s4, e.none), (a === void 0 || a[13] === void 0 || a[13].indexOf("item") === -1) && t[13].set("item", e.s4 || e.none);
 			},
 			function(e, t, n, r, i, a, o) {
 				(a === void 0 || a[13] === void 0 || a[13].indexOf("focused") === -1) && t[13].set("focused", !1);
@@ -12380,7 +12385,7 @@ var Af = 244, jf = {
 				t[14][Symbol.for("props")].show = !!e.s4;
 			},
 			function(e, t, n, r, i, a, o) {
-				t[14][Symbol.for("props")].item = e.s4 || e.none;
+				lumioRead(e.s4, e.none), t[14][Symbol.for("props")].item = e.s4 || e.none;
 			},
 			function(e, t, n, r, i, a, o) {
 				t[14][Symbol.for("props")].focused = !1;
@@ -12389,7 +12394,7 @@ var Af = 244, jf = {
 				(a === void 0 || a[15] === void 0 || a[15].indexOf("show") === -1) && t[15].set("show", !!e.s5);
 			},
 			function(e, t, n, r, i, a, o) {
-				(a === void 0 || a[15] === void 0 || a[15].indexOf("item") === -1) && t[15].set("item", e.s5 || e.none);
+				lumioRead(e.s5, e.none), (a === void 0 || a[15] === void 0 || a[15].indexOf("item") === -1) && t[15].set("item", e.s5 || e.none);
 			},
 			function(e, t, n, r, i, a, o) {
 				(a === void 0 || a[15] === void 0 || a[15].indexOf("focused") === -1) && t[15].set("focused", !1);
@@ -12398,7 +12403,7 @@ var Af = 244, jf = {
 				t[16][Symbol.for("props")].show = !!e.s5;
 			},
 			function(e, t, n, r, i, a, o) {
-				t[16][Symbol.for("props")].item = e.s5 || e.none;
+				lumioRead(e.s5, e.none), t[16][Symbol.for("props")].item = e.s5 || e.none;
 			},
 			function(e, t, n, r, i, a, o) {
 				t[16][Symbol.for("props")].focused = !1;
@@ -12407,7 +12412,7 @@ var Af = 244, jf = {
 				(a === void 0 || a[17] === void 0 || a[17].indexOf("show") === -1) && t[17].set("show", !!e.s6);
 			},
 			function(e, t, n, r, i, a, o) {
-				(a === void 0 || a[17] === void 0 || a[17].indexOf("item") === -1) && t[17].set("item", e.s6 || e.none);
+				lumioRead(e.s6, e.none), (a === void 0 || a[17] === void 0 || a[17].indexOf("item") === -1) && t[17].set("item", e.s6 || e.none);
 			},
 			function(e, t, n, r, i, a, o) {
 				(a === void 0 || a[17] === void 0 || a[17].indexOf("focused") === -1) && t[17].set("focused", !1);
@@ -12416,7 +12421,7 @@ var Af = 244, jf = {
 				t[18][Symbol.for("props")].show = !!e.s6;
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18][Symbol.for("props")].item = e.s6 || e.none;
+				lumioRead(e.s6, e.none), t[18][Symbol.for("props")].item = e.s6 || e.none;
 			},
 			function(e, t, n, r, i, a, o) {
 				t[18][Symbol.for("props")].focused = !1;
@@ -12425,7 +12430,7 @@ var Af = 244, jf = {
 				(a === void 0 || a[19] === void 0 || a[19].indexOf("show") === -1) && t[19].set("show", !!e.s7);
 			},
 			function(e, t, n, r, i, a, o) {
-				(a === void 0 || a[19] === void 0 || a[19].indexOf("item") === -1) && t[19].set("item", e.s7 || e.none);
+				lumioRead(e.s7, e.none), (a === void 0 || a[19] === void 0 || a[19].indexOf("item") === -1) && t[19].set("item", e.s7 || e.none);
 			},
 			function(e, t, n, r, i, a, o) {
 				(a === void 0 || a[19] === void 0 || a[19].indexOf("focused") === -1) && t[19].set("focused", !1);
@@ -12434,7 +12439,7 @@ var Af = 244, jf = {
 				t[20][Symbol.for("props")].show = !!e.s7;
 			},
 			function(e, t, n, r, i, a, o) {
-				t[20][Symbol.for("props")].item = e.s7 || e.none;
+				lumioRead(e.s7, e.none), t[20][Symbol.for("props")].item = e.s7 || e.none;
 			},
 			function(e, t, n, r, i, a, o) {
 				t[20][Symbol.for("props")].focused = !1;
@@ -12443,7 +12448,7 @@ var Af = 244, jf = {
 				(a === void 0 || a[21] === void 0 || a[21].indexOf("show") === -1) && t[21].set("show", !!e.s8);
 			},
 			function(e, t, n, r, i, a, o) {
-				(a === void 0 || a[21] === void 0 || a[21].indexOf("item") === -1) && t[21].set("item", e.s8 || e.none);
+				lumioRead(e.s8, e.none), (a === void 0 || a[21] === void 0 || a[21].indexOf("item") === -1) && t[21].set("item", e.s8 || e.none);
 			},
 			function(e, t, n, r, i, a, o) {
 				(a === void 0 || a[21] === void 0 || a[21].indexOf("focused") === -1) && t[21].set("focused", !1);
@@ -12452,7 +12457,7 @@ var Af = 244, jf = {
 				t[22][Symbol.for("props")].show = !!e.s8;
 			},
 			function(e, t, n, r, i, a, o) {
-				t[22][Symbol.for("props")].item = e.s8 || e.none;
+				lumioRead(e.s8, e.none), t[22][Symbol.for("props")].item = e.s8 || e.none;
 			},
 			function(e, t, n, r, i, a, o) {
 				t[22][Symbol.for("props")].focused = !1;
@@ -12461,7 +12466,7 @@ var Af = 244, jf = {
 				(a === void 0 || a[23] === void 0 || a[23].indexOf("show") === -1) && t[23].set("show", !!e.s9);
 			},
 			function(e, t, n, r, i, a, o) {
-				(a === void 0 || a[23] === void 0 || a[23].indexOf("item") === -1) && t[23].set("item", e.s9 || e.none);
+				lumioRead(e.s9, e.none), (a === void 0 || a[23] === void 0 || a[23].indexOf("item") === -1) && t[23].set("item", e.s9 || e.none);
 			},
 			function(e, t, n, r, i, a, o) {
 				(a === void 0 || a[23] === void 0 || a[23].indexOf("focused") === -1) && t[23].set("focused", !1);
@@ -12470,7 +12475,7 @@ var Af = 244, jf = {
 				t[24][Symbol.for("props")].show = !!e.s9;
 			},
 			function(e, t, n, r, i, a, o) {
-				t[24][Symbol.for("props")].item = e.s9 || e.none;
+				lumioRead(e.s9, e.none), t[24][Symbol.for("props")].item = e.s9 || e.none;
 			},
 			function(e, t, n, r, i, a, o) {
 				t[24][Symbol.for("props")].focused = !1;
@@ -12479,7 +12484,7 @@ var Af = 244, jf = {
 				(a === void 0 || a[25] === void 0 || a[25].indexOf("show") === -1) && t[25].set("show", !!e.cur);
 			},
 			function(e, t, n, r, i, a, o) {
-				(a === void 0 || a[25] === void 0 || a[25].indexOf("item") === -1) && t[25].set("item", e.cur || e.none);
+				lumioRead(e.cur, e.none), (a === void 0 || a[25] === void 0 || a[25].indexOf("item") === -1) && t[25].set("item", e.cur || e.none);
 			},
 			function(e, t, n, r, i, a, o) {
 				(a === void 0 || a[25] === void 0 || a[25].indexOf("focused") === -1) && t[25].set("focused", !!e.active);
@@ -12488,22 +12493,22 @@ var Af = 244, jf = {
 				(a === void 0 || a[25] === void 0 || a[25].indexOf("frame") === -1) && t[25].set("frame", !!e.active);
 			},
 			function(e, t, n, r, i, a, o) {
-				(a === void 0 || a[25] === void 0 || a[25].indexOf("open") === -1) && t[25].set("open", !!(e.open && e.active));
+				lumioRead(e.open, e.active), (a === void 0 || a[25] === void 0 || a[25].indexOf("open") === -1) && t[25].set("open", !!(e.open && e.active));
 			},
 			function(e, t, n, r, i, a, o) {
-				(a === void 0 || a[25] === void 0 || a[25].indexOf("wide") === -1) && t[25].set("wide", e.active ? e.wide : "");
+				lumioRead(e.active, e.wide), (a === void 0 || a[25] === void 0 || a[25].indexOf("wide") === -1) && t[25].set("wide", e.active ? e.wide : "");
 			},
 			function(e, t, n, r, i, a, o) {
-				(a === void 0 || a[25] === void 0 || a[25].indexOf("logo") === -1) && t[25].set("logo", e.active ? e.logo : "");
+				lumioRead(e.active, e.logo), (a === void 0 || a[25] === void 0 || a[25].indexOf("logo") === -1) && t[25].set("logo", e.active ? e.logo : "");
 			},
 			function(e, t, n, r, i, a, o) {
-				(a === void 0 || a[25] === void 0 || a[25].indexOf("info") === -1) && t[25].set("info", e.active ? e.info : "");
+				lumioRead(e.active, e.info), (a === void 0 || a[25] === void 0 || a[25].indexOf("info") === -1) && t[25].set("info", e.active ? e.info : "");
 			},
 			function(e, t, n, r, i, a, o) {
 				t[26][Symbol.for("props")].show = !!e.cur;
 			},
 			function(e, t, n, r, i, a, o) {
-				t[26][Symbol.for("props")].item = e.cur || e.none;
+				lumioRead(e.cur, e.none), t[26][Symbol.for("props")].item = e.cur || e.none;
 			},
 			function(e, t, n, r, i, a, o) {
 				t[26][Symbol.for("props")].focused = !!e.active;
@@ -12512,16 +12517,16 @@ var Af = 244, jf = {
 				t[26][Symbol.for("props")].frame = !!e.active;
 			},
 			function(e, t, n, r, i, a, o) {
-				t[26][Symbol.for("props")].open = !!(e.open && e.active);
+				lumioRead(e.open, e.active), t[26][Symbol.for("props")].open = !!(e.open && e.active);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[26][Symbol.for("props")].wide = e.active ? e.wide : "";
+				lumioRead(e.active, e.wide), t[26][Symbol.for("props")].wide = e.active ? e.wide : "";
 			},
 			function(e, t, n, r, i, a, o) {
-				t[26][Symbol.for("props")].logo = e.active ? e.logo : "";
+				lumioRead(e.active, e.logo), t[26][Symbol.for("props")].logo = e.active ? e.logo : "";
 			},
 			function(e, t, n, r, i, a, o) {
-				t[26][Symbol.for("props")].info = e.active ? e.info : "";
+				lumioRead(e.active, e.info), t[26][Symbol.for("props")].info = e.active ? e.info : "";
 			}
 		],
 		context: {},
@@ -12545,7 +12550,7 @@ var Af = 244, jf = {
 			slide: 0,
 			slideMs: 0,
 			slideT: 0,
-			none: jf
+			none: Nf
 		};
 	},
 	watch: { col(e, t) {
@@ -12555,11 +12560,11 @@ var Af = 244, jf = {
 	} },
 	methods: { at(e) {
 		let t = this.items.length;
-		return this.loop && t ? kf(this.items[Qu(this.col + e, t)]) : null;
+		return this.loop && t ? jf(this.items[Qu(this.col + e, t)]) : null;
 	} },
 	computed: {
 		step() {
-			return this.items && this.items.length, this.items.length && this.items[0].rank ? 364 : Af;
+			return this.items && this.items.length, this.items.length && this.items[0].rank ? 364 : Mf;
 		},
 		offset() {
 			return this.col, this.items && this.items.length, this.step, 96 - Math.max(0, Math.min(this.col, this.items.length - 1)) * this.step;
@@ -12598,7 +12603,7 @@ var Af = 244, jf = {
 			return this.at(9);
 		}
 	}
-}), Nf = /* @__PURE__ */ new Map(), Pf = Lu.Component("Tile", {
+}), Ff = /* @__PURE__ */ new Map(), If = Lu.Component("Tile", {
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = [], l = [], u = [], d = [], f = [];
@@ -12679,10 +12684,10 @@ var Af = 244, jf = {
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[7].set("show", !!(e.item.pic || e.live));
+				lumioRead(e.item?.pic, e.live), t[7].set("show", !!(e.item.pic || e.live));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[8].set("show", !(!e.item.logo || e.live));
+				lumioRead(e.item?.logo, e.live), t[8].set("show", !(!e.item.logo || e.live));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[8].set("x", 200 - e.lw / 2);
@@ -12700,7 +12705,7 @@ var Af = 244, jf = {
 				t[8].set("src", e.item.logo);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("show", !!(e.item.logoOnly && e.item.logo && e.live));
+				lumioRead(e.item?.logoOnly, e.item?.logo, e.live), t[9].set("show", !!(e.item.logoOnly && e.item.logo && e.live));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[9].set("w", e.cw);
@@ -12724,7 +12729,7 @@ var Af = 244, jf = {
 				t[10].set("src", e.item.nameLogo);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[11].set("show", !!(e.item.logo && e.live && !e.item.logoOnly));
+				lumioRead(e.item?.logo, e.live, e.item?.logoOnly), t[11].set("show", !!(e.item.logo && e.live && !e.item.logoOnly));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[11].set("src", e.item.logo);
@@ -12736,13 +12741,13 @@ var Af = 244, jf = {
 				t[12].set("src", e.item.emoji);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[13].set("show", !(!e.now && (e.item.nameLogo || !e.item.name) || e.item.logoOnly && !e.live));
+				lumioRead(e.now, e.item?.nameLogo, e.item?.name, e.item?.logoOnly, e.live), t[13].set("show", !(!e.now && (e.item.nameLogo || !e.item.name) || e.item.logoOnly && !e.live));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[13].set("content", e.now || e.item.name);
+				lumioRead(e.now, e.item?.name), t[13].set("content", e.now || e.item.name);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[14].set("show", !(e.item.logoOnly && !e.live || !e.line2));
+				lumioRead(e.item?.logoOnly, e.live, e.line2), t[14].set("show", !(e.item.logoOnly && !e.live || !e.line2));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[14].set("content", e.line2);
@@ -12831,8 +12836,8 @@ var Af = 244, jf = {
 		},
 		async start() {
 			let e = this.item.cat.join("/");
-			Nf.has(e) || Nf.set(e, yd(this.item.cat[0], this.item.cat[1]).catch(() => []));
-			let t = await Nf.get(e);
+			Ff.has(e) || Ff.set(e, bd(this.item.cat[0], this.item.cat[1]).catch(() => []));
+			let t = await Ff.get(e);
 			t.length && this.run(t, 0);
 		},
 		nameFit(e) {
@@ -12846,8 +12851,8 @@ var Af = 244, jf = {
 			this.lw = Math.round(e.w * t), this.lh = Math.round(e.h * t);
 		}
 	}
-}), Ff = 424, If = Lu.Component("TileRow", {
-	components: { Tile: Pf },
+}), Lf = 424, Rf = Lu.Component("TileRow", {
+	components: { Tile: If },
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = /* @__PURE__ */ "parent.rotation.rich.w.h.x.y.z.zIndex.color.src.texture.image.map.frame.fit.rtt.mount.pivot.scale.show.alpha.rounded.border.shadow.shader.clipping.clipradius.overflow.font.size.maxwidth.maxheight.maxlines.textoverflow.letterspacing.lineheight.contain.align.content.placement.inspector-data.interactive".split("."), l = [], u = [], d = [], f = [], p = {}, m = [], h, g, _, v = !1, y = 0, b = [];
@@ -12910,7 +12915,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(C), i(C, ["items"]);
 			let w = () => {
-				t.item;
+				lumioRead(t.item);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12919,7 +12924,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(w), i(w);
 			let T = () => {
-				t.col, t.active;
+				lumioRead(t.col, t.active);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12928,7 +12933,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(T), i(T);
 			let E = () => {
-				t.item;
+				lumioRead(t.item);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12937,7 +12942,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(E), i(E);
 			let D = () => {
-				t.col, t.active;
+				lumioRead(t.col, t.active);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -12985,17 +12990,17 @@ var Af = 244, jf = {
 		"col"
 	],
 	computed: { offset() {
-		return this.col, this.items && this.items.length, 96 - Math.max(0, Math.min(this.col, this.items.length - 1)) * Ff;
+		return this.col, this.items && this.items.length, 96 - Math.max(0, Math.min(this.col, this.items.length - 1)) * Lf;
 	} }
-}), Lf = 490, Rf = 330, zf = 190, Bf = 900, Vf = {
+}), zf = 490, Bf = 330, Vf = 190, Hf = 900, Uf = {
 	shown: null,
 	restT: 0,
 	openT: 0,
 	tabT: 0
-}, Hf = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, Uf = Lu.Component("Home", {
+}, Wf = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, Gf = Lu.Component("Home", {
 	components: {
-		Row: Mf,
-		TileRow: If
+		Row: Pf,
+		TileRow: Rf
 	},
 	code: {
 		render: function(e, t, n, r, i, a, o) {
@@ -13097,7 +13102,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(C), i(C, ["glass"]);
 			let w = () => {
-				t.hb, t.zone;
+				lumioRead(t.hb, t.zone);
 				for (let e = 0; e < t.glass.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -13109,7 +13114,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(w), i(w);
 			let T = () => {
-				t.hb, t.zone;
+				lumioRead(t.hb, t.zone);
 				for (let e = 0; e < t.glass.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -13118,7 +13123,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(T), i(T);
 			let E = () => {
-				t.tint;
+				lumioRead(t.tint);
 				for (let e = 0; e < t.glass.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -13163,7 +13168,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(k), i(k, ["dots"]);
 			let A = () => {
-				t.hi;
+				lumioRead(t.hi);
 				for (let e = 0; e < t.dots.length; e++) {
 					if (e < D || e >= O) continue;
 					let n = {};
@@ -13172,7 +13177,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(A), i(A);
 			let j = () => {
-				t.hi;
+				lumioRead(t.hi);
 				for (let e = 0; e < t.dots.length; e++) {
 					if (e < D || e >= O) continue;
 					let n = {};
@@ -13181,7 +13186,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(j), i(j);
 			let M = () => {
-				t.tint, t.hi;
+				lumioRead(t.tint, t.hi);
 				for (let e = 0; e < t.dots.length; e++) {
 					if (e < D || e >= O) continue;
 					let n = {};
@@ -13256,7 +13261,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(F), i(F, ["posterRows"]);
 			let I = () => {
-				t.r, t.zone, t.open;
+				lumioRead(t.r, t.zone, t.open);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < N || e >= P) continue;
 					let n = {};
@@ -13265,7 +13270,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(I), i(I);
 			let L = () => {
-				t.r, t.zone;
+				lumioRead(t.r, t.zone);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < N || e >= P) continue;
 					let n = {};
@@ -13274,7 +13279,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(L), i(L);
 			let ee = () => {
-				t.cols;
+				lumioRead(t.cols);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < N || e >= P) continue;
 					let n = {};
@@ -13283,7 +13288,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ee), i(ee);
 			let te = () => {
-				t.open;
+				lumioRead(t.open);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < N || e >= P) continue;
 					let n = {};
@@ -13292,7 +13297,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(te), i(te);
 			let R = () => {
-				t.wide;
+				lumioRead(t.wide);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < N || e >= P) continue;
 					let n = {};
@@ -13301,7 +13306,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(R), i(R);
 			let z = () => {
-				t.cardLogo;
+				lumioRead(t.cardLogo);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < N || e >= P) continue;
 					let n = {};
@@ -13310,7 +13315,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(z), i(z);
 			let ne = () => {
-				t.cardInfo;
+				lumioRead(t.cardInfo);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < N || e >= P) continue;
 					let n = {};
@@ -13319,7 +13324,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ne), i(ne);
 			let re = () => {
-				t.r, t.zone, t.open;
+				lumioRead(t.r, t.zone, t.open);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < N || e >= P) continue;
 					let n = {};
@@ -13328,7 +13333,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(re), i(re);
 			let ie = () => {
-				t.r, t.zone;
+				lumioRead(t.r, t.zone);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < N || e >= P) continue;
 					let n = {};
@@ -13337,7 +13342,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ie), i(ie);
 			let ae = () => {
-				t.cols;
+				lumioRead(t.cols);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < N || e >= P) continue;
 					let n = {};
@@ -13346,7 +13351,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ae), i(ae);
 			let B = () => {
-				t.open;
+				lumioRead(t.open);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < N || e >= P) continue;
 					let n = {};
@@ -13355,7 +13360,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(B), i(B);
 			let oe = () => {
-				t.wide;
+				lumioRead(t.wide);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < N || e >= P) continue;
 					let n = {};
@@ -13364,7 +13369,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(oe), i(oe);
 			let se = () => {
-				t.cardLogo;
+				lumioRead(t.cardLogo);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < N || e >= P) continue;
 					let n = {};
@@ -13373,7 +13378,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(se), i(se);
 			let ce = () => {
-				t.cardInfo;
+				lumioRead(t.cardInfo);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < N || e >= P) continue;
 					let n = {};
@@ -13440,7 +13445,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ue), i(ue, ["cardRows"]);
 			let de = () => {
-				t.r, t.zone, t.open;
+				lumioRead(t.r, t.zone, t.open);
 				for (let e = 0; e < t.cardRows.length; e++) {
 					if (e < V || e >= le) continue;
 					let n = {};
@@ -13449,7 +13454,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(de), i(de);
 			let H = () => {
-				t.r, t.zone;
+				lumioRead(t.r, t.zone);
 				for (let e = 0; e < t.cardRows.length; e++) {
 					if (e < V || e >= le) continue;
 					let n = {};
@@ -13458,7 +13463,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(H), i(H);
 			let fe = () => {
-				t.cols;
+				lumioRead(t.cols);
 				for (let e = 0; e < t.cardRows.length; e++) {
 					if (e < V || e >= le) continue;
 					let n = {};
@@ -13467,7 +13472,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(fe), i(fe);
 			let pe = () => {
-				t.r, t.zone, t.open;
+				lumioRead(t.r, t.zone, t.open);
 				for (let e = 0; e < t.cardRows.length; e++) {
 					if (e < V || e >= le) continue;
 					let n = {};
@@ -13476,7 +13481,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(pe), i(pe);
 			let me = () => {
-				t.r, t.zone;
+				lumioRead(t.r, t.zone);
 				for (let e = 0; e < t.cardRows.length; e++) {
 					if (e < V || e >= le) continue;
 					let n = {};
@@ -13485,7 +13490,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(me), i(me);
 			let U = () => {
-				t.cols;
+				lumioRead(t.cols);
 				for (let e = 0; e < t.cardRows.length; e++) {
 					if (e < V || e >= le) continue;
 					let n = {};
@@ -13523,7 +13528,7 @@ var Af = 244, jf = {
 				t[3].set("src", e.bgA);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[3].set("alpha", { transition: {
+				lumioRead(e.showA, e.dim), t[3].set("alpha", { transition: {
 					value: e.showA ? e.dim : 0,
 					duration: 450
 				} });
@@ -13532,7 +13537,7 @@ var Af = 244, jf = {
 				t[4].set("src", e.bgB);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[4].set("alpha", { transition: {
+				lumioRead(e.showA, e.dim), t[4].set("alpha", { transition: {
 					value: e.showA ? 0 : e.dim,
 					duration: 450
 				} });
@@ -13572,7 +13577,7 @@ var Af = 244, jf = {
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[10].set("show", !e.logo && !!e.nameP.src);
+				lumioRead(e.logo, e.nameP?.src), t[10].set("show", !e.logo && !!e.nameP.src);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[10].set("y", 500 - e.nameP.h);
@@ -13620,13 +13625,13 @@ var Af = 244, jf = {
 				t[17].set("src", e.pill.src);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[17].set("scale", { transition: {
+				lumioRead(e.zone, e.hb), t[17].set("scale", { transition: {
 					value: e.zone === "hero" && e.hb === 0 ? 1.06 : 1,
 					duration: 80
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18].set("show", e.zone === "hero" && e.hb === 0);
+				lumioRead(e.zone, e.hb), t[18].set("show", e.zone === "hero" && e.hb === 0);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[18].set("w", e.pill.w + 14);
@@ -13651,7 +13656,7 @@ var Af = 244, jf = {
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[27].set("alpha", { transition: {
+				lumioRead(e.open, e.zone), t[27].set("alpha", { transition: {
 					value: e.open && e.zone === "rows" ? 1 : 0,
 					duration: 250
 				} });
@@ -13673,14 +13678,14 @@ var Af = 244, jf = {
 			accent: t,
 			themePic: Ku(),
 			shadeLeft: {
-				left: Hf(e, "f0"),
-				right: Hf(e, "00")
+				left: Wf(e, "f0"),
+				right: Wf(e, "00")
 			},
 			shadeBottom: {
-				top: Hf(e, "00"),
-				bottom: Hf(e, "ff")
+				top: Wf(e, "00"),
+				bottom: Wf(e, "ff")
 			},
-			lampTop: Hf(t, "80"),
+			lampTop: Wf(t, "80"),
 			zone: "hero",
 			mi: 0,
 			hb: 0,
@@ -13730,7 +13735,7 @@ var Af = 244, jf = {
 		rowsY() {
 			this.rows, this.r, this.zone;
 			let e = this.rows[this.r];
-			return this.zone === "rows" ? zf - (e ? e.top : 0) : Bf;
+			return this.zone === "rows" ? Vf - (e ? e.top : 0) : Hf;
 		},
 		lampGlow() {
 			return this.lampTop, {
@@ -13744,7 +13749,10 @@ var Af = 244, jf = {
 	},
 	watch: {
 		zone(e) {
-			window.LumioFast && window.LumioFast.page === "home" && window.LumioFast.nav(e !== "rows");
+			window.LumioFast && window.LumioFast.page === "home" && (window.LumioFast.nav(e !== "rows"), e === "rows" && window.LumioFast.enchantOff());
+		},
+		hb(e) {
+			e === 0 && window.LumioFast && window.LumioFast.enchantCast();
 		},
 		rowsY() {
 			this.fx();
@@ -13760,14 +13768,17 @@ var Af = 244, jf = {
 		}
 	},
 	hooks: { async init() {
-		window.LumioFast && (window.LumioFast.home = this), od("star", 64, "#F5C518").then((e) => this.icStar = e);
-		let { hero: e, rows: t } = await ed();
-		this.hero = e, this.dots = e.map((e) => e.k), this.lay(t), this.scoreRows(t), _d().then((e) => {
+		window.LumioFast && (window.LumioFast.home = this), addEventListener("lumio:scores", (e) => this.rows.forEach((t) => {
+			let n = t.tiles ? null : Ed(t.items, e.detail);
+			n && this.lay(this.rows.map((e) => e.title === t.title && !e.tiles ? Object.assign({}, e, { items: n }) : e));
+		})), sd("star", 64, "#F5C518").then((e) => this.icStar = e);
+		let { hero: e, rows: t } = await td();
+		this.hero = e, this.dots = e.map((e) => e.k), this.lay(t), this.scoreRows(t), vd().then((e) => {
 			if (!e.length) return;
 			let t = this.rows[0] && this.rows[0].cont ? 1 : 0, n = this.rows.slice();
 			n.splice(t, 0, ...e);
 			let r = this.zone === "rows" && this.rows[this.r] ? this.rows[this.r].title : null;
-			this.lay(n), r && (this.r = Math.max(0, this.rows.findIndex((e) => e.title === r))), e.forEach((e) => vd(e, (t) => {
+			this.lay(n), r && (this.r = Math.max(0, this.rows.findIndex((e) => e.title === r))), e.forEach((e) => yd(e, (t) => {
 				this.lay(this.rows.map((n) => n.title === e.title ? Object.assign({}, n, { items: t }) : n));
 			}));
 		}), this.slide(0), this.$setInterval(() => {
@@ -13780,16 +13791,16 @@ var Af = 244, jf = {
 			n !== this.themePic && (this.themePic = n), e !== this.bg && Object.assign(this, {
 				bg: e,
 				shadeLeft: {
-					left: Hf(e, "f0"),
-					right: Hf(e, "00")
+					left: Wf(e, "f0"),
+					right: Wf(e, "00")
 				},
 				shadeBottom: {
-					top: Hf(e, "00"),
-					bottom: Hf(e, "ff")
+					top: Wf(e, "00"),
+					bottom: Wf(e, "ff")
 				}
 			}), t !== this.accent && Object.assign(this, {
 				accent: t,
-				lampTop: Hf(t, "80")
+				lampTop: Wf(t, "80")
 			});
 		},
 		fx() {
@@ -13822,7 +13833,7 @@ var Af = 244, jf = {
 					top: t,
 					key: e.title + "|" + ((e.items[0] || {}).k || "")
 				});
-				return t += e.tiles ? Rf : Lf, r;
+				return t += e.tiles ? Bf : zf, r;
 			}), i = r.map((e) => n.includes(e.title) && this.cols[n.indexOf(e.title)] || 0);
 			this.rows = r, this.cols = i, this.posterRows = r.filter((e) => !e.tiles), this.cardRows = r.filter((e) => e.tiles);
 		},
@@ -13837,34 +13848,48 @@ var Af = 244, jf = {
 			}
 		},
 		show(e, t, n) {
-			Vf.shown = e, t && (this.showA ? this.bgB = t : this.bgA = t, this.showA = !this.showA), n || (this.title = e.title, this.meta = e.meta, this.vote = e.vote, this.story = e.overview, this.logo = "", td(e).then((t) => {
-				Vf.shown === e && (this.logo = t);
-			}), this.buttons(e), Zd(e.title, 92, 1100, 1).then((t) => {
-				Vf.shown === e && (this.nameP = t);
+			Uf.shown = e, t && (this.showA ? this.bgB = t : this.bgA = t, this.showA = !this.showA), n || (this.title = e.title, this.meta = e.meta, this.vote = e.vote, this.story = e.overview, this.logo = "", nd(e).then((t) => {
+				Uf.shown === e && (this.logo = t);
+			}), this.buttons(e), $d(e.title, 92, 1100, 1).then((t) => {
+				Uf.shown === e && (this.nameP = t);
 			}));
 		},
 		async buttons(e) {
-			let t = J.libEntry ? J.libEntry(e.type, e.id) : null, n = t && J.isContinue && J.isContinue(t) ? t : null, r = !!(n && J.resuming && J.resuming(n)), i = await Qd(e.raw && e.raw.poster_path, this.accent), a = r && J.minutesLeft ? J.minutesLeft(n.pos, n.dur) : null, o = await Yd({
+			let t = J.libEntry ? J.libEntry(e.type, e.id) : null, n = t && J.isContinue && J.isContinue(t) ? t : null, r = !!(n && J.resuming && J.resuming(n)), i = await ef(e.raw && e.raw.poster_path, this.accent), a = r && J.minutesLeft ? J.minutesLeft(n.pos, n.dur) : null, o = {
 				tint: i,
 				label: Y(r ? "Resume" : "Play"),
 				sub: e.type === "tv" ? `S${n && n.season || 1} · E${n && n.episode || 1}` : "",
 				left: a ? `${a} ${Y("min left")}` : "",
 				progress: r && n.dur ? n.pos / n.dur : 0
-			}), s = !!(t && t.watch), c = await Promise.all([Xd(s ? "check" : "plus", s ? i : "#ffffff", Y("My List"), s), Xd("info", "#ffffff", Y("Details"))]);
-			if (Vf.shown !== e) return;
-			this.tint = i, this.pill = o;
-			let l = o.w + 16;
-			this.glass = c.map((e, t) => {
+			}, s = await this.enchanted(e, o) || await Zd(o), c = !!(t && t.watch), l = await Promise.all([Qd(c ? "check" : "plus", c ? i : "#ffffff", Y("My List"), c), Qd("info", "#ffffff", Y("Details"))]);
+			if (Uf.shown !== e) return;
+			this.tint = i, this.pill = s;
+			let u = s.w + 16;
+			this.glass = l.map((e, t) => {
 				let n = {
 					key: t + ":" + e.w + ":" + e.src.length,
 					src: e.src,
 					w: e.w,
 					h: e.h,
-					x: l,
+					x: u,
 					at: t + 1
 				};
-				return l += e.w + 16, n;
+				return u += e.w + 16, n;
 			});
+		},
+		async enchanted(e, t) {
+			let n = window.LumioFast, r = () => Uf.shown === e && this.zone !== "rows" && n && n.active && n.page === "home" && !n.asleep;
+			if (!n || !J.isHP || !J.isHP(e.type, e.id)) return n && n.enchantOff(), null;
+			let i = r() ? await n.enchant(t, {
+				x: 96,
+				y: 730,
+				h: 81
+			}, r) : 0;
+			return i ? {
+				src: "",
+				w: i,
+				h: 81
+			} : null;
 		},
 		metaLoaded(e) {
 			e && e.w && (this.metaW = e.w);
@@ -13879,7 +13904,7 @@ var Af = 244, jf = {
 			e && !e.kind && window.LumioFast && window.LumioFast.holdMenu(e);
 		},
 		async refresh() {
-			let { rows: e } = await ed(), t = this.rows.filter((e) => e.tiles), n = this.rows[this.r] && this.rows[this.r].title, r = e.slice(), i = r[0] && r[0].cont ? 1 : 0;
+			let { rows: e } = await td(), t = this.rows.filter((e) => e.tiles), n = this.rows[this.r] && this.rows[this.r].title, r = e.slice(), i = r[0] && r[0].cont ? 1 : 0;
 			r.splice(i, 0, ...t), this.lay(r), this.scoreRows(e);
 			let a = this.rows.findIndex((e) => e.title === n);
 			this.r = a >= 0 ? a : Math.min(this.r, this.rows.length - 1);
@@ -13897,10 +13922,10 @@ var Af = 244, jf = {
 			return e && e.items[e.loop ? Qu(t, e.items.length) : t];
 		},
 		rested() {
-			this.open = !1, this.wide = "", this.cardLogo = "", this.cardInfo = "", this.cardAbout = "", window.LumioFast && window.LumioFast.trailerOff(), clearTimeout(Vf.restT), clearTimeout(Vf.openT);
+			this.open = !1, this.wide = "", this.cardLogo = "", this.cardInfo = "", this.cardAbout = "", window.LumioFast && window.LumioFast.trailerOff(), clearTimeout(Uf.restT), clearTimeout(Uf.openT);
 			let e = this.current();
-			e && (e.kind ? (Vf.shown = e, this.logo = "", this.title = e.name, this.meta = e.sub || "", this.vote = "", this.story = "") : (this.title = e.title, this.meta = e.meta, this.vote = e.vote, this.story = e.overview, Vf.openT = setTimeout(() => {
-				ud(e, () => this.current() === e && this.zone === "rows", (e) => {
+			e && (e.kind ? (Uf.shown = e, this.logo = "", this.title = e.name, this.meta = e.sub || "", this.vote = "", this.story = "") : (this.title = e.title, this.meta = e.meta, this.vote = e.vote, this.story = e.overview, Uf.openT = setTimeout(() => {
+				dd(e, () => ed(this.current(), e) && this.zone === "rows", (e) => {
 					"open" in e && (this.wide = e.wide, this.cardLogo = e.logo, this.cardAbout = e.about, this.open = !0), "info" in e && (this.cardInfo = e.info);
 				}, {
 					x: 96,
@@ -13923,12 +13948,16 @@ var Af = 244, jf = {
 		},
 		moveTab(e) {
 			let t = Math.max(0, Math.min(Bu.length - 1, this.mi + e));
-			t !== this.mi && (this.mi = t, clearTimeout(Vf.tabT), t && (Vf.tabT = setTimeout(() => {
+			t !== this.mi && (this.mi = t, clearTimeout(Uf.tabT), t && (Uf.tabT = setTimeout(() => {
 				this.zone === "menu" && this.mi === t && this.menuGo(t);
 			}, 320)));
 		},
 		arrive(e) {
-			e ? (this.zone = "menu", this.mi = 0) : this.zone === "menu" && (this.zone = "hero"), this.$focus(), window.LumioFast && window.LumioFast.nav(this.zone !== "rows");
+			e ? (this.zone = "menu", this.mi = 0) : this.zone === "menu" && (this.zone = "hero"), this.$focus(), window.LumioFast && window.LumioFast.nav(this.zone !== "rows"), this.wake();
+		},
+		wake() {
+			let e = this.hero[this.hi];
+			e && this.zone !== "rows" && Uf.shown === e && J.isHP && J.isHP(e.type, e.id) && this.buttons(e);
 		},
 		toMenu() {
 			this.zone = "menu", window.LumioFast.toMenu("home");
@@ -13937,7 +13966,7 @@ var Af = 244, jf = {
 			this.zone = "hero";
 		},
 		toHero() {
-			this.zone = "hero", this.open = !1, window.LumioFast && window.LumioFast.trailerOff(), clearTimeout(Vf.restT), clearTimeout(Vf.openT), this.slide(this.hi);
+			this.zone = "hero", this.open = !1, window.LumioFast && window.LumioFast.trailerOff(), clearTimeout(Uf.restT), clearTimeout(Uf.openT), this.slide(this.hi);
 		}
 	},
 	input: {
@@ -13945,7 +13974,7 @@ var Af = 244, jf = {
 			this.zone === "rows" ? this.r > 0 ? (this.r--, this.rested()) : this.toHero() : this.zone === "hero" && this.toMenu();
 		},
 		down() {
-			this.zone === "menu" ? (this.zone = "hero", clearTimeout(Vf.tabT)) : this.zone === "hero" ? this.rows.length && (this.zone = "rows", this.rested()) : this.r < this.rows.length - 1 && (this.r++, this.rested());
+			this.zone === "menu" ? (this.zone = "hero", clearTimeout(Uf.tabT)) : this.zone === "hero" ? this.rows.length && (this.zone = "rows", this.rested()) : this.r < this.rows.length - 1 && (this.r++, this.rested());
 		},
 		left() {
 			if (this.zone === "menu") return this.moveTab(-1);
@@ -13970,7 +13999,7 @@ var Af = 244, jf = {
 			if (this.zone === "hero") {
 				let e = this.hero[this.hi];
 				if (!e) return;
-				this.hb === 0 && typeof J.quickPlay == "function" ? J.quickPlay(e.type, e.id) : this.hb === 1 ? (Of({
+				this.hb === 0 && typeof J.quickPlay == "function" ? J.quickPlay(e.type, e.id) : this.hb === 1 ? (Af({
 					type: e.type,
 					id: e.id,
 					name: e.title,
@@ -13987,11 +14016,11 @@ var Af = 244, jf = {
 			this.zone === "menu" ? this.zone = "hero" : window.LumioTV && LumioTV.exit && LumioTV.exit();
 		}
 	}
-}), Wf = 7, Gf = 430, Kf = 640, qf = 490, Jf = 330, Yf = 1040, Xf = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, Zf = (e) => String(e).length === 1 ? 52 : 44 + Math.round(String(e).length * 15.5), Z = 0, Qf = 0, $f = null, ep = null, tp = Lu.Component("Catalog", {
+}), Kf = 7, qf = 430, Jf = 640, Yf = 490, Xf = 330, Zf = 1040, Qf = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, $f = (e) => String(e).length === 1 ? 52 : 44 + Math.round(String(e).length * 15.5), Z = 0, ep = 0, tp = null, np = null, rp = Lu.Component("Catalog", {
 	components: {
 		Poster: Ru,
-		Row: Mf,
-		TileRow: If
+		Row: Pf,
+		TileRow: Rf
 	},
 	code: {
 		render: function(e, t, n, r, i, a, o) {
@@ -14105,7 +14134,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(C), i(C, ["panel"]);
 			let w = () => {
-				t.tintSoft;
+				lumioRead(t.tintSoft);
 				for (let e = 0; e < t.panel.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -14114,7 +14143,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(w), i(w);
 			let T = () => {
-				t.tint;
+				lumioRead(t.tint);
 				for (let e = 0; e < t.panel.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -14126,7 +14155,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(T), i(T);
 			let E = () => {
-				t.tintSoft;
+				lumioRead(t.tintSoft);
 				for (let e = 0; e < t.panel.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -14191,7 +14220,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(k), i(k, ["chips"]);
 			let A = () => {
-				t.mode, t.accent;
+				lumioRead(t.mode, t.accent);
 				for (let e = 0; e < t.chips.length; e++) {
 					if (e < D || e >= O) continue;
 					let n = {};
@@ -14200,7 +14229,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(A), i(A);
 			let j = () => {
-				t.onAccent;
+				lumioRead(t.onAccent);
 				for (let e = 0; e < t.chips.length; e++) {
 					if (e < D || e >= O) continue;
 					let n = {};
@@ -14259,7 +14288,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(P), i(P, ["items"]);
 			let F = () => {
-				t.per;
+				lumioRead(t.per);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < M || e >= N) continue;
 					let n = {};
@@ -14268,7 +14297,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(F), i(F);
 			let I = () => {
-				t.gi;
+				lumioRead(t.gi);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < M || e >= N) continue;
 					let n = {};
@@ -14277,7 +14306,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(I), i(I);
 			let L = () => {
-				t.item;
+				lumioRead(t.item);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < M || e >= N) continue;
 					let n = {};
@@ -14286,7 +14315,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(L), i(L);
 			let ee = () => {
-				t.per, t.gi, t.cardOpen;
+				lumioRead(t.per, t.gi, t.cardOpen);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < M || e >= N) continue;
 					let n = {};
@@ -14295,7 +14324,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ee), i(ee);
 			let te = () => {
-				t.gi, t.zone;
+				lumioRead(t.gi, t.zone);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < M || e >= N) continue;
 					let n = {};
@@ -14304,7 +14333,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(te), i(te);
 			let R = () => {
-				t.gi, t.zone, t.cardOpen;
+				lumioRead(t.gi, t.zone, t.cardOpen);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < M || e >= N) continue;
 					let n = {};
@@ -14313,7 +14342,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(R), i(R);
 			let z = () => {
-				t.wide, t.gi;
+				lumioRead(t.wide, t.gi);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < M || e >= N) continue;
 					let n = {};
@@ -14322,7 +14351,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(z), i(z);
 			let ne = () => {
-				t.cardLogo, t.gi;
+				lumioRead(t.cardLogo, t.gi);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < M || e >= N) continue;
 					let n = {};
@@ -14331,7 +14360,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ne), i(ne);
 			let re = () => {
-				t.item;
+				lumioRead(t.item);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < M || e >= N) continue;
 					let n = {};
@@ -14340,7 +14369,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(re), i(re);
 			let ie = () => {
-				t.per, t.gi, t.cardOpen;
+				lumioRead(t.per, t.gi, t.cardOpen);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < M || e >= N) continue;
 					let n = {};
@@ -14349,7 +14378,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ie), i(ie);
 			let ae = () => {
-				t.gi, t.zone;
+				lumioRead(t.gi, t.zone);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < M || e >= N) continue;
 					let n = {};
@@ -14358,7 +14387,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ae), i(ae);
 			let B = () => {
-				t.gi, t.zone, t.cardOpen;
+				lumioRead(t.gi, t.zone, t.cardOpen);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < M || e >= N) continue;
 					let n = {};
@@ -14367,7 +14396,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(B), i(B);
 			let oe = () => {
-				t.wide, t.gi;
+				lumioRead(t.wide, t.gi);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < M || e >= N) continue;
 					let n = {};
@@ -14376,7 +14405,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(oe), i(oe);
 			let se = () => {
-				t.cardLogo, t.gi;
+				lumioRead(t.cardLogo, t.gi);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < M || e >= N) continue;
 					let n = {};
@@ -14443,7 +14472,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(le), i(le, ["cardRows"]);
 			let ue = () => {
-				t.r, t.zone, t.cardOpen;
+				lumioRead(t.r, t.zone, t.cardOpen);
 				for (let e = 0; e < t.cardRows.length; e++) {
 					if (e < ce || e >= V) continue;
 					let n = {};
@@ -14452,7 +14481,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ue), i(ue);
 			let de = () => {
-				t.r, t.zone;
+				lumioRead(t.r, t.zone);
 				for (let e = 0; e < t.cardRows.length; e++) {
 					if (e < ce || e >= V) continue;
 					let n = {};
@@ -14461,7 +14490,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(de), i(de);
 			let H = () => {
-				t.cols;
+				lumioRead(t.cols);
 				for (let e = 0; e < t.cardRows.length; e++) {
 					if (e < ce || e >= V) continue;
 					let n = {};
@@ -14470,7 +14499,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(H), i(H);
 			let fe = () => {
-				t.r, t.zone, t.cardOpen;
+				lumioRead(t.r, t.zone, t.cardOpen);
 				for (let e = 0; e < t.cardRows.length; e++) {
 					if (e < ce || e >= V) continue;
 					let n = {};
@@ -14479,7 +14508,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(fe), i(fe);
 			let pe = () => {
-				t.r, t.zone;
+				lumioRead(t.r, t.zone);
 				for (let e = 0; e < t.cardRows.length; e++) {
 					if (e < ce || e >= V) continue;
 					let n = {};
@@ -14488,7 +14517,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(pe), i(pe);
 			let me = () => {
-				t.cols;
+				lumioRead(t.cols);
 				for (let e = 0; e < t.cardRows.length; e++) {
 					if (e < ce || e >= V) continue;
 					let n = {};
@@ -14559,7 +14588,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ge), i(ge, ["posterRows"]);
 			let W = () => {
-				t.r, t.zone, t.cardOpen;
+				lumioRead(t.r, t.zone, t.cardOpen);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < U || e >= he) continue;
 					let n = {};
@@ -14568,7 +14597,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(W), i(W);
 			let _e = () => {
-				t.r, t.zone;
+				lumioRead(t.r, t.zone);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < U || e >= he) continue;
 					let n = {};
@@ -14577,7 +14606,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(_e), i(_e);
 			let ve = () => {
-				t.cols;
+				lumioRead(t.cols);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < U || e >= he) continue;
 					let n = {};
@@ -14586,7 +14615,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ve), i(ve);
 			let ye = () => {
-				t.cardOpen;
+				lumioRead(t.cardOpen);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < U || e >= he) continue;
 					let n = {};
@@ -14595,7 +14624,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ye), i(ye);
 			let be = () => {
-				t.wide;
+				lumioRead(t.wide);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < U || e >= he) continue;
 					let n = {};
@@ -14604,7 +14633,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(be), i(be);
 			let xe = () => {
-				t.cardLogo;
+				lumioRead(t.cardLogo);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < U || e >= he) continue;
 					let n = {};
@@ -14613,7 +14642,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(xe), i(xe);
 			let Se = () => {
-				t.cardInfo;
+				lumioRead(t.cardInfo);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < U || e >= he) continue;
 					let n = {};
@@ -14622,7 +14651,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(Se), i(Se);
 			let Ce = () => {
-				t.r, t.zone, t.cardOpen;
+				lumioRead(t.r, t.zone, t.cardOpen);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < U || e >= he) continue;
 					let n = {};
@@ -14631,7 +14660,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(Ce), i(Ce);
 			let we = () => {
-				t.r, t.zone;
+				lumioRead(t.r, t.zone);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < U || e >= he) continue;
 					let n = {};
@@ -14640,7 +14669,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(we), i(we);
 			let Te = () => {
-				t.cols;
+				lumioRead(t.cols);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < U || e >= he) continue;
 					let n = {};
@@ -14649,7 +14678,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(Te), i(Te);
 			let Ee = () => {
-				t.cardOpen;
+				lumioRead(t.cardOpen);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < U || e >= he) continue;
 					let n = {};
@@ -14658,7 +14687,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(Ee), i(Ee);
 			let De = () => {
-				t.wide;
+				lumioRead(t.wide);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < U || e >= he) continue;
 					let n = {};
@@ -14667,7 +14696,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(De), i(De);
 			let Oe = () => {
-				t.cardLogo;
+				lumioRead(t.cardLogo);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < U || e >= he) continue;
 					let n = {};
@@ -14676,7 +14705,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(Oe), i(Oe);
 			let ke = () => {
-				t.cardInfo;
+				lumioRead(t.cardInfo);
 				for (let e = 0; e < t.posterRows.length; e++) {
 					if (e < U || e >= he) continue;
 					let n = {};
@@ -14711,7 +14740,7 @@ var Af = 244, jf = {
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[3].set("color", {
+				lumioRead(e.c1, e.c2), t[3].set("color", {
 					top: e.c1,
 					bottom: e.c2
 				});
@@ -14720,7 +14749,7 @@ var Af = 244, jf = {
 				t[3].set("alpha", e.square ? .9 : .55);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[4].set("show", !(!e.square || e.bgA || e.bgB));
+				lumioRead(e.square, e.bgA, e.bgB), t[4].set("show", !(!e.square || e.bgA || e.bgB));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[5].set("x", { transition: {
@@ -14814,10 +14843,10 @@ var Af = 244, jf = {
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[15].set("alpha", e.side || e.mode === "search" ? 0 : 1);
+				lumioRead(e.side, e.mode), t[15].set("alpha", e.side || e.mode === "search" ? 0 : 1);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[16].set("show", !!(e.logo && e.square));
+				lumioRead(e.logo, e.square), t[16].set("show", !!(e.logo && e.square));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[16].set("y", { transition: {
@@ -14830,10 +14859,10 @@ var Af = 244, jf = {
 				t[16].set("src", e.logo);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[17].set("show", !(!e.logo || e.square));
+				lumioRead(e.logo, e.square), t[17].set("show", !(!e.logo || e.square));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[17].set("y", e.nameLogo ? e.headY + 100 - e.logoH : 290 - e.logoH);
+				lumioRead(e.nameLogo, e.headY, e.logoH), t[17].set("y", e.nameLogo ? e.headY + 100 - e.logoH : 290 - e.logoH);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[17].set("w", e.logoW);
@@ -14851,7 +14880,7 @@ var Af = 244, jf = {
 				t[18].set("src", e.emojiPic);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[19].set("content", e.nameLogo ? "" : e.title);
+				lumioRead(e.nameLogo, e.title), t[19].set("content", e.nameLogo ? "" : e.title);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[19].set("y", e.headY);
@@ -14902,7 +14931,7 @@ var Af = 244, jf = {
 				t[27].set("show", e.count > 0);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[27].set("x", (e.emojiPic ? 80 : -4) + e.titleP.w + 10);
+				lumioRead(e.emojiPic, e.titleP?.w), t[27].set("x", (e.emojiPic ? 80 : -4) + e.titleP.w + 10);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[27].set("w", e.countW);
@@ -14938,7 +14967,7 @@ var Af = 244, jf = {
 				t[39].set("src", e.searchP.src);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[40].set("border", {
+				lumioRead(e.zone, e.accent), t[40].set("border", {
 					w: e.zone === "chips" ? 3 : 1,
 					color: e.zone === "chips" ? e.accent : "0xffffff24"
 				});
@@ -14950,7 +14979,7 @@ var Af = 244, jf = {
 				t[41].set("alpha", e.zone === "chips" ? 1 : .6);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[42].set("content", e.q ? e.q + "▏" : e.boxHint);
+				lumioRead(e.q, e.boxHint), t[42].set("content", e.q ? e.q + "▏" : e.boxHint);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[42].set("color", e.q ? "0xffffffff" : "0xffffff70");
@@ -14989,7 +15018,7 @@ var Af = 244, jf = {
 				t[56].set("y", e.infoY);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[56].set("alpha", { transition: {
+				lumioRead(e.cardOpen, e.zone), t[56].set("alpha", { transition: {
 					value: e.cardOpen && e.zone === "rows" ? 1 : 0,
 					duration: 250
 				} });
@@ -15012,12 +15041,12 @@ var Af = 244, jf = {
 			onAccent: n,
 			themePic: Ku(),
 			shadeLeft: {
-				left: Xf(e, "e6"),
-				right: Xf(e, "00")
+				left: Qf(e, "e6"),
+				right: Qf(e, "00")
 			},
 			shadeBottom: {
-				top: Xf(e, "00"),
-				bottom: Xf(e, "ff")
+				top: Qf(e, "00"),
+				bottom: Qf(e, "ff")
 			},
 			c1: "#000000",
 			c2: "#000000",
@@ -15057,7 +15086,7 @@ var Af = 244, jf = {
 			r: 0,
 			cols: [],
 			side: !1,
-			per: Wf,
+			per: Kf,
 			gx: 96,
 			crumb: "",
 			titleP: {
@@ -15095,19 +15124,27 @@ var Af = 244, jf = {
 			page: 0,
 			loading: !1,
 			end: !1,
-			gridAt: Kf
+			gridAt: Jf
 		};
 	},
 	computed: { scrollY() {
 		if (this.zone, this.rows, this.r, this.gridAt, this.gi, this.per, this.zone === "chips" || this.zone === "menu") return 0;
 		if (this.zone === "rows") {
 			let e = this.rows[this.r];
-			return e ? Math.min(0, Yf - (this.gridAt + e.top + (e.tiles ? 300 : 470))) : 0;
+			return e ? Math.min(0, Zf - (this.gridAt + e.top + (e.tiles ? 300 : 470))) : 0;
 		}
-		return Math.min(0, Yf - (this.gridAt + (Math.floor(this.gi / this.per) + 1) * Gf));
+		return Math.min(0, Zf - (this.gridAt + (Math.floor(this.gi / this.per) + 1) * qf));
 	} },
 	hooks: { ready() {
-		od("back", 22, "#ffffff99").then((e) => this.icBack = e), Promise.all([
+		addEventListener("lumio:scores", (e) => {
+			let t = Ed(this.items, e.detail);
+			t && (this.items = t);
+			let n = !1, r = this.rows.map((t) => {
+				let r = t.tiles ? null : Ed(t.items, e.detail);
+				return r && (n = !0), r ? Object.assign({}, t, { items: r }) : t;
+			});
+			n && this.layRows(r);
+		}), sd("back", 22, "#ffffff99").then((e) => this.icBack = e), Promise.all([
 			"movie",
 			"livetv",
 			"sort",
@@ -15116,7 +15153,7 @@ var Af = 244, jf = {
 			"play",
 			"history",
 			"cal"
-		].map((e) => od(e, 24, "#ffffff").then((t) => [e, t]))).then((e) => this.ics = Object.fromEntries(e)), this.$setInterval(() => {
+		].map((e) => sd(e, 24, "#ffffff").then((t) => [e, t]))).then((e) => this.ics = Object.fromEntries(e)), this.$setInterval(() => {
 			this.ph = !this.ph;
 		}, 7e3), this.$setTimeout(() => {
 			this.ph = !0;
@@ -15148,12 +15185,12 @@ var Af = 244, jf = {
 			r !== this.themePic && (this.themePic = r), e !== this.bg && Object.assign(this, {
 				bg: e,
 				shadeLeft: {
-					left: Xf(e, "e6"),
-					right: Xf(e, "00")
+					left: Qf(e, "e6"),
+					right: Qf(e, "00")
 				},
 				shadeBottom: {
-					top: Xf(e, "00"),
-					bottom: Xf(e, "ff")
+					top: Qf(e, "00"),
+					bottom: Qf(e, "ff")
 				}
 			}), t !== this.accent && Object.assign(this, {
 				accent: t,
@@ -15172,7 +15209,7 @@ var Af = 244, jf = {
 				tintSoft: r + "26"
 			});
 			let i = Z;
-			Zd(t, 64, 440, 1).then((e) => {
+			$d(t, 64, 440, 1).then((e) => {
 				i === Z && (this.titleP = e);
 			});
 		},
@@ -15220,7 +15257,7 @@ var Af = 244, jf = {
 				chipsY: 262
 			}), Object.assign(this, {
 				side: !1,
-				per: Wf,
+				per: Kf,
 				gx: 96,
 				count: 0,
 				panel: [],
@@ -15235,9 +15272,9 @@ var Af = 244, jf = {
 			let n = this.fresh("catalog"), r = await xd(e, t);
 			if (n === Z) {
 				if (!r) history.back();
-				else if (this.c = r, this.lines = [], this.c1 = r.grad.top, this.c2 = r.grad.bottom, this.title = r.title, this.sub = r.sub, this.type = r.type, this.sort = r.sorts.length ? r.sorts[0].k : (r.allSorts[0] || [""])[0], this.rowsMode = !!r.info.service, this.square = !!r.info.service, r.info.service || this.sideOn(this.crumbOf(r), r.title, r.grad.top), this.gridAt = this.side ? 150 : !r.info.service && (r.types.length || r.sorts.length) ? Kf : 500, this.drawChips(), r.pic.then((e) => {
+				else if (this.c = r, this.lines = [], this.c1 = r.grad.top, this.c2 = r.grad.bottom, this.title = r.title, this.sub = r.sub, this.type = r.type, this.sort = r.sorts.length ? r.sorts[0].k : (r.allSorts[0] || [""])[0], this.rowsMode = !!r.info.service, this.square = !!r.info.service, r.info.service || this.sideOn(this.crumbOf(r), r.title, r.grad.top), this.gridAt = this.side ? 150 : !r.info.service && (r.types.length || r.sorts.length) ? Jf : 500, this.drawChips(), r.pic.then((e) => {
 					n === Z && e && (this.pic = e);
-				}), yd(e, t, "w1280").then((e) => {
+				}), bd(e, t, "w1280").then((e) => {
 					if (n !== Z || !e.length) return;
 					let t = 0, r = () => {
 						if (n !== Z) {
@@ -15253,7 +15290,7 @@ var Af = 244, jf = {
 					}, 2500);
 				}), r.logo.then((e) => {
 					n === Z && e && (this.logo = e, this.nameLogo = !!r.logoIsName);
-				}), r.emoji && pd(r.emoji, 128).then((e) => {
+				}), r.emoji && md(r.emoji, 128).then((e) => {
 					n === Z && (this.emojiPic = e);
 				}), this.rowsMode) {
 					this.zone = "rows";
@@ -15267,43 +15304,43 @@ var Af = 244, jf = {
 			}
 		},
 		openSearch(e) {
-			this.fresh("search"), this.c = null, this.c1 = this.accent, this.c2 = this.bg, this.chipsY = 356, this.gridAt = 526, this.boxHint = Y("Movies, series, actors"), Zd(Y("Search"), 76).then((e) => {
+			this.fresh("search"), this.c = null, this.c1 = this.accent, this.c2 = this.bg, this.chipsY = 356, this.gridAt = 526, this.boxHint = Y("Movies, series, actors"), $d(Y("Search"), 76).then((e) => {
 				this.mode === "search" && (this.searchP = e);
-			}), od("search", 32).then((e) => {
+			}), sd("search", 32).then((e) => {
 				this.icSearch = e;
 			}), this.zone = e ? "menu" : "chips", this.cr = 0, this.drawChips(), this.typed(0);
 		},
 		openLibrary(e, t) {
-			this.fresh("library"), this.c = null, this.c1 = this.accent, this.c2 = this.bg, this.title = Y("Library"), this.libTab = Fd().some((t) => t.k === e) ? e : "watchlist", this.gridAt = 362, this.sideOn(Y("Library"), (Fd().find((e) => e.k === this.libTab) || {}).label || Y("Library"), this.accent), this.cr = 0, this.cc = [Fd().findIndex((e) => e.k === this.libTab), 0], this.zone = t ? "menu" : "chips", this.drawChips(), this.libLoad();
+			this.fresh("library"), this.c = null, this.c1 = this.accent, this.c2 = this.bg, this.title = Y("Library"), this.libTab = Ld().some((t) => t.k === e) ? e : "watchlist", this.gridAt = 362, this.sideOn(Y("Library"), (Ld().find((e) => e.k === this.libTab) || {}).label || Y("Library"), this.accent), this.cr = 0, this.cc = [Ld().findIndex((e) => e.k === this.libTab), 0], this.zone = t ? "menu" : "chips", this.drawChips(), this.libLoad();
 		},
 		async libLoad() {
 			let e = Z, t = this.libTab;
 			if (this.items = [], this.rows = [], this.posterRows = [], this.gi = 0, this.r = 0, this.empty = "", t === "upcoming") {
-				this.rowsMode = !0, this.side = !1, this.per = Wf, this.gx = 96, this.gridAt = 362, this.empty = Y("Loading…");
-				let n = await Rd().catch(() => []);
+				this.rowsMode = !0, this.side = !1, this.per = Kf, this.gx = 96, this.gridAt = 362, this.empty = Y("Loading…");
+				let n = await Bd().catch(() => []);
 				if (e !== Z || t !== this.libTab) return;
 				this.layRows(n), this.empty = n.length ? "" : Y("Nothing coming up yet");
 				return;
 			}
 			this.rowsMode = !1;
-			let n = Ld(t);
-			this.items = n, this.sideOn(Y("Library"), (Fd().find((e) => e.k === t) || {}).label || Y("Library"), this.accent), this.setCount(n.length), this.empty = n.length ? "" : t === "watchlist" ? Y("Save films and shows for later") + "\n" + Y("Open any title and choose My List. It waits here, and on your phone and the website.") : t === "continue" ? Y("Pick up right where you stopped") + "\n" + Y("Anything you start shows up here, even if you switch from your phone to the TV.") : Y("Nothing here yet"), wd(n).then((n) => {
+			let n = zd(t);
+			this.items = n, this.sideOn(Y("Library"), (Ld().find((e) => e.k === t) || {}).label || Y("Library"), this.accent), this.setCount(n.length), this.empty = n.length ? "" : t === "watchlist" ? Y("Save films and shows for later") + "\n" + Y("Open any title and choose My List. It waits here, and on your phone and the website.") : t === "continue" ? Y("Pick up right where you stopped") + "\n" + Y("Anything you start shows up here, even if you switch from your phone to the TV.") : Y("Nothing here yet"), wd(n).then((n) => {
 				if (e !== Z || t !== this.libTab) return;
 				let r = new Map(n.filter((e) => e.imdb || e.rt).map((e) => [e.k, Object.assign(e, { k: e.k + "*" })]));
 				r.size && (this.items = this.items.map((e) => r.get(e.k) || e));
 			});
 		},
 		typed(e) {
-			this.hint = !this.q, this.title = this.q ? this.q + "▏" : Y("Search movies & shows"), clearTimeout(Qf), Qf = setTimeout(async () => {
+			this.hint = !this.q, this.title = this.q ? this.q + "▏" : Y("Search movies & shows"), clearTimeout(ep), ep = setTimeout(async () => {
 				let e = Z, t = this.q.trim();
 				if (t.length < 2) {
-					this.rowsMode = !0, this.items = [], this.empty = "", $f ||= _d().then((e) => Promise.all(e.map((e) => new Promise((t) => vd(e, (n) => t(Object.assign({}, e, { items: n }))))))), ep ||= jd().catch(() => null);
-					let [t, n] = await Promise.all([ep, $f]), r = (t ? [t] : []).concat(n);
+					this.rowsMode = !0, this.items = [], this.empty = "", tp ||= vd().then((e) => Promise.all(e.map((e) => new Promise((t) => yd(e, (n) => t(Object.assign({}, e, { items: n }))))))), np ||= Nd().catch(() => null);
+					let [t, n] = await Promise.all([np, tp]), r = (t ? [t] : []).concat(n);
 					e === Z && this.mode === "search" && this.q.trim().length < 2 && this.layRows(r);
 					return;
 				}
 				window.LumioFast && window.LumioFast.tileScenes([], "cat"), this.rowsMode = !1, this.rows = [], this.posterRows = [], this.cardRows = [], this.gi = 0;
-				let n = await Md(t);
+				let n = await Pd(t);
 				e === Z && t === this.q.trim() && (this.items = n, this.empty = n.length ? "" : Y("No results"), wd(n).then((n) => {
 					if (e !== Z || t !== this.q.trim()) return;
 					let r = new Map(n.filter((e) => e.imdb || e.rt).map((e) => [e.k, Object.assign(e, { k: e.k + "*" })]));
@@ -15312,7 +15349,7 @@ var Af = 244, jf = {
 			}, e);
 		},
 		key(e) {
-			e.swap ? (this.arabic = !this.arabic, this.drawChips()) : e.recent ? (this.q = e.recent, Dd(e.recent), this.drawChips(), this.typed(0)) : e.forgetAll ? (kd(), this.cr = Math.max(0, this.cr - 1), this.drawChips()) : (this.q = e.clear ? "" : e.del ? this.q.slice(0, -1) : (this.q + e.ch).slice(0, 60), this.drawChips(), this.typed(350));
+			e.swap ? (this.arabic = !this.arabic, this.drawChips()) : e.recent ? (this.q = e.recent, kd(e.recent), this.drawChips(), this.typed(0)) : e.forgetAll ? (jd(), this.cr = Math.max(0, this.cr - 1), this.drawChips()) : (this.q = e.clear ? "" : e.del ? this.q.slice(0, -1) : (this.q + e.ch).slice(0, 60), this.drawChips(), this.typed(350));
 		},
 		fx() {
 			if (!window.LumioFast || !window.LumioFast.tileScenes) return;
@@ -15354,7 +15391,7 @@ var Af = 244, jf = {
 			if (!e || e.kind) return;
 			let t = Z, n = this.gi, r = this.r;
 			this.openT = setTimeout(() => {
-				let i = () => t === Z && this.current() === e && this.gi === n && this.r === r && (this.zone === "grid" || this.zone === "rows") && window.LumioFast.page === "catalog";
+				let i = () => t === Z && ed(this.current(), e) && this.gi === n && this.r === r && (this.zone === "grid" || this.zone === "rows") && window.LumioFast.page === "catalog";
 				if (!i()) return;
 				let a;
 				if (this.zone === "grid") {
@@ -15370,7 +15407,7 @@ var Af = 244, jf = {
 						y: this.scrollY + this.gridAt + (t ? t.top : 0) + 60
 					};
 				}
-				ud(e, i, (e) => {
+				dd(e, i, (e) => {
 					"open" in e && (this.wide = e.wide, this.cardLogo = e.logo, this.cardAbout = e.about, this.infoX = a.x, this.infoY = a.y + 388, this.cardOpen = !0), "info" in e && (this.cardInfo = e.info);
 				}, a);
 			}, 900);
@@ -15383,16 +15420,16 @@ var Af = 244, jf = {
 					top: n,
 					key: e.title + "|" + ((e.items[0] || {}).k || "")
 				});
-				return n += e.tiles ? Jf : qf, r;
+				return n += e.tiles ? Xf : Yf, r;
 			}), this.posterRows = this.rows.filter((e) => !e.tiles), this.cardRows = this.rows.filter((e) => e.tiles), this.cols = this.rows.map((e) => t.includes(e.title) && this.cols[t.indexOf(e.title)] || 0), this.r >= this.rows.length && (this.r = Math.max(0, this.rows.length - 1));
 		},
 		drawChips() {
 			let e = this.c, t = [];
 			if (this.mode === "search") {
-				t = Nd(this.arabic);
-				let e = Ad(this.q), n = [], r = 0;
+				t = Fd(this.arabic);
+				let e = Md(this.q), n = [], r = 0;
 				for (let t of e) {
-					let e = Zf(t.q) + 8;
+					let e = $f(t.q) + 8;
 					if (r + e > 1360) break;
 					n.push({
 						k: "r:" + t.q,
@@ -15405,10 +15442,10 @@ var Af = 244, jf = {
 					label: Y("Clear all searches"),
 					forgetAll: !0
 				}])), this.gridAt = this.chipsY + t.length * 70 + 30, this.cr >= t.length && (this.cr = t.length - 1);
-			} else this.mode === "library" && (t = this.side ? Fd().map((e) => [{
+			} else this.mode === "library" && (t = this.side ? Ld().map((e) => [{
 				...e,
 				on: e.k === this.libTab
-			}]) : [Fd().map((e) => ({
+			}]) : [Ld().map((e) => ({
 				...e,
 				on: e.k === this.libTab
 			}))]);
@@ -15437,7 +15474,7 @@ var Af = 244, jf = {
 			if (e.forEach((e, r) => {
 				let i = 0;
 				e.forEach((a, o) => {
-					let s = Zf(a.label), c = String(a.label).length === 1, l = this.zone === "chips" && this.cr === r && Math.min(this.cc[r] || 0, e.length - 1) === o;
+					let s = $f(a.label), c = String(a.label).length === 1, l = this.zone === "chips" && this.cr === r && Math.min(this.cc[r] || 0, e.length - 1) === o;
 					t.push({
 						k: [
 							r,
@@ -15510,13 +15547,13 @@ var Af = 244, jf = {
 					t: "Remove from recent",
 					icon: "close",
 					fn: () => {
-						Od(t.recent), n();
+						Ad(t.recent), n();
 					}
 				}, {
 					t: "Clear all searches",
 					icon: "history",
 					fn: () => {
-						kd(), this.cr = 0, n();
+						jd(), this.cr = 0, n();
 					}
 				}]);
 				return;
@@ -15578,7 +15615,7 @@ var Af = 244, jf = {
 				if (this.mode === "search") return this.key(t);
 				if (this.mode === "library") {
 					if (t.k === this.libTab) return;
-					this.libTab = t.k, history.replaceState(null, "", "#/library/" + t.k), this.side && Zd(t.label, 64, 440, 1).then((e) => {
+					this.libTab = t.k, history.replaceState(null, "", "#/library/" + t.k), this.side && $d(t.label, 64, 440, 1).then((e) => {
 						this.libTab === t.k && (this.titleP = e);
 					}), this.drawChips(), this.libLoad();
 					return;
@@ -15601,14 +15638,14 @@ var Af = 244, jf = {
 			let e = this.current();
 			if (e) {
 				if (e.kind) return this.go(e.href);
-				this.mode === "search" && this.q.trim().length >= 2 && Dd(this.q), this.go("#/details/" + e.type + "/" + e.id);
+				this.mode === "search" && this.q.trim().length >= 2 && kd(this.q), this.go("#/details/" + e.type + "/" + e.id);
 			}
 		},
 		back() {
 			this.mode === "catalog" ? (window.LumioFast.hide(), history.back()) : this.zone === "chips" ? this.toMenu() : (this.cr = 0, this.setZone("chips"));
 		}
 	}
-}), np = 72, rp = 50, ip = 104, ap = 14, op = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, sp = 0, cp = 0, lp = 0, up = Lu.Component("LiveTv", {
+}), ip = 72, ap = 50, op = 104, sp = 14, cp = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, lp = 0, up = 0, dp = 0, fp = Lu.Component("LiveTv", {
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = [], l = [], u = [], d = [], f = {}, p = [], m = [];
@@ -15707,7 +15744,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(_), i(_, ["side"]);
 			let v = () => {
-				t.accent;
+				lumioRead(t.accent);
 				for (let e = 0; e < t.side.length; e++) {
 					if (e < h || e >= g) continue;
 					let n = {};
@@ -15716,7 +15753,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(v), i(v);
 			let y = () => {
-				t.accentSoft;
+				lumioRead(t.accentSoft);
 				for (let e = 0; e < t.side.length; e++) {
 					if (e < h || e >= g) continue;
 					let n = {};
@@ -15725,7 +15762,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(y), i(y);
 			let b = () => {
-				t.accent;
+				lumioRead(t.accent);
 				for (let e = 0; e < t.side.length; e++) {
 					if (e < h || e >= g) continue;
 					let n = {};
@@ -15789,7 +15826,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(C), i(C, ["chips"]);
 			let w = () => {
-				t.accentSoft, t.accent;
+				lumioRead(t.accentSoft, t.accent);
 				for (let e = 0; e < t.chips.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -15798,7 +15835,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(w), i(w);
 			let T = () => {
-				t.onAccent;
+				lumioRead(t.onAccent);
 				for (let e = 0; e < t.chips.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -15875,7 +15912,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(O), i(O, ["rows"]);
 			let k = () => {
-				t.open;
+				lumioRead(t.open);
 				for (let e = 0; e < t.rows.length; e++) {
 					if (e < E || e >= D) continue;
 					let n = {};
@@ -15884,7 +15921,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(k), i(k);
 			let A = () => {
-				t.accentSoft;
+				lumioRead(t.accentSoft);
 				for (let e = 0; e < t.rows.length; e++) {
 					if (e < E || e >= D) continue;
 					let n = {};
@@ -15893,7 +15930,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(A), i(A);
 			let j = () => {
-				t.open;
+				lumioRead(t.open);
 				for (let e = 0; e < t.rows.length; e++) {
 					if (e < E || e >= D) continue;
 					let n = {};
@@ -15902,7 +15939,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(j), i(j);
 			let M = () => {
-				t.accent;
+				lumioRead(t.accent);
 				for (let e = 0; e < t.rows.length; e++) {
 					if (e < E || e >= D) continue;
 					let n = {};
@@ -15914,7 +15951,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(M), i(M);
 			let N = () => {
-				t.open;
+				lumioRead(t.open);
 				for (let e = 0; e < t.rows.length; e++) {
 					if (e < E || e >= D) continue;
 					let n = {};
@@ -15934,7 +15971,7 @@ var Af = 244, jf = {
 				t[0].set("color", e.bg);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[1].set("color", {
+				lumioRead(e.glowTop, e.glowBottom), t[1].set("color", {
 					top: e.glowTop,
 					bottom: e.glowBottom
 				});
@@ -16013,9 +16050,9 @@ var Af = 244, jf = {
 			bg: e,
 			accent: t,
 			onAccent: n,
-			accentSoft: op(t, "38"),
-			glowTop: op(t, "1f"),
-			glowBottom: op(e, "00"),
+			accentSoft: cp(t, "38"),
+			glowTop: cp(t, "1f"),
+			glowBottom: cp(e, "00"),
 			zone: "side",
 			mi: 1,
 			si: 0,
@@ -16049,8 +16086,8 @@ var Af = 244, jf = {
 			this.zone = "side", this.drawSide();
 		},
 		arrive(e) {
-			this.lists = Td(), this.si >= this.lists.length && (this.si = 0), this.zone = e ? "menu" : "side", this.open = !1, this.lists.forEach((e) => {
-				this.pics[e.em] || pd(e.em, 72).then((t) => {
+			this.lists = Dd(), this.si >= this.lists.length && (this.si = 0), this.zone = e ? "menu" : "side", this.open = !1, this.lists.forEach((e) => {
+				this.pics[e.em] || md(e.em, 72).then((t) => {
 					this.pics = Object.assign({}, this.pics, { [e.em]: t }), this.drawSide();
 				});
 			}), this.drawSide(), this.preview(0), this.$focus();
@@ -16062,7 +16099,7 @@ var Af = 244, jf = {
 					key: "h:" + r.group,
 					head: r.group,
 					y: e
-				}), e += rp), t = r.group;
+				}), e += ap), t = r.group;
 				let a = this.zone === "side" && i === this.si, o = this.data && this.data.k === r.k;
 				n.push({
 					key: [
@@ -16080,7 +16117,7 @@ var Af = 244, jf = {
 					pic: this.pics[r.em] || "",
 					focused: a,
 					on: o
-				}), r.y = e, e += np;
+				}), r.y = e, e += ip;
 			}), this.side = n;
 			let r = (this.lists[this.si] || {}).y || 0;
 			this.sideY = Math.min(0, 380 - r), this.fx();
@@ -16103,18 +16140,18 @@ var Af = 244, jf = {
 			}), window.LumioFast.tileScenes(e, "live");
 		},
 		preview(e) {
-			clearTimeout(cp);
+			clearTimeout(up);
 			let t = this.lists[this.si];
-			!t || t.k === "add" || this.data && this.data.k === t.k || (cp = setTimeout(async () => {
-				let e = ++sp;
+			!t || t.k === "add" || this.data && this.data.k === t.k || (up = setTimeout(async () => {
+				let e = ++lp;
 				this.title = t.label, this.count = Y("Loading channels…"), this.note = "", this.rows = [], this.chips = [];
-				let n = await Ed(t.k).catch((e) => ({
+				let n = await Od(t.k).catch((e) => ({
 					raw: [],
 					chans: [],
 					groups: [],
 					err: e
 				}));
-				e === sp && (this.data = Object.assign(n, { k: t.k }), this.group = "", this.ci = 0, this.gi = 0, this.count = n.err ? Y("Couldn't load") : `${n.chans.length} ${Y("channels")}`, this.filter(), this.drawSide());
+				e === lp && (this.data = Object.assign(n, { k: t.k }), this.group = "", this.ci = 0, this.gi = 0, this.count = n.err ? Y("Couldn't load") : `${n.chans.length} ${Y("channels")}`, this.filter(), this.drawSide());
 			}, e));
 		},
 		filter() {
@@ -16153,13 +16190,13 @@ var Af = 244, jf = {
 			this.chipsX = r ? Math.min(0, 400 - r.x) : 0;
 		},
 		drawRows() {
-			let e = this.data, t = e && e.list || [], n = new Set(((J.S || {}).favs || []).map((e) => e.url)), r = Math.max(0, this.ci - ap), i = Math.min(t.length, this.ci + ap + 4);
+			let e = this.data, t = e && e.list || [], n = new Set(((J.S || {}).favs || []).map((e) => e.url)), r = Math.max(0, this.ci - sp), i = Math.min(t.length, this.ci + sp + 4);
 			this.rows = t.slice(r, i).map((t, i) => {
 				let a = r + i, o = this.zone === "list" && a === this.ci;
 				return {
 					key: t.k,
 					k: t.k + (o ? "*" : ""),
-					y: a * ip,
+					y: a * op,
 					name: t.name,
 					sub: t.sub,
 					logo: t.logo,
@@ -16167,11 +16204,11 @@ var Af = 244, jf = {
 					focused: o,
 					fav: n.has(e.raw[t.i].url)
 				};
-			}), this.listY = Math.min(0, 260 - this.ci * ip);
+			}), this.listY = Math.min(0, 260 - this.ci * op);
 		},
 		moveTab(e) {
 			let t = Math.max(0, Math.min(Bu.length - 1, this.mi + e));
-			t !== this.mi && (this.mi = t, clearTimeout(lp), t !== 1 && (lp = setTimeout(() => {
+			t !== this.mi && (this.mi = t, clearTimeout(dp), t !== 1 && (dp = setTimeout(() => {
 				this.zone === "menu" && this.mi === t && Vu(Bu[t][0]);
 			}, 320)));
 		},
@@ -16197,7 +16234,7 @@ var Af = 244, jf = {
 		},
 		down() {
 			if (this.zone === "menu") {
-				clearTimeout(lp), this.zone = "side", this.drawSide();
+				clearTimeout(dp), this.zone = "side", this.drawSide();
 				return;
 			}
 			if (this.zone === "side") {
@@ -16240,7 +16277,7 @@ var Af = 244, jf = {
 			this.zone === "list" || this.zone === "groups" ? (this.zone = "side", this.open = !1, this.drawChips(), this.drawRows(), this.drawSide()) : this.zone === "side" ? this.toMenu() : Vu("home");
 		}
 	}
-}), dp = Lu.Component("Match", {
+}), pp = Lu.Component("Match", {
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = [], l = [], u = [], d = [], f = [];
@@ -16283,25 +16320,25 @@ var Af = 244, jf = {
 				t[2].set("src", e.item.bg);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[3].set("show", !!(e.item.crestA && e.okA));
+				lumioRead(e.item?.crestA, e.okA), t[3].set("show", !!(e.item.crestA && e.okA));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[3].set("src", e.item.crestA);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[4].set("show", !(e.item.kind !== "match" || e.item.crestA && e.okA));
+				lumioRead(e.item?.kind, e.item?.crestA, e.okA), t[4].set("show", !(e.item.kind !== "match" || e.item.crestA && e.okA));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[4].set("content", e.item.iniA);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[5].set("show", !!(e.item.crestB && e.okB));
+				lumioRead(e.item?.crestB, e.okB), t[5].set("show", !!(e.item.crestB && e.okB));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[5].set("src", e.item.crestB);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[6].set("show", !(e.item.kind !== "match" || e.item.crestB && e.okB));
+				lumioRead(e.item?.kind, e.item?.crestB, e.okB), t[6].set("show", !(e.item.kind !== "match" || e.item.crestB && e.okB));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[6].set("content", e.item.iniB);
@@ -16322,13 +16359,13 @@ var Af = 244, jf = {
 				t[8].set("maxwidth", e.midW);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("show", !!(e.item.crest && e.okA));
+				lumioRead(e.item?.crest, e.okA), t[9].set("show", !!(e.item.crest && e.okA));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[9].set("src", e.item.crest);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[10].set("show", !(e.item.kind !== "team" || e.item.crest && e.okA));
+				lumioRead(e.item?.kind, e.item?.crest, e.okA), t[10].set("show", !(e.item.kind !== "team" || e.item.crest && e.okA));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[10].set("content", e.item.iniA);
@@ -16415,8 +16452,8 @@ var Af = 244, jf = {
 			this.okB = !1;
 		}
 	}
-}), fp = 476, pp = Lu.Component("SoccerRow", {
-	components: { Match: dp },
+}), mp = 476, hp = Lu.Component("SoccerRow", {
+	components: { Match: pp },
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = /* @__PURE__ */ "parent.rotation.rich.w.h.x.y.z.zIndex.color.src.texture.image.map.frame.fit.rtt.mount.pivot.scale.show.alpha.rounded.border.shadow.shader.clipping.clipradius.overflow.font.size.maxwidth.maxheight.maxlines.textoverflow.letterspacing.lineheight.contain.align.content.placement.inspector-data.interactive".split("."), l = [], u = [], d = [], f = [], p = {}, m = [], h, g, _, v = !1, y = 0, b = [];
@@ -16476,7 +16513,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(C), i(C, ["items"]);
 			let w = () => {
-				t.item;
+				lumioRead(t.item);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -16485,7 +16522,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(w), i(w);
 			let T = () => {
-				t.col, t.active;
+				lumioRead(t.col, t.active);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -16494,7 +16531,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(T), i(T);
 			let E = () => {
-				t.item;
+				lumioRead(t.item);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -16503,7 +16540,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(E), i(E);
 			let D = () => {
-				t.col, t.active;
+				lumioRead(t.col, t.active);
 				for (let e = 0; e < t.items.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -16544,10 +16581,10 @@ var Af = 244, jf = {
 		"col"
 	],
 	computed: { offset() {
-		return this.col, this.items && this.items.length, 96 - Math.max(0, Math.min(this.col, this.items.length - 1)) * fp;
+		return this.col, this.items && this.items.length, 96 - Math.max(0, Math.min(this.col, this.items.length - 1)) * mp;
 	} }
-}), mp = 350, hp = 420, gp = 130, _p = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, vp = 0, yp = 0, bp = Lu.Component("Soccer", {
-	components: { SoccerRow: pp },
+}), gp = 350, _p = 420, vp = 130, yp = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, bp = 0, xp = 0, Sp = Lu.Component("Soccer", {
+	components: { SoccerRow: hp },
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = /* @__PURE__ */ "parent.rotation.rich.w.h.x.y.z.zIndex.color.src.texture.image.map.frame.fit.rtt.mount.pivot.scale.show.alpha.rounded.border.shadow.shader.clipping.clipradius.overflow.font.size.maxwidth.maxheight.maxlines.textoverflow.letterspacing.lineheight.contain.align.content.placement.inspector-data.interactive".split("."), l = [], u = [], d = [], f = [], p = {}, m = [], h, g, _, v = !1, y = 0, b = [];
@@ -16612,7 +16649,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(C), i(C, ["chips"]);
 			let w = () => {
-				t.accentSoft, t.accent;
+				lumioRead(t.accentSoft, t.accent);
 				for (let e = 0; e < t.chips.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -16621,7 +16658,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(w), i(w);
 			let T = () => {
-				t.onAccent;
+				lumioRead(t.onAccent);
 				for (let e = 0; e < t.chips.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -16688,7 +16725,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(O), i(O, ["rows"]);
 			let k = () => {
-				t.r, t.zone;
+				lumioRead(t.r, t.zone);
 				for (let e = 0; e < t.rows.length; e++) {
 					if (e < E || e >= D) continue;
 					let n = {};
@@ -16697,7 +16734,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(k), i(k);
 			let A = () => {
-				t.cols;
+				lumioRead(t.cols);
 				for (let e = 0; e < t.rows.length; e++) {
 					if (e < E || e >= D) continue;
 					let n = {};
@@ -16706,7 +16743,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(A), i(A);
 			let j = () => {
-				t.r, t.zone;
+				lumioRead(t.r, t.zone);
 				for (let e = 0; e < t.rows.length; e++) {
 					if (e < E || e >= D) continue;
 					let n = {};
@@ -16715,7 +16752,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(j), i(j);
 			let M = () => {
-				t.cols;
+				lumioRead(t.cols);
 				for (let e = 0; e < t.rows.length; e++) {
 					if (e < E || e >= D) continue;
 					let n = {};
@@ -16772,7 +16809,7 @@ var Af = 244, jf = {
 				t[0].set("color", e.bg);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[1].set("color", {
+				lumioRead(e.glowTop, e.glowBottom), t[1].set("color", {
 					top: e.glowTop,
 					bottom: e.glowBottom
 				});
@@ -16815,7 +16852,7 @@ var Af = 244, jf = {
 				t[13].set("show", e.loading);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[13].set("y", e.chips.length ? e.ROWS_AT : e.ROWS_AT - 80);
+				lumioRead(e.chips?.length, e.ROWS_AT), t[13].set("y", e.chips.length ? e.ROWS_AT : e.ROWS_AT - 80);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[15].set("show", !!e.note);
@@ -16824,7 +16861,7 @@ var Af = 244, jf = {
 				t[15].set("content", e.note);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[15].set("y", e.chips.length ? e.ROWS_AT : e.ROWS_AT - 80);
+				lumioRead(e.chips?.length, e.ROWS_AT), t[15].set("y", e.chips.length ? e.ROWS_AT : e.ROWS_AT - 80);
 			}
 		],
 		context: {},
@@ -16836,9 +16873,9 @@ var Af = 244, jf = {
 			bg: e,
 			accent: t,
 			onAccent: n,
-			accentSoft: _p(t, "38"),
-			glowTop: _p(t, "26"),
-			glowBottom: _p(e, "00"),
+			accentSoft: yp(t, "38"),
+			glowTop: yp(t, "26"),
+			glowBottom: yp(e, "00"),
 			nameP: {
 				src: "",
 				w: 0,
@@ -16863,7 +16900,7 @@ var Af = 244, jf = {
 				2,
 				3
 			],
-			ROWS_AT: mp
+			ROWS_AT: gp
 		};
 	},
 	computed: {
@@ -16874,15 +16911,15 @@ var Af = 244, jf = {
 			return this.liveN, 56 + String(this.liveN).length * 14;
 		},
 		offset() {
-			return this.zone, this.r, this.rows, this.zone !== "rows" || this.r === 0 || !this.rows[this.r] ? 0 : gp - this.rows[this.r].top;
+			return this.zone, this.r, this.rows, this.zone !== "rows" || this.r === 0 || !this.rows[this.r] ? 0 : vp - this.rows[this.r].top;
 		}
 	},
 	hooks: { ready() {
-		Zd(Y("Soccer"), 76).then((e) => {
+		$d(Y("Soccer"), 76).then((e) => {
 			this.nameP = e;
 		}), this.$setInterval(() => {
 			let e = window.LumioFast;
-			e && e.active && e.page === "soccer" && !e.asleep && !document.hidden && Date.now() - yp >= (this.liveN ? 3e4 : 12e4) && this.load();
+			e && e.active && e.page === "soccer" && !e.asleep && !document.hidden && Date.now() - xp >= (this.liveN ? 3e4 : 12e4) && this.load();
 		}, 15e3);
 	} },
 	methods: {
@@ -16893,28 +16930,28 @@ var Af = 244, jf = {
 			return this.chips.length ? "chips" : "rows";
 		},
 		async load() {
-			let e = ++vp;
-			yp = Date.now(), this.list.length || (this.loading = !0, this.note = "");
-			let t = await Ud();
-			if (e !== vp) return;
+			let e = ++bp;
+			xp = Date.now(), this.list.length || (this.loading = !0, this.note = "");
+			let t = await Gd();
+			if (e !== bp) return;
 			this.list = t, this.liveN = t.filter((e) => e.live).length;
-			let n = Wd(t);
+			let n = Kd(t);
 			this.league && !n.some((e) => e.key === this.league) && (this.league = ""), this.chips = n.map((e) => ({
 				k: e.key,
 				label: e.label
 			})), this.zone === "chips" && !this.chips.length && (this.zone = "rows"), this.ci = Math.max(0, this.chips.findIndex((e) => e.k === this.league)), this.drawChips(), await this.build();
 		},
 		async build() {
-			let e = ++vp, t = this.rows[this.r], n = t && t.items[this.cols[this.r] || 0], r = await Gd(this.list, this.league).catch(() => []);
-			if (e !== vp) return;
+			let e = ++bp, t = this.rows[this.r], n = t && t.items[this.cols[this.r] || 0], r = await qd(this.list, this.league).catch(() => []);
+			if (e !== bp) return;
 			this.ver++;
-			let i = this.list.length ? r.length <= 1 && !r.some((e) => e.k !== "My teams") ? Y("Nothing here for this competition.") : "" : Y("Couldn't load the matches — check your internet connection."), a = (this.chips.length ? mp : 270) + (i ? 70 : 0), o = r.map((e, t) => {
+			let i = this.list.length ? r.length <= 1 && !r.some((e) => e.k !== "My teams") ? Y("Nothing here for this competition.") : "" : Y("Couldn't load the matches — check your internet connection."), a = (this.chips.length ? gp : 270) + (i ? 70 : 0), o = r.map((e, t) => {
 				let n = Object.assign(e, {
 					i: t,
 					key: e.k + "|" + this.ver,
 					top: a
 				});
-				return a += hp, n;
+				return a += _p, n;
 			}), s = t ? o.findIndex((e) => e.k === t.k) : 0;
 			s < 0 && (s = Math.min(this.r, o.length - 1));
 			let c = o.map((e, t) => Math.max(0, Math.min(this.cols[t] || 0, e.items.length - 1)));
@@ -17012,7 +17049,7 @@ var Af = 244, jf = {
 			this.zone === "rows" && (this.r > 0 || this.chips.length) ? (this.chips.length ? (this.zone = "chips", this.drawChips()) : this.r = 0, this.nav()) : this.toMenu();
 		}
 	}
-}), xp = Lu.Component("SetRow", {
+}), Cp = Lu.Component("SetRow", {
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = [], l = [], u = [], d = [], f = {}, p = [], m = [];
@@ -17111,7 +17148,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(_), i(_, ["chips"]);
 			let v = () => {
-				t.accent;
+				lumioRead(t.accent);
 				for (let e = 0; e < t.it.chips.length; e++) {
 					if (e < h || e >= g) continue;
 					let n = {};
@@ -17140,7 +17177,7 @@ var Af = 244, jf = {
 				t[0].set("alpha", +!e.it.hide);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[1].set("show", !!(e.it.focused && e.it.kind !== "chips" && e.it.kind !== "ticket"));
+				lumioRead(e.it?.focused, e.it?.kind), t[1].set("show", !!(e.it.focused && e.it.kind !== "chips" && e.it.kind !== "ticket"));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[1].set("w", e.it.w - 12);
@@ -17158,7 +17195,7 @@ var Af = 244, jf = {
 				});
 			},
 			function(e, t, n, r, i, a, o) {
-				t[2].set("show", !(!e.it.focused || e.it.kind === "chips" || e.it.kind === "ticket" || e.it.plain));
+				lumioRead(e.it?.focused, e.it?.kind, e.it?.plain), t[2].set("show", !(!e.it.focused || e.it.kind === "chips" || e.it.kind === "ticket" || e.it.plain));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[2].set("w", e.it.w - 18);
@@ -17173,7 +17210,7 @@ var Af = 244, jf = {
 				});
 			},
 			function(e, t, n, r, i, a, o) {
-				t[3].set("show", !!(e.it.focused && e.it.kind === "chips"));
+				lumioRead(e.it?.focused, e.it?.kind), t[3].set("show", !!(e.it.focused && e.it.kind === "chips"));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[3].set("w", e.it.w - 12);
@@ -17191,13 +17228,13 @@ var Af = 244, jf = {
 				t[4].set("x", e.it.back ? 64 : 0);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[5].set("show", !!(e.it.kind === "title" && e.it.back));
+				lumioRead(e.it?.kind, e.it?.back), t[5].set("show", !!(e.it.kind === "title" && e.it.back));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[5].set("src", e.it.back);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[6].set("show", !!(e.it.kind === "label" && e.it.tint));
+				lumioRead(e.it?.kind, e.it?.tint), t[6].set("show", !!(e.it.kind === "label" && e.it.tint));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[6].set("color", e.it.tint || "0x9a9aaaff");
@@ -17221,7 +17258,7 @@ var Af = 244, jf = {
 				t[8].set("src", e.it.src);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("show", !!(e.it.kind === "ticket" && e.it.focused));
+				lumioRead(e.it?.kind, e.it?.focused), t[9].set("show", !!(e.it.kind === "ticket" && e.it.focused));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[9].set("w", e.it.w - 20);
@@ -17254,13 +17291,13 @@ var Af = 244, jf = {
 				t[11].set("src", e.it.chev);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[12].set("show", !!(e.it.kind === "link" && e.it.right));
+				lumioRead(e.it?.kind, e.it?.right), t[12].set("show", !!(e.it.kind === "link" && e.it.right));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[12].set("x", e.it.right ? e.it.w - 72 - e.it.right.w : 0);
+				lumioRead(e.it?.right, e.it?.w), t[12].set("x", e.it.right ? e.it.w - 72 - e.it.right.w : 0);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[12].set("y", e.it.right ? (e.it.h - e.it.right.h) / 2 : 0);
+				lumioRead(e.it?.right, e.it?.h), t[12].set("y", e.it.right ? (e.it.h - e.it.right.h) / 2 : 0);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[12].set("w", e.it.right ? e.it.right.w : 0);
@@ -17272,10 +17309,10 @@ var Af = 244, jf = {
 				t[12].set("src", e.it.right ? e.it.right.src : "");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[13].set("show", !!(e.it.kind === "link" && e.it.warn && e.it.right));
+				lumioRead(e.it?.kind, e.it?.warn, e.it?.right), t[13].set("show", !!(e.it.kind === "link" && e.it.warn && e.it.right));
 			},
 			function(e, t, n, r, i, a, o) {
-				t[13].set("x", e.it.right ? e.it.w - 90 - e.it.right.w : 0);
+				lumioRead(e.it?.right, e.it?.w), t[13].set("x", e.it.right ? e.it.w - 90 - e.it.right.w : 0);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[13].set("y", (e.it.h - 10) / 2);
@@ -17290,7 +17327,7 @@ var Af = 244, jf = {
 				t[14].set("x", e.it.icon ? 90 : 34);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[14].set("y", e.it.sub || e.it.kind === "chips" ? 16 : (e.it.h - 34) / 2);
+				lumioRead(e.it?.sub, e.it?.kind, e.it?.h), t[14].set("y", e.it.sub || e.it.kind === "chips" ? 16 : (e.it.h - 34) / 2);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[14].set("maxwidth", e.it.w - 360);
@@ -17299,7 +17336,7 @@ var Af = 244, jf = {
 				t[14].set("color", e.it.danger ? "0xff6b7aff" : "0xffffffff");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[15].set("show", !!(e.it.sub && e.it.kind !== "title" && e.it.kind !== "label" && e.it.kind !== "ticket"));
+				lumioRead(e.it?.sub, e.it?.kind), t[15].set("show", !!(e.it.sub && e.it.kind !== "title" && e.it.kind !== "label" && e.it.kind !== "ticket"));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[15].set("content", e.it.sub);
@@ -17320,7 +17357,7 @@ var Af = 244, jf = {
 				t[16].set("y", (e.it.h - 40) / 2);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[16].set("color", e.it.on ? e.accent : "0xffffff33");
+				lumioRead(e.it?.on, e.accent), t[16].set("color", e.it.on ? e.accent : "0xffffff33");
 			},
 			function(e, t, n, r, i, a, o) {
 				t[17].set("x", e.it.on ? 40 : 4);
@@ -17369,18 +17406,18 @@ var Af = 244, jf = {
 		usesHoverState: !1
 	},
 	props: ["it", "accent"]
-}), Sp = [
+}), wp = [
 	"language",
 	"playback",
 	"about"
-], Cp = [
+], Tp = [
 	"ticket",
 	"link",
 	"switch",
 	"chips",
 	"step"
-], wp = 150, Tp = 1010, Ep = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, Dp = 0, Op = Lu.Component("Settings", {
-	components: { SetRow: xp },
+], Ep = 150, Dp = 1010, Op = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, kp = 0, Ap = Lu.Component("Settings", {
+	components: { SetRow: Cp },
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = /* @__PURE__ */ "parent.rotation.rich.w.h.x.y.z.zIndex.color.src.texture.image.map.frame.fit.rtt.mount.pivot.scale.show.alpha.rounded.border.shadow.shader.clipping.clipradius.overflow.font.size.maxwidth.maxheight.maxlines.textoverflow.letterspacing.lineheight.contain.align.content.placement.inspector-data.interactive".split("."), l = [], u = [], d = [], f = [], p = {}, m = [], h, g, _, v = !1, y = 0, b = [];
@@ -17465,7 +17502,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(C), i(C, ["tiles"]);
 			let w = () => {
-				t.plain;
+				lumioRead(t.plain);
 				for (let e = 0; e < t.tiles.length; e++) {
 					if (e < x || e >= S) continue;
 					let n = {};
@@ -17692,7 +17729,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(N), i(N, ["rows"]);
 			let P = () => {
-				t.accent;
+				lumioRead(t.accent);
 				for (let e = 0; e < t.rows.length; e++) {
 					if (e < j || e >= M) continue;
 					let n = {};
@@ -17701,7 +17738,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(P), i(P);
 			let F = () => {
-				t.accent;
+				lumioRead(t.accent);
 				for (let e = 0; e < t.rows.length; e++) {
 					if (e < j || e >= M) continue;
 					let n = {};
@@ -17721,7 +17758,7 @@ var Af = 244, jf = {
 				t[0].set("color", e.bg);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[1].set("color", {
+				lumioRead(e.glowTop, e.glowBottom), t[1].set("color", {
 					top: e.glowTop,
 					bottom: e.glowBottom
 				});
@@ -17748,7 +17785,7 @@ var Af = 244, jf = {
 				t[6].set("src", e.preview);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[7].set("border", {
+				lumioRead(e.glow, e.accent), t[7].set("border", {
 					w: e.glow ? 3 : 2,
 					color: e.glow ? e.accent : e.accent + "99"
 				});
@@ -17766,7 +17803,7 @@ var Af = 244, jf = {
 				t[17].set("clipping", e.clip);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18].set("y", { transition: {
+				lumioRead(e.scroll, e.page), t[18].set("y", { transition: {
 					value: e.scroll - (e.page === "hub" ? 230 : 0),
 					duration: 200,
 					easing: "cubic-bezier(.2,.8,.2,1)"
@@ -17781,8 +17818,8 @@ var Af = 244, jf = {
 		return {
 			bg: e,
 			accent: t,
-			glowTop: Ep(t, "22"),
-			glowBottom: Ep(e, "00"),
+			glowTop: Op(t, "22"),
+			glowBottom: Op(e, "00"),
 			page: "hub",
 			items: [],
 			rows: [],
@@ -17819,8 +17856,8 @@ var Af = 244, jf = {
 			this.menu = !!e, this.$focus(), this.show(this.page === "hub" ? "hub" : this.page, !0);
 		},
 		async show(e, t) {
-			let n = ++Dp, r = e === "hub" ? await af() : await mf(e);
-			if (n !== Dp) return;
+			let n = ++kp, r = e === "hub" ? await sf() : await gf(e);
+			if (n !== kp) return;
 			let i = t && this.items[this.fi] ? this.items[this.fi].k : null;
 			this.page = e, this.items = r.items, this.cardData = r.cards.map((t) => ({
 				key: e + t.k + t.y + t.h,
@@ -17831,29 +17868,29 @@ var Af = 244, jf = {
 			}));
 			let a = J.S || {};
 			this.plain = !!a.amoled, e === "hub" ? (this.title = J.T ? J.T("Settings") : "Settings", this.switchesLabel = J.T ? J.T("Quick switches") : "Quick switches", this.preview = r.preview, this.glow = r.glow, this.tileData = r.tiles, this.chipData = r.chips, J.srcHealth && !t && J.srcHealth().then(() => {
-				this.page === "hub" && n === Dp && this.show("hub", !0);
+				this.page === "hub" && n === kp && this.show("hub", !0);
 			})) : this.zone = "list";
 			let o = this.focusable(), s = i ? this.items.findIndex((e) => e.k === i) : -1;
 			s < 0 && e === "hub" && this.hubAt >= 0 && (s = this.hubAt), (s < 0 || !o.includes(s)) && (s = o[0] ?? -1), this.fi = s, this.ci = this.startCi(this.items[s]), this.draw();
 		},
 		focusable() {
-			return this.items.map((e, t) => Cp.includes(e.kind) ? t : -1).filter((e) => e >= 0);
+			return this.items.map((e, t) => Tp.includes(e.kind) ? t : -1).filter((e) => e >= 0);
 		},
 		startCi(e) {
 			return !e || e.kind !== "chips" ? 0 : Math.max(0, e.opts.findIndex((t) => t.v === e.val));
 		},
 		groupOnScreen() {
 			let e = 0;
-			for (let t of this.items) t.kind === "label" && t.grp !== void 0 && t.y + this.scroll <= tf.listTop + 120 && (e = t.grp);
+			for (let t of this.items) t.kind === "label" && t.grp !== void 0 && t.y + this.scroll <= rf.listTop + 120 && (e = t.grp);
 			return e;
 		},
 		draw() {
-			let e = !this.menu && (this.page !== "hub" || this.zone === "list"), t = this.items[this.fi], n = this.focusable()[0], r = this.page === "hub" ? tf.listTop + 10 : wp, i = this.page === "hub" ? 1060 : Tp;
+			let e = !this.menu && (this.page !== "hub" || this.zone === "list"), t = this.items[this.fi], n = this.focusable()[0], r = this.page === "hub" ? rf.listTop + 10 : Ep, i = this.page === "hub" ? 1060 : Dp;
 			(e || this.page !== "hub") && (!t || this.fi === n ? this.scroll = 0 : t.y + t.h + this.scroll > i ? this.scroll = i - t.y - t.h : t.y + this.scroll < r && (this.scroll = r - t.y));
-			let a = (e) => this.page === "hub" && !this.clip && e + this.scroll < tf.listTop - 2;
+			let a = (e) => this.page === "hub" && !this.clip && e + this.scroll < rf.listTop - 2;
 			if (this.cards = this.cardData.map((e) => {
 				if (!a(e.y)) return e;
-				let t = tf.listTop - this.scroll, n = e.h - (t - e.y);
+				let t = rf.listTop - this.scroll, n = e.h - (t - e.y);
 				return Object.assign({}, e, {
 					y: t,
 					h: Math.max(0, n),
@@ -17943,7 +17980,7 @@ var Af = 244, jf = {
 			if (e) {
 				if (e.kind === "ticket") return this.go("#/settings/account");
 				if (e.kind === "link") {
-					if (Sp.includes(e.k)) return this.hubAt = this.fi, this.show(e.k);
+					if (wp.includes(e.k)) return this.hubAt = this.fi, this.show(e.k);
 					if (e.k === "appearance") return this.go("#/appearance");
 					if (e.k === "playlists") {
 						this.hubAt = this.fi, J.addPlaylistSheet && J.addPlaylistSheet();
@@ -17960,7 +17997,7 @@ var Af = 244, jf = {
 			window.LumioFast.showSettings(!1);
 		},
 		set(e, t) {
-			gf(e, t), e !== "lang" && e !== "lumio.speedmeter" && this.show(this.page, !0);
+			vf(e, t), e !== "lang" && e !== "lumio.speedmeter" && this.show(this.page, !0);
 		},
 		step(e) {
 			let t = J.S || {}, n = Math.round(Math.max(.6, Math.min(2, (t.subScale || 1) + e * .1)) * 10) / 10;
@@ -17986,7 +18023,7 @@ var Af = 244, jf = {
 		},
 		jump(e) {
 			let t = this.items.findIndex((t) => t.kind === "label" && t.grp === e), n = this.focusable().find((e) => e > t);
-			n !== void 0 && (this.scroll = tf.listTop + 10 - this.items[t].y, this.fi = n, this.ci = 0, this.zone = "list", this.draw());
+			n !== void 0 && (this.scroll = rf.listTop + 10 - this.items[t].y, this.fi = n, this.ci = 0, this.zone = "list", this.draw());
 		}
 	},
 	input: {
@@ -18017,7 +18054,7 @@ var Af = 244, jf = {
 			this.toMenu();
 		}
 	}
-}), kp = 860, Ap = 852, jp = 204, Mp = 176, Np = 200, Pp = 300, Fp = 224, Ip = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, Lp = 0, Rp = Lu.Component("Title", {
+}), jp = 860, Mp = 852, Np = 204, Pp = 176, Fp = 200, Ip = 300, Lp = 224, Rp = (e, t) => (/^#[0-9a-f]{6}$/i.test(e) ? e : "#0b0b10") + t, zp = 0, Bp = Lu.Component("Title", {
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = [], l = [], u = [], d = [], f = {}, p = [], m = [];
@@ -18037,9 +18074,9 @@ var Af = 244, jf = {
 			}, s[6].populate(c[6]), e = s[1], c[7] = {}, s[7] = this.element({ parent: e || "root" }, t), c[7].w = 1152, c[7].h = t.HEAD, c[7].color = {
 				left: t.shadeEnd,
 				right: t.shadeNone
-			}, s[7].populate(c[7]), e = s[1], c[8] = {}, s[8] = this.element({ parent: e || "root" }, t), c[8].show = t.loading, c[8].alpha = { transition: {
-				value: t.pulse ? .55 : 1,
-				duration: 700
+			}, s[7].populate(c[7]), e = s[1], c[8] = {}, s[8] = this.element({ parent: e || "root" }, t), c[8].alpha = { transition: {
+				value: t.loading ? t.pulse ? .55 : 1 : 0,
+				duration: t.loading ? 700 : 150
 			} }, s[8].populate(c[8]), e = s[8], c[9] = {}, s[9] = this.element({ parent: e || "root" }, t), c[9].x = 96, c[9].y = 300, c[9].w = 640, c[9].h = 110, c[9].rounded = 14, c[9].color = "0xffffff14", s[9].populate(c[9]), e = s[8], c[10] = {}, s[10] = this.element({ parent: e || "root" }, t), c[10].x = 96, c[10].y = 448, c[10].w = 420, c[10].h = 36, c[10].rounded = 8, c[10].color = "0xffffff10", s[10].populate(c[10]), e = s[8], c[11] = {}, s[11] = this.element({ parent: e || "root" }, t), c[11].x = 96, c[11].y = 500, c[11].w = 300, c[11].h = 22, c[11].rounded = 8, c[11].color = "0xffffff10", s[11].populate(c[11]), e = s[8], c[12] = {}, s[12] = this.element({ parent: e || "root" }, t), c[12].x = 96, c[12].y = 546, c[12].w = 780, c[12].h = 90, c[12].rounded = 10, c[12].color = "0xffffff0c", s[12].populate(c[12]), e = s[8], c[13] = {}, s[13] = this.element({ parent: e || "root" }, t), c[13].x = 96, c[13].y = 676, c[13].w = 240, c[13].h = 81, c[13].rounded = 40, c[13].color = "0xffffff1c", s[13].populate(c[13]), e = s[8], c[14] = {}, s[14] = this.element({ parent: e || "root" }, t), c[14].x = 354, c[14].y = 676, c[14].w = 180, c[14].h = 81, c[14].rounded = 40, c[14].color = "0xffffff14", s[14].populate(c[14]), e = s[8], c[15] = {}, s[15] = this.element({ parent: e || "root" }, t), c[15].x = 96, c[15].y = t.HEAD + 14, c[15].w = 1500, c[15].h = 24, c[15].rounded = 8, c[15].color = "0xffffff10", s[15].populate(c[15]), e = s[8], c[16] = {}, s[16] = this.element({ parent: e || "root" }, t), c[16].x = 96, c[16].y = t.HEAD + 52, c[16].w = 1200, c[16].h = 24, c[16].rounded = 8, c[16].color = "0xffffff10", s[16].populate(c[16]), e = s[1], c[17] = {}, s[17] = this.element({ parent: e || "root" }, t), c[17].show = !!t.x.logo, c[17].x = 96, c[17].y = 430 - t.logoH, c[17].w = t.logoW, c[17].h = t.logoH, c[17].src = t.x.logo, c[17]["@loaded"] = t.logoLoaded && t.logoLoaded.bind(t), s[17].populate(c[17]), e = s[1], c[18] = {}, s[18] = this.element({ parent: e || "root" }, t), c[18].show = !t.x.logo && !!t.nameP.src, c[18].x = 90, c[18].y = 430 - t.nameP.h, c[18].w = t.nameP.w, c[18].h = t.nameP.h, c[18].src = t.nameP.src, s[18].populate(c[18]), e = s[1], c[19] = {}, s[19] = this.element({ parent: e || "root" }, t), c[19].x = 96, c[19].y = 448, s[19].populate(c[19]), e = s[19], d[20] = [], f[20] = [];
 			let h, g;
 			l[20] = (n = [], r, o) => {
@@ -18212,7 +18249,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(b), i(b, ["glass"]);
 			let x = () => {
-				t.bi, t.zone;
+				lumioRead(t.bi, t.zone);
 				for (let e = 0; e < t.glass.length; e++) {
 					if (e < v || e >= y) continue;
 					let n = {};
@@ -18224,7 +18261,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(x), i(x);
 			let S = () => {
-				t.bi, t.zone;
+				lumioRead(t.bi, t.zone);
 				for (let e = 0; e < t.glass.length; e++) {
 					if (e < v || e >= y) continue;
 					let n = {};
@@ -18289,7 +18326,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(T), i(T, ["seasons"]);
 			let E = () => {
-				t.accent;
+				lumioRead(t.accent);
 				for (let e = 0; e < t.seasons.length; e++) {
 					if (e < C || e >= w) continue;
 					let n = {};
@@ -18391,7 +18428,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(k), i(k, ["eps"]);
 			let A = () => {
-				t.EP_W;
+				lumioRead(t.EP_W);
 				for (let e = 0; e < t.eps.length; e++) {
 					if (e < D || e >= O) continue;
 					let n = {};
@@ -18400,7 +18437,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(A), i(A);
 			let j = () => {
-				t.EP_H;
+				lumioRead(t.EP_H);
 				for (let e = 0; e < t.eps.length; e++) {
 					if (e < D || e >= O) continue;
 					let n = {};
@@ -18409,7 +18446,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(j), i(j);
 			let M = () => {
-				t.accent;
+				lumioRead(t.accent);
 				for (let e = 0; e < t.eps.length; e++) {
 					if (e < D || e >= O) continue;
 					let n = {};
@@ -18418,7 +18455,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(M), i(M);
 			let N = () => {
-				t.accent;
+				lumioRead(t.accent);
 				for (let e = 0; e < t.eps.length; e++) {
 					if (e < D || e >= O) continue;
 					let n = {};
@@ -18476,7 +18513,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(I), i(I, ["parts"]);
 			let L = () => {
-				t.PART_W;
+				lumioRead(t.PART_W);
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < P || e >= F) continue;
 					let n = {};
@@ -18485,7 +18522,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(L), i(L);
 			let ee = () => {
-				t.PART_W;
+				lumioRead(t.PART_W);
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < P || e >= F) continue;
 					let n = {};
@@ -18494,7 +18531,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ee), i(ee);
 			let te = () => {
-				t.PART_H;
+				lumioRead(t.PART_H);
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < P || e >= F) continue;
 					let n = {};
@@ -18503,7 +18540,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(te), i(te);
 			let R = () => {
-				t.PART_W;
+				lumioRead(t.PART_W);
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < P || e >= F) continue;
 					let n = {};
@@ -18512,7 +18549,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(R), i(R);
 			let z = () => {
-				t.PART_H;
+				lumioRead(t.PART_H);
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < P || e >= F) continue;
 					let n = {};
@@ -18521,7 +18558,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(z), i(z);
 			let ne = () => {
-				t.tHere;
+				lumioRead(t.tHere);
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < P || e >= F) continue;
 					let n = {};
@@ -18530,7 +18567,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ne), i(ne);
 			let re = () => {
-				t.PART_H;
+				lumioRead(t.PART_H);
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < P || e >= F) continue;
 					let n = {};
@@ -18539,7 +18576,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(re), i(re);
 			let ie = () => {
-				t.PART_W;
+				lumioRead(t.PART_W);
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < P || e >= F) continue;
 					let n = {};
@@ -18548,7 +18585,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(ie), i(ie);
 			let ae = () => {
-				t.accent;
+				lumioRead(t.accent);
 				for (let e = 0; e < t.parts.length; e++) {
 					if (e < P || e >= F) continue;
 					let n = {};
@@ -18653,13 +18690,13 @@ var Af = 244, jf = {
 				t[4].set("color", e.bg);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[5].set("color", {
+				lumioRead(e.shadeTop, e.shadeMid), t[5].set("color", {
 					top: e.shadeTop,
 					bottom: e.shadeMid
 				});
 			},
 			function(e, t, n, r, i, a, o) {
-				t[6].set("color", {
+				lumioRead(e.shadeMid, e.shadeEnd), t[6].set("color", {
 					top: e.shadeMid,
 					bottom: e.shadeEnd
 				});
@@ -18668,18 +18705,15 @@ var Af = 244, jf = {
 				t[7].set("h", e.HEAD);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[7].set("color", {
+				lumioRead(e.shadeEnd, e.shadeNone), t[7].set("color", {
 					left: e.shadeEnd,
 					right: e.shadeNone
 				});
 			},
 			function(e, t, n, r, i, a, o) {
-				t[8].set("show", e.loading);
-			},
-			function(e, t, n, r, i, a, o) {
-				t[8].set("alpha", { transition: {
-					value: e.pulse ? .55 : 1,
-					duration: 700
+				lumioRead(e.loading, e.pulse), t[8].set("alpha", { transition: {
+					value: e.loading ? e.pulse ? .55 : 1 : 0,
+					duration: e.loading ? 700 : 150
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
@@ -18704,7 +18738,7 @@ var Af = 244, jf = {
 				t[17].set("src", e.x.logo);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[18].set("show", !e.x.logo && !!e.nameP.src);
+				lumioRead(e.x?.logo, e.nameP?.src), t[18].set("show", !e.x.logo && !!e.nameP.src);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[18].set("y", 430 - e.nameP.h);
@@ -18731,7 +18765,7 @@ var Af = 244, jf = {
 				t[29].set("content", e.x.overview);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[30].set("show", !e.loading && !!e.src);
+				lumioRead(e.loading, e.src), t[30].set("show", !e.loading && !!e.src);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[31].set("color", e.srcDot);
@@ -18767,13 +18801,13 @@ var Af = 244, jf = {
 				t[36].set("src", e.pill.src);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[36].set("scale", { transition: {
+				lumioRead(e.zone, e.bi), t[36].set("scale", { transition: {
 					value: e.zone === "btns" && e.bi === 0 ? 1.06 : 1,
 					duration: 80
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[37].set("show", e.zone === "btns" && e.bi === 0);
+				lumioRead(e.zone, e.bi), t[37].set("show", e.zone === "btns" && e.bi === 0);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[37].set("w", e.pill.w + 14);
@@ -18809,10 +18843,10 @@ var Af = 244, jf = {
 				t[56].set("show", e.zone === "eps");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[56].set("x", 96 + e.ei % 2 * (e.EP_W + 24) - 5);
+				lumioRead(e.ei, e.EP_W), t[56].set("x", 96 + e.ei % 2 * (e.EP_W + 24) - 5);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[56].set("y", Math.floor(e.ei / 2) * e.EP_H - 5);
+				lumioRead(e.ei, e.EP_H), t[56].set("y", Math.floor(e.ei / 2) * e.EP_H - 5);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[56].set("w", e.EP_W + 10);
@@ -18843,7 +18877,7 @@ var Af = 244, jf = {
 				t[63].set("show", e.zone === "parts");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[63].set("x", 96 + e.pi * e.PART_STEP - 6);
+				lumioRead(e.pi, e.PART_STEP), t[63].set("x", 96 + e.pi * e.PART_STEP - 6);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[63].set("w", e.PART_W + 12);
@@ -18874,7 +18908,7 @@ var Af = 244, jf = {
 				t[71].set("show", e.zone === "cast");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[71].set("x", 96 + e.ki * e.CAST_STEP + 2);
+				lumioRead(e.ki, e.CAST_STEP), t[71].set("x", 96 + e.ki * e.CAST_STEP + 2);
 			}
 		],
 		context: {},
@@ -18885,17 +18919,17 @@ var Af = 244, jf = {
 		return {
 			bg: e,
 			accent: t,
-			HEAD: kp,
-			EP_W: Ap,
-			EP_H: jp,
-			CAST_STEP: Mp,
-			PART_W: Np,
-			PART_H: Pp,
-			PART_STEP: Fp,
-			shadeTop: Ip(e, "33"),
-			shadeMid: Ip(e, "59"),
-			shadeEnd: Ip(e, "ff"),
-			shadeNone: Ip(e, "00"),
+			HEAD: jp,
+			EP_W: Mp,
+			EP_H: Np,
+			CAST_STEP: Pp,
+			PART_W: Fp,
+			PART_H: Ip,
+			PART_STEP: Lp,
+			shadeTop: Rp(e, "33"),
+			shadeMid: Rp(e, "59"),
+			shadeEnd: Rp(e, "ff"),
+			shadeNone: Rp(e, "00"),
 			x: {
 				hero: "",
 				poster: "",
@@ -18960,17 +18994,21 @@ var Af = 244, jf = {
 			tHere: Y("This film")
 		};
 	},
-	computed: { srcAt() {
-		return this.x && this.x.trailer, this.x.trailer ? 3 : 2;
-	} },
 	hooks: { ready() {
-		window.LumioFast && (window.LumioFast.title = this), addEventListener("lumio:sources", (e) => {
+		window.LumioFast && (window.LumioFast.title = this), addEventListener("lumio:scores", (e) => {
+			let t = this.x.id && Ed([this.x], e.detail);
+			t && (Object.assign(this.x, {
+				imdb: t[0].imdb,
+				rt: t[0].rt,
+				rtFresh: t[0].rtFresh
+			}), this.drawBadges(this.age));
+		}), addEventListener("lumio:sources", (e) => {
 			this.srcKey && e.detail === this.srcKey && this.drawSrc();
-		}), od("star", 20, "#F5C518").then((e) => this.icStar = e), od("check", 20, "#ffffff").then((e) => this.icCheck = e), od("eyeoff", 48, "#8a8a9a").then((e) => this.icHidden = e);
+		}), sd("star", 20, "#F5C518").then((e) => this.icStar = e), sd("check", 20, "#ffffff").then((e) => this.icCheck = e), sd("eyeoff", 48, "#8a8a9a").then((e) => this.icHidden = e);
 	} },
 	methods: {
 		async open(e, t) {
-			let n = ++Lp;
+			let n = ++zp;
 			window.LumioFast.trailerOff(), this.playing = !1, this.zone = "btns", this.bi = 0, this.si = 0, this.ei = 0, this.ki = 0, this.scroll = 0, this.castX = 0, this.seasonsX = 0, this.eps = [], this.list = [], this.parts = [], this.partList = [], this.partsTitle = "", this.pi = 0, this.partsX = 0, this.$focus(), this.x = {
 				hero: "",
 				poster: "",
@@ -18983,8 +19021,8 @@ var Af = 244, jf = {
 				trailer: "",
 				cast: []
 			}, this.badges = [], this.cast = [], this.seasons = [], this.srcKey = "", this.src = "", this.loading = !0, this.breathe(n);
-			let r = await _f(e, t).catch(() => null);
-			if (n !== Lp) return;
+			let r = await yf(e, t).catch(() => null);
+			if (n !== zp) return;
 			if (this.loading = !1, !r) return J.toast && J.toast("Couldn't load this title"), history.back();
 			this.x = r;
 			let i = !0;
@@ -18992,18 +19030,18 @@ var Af = 244, jf = {
 				i = localStorage.getItem("lumio.tip.play") === "true", i || localStorage.setItem("lumio.tip.play", "true");
 			} catch {}
 			i || (this.tipUntil = Date.now() + 9e3, setTimeout(() => {
-				n === Lp && this.drawSrc();
-			}, 9100)), this.listIcons(), this.drawName(), this.drawBadges(""), Ef(e, t).then((e) => {
-				n === Lp && e && this.drawBadges(e);
-			}), this.lay(), this.drawCast(), e === "tv" ? this.season(r.season) : Tf(r.d).then((e) => {
-				n === Lp && e && (this.partsTitle = e.title, this.partList = e.list, this.pi = Math.max(0, e.list.findIndex((e) => e.here)), this.lay(), this.drawParts());
+				n === zp && this.drawSrc();
+			}, 9100)), this.listIcons(), this.drawName(), this.drawBadges(""), Of(e, t).then((e) => {
+				n === zp && e && this.drawBadges(e);
+			}), this.lay(), this.drawCast(), e === "tv" ? this.season(r.season) : Df(r.d).then((e) => {
+				n === zp && e && (this.partsTitle = e.title, this.partList = e.list, this.pi = Math.max(0, e.list.findIndex((e) => e.here)), this.lay(), this.drawParts());
 			}), this.trailer();
 			let a = r.d && (r.d.imdb_id || r.d.external_ids && r.d.external_ids.imdb_id);
 			this.srcKey = a && typeof J.srcKey == "function" ? J.srcKey(e, a, r.ps || void 0, r.pe || void 0) : "", this.drawSrc(), typeof J.prewarm == "function" && J.prewarm(e, t, r.ps || void 0, r.pe || void 0, !0);
 		},
 		breathe(e) {
 			clearInterval(this.breathing), this.breathing = setInterval(() => {
-				e !== Lp || !this.loading ? (clearInterval(this.breathing), this.pulse = !1) : this.pulse = !this.pulse;
+				e !== zp || !this.loading ? (clearInterval(this.breathing), this.pulse = !1) : this.pulse = !this.pulse;
 			}, 700);
 		},
 		drawSrc() {
@@ -19022,20 +19060,25 @@ var Af = 244, jf = {
 		async refresh() {
 			let e = this.x;
 			if (!e || !e.id) return;
-			let t = await _f(e.type, e.id).catch(() => null);
+			let t = await yf(e.type, e.id).catch(() => null);
 			t && t.id === this.x.id && (this.x = t, this.listIcons(), t.type === "tv" && this.season(this.seasons[this.si] ? this.seasons[this.si].n : t.season, !0));
+		},
+		acts() {
+			return [
+				"play",
+				this.x.trailer && "trailer",
+				"list",
+				J.SESSION && (J.S || {}).diwaniyaTab !== !1 && "dw",
+				"src"
+			].filter(Boolean);
 		},
 		async listIcons() {
 			let e = this.x;
 			if (!e.pill) return;
-			let t = await Qd(e.posterPath, this.accent);
+			let t = await ef(e.posterPath, this.accent);
 			if (this.x !== e) return;
 			this.tint = t;
-			let n = await Yd(Object.assign({ tint: t }, e.pill)), r = [
-				e.trailer && Xd("smartDisplay", "#FF5C9A", Y("Trailer")),
-				Xd(e.inList ? "bookmark" : "bookmarkO", "#FFC94D", Y(e.inList ? "In My List" : "My List"), !!e.inList),
-				Xd("", "#ffffff", Y("Sources"))
-			].filter(Boolean), i = await Promise.all(r);
+			let n = await Zd(Object.assign({ tint: t }, e.pill)), r = this.acts().map((t) => t === "play" ? null : t === "trailer" ? Qd("smartDisplay", "#FF5C9A", Y("Trailer")) : t === "list" ? Qd(e.inList ? "bookmark" : "bookmarkO", "#FFC94D", Y(e.inList ? "In My List" : "My List"), !!e.inList) : t === "dw" ? Qd("group", "#34D399", Y("Diwaniya")) : Qd("", "#ffffff", Y("Sources"))).filter(Boolean), i = await Promise.all(r);
 			if (this.x !== e) return;
 			let a = n.w + 16;
 			this.pill = n, this.glass = i.map((e, t) => {
@@ -19051,7 +19094,7 @@ var Af = 244, jf = {
 			});
 		},
 		async drawName() {
-			let e = this.x, t = e.name ? await Zd(e.name, 84, 1100, 2) : {
+			let e = this.x, t = e.name ? await $d(e.name, 84, 1100, 2) : {
 				src: "",
 				w: 0,
 				h: 0
@@ -19067,7 +19110,7 @@ var Af = 244, jf = {
 				x: 0,
 				y: 0,
 				w: 1920,
-				h: kp,
+				h: jp,
 				r: 0,
 				under: !0,
 				onPlay: () => {
@@ -19082,6 +19125,7 @@ var Af = 244, jf = {
 			this.playing &&= (window.LumioFast.trailerOff(), !1);
 		},
 		drawBadges(e) {
+			this.age = e;
 			let t = this.x, n = [], r = 0, i = (e, t) => {
 				let i = (e.tx || 14) + Math.round(t.length * 12.5) + 14;
 				n.push(Object.assign({
@@ -19116,7 +19160,7 @@ var Af = 244, jf = {
 		},
 		lay() {
 			let e = this.x.type === "tv", t = 880;
-			this.seasonsY = t, e && this.x.seasons.length > 1 && (t += 90), this.epsY = t, e && (t += Math.ceil(this.list.length / 2) * jp + 20), this.partsY = t, this.partList.length && (t += 430), this.castY = t;
+			this.seasonsY = t, e && this.x.seasons.length > 1 && (t += 90), this.epsY = t, e && (t += Math.ceil(this.list.length / 2) * Np + 20), this.partsY = t, this.partList.length && (t += 430), this.castY = t;
 		},
 		drawSeasons() {
 			let e = 96;
@@ -19141,7 +19185,7 @@ var Af = 244, jf = {
 		},
 		async season(e, t) {
 			this.cur = e, this.si = Math.max(0, this.x.seasons.findIndex((t) => t.n === e)), this.drawSeasons();
-			let n = this.x, r = await Df(n.id, e);
+			let n = this.x, r = await kf(n.id, e);
 			if (this.x === n && this.cur === e) {
 				if (this.list = r, t) this.ei = Math.min(this.ei, Math.max(0, r.length - 1));
 				else {
@@ -19162,7 +19206,7 @@ var Af = 244, jf = {
 						e.seen
 					].join("|"),
 					x: 96 + t % 2 * 876,
-					y: Math.floor(t / 2) * jp,
+					y: Math.floor(t / 2) * Np,
 					focused: n
 				});
 			});
@@ -19170,8 +19214,8 @@ var Af = 244, jf = {
 		drawParts() {
 			this.parts = this.partList.map((e, t) => Object.assign({}, e, {
 				key: [this.x.id, e.id].join("|"),
-				x: 96 + t * Fp
-			})), this.partsX = this.zone === "parts" ? -Math.max(0, this.pi - 6) * Fp : 0;
+				x: 96 + t * Lp
+			})), this.partsX = this.zone === "parts" ? -Math.max(0, this.pi - 6) * Lp : 0;
 		},
 		drawCast() {
 			this.cast = this.x.cast.map((e, t) => {
@@ -19182,15 +19226,15 @@ var Af = 244, jf = {
 						e.id,
 						t
 					].join("|"),
-					x: 96 + t * Mp,
+					x: 96 + t * Pp,
 					focused: n
 				});
-			}), this.castX = this.zone === "cast" ? -Math.max(0, this.ki - 8) * Mp : 0;
+			}), this.castX = this.zone === "cast" ? -Math.max(0, this.ki - 8) * Pp : 0;
 		},
 		follow() {
 			this.zone !== "btns" && this.stopTrailer();
 			let e = 0;
-			this.zone === "seasons" ? e = this.seasonsY - 380 : this.zone === "eps" ? e = this.epsY + Math.floor(this.ei / 2) * jp - 420 : this.zone === "parts" ? e = this.partsY - 420 : this.zone === "cast" && (e = this.castY - 560), this.scroll = -Math.max(0, e), this.drawSeasons(), this.partsX = this.zone === "parts" ? -Math.max(0, this.pi - 6) * Fp : 0, this.castX = this.zone === "cast" ? -Math.max(0, this.ki - 8) * Mp : 0;
+			this.zone === "seasons" ? e = this.seasonsY - 380 : this.zone === "eps" ? e = this.epsY + Math.floor(this.ei / 2) * Np - 420 : this.zone === "parts" ? e = this.partsY - 420 : this.zone === "cast" && (e = this.castY - 560), this.scroll = -Math.max(0, e), this.drawSeasons(), this.partsX = this.zone === "parts" ? -Math.max(0, this.pi - 6) * Lp : 0, this.castX = this.zone === "cast" ? -Math.max(0, this.ki - 8) * Pp : 0;
 		},
 		zones() {
 			let e = ["btns"];
@@ -19210,7 +19254,15 @@ var Af = 244, jf = {
 		act() {
 			let e = this.x;
 			if (e.id) {
-				if (this.zone === "btns") return this.bi === 0 ? this.play() : this.bi === 1 && e.trailer ? (this.stopTrailer(), J.trailerOverlay(e.trailer)) : this.bi === (e.trailer ? 2 : 1) ? (e.inList = Of(e), this.listIcons()) : this.go(this.streamsHash(e.ps, e.pe));
+				if (this.zone === "btns") {
+					let t = this.acts()[this.bi];
+					return t === "play" ? this.play() : t === "trailer" ? (this.stopTrailer(), J.trailerOverlay(e.trailer)) : t === "list" ? (e.inList = Af(e), this.listIcons()) : t === "dw" ? (window.LumioFast.trailerOff(), this.playing = !1, J.dwRecommend({
+						type: e.type,
+						tmdbId: e.id,
+						title: e.name,
+						poster: e.posterPath
+					})) : this.go(this.streamsHash(e.ps, e.pe));
+				}
 				if (this.zone === "seasons") {
 					let e = this.seasons[this.si];
 					e && this.season(e.n);
@@ -19262,7 +19314,7 @@ var Af = 244, jf = {
 			this.follow();
 		},
 		right() {
-			if (this.zone === "btns" && this.bi < this.srcAt) this.bi++;
+			if (this.zone === "btns" && this.bi < this.acts().length - 1) this.bi++;
 			else if (this.zone === "seasons" && this.si < this.seasons.length - 1) this.si++;
 			else if (this.zone === "eps" && this.ei % 2 == 0 && this.ei + 1 < this.list.length) this.ei++;
 			else if (this.zone === "parts" && this.pi < this.partList.length - 1) this.pi++;
@@ -19281,7 +19333,7 @@ var Af = 244, jf = {
 			window.LumioFast.trailerOff(), history.back();
 		}
 	}
-}), zp = 3800, Bp = 96, Vp = 1728, Hp = [
+}), Vp = 3800, Hp = 96, Up = 1728, Wp = [
 	[
 		"bsub",
 		"subs",
@@ -19312,23 +19364,23 @@ var Af = 244, jf = {
 		"eyeOff",
 		"Scenes"
 	]
-], Up = (() => {
+], Gp = (() => {
 	try {
 		return (0, eval)("S").lang === "ar";
 	} catch {
 		return !1;
 	}
-})(), Wp = (e) => {
+})(), Kp = (e) => {
 	e = Math.max(0, Math.floor(e || 0));
 	let t = Math.floor(e / 3600), n = Math.floor(e % 3600 / 60), r = String(e % 60).padStart(2, "0");
 	return t ? `${t}:${String(n).padStart(2, "0")}:${r}` : `${n}:${r}`;
-}, Gp = () => J.PLAYER || {}, Kp = (e) => {
-	let t = Gp().el;
+}, qp = () => J.PLAYER || {}, Jp = (e) => {
+	let t = qp().el;
 	return t ? t.querySelector(e) : null;
-}, qp = (e) => {
-	let t = Kp(e);
+}, Yp = (e) => {
+	let t = Jp(e);
 	return t && t.click(), !!t;
-}, Jp = Lu.Component("Player", {
+}, Xp = Lu.Component("Player", {
 	code: {
 		render: function(e, t, n, r, i, a, o) {
 			let s = [], c = [], l = [], u = [], d = [], f = {}, p = [], m = [];
@@ -19462,7 +19514,7 @@ var Af = 244, jf = {
 			};
 			t[Symbol.for("effects")].push(b), i(b, ["pills"]);
 			let x = () => {
-				t.accent;
+				lumioRead(t.accent);
 				for (let e = 0; e < t.pills.length; e++) {
 					if (e < v || e >= y) continue;
 					let n = {};
@@ -19485,10 +19537,10 @@ var Af = 244, jf = {
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[4].set("color", e.zone === "top" && e.ti === 0 ? e.accent : "0x00000000");
+				lumioRead(e.zone, e.ti, e.accent), t[4].set("color", e.zone === "top" && e.ti === 0 ? e.accent : "0x00000000");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[4].set("scale", { transition: {
+				lumioRead(e.zone, e.ti), t[4].set("scale", { transition: {
 					value: e.zone === "top" && e.ti === 0 ? 1.1 : 1,
 					duration: 60
 				} });
@@ -19503,10 +19555,10 @@ var Af = 244, jf = {
 				t[9].set("show", e.party);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("color", e.zone === "top" && e.ti === 1 ? e.accent : "0x00000000");
+				lumioRead(e.zone, e.ti, e.accent), t[9].set("color", e.zone === "top" && e.ti === 1 ? e.accent : "0x00000000");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[9].set("scale", { transition: {
+				lumioRead(e.zone, e.ti), t[9].set("scale", { transition: {
 					value: e.zone === "top" && e.ti === 1 ? 1.1 : 1,
 					duration: 60
 				} });
@@ -19515,10 +19567,10 @@ var Af = 244, jf = {
 				t[10].set("src", e.icParty);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[11].set("color", e.zone === "mid" && e.mi === 0 ? e.accent : "0x00000000");
+				lumioRead(e.zone, e.mi, e.accent), t[11].set("color", e.zone === "mid" && e.mi === 0 ? e.accent : "0x00000000");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[11].set("scale", { transition: {
+				lumioRead(e.zone, e.mi), t[11].set("scale", { transition: {
 					value: e.zone === "mid" && e.mi === 0 ? 1.1 : 1,
 					duration: 60
 				} });
@@ -19527,16 +19579,16 @@ var Af = 244, jf = {
 				t[12].set("src", e.icLeft);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[13].set("color", e.zone === "mid" && e.mi === 1 ? e.accent : "0x00000061");
+				lumioRead(e.zone, e.mi, e.accent), t[13].set("color", e.zone === "mid" && e.mi === 1 ? e.accent : "0x00000061");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[13].set("scale", { transition: {
+				lumioRead(e.zone, e.mi), t[13].set("scale", { transition: {
 					value: e.zone === "mid" && e.mi === 1 ? 1.1 : 1,
 					duration: 60
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[15].set("src", e.paused ? e.icPlay : e.icPause);
+				lumioRead(e.paused, e.icPlay, e.icPause), t[15].set("src", e.paused ? e.icPlay : e.icPause);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[16].set("show", e.loading);
@@ -19552,10 +19604,10 @@ var Af = 244, jf = {
 				} });
 			},
 			function(e, t, n, r, i, a, o) {
-				t[17].set("color", e.zone === "mid" && e.mi === 2 ? e.accent : "0x00000000");
+				lumioRead(e.zone, e.mi, e.accent), t[17].set("color", e.zone === "mid" && e.mi === 2 ? e.accent : "0x00000000");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[17].set("scale", { transition: {
+				lumioRead(e.zone, e.mi), t[17].set("scale", { transition: {
 					value: e.zone === "mid" && e.mi === 2 ? 1.1 : 1,
 					duration: 60
 				} });
@@ -19594,7 +19646,7 @@ var Af = 244, jf = {
 				t[23].set("h", e.zone === "seek" ? 12 : 8);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[24].set("w", Math.max(0, Math.round(e.BAR_W * e.frac)));
+				lumioRead(e.BAR_W, e.frac), t[24].set("w", Math.max(0, Math.round(e.BAR_W * e.frac)));
 			},
 			function(e, t, n, r, i, a, o) {
 				t[24].set("h", e.zone === "seek" ? 12 : 8);
@@ -19606,10 +19658,10 @@ var Af = 244, jf = {
 				t[25].set("show", e.zone === "seek");
 			},
 			function(e, t, n, r, i, a, o) {
-				t[25].set("x", Math.round(e.BAR_W * e.frac) - 16);
+				lumioRead(e.BAR_W, e.frac), t[25].set("x", Math.round(e.BAR_W * e.frac) - 16);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[26].set("show", e.scrubbing && !!e.pic);
+				lumioRead(e.scrubbing, e.pic), t[26].set("show", e.scrubbing && !!e.pic);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[26].set("x", e.picX - 4);
@@ -19621,7 +19673,7 @@ var Af = 244, jf = {
 				t[28].set("show", e.scrubbing);
 			},
 			function(e, t, n, r, i, a, o) {
-				t[28].set("x", Math.round(e.BAR_W * e.frac) - 80);
+				lumioRead(e.BAR_W, e.frac), t[28].set("x", Math.round(e.BAR_W * e.frac) - 80);
 			},
 			function(e, t, n, r, i, a, o) {
 				t[29].set("content", e.scrubText);
@@ -19646,8 +19698,8 @@ var Af = 244, jf = {
 		let { accent: e } = Hu();
 		return {
 			accent: e,
-			BAR_X: Bp,
-			BAR_W: Vp,
+			BAR_X: Hp,
+			BAR_W: Up,
 			shown: !1,
 			zone: "mid",
 			ti: 0,
@@ -19695,17 +19747,17 @@ var Af = 244, jf = {
 			return this.scrubTo, this.scrubTo != null;
 		},
 		picX() {
-			return this.frac, Math.max(0, Math.min(1344, Math.round(Vp * this.frac) - 192));
+			return this.frac, Math.max(0, Math.min(1344, Math.round(Up * this.frac) - 192));
 		},
 		scrubText() {
-			return this.scrubTo, Wp(this.scrubTo);
+			return this.scrubTo, Kp(this.scrubTo);
 		},
 		clock() {
 			if (this.live, this.scrubTo, this.pos, this.dur, this.live) {
 				let e = /* @__PURE__ */ new Date();
 				return `${e.getHours()}:${String(e.getMinutes()).padStart(2, "0")}`;
 			}
-			return `${Wp(this.scrubTo == null ? this.pos : this.scrubTo)} / ${Wp(this.dur)}`;
+			return `${Kp(this.scrubTo == null ? this.pos : this.scrubTo)} / ${Kp(this.dur)}`;
 		},
 		ends() {
 			if (this.live, this.dur, this.tick, this.pos, this.rate, this.live || !(this.dur > 0) || this.tick < 0) return "";
@@ -19721,25 +19773,25 @@ var Af = 244, jf = {
 		}
 	},
 	hooks: { ready() {
-		window.LumioFast && (window.LumioFast.player = this), od("back", 52, "#ffffff", !1).then((e) => this.icBack = e), od("group", 52, "#ffffff").then((e) => this.icParty = e), od("play", 72, "#ffffff").then((e) => this.icPlay = e), od("pause", 72, "#ffffff").then((e) => this.icPause = e), Yp().then((e) => this.icRing = e), Promise.all(Hp.map(([, e]) => od(e, 44, "#ffffff").then((t) => [e, t]))).then((e) => {
+		window.LumioFast && (window.LumioFast.player = this), sd("back", 52, "#ffffff", !1).then((e) => this.icBack = e), sd("group", 52, "#ffffff").then((e) => this.icParty = e), sd("play", 72, "#ffffff").then((e) => this.icPlay = e), sd("pause", 72, "#ffffff").then((e) => this.icPause = e), Zp().then((e) => this.icRing = e), Promise.all(Wp.map(([, e]) => sd(e, 44, "#ffffff").then((t) => [e, t]))).then((e) => {
 			this.icons = Object.fromEntries(e);
 		}), this.$setInterval(() => {
 			if (!this.shown) return;
-			let e = Gp().v, t = Gp().el;
+			let e = qp().v, t = qp().el;
 			if (!e || !t) return;
 			this.pos = e.currentTime || 0, this.dur = isFinite(e.duration) ? e.duration : 0, this.rate = e.playbackRate || 1;
 			let n = Math.floor(Date.now() / 15e3);
 			n !== this.tick && (this.tick = n), this.paused = !!e.paused, this.loading = t.classList.contains("loading"), this.loading && (this.spin += 90);
-			let r = Kp("#pmeta");
+			let r = Jp("#pmeta");
 			r && r.textContent !== this.meta && (this.meta = r.textContent);
 		}, 250);
 	} },
 	methods: {
 		start() {
-			let e = Gp().req || {};
-			this.live = e.type === "live", this.zap = this.live && !!(Gp().channels && Gp().channels.length > 1), this.title = e.title || "", this.meta = e.subtitle || "", this.party = !!Kp("#pparty");
+			let e = qp().req || {};
+			this.live = e.type === "live", this.zap = this.live && !!(qp().channels && qp().channels.length > 1), this.title = e.title || "", this.meta = e.subtitle || "", this.party = !!Jp("#pparty");
 			let t = this.zap ? ["prevT", "next"] : this.live ? [null, null] : ["rew", "fwd"];
-			Promise.all(t.map((e) => e ? od(e, 64, "#ffffff") : Promise.resolve(""))).then(([e, t]) => {
+			Promise.all(t.map((e) => e ? sd(e, 64, "#ffffff") : Promise.resolve(""))).then(([e, t]) => {
 				this.icLeft = e, this.icRight = t;
 			}), this.scrubTo = null, this.show("mid");
 		},
@@ -19752,16 +19804,16 @@ var Af = 244, jf = {
 		},
 		later() {
 			clearTimeout(this.hideT), this.hideT = setTimeout(() => {
-				let e = Gp().v;
+				let e = qp().v;
 				this.shown && e && !e.paused && this.scrubTo == null ? this.hide() : this.shown && this.later();
-			}, zp);
+			}, Vp);
 		},
 		key(e) {
-			if (e === "ArrowLeft" || e === "ArrowRight") return this.live ? (this.zap && qp(e === "ArrowLeft" ? "#prew" : "#pfwd"), this.show("mid")) : (this.show("seek"), this.scrub(e === "ArrowRight" ? 1 : -1));
+			if (e === "ArrowLeft" || e === "ArrowRight") return this.live ? (this.zap && Yp(e === "ArrowLeft" ? "#prew" : "#pfwd"), this.show("mid")) : (this.show("seek"), this.scrub(e === "ArrowRight" ? 1 : -1));
 			this.show("mid");
 		},
 		drawTags() {
-			let e = [...Gp().el && Gp().el.querySelectorAll("#ptags .p-tag") || []], t = 0, n = e.map((e, n) => {
+			let e = [...qp().el && qp().el.querySelectorAll("#ptags .p-tag") || []], t = 0, n = e.map((e, n) => {
 				let r = e.textContent || "", i = e.className, a = /gold/.test(i) ? ["#F5C518", "#000000"] : /blue/.test(i) ? ["#2563EB", "#ffffff"] : /teal/.test(i) ? ["#0D9488", "#ffffff"] : ["#ffffff2e", "#ffffff"], o = 28 + Math.round(r.length * 12.5), s = {
 					key: n + r,
 					text: r,
@@ -19776,7 +19828,7 @@ var Af = 244, jf = {
 		},
 		drawPills() {
 			let e = 0;
-			this.pills = Hp.filter(([e]) => Kp("#" + e)).map(([t, n, r], i) => {
+			this.pills = Wp.filter(([e]) => Jp("#" + e)).map(([t, n, r], i) => {
 				let a = this.zone === "btns" && i === this.pi, o = Y(r), s = a ? 100 + Math.round(o.length * 15) : 88, c = {
 					key: [t, a].join("|"),
 					id: t,
@@ -19790,7 +19842,7 @@ var Af = 244, jf = {
 			});
 		},
 		scrub(e) {
-			let t = Gp().v;
+			let t = qp().v;
 			if (!t) return;
 			let n = Date.now();
 			this.run = n - (this.at || 0) < 700 ? (this.run || 0) + 1 : 0, this.at = n;
@@ -19798,7 +19850,7 @@ var Af = 244, jf = {
 			this.scrubTo ?? (this.resumeAfter = !t.paused, t.paused || (t.pause(), this.paused = !0)), this.pos = t.currentTime || 0, this.dur = isFinite(i) ? i : 0, this.scrubTo = Math.max(0, Math.min(i ? i - 2 : 1e9, a + e * r)), this.dir = e, this.preview();
 		},
 		preview() {
-			let e = window.LumioTV, t = Gp(), n = t.v;
+			let e = window.LumioTV, t = qp(), n = t.v;
 			if (!e || !e.startPictures || !n) return;
 			t.thumbs === void 0 && e.startPictures();
 			let r = t.thumbs;
@@ -19807,36 +19859,36 @@ var Af = 244, jf = {
 				return;
 			}
 			let i = () => {
-				if (this.scrubTo == null || Gp().thumbs !== r) return;
+				if (this.scrubTo == null || qp().thumbs !== r) return;
 				let e = r.near(this.scrubTo * 1e3, 6e4);
 				e && e !== this.pic && (this.pic = e);
 			};
 			r.onPicture(i), i(), r.want(this.scrubTo * 1e3, this.dir);
 		},
 		commit() {
-			let e = Gp().v, t = this.scrubTo;
+			let e = qp().v, t = this.scrubTo;
 			this.scrubTo = null, this.pic = "", e && t != null && (e.currentTime = t, this.pos = t), e && e.paused && (e.play(), this.paused = !1), this.later();
 		},
 		cancel() {
-			let e = Gp().v;
+			let e = qp().v;
 			this.scrubTo = null, this.pic = "", e && this.resumeAfter && e.paused && (e.play(), this.paused = !1), this.later();
 		},
 		act() {
-			if (this.zone === "top") return this.ti === 0 ? (this.hide(), qp("#pclose")) : (this.hide(), qp("#pparty"));
+			if (this.zone === "top") return this.ti === 0 ? (this.hide(), Yp("#pclose")) : (this.hide(), Yp("#pparty"));
 			if (this.zone === "mid") {
 				if (this.mi === 1) {
-					qp("#ppp"), this.paused = !this.paused;
+					Yp("#ppp"), this.paused = !this.paused;
 					return;
 				}
-				return qp(this.mi === 0 ? "#prew" : "#pfwd");
+				return Yp(this.mi === 0 ? "#prew" : "#pfwd");
 			}
 			if (this.zone === "seek") {
 				if (this.scrubTo != null) return this.commit();
-				qp("#ppp"), this.paused = !this.paused;
+				Yp("#ppp"), this.paused = !this.paused;
 				return;
 			}
 			let e = this.pills[this.pi];
-			e && (this.hide(), qp("#" + e.id));
+			e && (this.hide(), Yp("#" + e.id));
 		},
 		zones() {
 			return [
@@ -19852,10 +19904,10 @@ var Af = 244, jf = {
 	},
 	input: {
 		left() {
-			this.side(Up ? 1 : -1);
+			this.side(Gp ? 1 : -1);
 		},
 		right() {
-			this.side(Up ? -1 : 1);
+			this.side(Gp ? -1 : 1);
 		},
 		up() {
 			let e = this.zones(), t = e.indexOf(this.zone);
@@ -19870,15 +19922,15 @@ var Af = 244, jf = {
 		},
 		play() {
 			if (this.scrubTo != null) return this.commit();
-			qp("#ppp"), this.paused = !this.paused, this.later();
+			Yp("#ppp"), this.paused = !this.paused, this.later();
 		},
 		back() {
 			if (this.scrubTo != null) return this.cancel();
-			this.hide(), qp("#pclose");
+			this.hide(), Yp("#pclose");
 		}
 	}
 });
-function Yp() {
+function Zp() {
 	let e = document.createElement("canvas"), t = e.getContext("2d");
 	e.width = e.height = 360, t.scale(2, 2), t.lineWidth = 5, t.lineCap = "round", t.strokeStyle = "rgba(255,255,255,.14)", t.beginPath(), t.arc(90, 90, 84, 0, Math.PI * 2), t.stroke(), t.strokeStyle = "#ffffff", t.beginPath(), t.arc(90, 90, 84, -Math.PI / 2, Math.PI * .35), t.stroke();
 	try {
@@ -19888,18 +19940,18 @@ function Yp() {
 	}
 }
 // src/App.js
-var Xp = ".sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox", Zp = () => {
+var Qp = ".sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox", $p = () => {
 	let e = window.LumioFast;
-	return e ? e.playing ? !e.ctl || !!document.querySelector(Xp) : !e.active || e.menu || !!document.querySelector(".player, " + Xp) : !0;
-}, Qp = Lu.Application({
+	return e ? e.playing ? !e.ctl || !!document.querySelector(Qp) : !e.active || e.menu || !!document.querySelector(".player, " + Qp) : !0;
+}, em = Lu.Application({
 	components: {
-		Home: Uf,
-		Catalog: tp,
-		LiveTv: up,
-		Soccer: bp,
-		Settings: Op,
-		Title: Rp,
-		Player: Jp
+		Home: Gf,
+		Catalog: rp,
+		LiveTv: fp,
+		Soccer: Sp,
+		Settings: Ap,
+		Title: Bp,
+		Player: Xp
 	},
 	code: {
 		render: function(e, t, n, r, i, a, o) {
@@ -20062,20 +20114,25 @@ var Xp = ".sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox", Zp 
 		return t && t.retheme && t.retheme(), t && t.$focus(), t;
 	} },
 	input: { intercept(e) {
-		return Zp() ? void 0 : e;
+		return $p() ? void 0 : e;
 	} }
-}), $p = document.createElement("div");
-$p.id = "fasthome", document.body.appendChild($p);
-var em = $p.clientWidth || 1280, Q = em / 1920, tm = document.createElement("div");
-tm.id = "fasttrailer", tm.style.cssText = `position:absolute;left:${96 * Q}px;top:${600 * Q}px;width:${587 * Q}px;height:${330 * Q}px;border-radius:${16 * Q}px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s;z-index:5`, $p.appendChild(tm);
-var nm = null, rm = 0, im = null, am = /* @__PURE__ */ new Map(), om = (e) => {
+});
+// src/index.js
+window.lumioRead = () => {};
+var tm = document.createElement("div");
+tm.id = "fasthome", document.body.appendChild(tm);
+var nm = tm.clientWidth || 1280, Q = nm / 1920, rm = document.createElement("div");
+rm.id = "fasttrailer", rm.style.cssText = `position:absolute;left:${96 * Q}px;top:${600 * Q}px;width:${587 * Q}px;height:${330 * Q}px;border-radius:${16 * Q}px;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .6s;z-index:5`, tm.appendChild(rm);
+var im = null, am = 0, om = null, sm = document.createElement("div");
+sm.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2", sm.setAttribute("aria-hidden", "true"), tm.appendChild(sm);
+var cm = null, lm = 0, um = /* @__PURE__ */ new Map(), dm = (e) => {
 	try {
 		return (0, eval)(e);
 	} catch {
 		return;
 	}
-}, sm = (om("S") || {}).lang === "ar", cm = (e, t) => sm ? 1920 - e - t : e, lm = null;
-if (sm) {
+}, fm = (dm("S") || {}).lang === "ar", pm = (e, t) => fm ? 1920 - e - t : e, mm = null;
+if (fm) {
 	let e = (e) => {
 		for (let t = e.props.parent; t; t = t.props.parent) if (t.props.scaleX < 0) return !0;
 		return !1;
@@ -20102,7 +20159,7 @@ if (sm) {
 {
 	let e = ve.prototype.updateLocalTransform;
 	ve.prototype.updateLocalTransform = function() {
-		return lm ||= this.stage, e.call(this);
+		return mm ||= this.stage, e.call(this);
 	};
 }
 var $ = window.LumioFast = {
@@ -20112,7 +20169,7 @@ var $ = window.LumioFast = {
 	page: "home",
 	menu: !1,
 	front(e, t, n) {
-		$.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), $p.classList.add("on"), document.documentElement.classList.add("fast-on"), $.active = !0, $.page = e, $.menu = !!t, $.nav(e !== "catalog" && e !== "title" || !!t);
+		$.enchantOff(), $.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), tm.classList.add("on"), document.documentElement.classList.add("fast-on"), $.active = !0, $.page = e, $.menu = !!t, $.nav(e !== "catalog" && e !== "title" || !!t);
 		let r = () => {
 			let t = $.app && $.app.front(e);
 			t ? n(t) : setTimeout(r, 50);
@@ -20146,38 +20203,62 @@ var $ = window.LumioFast = {
 		$.front("catalog", t, (n) => n.openLibrary(e, t));
 	},
 	asleep: !1,
+	async enchant(e, t, n) {
+		$.enchantOff();
+		let r = lm, i = await dm("loadHP")().catch(() => null);
+		if (!i || r !== lm || !n()) return 0;
+		sm.innerHTML = "<div style=\"position:absolute;left:0;right:0;top:0;height:83%\"></div><div style=\"position:absolute;z-index:6;transform-origin:0 0\">" + dm("playPill")(Object.assign({}, e, {
+			progress: e.progress || null,
+			cls: "hero-pp"
+		})) + "</div>";
+		let a = sm.lastChild, o = a.firstChild;
+		o.tabIndex = -1;
+		let s = t.h * Q / (o.offsetHeight || 54), c = Math.round(o.offsetWidth * s / Q);
+		return Object.assign(a.style, {
+			left: pm(t.x, c) * Q + "px",
+			top: t.y * Q + "px",
+			transform: `scale(${s})`
+		}), cm = i.mount(sm.firstChild, o), c;
+	},
+	enchantCast() {
+		let e = sm.querySelector(".hp-play");
+		e && e.dispatchEvent(new Event("focus"));
+	},
+	enchantOff() {
+		lm++, cm && cm.destroy(), cm = null, sm.innerHTML = "";
+	},
 	playing: !1,
 	ctl: !1,
 	playerOn() {
 		if ($.playing || !$.app) return;
-		$.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), $.playing = !0, $.was = {
+		$.enchantOff(), $.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), $.playing = !0, $.was = {
 			page: $.app.page,
 			fast: $.page
-		}, $.page = "player", $p.style.visibility = "", document.documentElement.classList.add("fast-player");
+		}, $.page = "player", tm.style.visibility = "", document.documentElement.classList.add("fast-player");
 		let e = $.app.front("player");
 		e && e.start(), setTimeout(() => {
 			try {
-				$.playing && lm && lm.cleanup(!0);
+				$.playing && mm && mm.cleanup(!0);
 			} catch {}
 		}, 400);
 	},
 	playerOff() {
 		if (!$.playing) return;
-		$.offAt = Date.now(), $.player && $.player.hide(), $.playing = !1, $.ctl = !1, document.documentElement.classList.remove("fast-player", "fast-ctl"), $p.style.visibility = "";
+		$.offAt = Date.now(), $.player && $.player.hide(), $.playing = !1, $.ctl = !1, document.documentElement.classList.remove("fast-player", "fast-ctl"), tm.style.visibility = "";
 		let e = $.was || {
 			page: "home",
 			fast: "home"
 		};
-		$.app.front(e.page), $.page = e.fast, $.active && $.page === "home" && $.home && $.home.fx(), $.active && $.page === "title" && $.title && $.title.refresh();
+		$.app.front(e.page), $.page = e.fast, $.active && $.page === "home" && $.home && ($.home.fx(), $.home.wake()), $.active && $.page === "title" && $.title && $.title.refresh();
 	},
 	controls(e) {
-		$.ctl = !!e, document.documentElement.classList.toggle("fast-ctl", !!e), $.playing && ($p.style.visibility = e ? "" : "hidden");
+		$.ctl = !!e, document.documentElement.classList.toggle("fast-ctl", !!e), $.playing && (tm.style.visibility = e ? "" : "hidden");
 	},
 	playerKey(e) {
 		$.playing && $.player && $.player.key(e);
 	},
 	sleep(e) {
-		$.asleep = !!e, e && ($.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat")), $p.style.visibility = e ? "hidden" : "", !e && $.active && $.page === "home" && $.home && $.home.fx(), !e && $.active && $.page === "title" && $.title && $.title.refresh();
+		$.asleep = !!e, e && ($.enchantOff(), $.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat")), tm.style.visibility = e ? "hidden" : "", !e && $.active && $.page === "home" && $.home && ($.home.fx(), $.home.wake()), !e && $.active && $.page === "title" && $.title && $.title.refresh();
 	},
 	holdMenu(e) {
 		let t = ((e) => {
@@ -20226,31 +20307,31 @@ var $ = window.LumioFast = {
 			r: 16,
 			under: !1
 		}, n);
-		Object.assign(tm.style, {
-			left: cm(r.x, r.w) * Q + "px",
+		Object.assign(rm.style, {
+			left: pm(r.x, r.w) * Q + "px",
 			top: r.y * Q + "px",
 			width: r.w * Q + "px",
 			height: r.h * Q + "px",
 			borderRadius: r.r * Q + "px",
 			zIndex: r.under ? -1 : 5
 		});
-		let i = ++rm, a = (om("S") || {}).trailers || "sound";
-		if (a === "off" || (await new Promise((e) => setTimeout(e, Math.max(1100, 5e3 - (Date.now() - ($.offAt || 0))))), i !== rm || !t())) return;
-		let o = await om("api").details(e.type, e.id).catch(() => null), s = o && om("bestTrailer")(o.videos);
-		s && i === rm && t() && (nm = om("mountTrailer")(tm, s, {
+		let i = ++am, a = (dm("S") || {}).trailers || "sound";
+		if (a === "off" || (await new Promise((e) => setTimeout(e, Math.max(1100, 5e3 - (Date.now() - ($.offAt || 0))))), i !== am || !t())) return;
+		let o = await dm("api").details(e.type, e.id).catch(() => null), s = o && dm("bestTrailer")(o.videos);
+		s && i === am && t() && (im = dm("mountTrailer")(rm, s, {
 			muted: a === "muted",
 			onPlay: () => {
-				i === rm && (tm.style.opacity = 1, r.onPlay && r.onPlay());
+				i === am && (rm.style.opacity = 1, r.onPlay && r.onPlay());
 			},
 			onEnd: () => {
 				$.trailerOff(), r.onEnd && r.onEnd();
 			}
-		}), nm.el.style.cssText = "position:absolute;left:50%;top:50%;width:100%;height:100%;border:0;transform:translate(-50%,-50%) scale(1.36)");
+		}), im.el.style.cssText = "position:absolute;left:50%;top:50%;width:100%;height:100%;border:0;transform:translate(-50%,-50%) scale(1.36)");
 	},
 	scene(e) {
 		$.sceneOff();
 		let t = window.GenreScenes;
-		e && t && t.has(e) && (im = document.createElement("canvas"), im.style.cssText = `position:absolute;left:0;top:0;width:${1920 * Q}px;height:${440 * Q}px;pointer-events:none;transition:opacity .3s;z-index:4`, $p.appendChild(im), t.attach(im, e, 0));
+		e && t && t.has(e) && (om = document.createElement("canvas"), om.style.cssText = `position:absolute;left:0;top:0;width:${1920 * Q}px;height:${440 * Q}px;pointer-events:none;transition:opacity .3s;z-index:4`, tm.appendChild(om), t.attach(om, e, 0));
 	},
 	tileScenes(e, t = "home") {
 		let n = window.GenreScenes;
@@ -20260,75 +20341,75 @@ var $ = window.LumioFast = {
 			if (!n.has(i.scene)) continue;
 			let e = t + "|" + i.k;
 			r.add(e);
-			let a = am.get(e), o = `translate(${cm(i.x, i.w || 400) * Q}px, ${i.y * Q}px)`;
+			let a = um.get(e), o = `translate(${pm(i.x, i.w || 400) * Q}px, ${i.y * Q}px)`;
 			if (a) a.style.transform = o;
 			else {
-				if (a = document.createElement("canvas"), a.style.cssText = `position:absolute;left:0;top:0;width:${(i.w || 400) * Q}px;height:${(i.h || 225) * Q}px;border-radius:${(i.r || 18) * Q}px;pointer-events:none;z-index:3;transform:${o}`, $p.appendChild(a), n.attach(a, i.scene, i.i), am.set(e, a), i.label || i.name) {
+				if (a = document.createElement("canvas"), a.style.cssText = `position:absolute;left:0;top:0;width:${(i.w || 400) * Q}px;height:${(i.h || 225) * Q}px;border-radius:${(i.r || 18) * Q}px;pointer-events:none;z-index:3;transform:${o}`, tm.appendChild(a), n.attach(a, i.scene, i.i), um.set(e, a), i.label || i.name) {
 					let t = document.createElement("div"), n = a;
-					if (t.style.cssText = a.style.cssText.replace("z-index:3", "z-index:3;overflow:hidden"), n.style.transform = "none", n.style.left = "0", n.style.top = "0", n.style.zIndex = "1", $p.replaceChild(t, n), t.appendChild(n), i.label) {
+					if (t.style.cssText = a.style.cssText.replace("z-index:3", "z-index:3;overflow:hidden"), n.style.transform = "none", n.style.left = "0", n.style.top = "0", n.style.zIndex = "1", tm.replaceChild(t, n), t.appendChild(n), i.label) {
 						let e = new Image();
-						e.style.cssText = `position:absolute;z-index:2;${sm ? "right" : "left"}:${14 * Q}px;bottom:${11 * Q}px;height:auto;width:auto;max-width:none;transform-origin:${sm ? "right" : "left"} bottom;transform:scale(${Q / 2})`, e.src = i.label, t.appendChild(e);
+						e.style.cssText = `position:absolute;z-index:2;${fm ? "right" : "left"}:${14 * Q}px;bottom:${11 * Q}px;height:auto;width:auto;max-width:none;transform-origin:${fm ? "right" : "left"} bottom;transform:scale(${Q / 2})`, e.src = i.label, t.appendChild(e);
 					} else {
 						let e = document.createElement("div");
 						e.style.cssText = `position:absolute;z-index:2;left:0;right:0;bottom:0;padding:${40 * Q}px ${20 * Q}px ${16 * Q}px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-family:lumio,Roboto,sans-serif;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.6)`;
 						let n = document.createElement("div"), r = document.createElement("div");
 						n.style.cssText = `font-weight:700;font-size:${30 * Q}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis`, r.style.cssText = `font-size:${18 * Q}px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis`, n.textContent = i.name, r.textContent = i.sub || "", e.appendChild(n), i.sub && e.appendChild(r), t.appendChild(e);
 					}
-					am.set(e, t), a = t;
+					um.set(e, t), a = t;
 				}
 				a.offsetWidth, a.style.transition = "transform .3s cubic-bezier(.2,.8,.2,1)";
 			}
 		}
-		for (let [e, n] of am) e.startsWith(t + "|") && !r.has(e) && (n.remove(), am.delete(e));
+		for (let [e, n] of um) e.startsWith(t + "|") && !r.has(e) && (n.remove(), um.delete(e));
 	},
 	sceneShow(e) {
-		im && (im.style.opacity = +!!e);
+		om && (om.style.opacity = +!!e);
 	},
 	sceneOff() {
-		im && im.remove(), im = null;
+		om && om.remove(), om = null;
 	},
 	trailerOff() {
-		if (rm++, tm.style.opacity = 0, nm) {
+		if (am++, rm.style.opacity = 0, im) {
 			try {
-				nm.stop();
+				im.stop();
 			} catch {}
-			nm = null;
+			im = null;
 		}
-		tm.innerHTML = "";
+		rm.innerHTML = "";
 	},
 	hide() {
-		$.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), $.active = !1, $.menu = !1, $.nav(!1), $p.classList.remove("on"), document.documentElement.classList.remove("fast-on");
+		$.enchantOff(), $.trailerOff(), $.sceneOff(), $.tileScenes([]), $.tileScenes([], "live"), $.tileScenes([], "cat"), $.active = !1, $.menu = !1, $.nav(!1), tm.classList.remove("on"), document.documentElement.classList.remove("fast-on");
 	}
-}, um = om("S") || {}, dm = {
+}, hm = dm("S") || {}, gm = {
 	premium: "inter",
 	clear: "atkinson",
 	poster: "inter",
 	rounded: "nunito",
 	wide: "sora"
-}[um.englishFont] || "inter", fm = dm === "atkinson" ? [[400, "1 550"], [700, "551 1000"]] : [
+}[hm.englishFont] || "inter", _m = gm === "atkinson" ? [[400, "1 550"], [700, "551 1000"]] : [
 	[400, "1 450"],
 	[500, "451 600"],
 	[700, "601 1000"]
-], pm = (e, t) => new URL(
+], vm = (e, t) => new URL(
 	/* @vite-ignore */
 	`../../fonts/Lumio-${e}-${t}.ttf`,
 	import.meta.url
-).href, mm = pm(dm, 400), hm = "U+0000-024F, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2605";
-for (let [e, t] of fm) try {
-	let n = new FontFace("lumio", "url(" + pm(dm, e) + ")", {
-		unicodeRange: hm,
+).href, ym = vm(gm, 400), bm = "U+0000-024F, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212, U+2605";
+for (let [e, t] of _m) try {
+	let n = new FontFace("lumio", "url(" + vm(gm, e) + ")", {
+		unicodeRange: bm,
 		weight: t
 	});
 	document.fonts.add(n), await n.load();
 } catch {}
-var gm = /[A-Za-z\u00C0-\u024F]|[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/, _m = (e) => {
-	let t = gm.exec(String(e));
-	return t ? /[A-Za-z\u00C0-\u024F]/.test(t[0]) ? "ltr" : "rtl" : (om("S") || {}).lang === "ar" ? "rtl" : "ltr";
+var xm = /[A-Za-z\u00C0-\u024F]|[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/, Sm = (e) => {
+	let t = xm.exec(String(e));
+	return t ? /[A-Za-z\u00C0-\u024F]/.test(t[0]) ? "ltr" : "rtl" : (dm("S") || {}).lang === "ar" ? "rtl" : "ltr";
 };
 for (let e of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) {
 	if (!e || e.prototype.__lumio) continue;
 	let t = (e, t) => {
-		e.textAlign === "start" && (e.textAlign = "left"), e.direction = _m(t);
+		e.textAlign === "start" && (e.textAlign = "left"), e.direction = Sm(t);
 	}, n = e.prototype.fillText, r = e.prototype.strokeText;
 	e.prototype.fillText = function(...e) {
 		return t(this, e[0]), n.apply(this, e);
@@ -20336,13 +20417,13 @@ for (let e of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingC
 		return t(this, e[0]), r.apply(this, e);
 	}, e.prototype.__lumio = !0;
 }
-var vm = [
+var Cm = [
 	"plex",
 	"kufi",
 	"almarai",
 	"readex",
 	"alex"
-].includes(um.arabicFont) ? um.arabicFont : "plex", ym = "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F", bm = vm === "almarai" ? [
+].includes(hm.arabicFont) ? hm.arabicFont : "plex", wm = "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F", Tm = Cm === "almarai" ? [
 	[400, "1 550"],
 	[700, "551 750"],
 	[800, "751 1000"]
@@ -20351,25 +20432,25 @@ var vm = [
 	[500, "451 600"],
 	[700, "601 1000"]
 ];
-for (let [e, t] of bm) try {
-	let n = new FontFace("lumio", "url(" + pm(vm, e) + ")", {
-		unicodeRange: ym,
+for (let [e, t] of Tm) try {
+	let n = new FontFace("lumio", "url(" + vm(Cm, e) + ")", {
+		unicodeRange: wm,
 		weight: t
 	});
-	document.fonts.add(n), um.lang === "ar" && await n.load();
+	document.fonts.add(n), hm.lang === "ar" && await n.load();
 } catch {}
-var xm = 0, Sm = !1, Cm = 0, wm = ".sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox, .wx", Tm = () => $.playing ? $.ctl && !document.querySelector(wm) : $.active && !$.menu && !$.asleep && !document.querySelector(".player, " + wm);
+var Em = 0, Dm = !1, Om = 0, km = ".sheet, .qp, .pop-bg, .lift-bg, .trailer-full, .welcome, .docbox, .wx", Am = () => $.playing ? $.ctl && !document.querySelector(km) : $.active && !$.menu && !$.asleep && !document.querySelector(".player, " + km);
 addEventListener("keydown", (e) => {
-	e.keyCode === 13 && !e.fastOk && Tm() && (e.stopImmediatePropagation(), e.preventDefault(), xm || (xm = Date.now(), Sm = !1, Cm = setTimeout(() => {
-		Sm = !0;
+	e.keyCode === 13 && !e.fastOk && Am() && (e.stopImmediatePropagation(), e.preventDefault(), Em || (Em = Date.now(), Dm = !1, Om = setTimeout(() => {
+		Dm = !0;
 		let e = $.app && $.app.$select($.page);
 		e && e.hold && e.hold();
 	}, 650)));
 }, !0), addEventListener("keyup", (e) => {
-	if (e.keyCode !== 13 || !xm) return;
-	clearTimeout(Cm);
-	let t = Sm;
-	if (xm = 0, Sm = !1, t || !Tm()) return;
+	if (e.keyCode !== 13 || !Em) return;
+	clearTimeout(Om);
+	let t = Dm;
+	if (Em = 0, Dm = !1, t || !Am()) return;
 	let n = new KeyboardEvent("keydown", {
 		key: "Enter",
 		code: "Enter",
@@ -20378,17 +20459,17 @@ addEventListener("keydown", (e) => {
 		bubbles: !0
 	});
 	Object.defineProperty(n, "keyCode", { get: () => 13 }), Object.defineProperty(n, "which", { get: () => 13 }), n.fastOk = !0, document.dispatchEvent(n);
-}, !0), Lu.Launch(Qp, $p, {
+}, !0), Lu.Launch(em, tm, {
 	w: 1920,
 	h: 1080,
 	pixelRatio: Q,
-	renderQuality: Math.max(1, 1920 / em),
+	renderQuality: Math.max(1, 1920 / nm),
 	canvasColor: "transparent",
 	defaultFont: "lumio",
 	fonts: [{
 		family: "lumio",
 		type: "web",
-		file: mm
+		file: ym
 	}],
 	keymap: Object.assign({
 		10009: "back",
@@ -20398,7 +20479,7 @@ addEventListener("keydown", (e) => {
 		403: "red",
 		415: "play",
 		10252: "play"
-	}, sm ? {
+	}, fm ? {
 		37: "right",
 		39: "left"
 	} : {}),

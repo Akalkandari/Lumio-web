@@ -102,7 +102,7 @@
     // a chip on the left still reaches a switch on the right of the next line instead of skipping past it
     const better = (k, b) => !b || k[0] < b[0] || (k[0] === b[0] && (k[1] < b[1] || (k[1] === b[1] && k[2] < b[2])));
     // a column of its own (Settings' list, Settings' page): up and down stay inside it while there's more that way
-    const grp = vert && cur.closest('.tvset-nav, .tvset-pane');
+    const grp = vert && cur.closest('.tvset-nav, .tvset-pane, .tvh-l, .tvh-r');
     const pass = (near, inGroup) => {
       for (const el of els) {
         if (el === cur || cur.contains(el) || el.contains(cur)) continue;
@@ -154,7 +154,7 @@
     try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
     const now = Date.now(), quick = instant || now - lastMoveAt < 220; lastMoveAt = now;
     const behavior = quick ? 'auto' : 'smooth';
-    if (el.closest('.tvd-info')) { scrollTo({ top: 0, behavior }); return; }   // the title page's Play area: the picture stays whole
+    if (el.closest('.tvd-info, .tvh-l')) { scrollTo({ top: 0, behavior }); return; }   // the title page's Play area, Search's and Live TV's own column: the page stays at its top
     const r = el.getBoundingClientRect(), h = screenH();
     const page = !player() && scope() === document.body && !el.closest('#nav');
     const centre = page && (r.top < h * 0.18 || r.bottom > h * 0.88);
@@ -200,7 +200,7 @@
       // on a menu page (Search, Library…), Back takes the highlight up to the menu first, as on Android TV; the page
       // remembers where you were (↓ brings you back there)
       const tab = document.querySelector('#nav .nav-item.on');
-      if (tab && act && act !== document.body && !act.closest('#nav') && !document.querySelector('.welcome')) { focus(tab, true); scrollTo(0, 0); return; }
+      if (tab && !/^#\/search\/./.test(location.hash) && act && act !== document.body && !act.closest('#nav') && !document.querySelector('.welcome')) { focus(tab, true); scrollTo(0, 0); return; }
       if (document.querySelector('.welcome.signin, .welcome.profiles') || atTop()) return exitApp();
       history.back();
       return;
@@ -278,7 +278,7 @@
       return;
     }
     if (arrow) {
-      if (typing && (k === 'ArrowLeft' || k === 'ArrowRight')) return;   // moving in the text
+      if (typing && act.value && (k === 'ArrowLeft' || k === 'ArrowRight')) return;   // moving in the text
       if (act && act.matches('input[type=range]') && (k === 'ArrowLeft' || k === 'ArrowRight')) return;   // a slider: its own arrows
       // Settings: → from the list goes to the top of the open page
       const rtl = document.dir === 'rtl', into = rtl ? 'ArrowLeft' : 'ArrowRight';
@@ -337,7 +337,7 @@
       if (playBtn && visible(playBtn) && !(act && tp.contains(act))) { focus(playBtn); scrollTo(0, 0); return; }   // a title page opened: Play
       if (act && act !== document.body && root.contains(act) && visible(act)) return;
       if (regain(memo[location.hash])) return;
-      const play = root.querySelector('#d-play, .tvset-row.on');   // a title page: Play / Resume; Settings: the open page
+      const play = root.querySelector('#d-play, .tvset-row.on, .tvh-lead');   // a title page: Play / Resume; Settings: the open page; Search, Live TV: the big card
       const first = (play && visible(play) && play) || candidates(root).find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < screenH() && !el.closest('#nav, .tv-corner'); }) || candidates(root)[0];
       if (first) focus(first);
     }, 450);
@@ -1501,19 +1501,19 @@
     const at = location.hash;
     return fastLoad(() => { if (location.hash === at) window.LumioFast.showCatalog(kind, key); });
   }
-  /** Live TV, drawn with Lightning too. */
-  function fastLive() { return fastTab(/^#\/livetv/, (m) => window.LumioFast.showLive(m)); }
   /** Soccer, drawn with Lightning too. */
   function fastSoccer() { return fastTab(/^#\/soccer/, (m) => window.LumioFast.showSoccer(m)); }
   /** Settings' hub (and its Language, Playback and About pages), drawn with Lightning too. */
   /** A title's page, drawn with Lightning. */
   function fastTitle(type, id) {
-    if (typeof isHP === 'function' && isHP(type, id)) return false;   // Harry Potter's page is enchanted (hp.js): drawn as the website's
+    if (typeof isHP === 'function' && isHP(type, id)) {   // Harry Potter's page is enchanted (hp.js): drawn as the website's
+      if (window.LumioFast && window.LumioFast.active) window.LumioFast.hide();
+      return false;
+    }
     return fastTab(/^#\/details\//, () => window.LumioFast.showTitle(type, id));
   }
   function fastSettings() { return fastTab(/^#\/settings\/?$/, (m) => window.LumioFast.showSettings(m)); }
-  /** Search and Library, drawn with Lightning too. */
-  function fastSearch() { return fastTab(/^#\/search/, (m) => window.LumioFast.showSearch(m)); }
+  /** Library's shelves, drawn with Lightning too (Library itself, Search, Live TV and Diwaniya are the website's pages, laid out as on Android TV). */
   function fastLibrary(tab) { return fastTab(/^#\/library/, (m) => window.LumioFast.showLibrary(tab, m)); }
   /** A tab drawn with Lightning: shown once loaded, if you're still on it; the menu bar keeps the remote if you came along it. */
   function fastTab(at, show) {
@@ -1522,7 +1522,8 @@
     if (!fromMenu && act && act.blur) act.blur();
     return fastLoad(() => { if (at.test(location.hash)) show(fromMenu); });
   }
-  const fastPage = () => atTop() || /^#\/(catalog\/|details\/|livetv|soccer|search|library|settings\/?$)/.test(location.hash);
+  // the pages Lightning draws; it makes way for every other one (left out of here, it stayed on top and nothing seemed to open)
+  const fastPage = () => atTop() || /^#\/(catalog\/(?!service\/)|details\/|soccer|library\/.|settings\/?$)/.test(location.hash);
   addEventListener('hashchange', () => { if (window.LumioFast && window.LumioFast.active && !fastPage()) window.LumioFast.hide(); });
   /** Back in the regular app on a menu tab (from the fast home's menu): its tab highlighted, as if you'd moved there. */
   function focusTab(k) { const it = document.querySelector('#nav .nav-item[data-k="' + k + '"]'); if (it) focus(it, true); }
@@ -1560,11 +1561,9 @@
     signIn,
     fastHome,
     fastCatalog,
-    fastLive,
     fastSoccer,
     fastSettings,
     fastTitle,
-    fastSearch,
     fastLibrary,
     focusTab,
     exit: exitApp,

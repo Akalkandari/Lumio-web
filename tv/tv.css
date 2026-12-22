@@ -542,9 +542,84 @@ html.tv .dwp .dm-quick { margin-top: -2px; margin-bottom: -2px; }   /* it had 8p
 /* the Diwaniya page's own rows have room at the sides already: only above and below */
 html.tv .dw-chips { padding-top: 10px; padding-bottom: 10px; }
 html.tv .dw-hero > .dw-chips { margin-top: 0; }
+/* its name leads the page, as on every other tab (with Sharing beside it) */
+html.tv .dw-hero { height: 500px; }
+html.tv .dw-top { position: relative; top: 0; inset-inline: 0; padding: 18px var(--pad) 0; }
+html.tv .dw-top .dw-msgb { display: none; }   /* Messages is among the buttons below on a TV */
+html.tv .dw-top h1 { font-size: 42px; }
 html.tv .dw .rail.dw-faces { padding-top: 10px; padding-bottom: 10px; margin-top: -6px; }
 /* a full Share window scrolls; it doesn't squash these rows (and the highlight with them) to a strip */
 html.tv .rx-main { grid-auto-rows: max-content; }
 /* what the remote lands on is scrolled in with its highlight, not just itself */
 html.tv .sheet.dws :focus, html.tv .sheet.rx :focus, html.tv .dwp :focus, html.tv .dw-chips :focus, html.tv .dw-faces :focus { scroll-margin: 12px; }
 /* end of rows with room */
+
+/* ---- Search and Live TV in two columns, as on Android TV (SearchHome.kt, LiveTvHome.kt) ---- */
+html.tv .tvh { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+html.tv .tvh .setb-title { margin: 12px 0 0 6px; font-size: 42px; }
+html.tv .tvh .lib-sync, html.tv .pg-top .lib-sync { font-size: 15px; }
+html.tv .tvh-l .lib-sync { margin-bottom: 14px; }
+html.tv .tvh .nlab { padding: 18px 8px 10px; font-size: 16px; font-weight: 700; }
+html.tv .tvh-r > .nlab:first-child, html.tv #tvh-b > .nlab:first-child { padding-top: 26px; }
+html.tv .tvh .search { position: static; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.tv .tvh .search label, html.tv .tvh .ch-search { height: 62px; margin: 0; padding: 0 22px; gap: 16px; border: 0; border-radius: 31px; background: var(--s1); }
+html.tv .tvh .ch-search { margin-top: 26px; }
+html.tv .tvh .search svg { color: #2DD4BF; }
+html.tv .tvh :is(.search, .ch-search) input { font-size: 20px; }
+html.tv .tvh :is(.search, .ch-search) input:focus { outline: none; box-shadow: none; border: 0; }
+html.tv .tvh .search label:focus-within, html.tv .tvh .ch-search:focus-within { box-shadow: 0 0 0 3px #2DD4BF, 0 0 22px rgba(45, 212, 191, .45); }
+html.tv .tvh .rail.tvh-chips { gap: 10px; margin: -10px -8px 0; padding: 10px 8px; }
+html.tv .tvh-chips .srch-chip { height: 44px; padding: 0 18px; border-radius: 22px; font-size: 17px; }
+/* the last channel's clock, as the apps draw it */
+html.tv .tvh-clock { position: absolute; z-index: 1; top: 46px; inset-inline-end: 60px; width: 150px; height: 150px; border: 2px solid rgba(255, 255, 255, .5); border-radius: 50%; }
+html.tv .tvh-clock::before { content: ""; position: absolute; left: 50%; bottom: 50%; width: 2px; height: 46px; background: rgba(255, 255, 255, .7); transform-origin: 50% 100%; animation: tvhclock 12s linear infinite; }
+@keyframes tvhclock { to { transform: rotate(360deg); } }
+/* the big card: this week's number one, or the channel you watched last */
+html.tv .tvh-lead { box-sizing: border-box; position: relative; display: block; width: 100%; height: 240px; padding: 0; border: 0; border-radius: 26px; overflow: hidden; background: var(--s2); color: #fff; text-align: start; }
+html.tv .tvh-lead > img, html.tv .tvh-lead > canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+html.tv .tvh-lead::before { content: ""; position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(90deg, rgba(0, 0, 0, .86), transparent); }
+html.tv[dir=rtl] .tvh-lead::before { background: linear-gradient(-90deg, rgba(0, 0, 0, .86), transparent); }
+html.tv .tvh-lead:focus { outline: none; box-shadow: 0 0 0 4px var(--t), 0 0 26px var(--t); }
+html.tv .tvh-t { position: absolute; z-index: 2; inset-inline: 26px 38%; bottom: 22px; display: block; }
+html.tv .tvh-t b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding-inline-end: 6px; font: italic 700 38px/1.2 "Lumio F playfair", Georgia, serif; }
+html.tv[lang=ar] .tvh-t b { font-family: inherit; font-style: normal; }
+html.tv .tvh-t small { display: block; margin-top: 4px; font-size: 17px; color: rgba(255, 255, 255, .78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.tv .tvh-1 { position: absolute; z-index: 2; inset-inline-end: 30px; bottom: 0; font: italic 700 190px/1 "Lumio F playfair", Georgia, serif; color: transparent; -webkit-text-stroke: 2px #FF5C9A; }
+html.tv .tvh-last { height: 270px; margin-top: 14px; background: linear-gradient(135deg, #0E7490, #071A2E); }
+html.tv .tvh-last::before, html.tv[dir=rtl] .tvh-last::before { background: linear-gradient(180deg, rgba(0, 0, 0, .1), rgba(0, 0, 0, .85)); }
+html.tv .tvh-last .prev-chip { top: 16px; inset-inline-start: 16px; z-index: 2; padding: 7px 16px; font-size: 16px; font-weight: 700; }
+html.tv .tvh-last .prev-chip i { width: 9px; height: 9px; }
+html.tv .tvh-last .tvh-t { inset-inline: 22px 100px; bottom: 26px; display: flex; align-items: center; gap: 16px; }
+html.tv .tvh-tt { flex: 1; min-width: 0; }
+html.tv .tvh-last .tvh-t b { display: block; font-size: 34px; white-space: nowrap; text-overflow: ellipsis; }
+html.tv .tvh-logo { position: relative; flex: none; display: grid; place-items: center; width: 94px; height: 60px; border-radius: 12px; overflow: hidden; background: rgba(0, 0, 0, .45); }
+html.tv .tvh-logo em { font: 900 18px Inter, sans-serif; }
+html.tv .tvh-logo img { position: absolute; top: 0; left: 0; box-sizing: border-box; width: 100%; height: 100%; padding: 6px; object-fit: contain; background: #10303c; }
+html.tv .tvh-last .lib-play { inset-inline-end: 22px; bottom: 26px; width: 62px; height: 62px; }
+html.tv .tvh-last .lib-play svg { width: 34px; height: 34px; }
+html.tv .tvh-prog { position: absolute; z-index: 2; left: 22px; right: 22px; bottom: 12px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+html.tv .tvh-prog[hidden] { display: none; }
+html.tv .tvh-prog i { display: block; height: 100%; background: #2DD4BF; }
+html.tv .tvh .qsw.tvh-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+html.tv .tvh .qs { padding: 14px; border-radius: 22px; }
+html.tv .tvh .qs-top svg { width: 30px; height: 30px; }
+html.tv .tvh .qs b { font-size: 17px; } html.tv .tvh .qs small { font-size: 14px; }
+html.tv .tvh .qs b, html.tv .tvh .qs small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.tv .tvh-n { font: 800 28px Inter, sans-serif; color: #fff; }
+/* rows: a coloured icon (or a rank and its poster), a name, what it is */
+html.tv .tvh .ngroup { border-radius: 24px; }
+html.tv .tvh .nrow { box-sizing: border-box; width: 100%; padding: 10px 20px; background: none; color: #fff; text-align: start; }
+html.tv .tvh button.nrow { border-width: 1px 0 0; border-style: solid; border-color: rgba(255, 255, 255, .05); } html.tv .tvh button.nrow:first-child { border-top: 0; }
+html.tv .tvh .nrow .nt b { font-size: 19px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } html.tv .tvh .nrow .nt i { font-size: 15px; }
+html.tv .tvh-ic { flex: none; display: grid; place-items: center; width: 40px; height: 44px; color: var(--t); } html.tv .tvh-ic svg { width: 28px; height: 28px; }
+html.tv .tvh .srch-r > b { font-size: 32px; }
+html.tv .tvh .srch-r img, html.tv .tvh .srch-r > i { width: 46px; height: 69px; }
+html.tv .tvh .srch-hint { padding: 12px 8px; font-size: 15px; line-height: 1.5; }
+html.tv .tvh .lt-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+html.tv .tvh :is(.qs, .nrow):focus { outline: none; }
+/* one of Search's Browse rows as a page: every card, on as many lines as it needs */
+html.tv .tvh-crumb { margin-inline-start: 6px; color: var(--dim); font-size: 17px; font-weight: 600; }
+html.tv .tvh-grid .section-h { display: none; }
+html.tv .tvh-grid .rail { flex-wrap: wrap; gap: 20px; overflow: visible; }
+html.tv .tvh-grid .rail::after { display: none; }
+html.tv .tvh-grid .rail > * { flex: none; width: calc((100% - 60px) / 4); }

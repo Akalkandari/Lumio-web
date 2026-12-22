@@ -1607,6 +1607,8 @@ async function scoresFlush() {
     body: JSON.stringify({ items: batch.map(k => { const [type, id] = k.split(':'); return { type, id: +id }; }) }) })
     .then(r => r.ok ? r.json() : null).catch(() => null);
   const { got, quiet, again } = scoresAnswer(batch, json), now = Date.now();
+  // the TV's Lightning pages: the ones that needed asking again (they draw their own posters, see lumio.js lateScores)
+  const late = Object.fromEntries(Object.entries(got).filter(([k]) => SCORES.tries[k]));
   for (const k in got) { SCORES.known[k] = got[k]; SCORES.at[k] = now; delete SCORES.tries[k]; }
   if (!quiet) {
     document.querySelectorAll('[data-sc]').forEach(el => { const s = got[el.dataset.sc]; if (s) { el.innerHTML = scorePills(s); el.dataset.done = '1'; } });
@@ -1617,6 +1619,7 @@ async function scoresFlush() {
     if (again.includes(k) && n < 8) { SCORES.tries[k] = n; SCORES.pending.add(k); } else { delete SCORES.tries[k]; SCORES.rest[k] = now + 30 * 6e4; }
   }
   if (SCORES.pending.size) SCORES.timer = setTimeout(scoresFlush, again.length ? 4000 : 250);
+  if (Object.keys(late).length) dispatchEvent(new CustomEvent('lumio:scores', { detail: late }));
 }
 new MutationObserver(ms => {
   for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) {
@@ -1871,7 +1874,7 @@ async function route() {
       case 'soccer': if (S.soccerTab === false) { location.replace('#/home'); return; } soccerView(); break;
       case 'diwaniya': if (S.diwaniyaTab === false) { location.replace('#/home'); return; } diwaniyaView(args[0] === 'add' ? String(args[1] || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8) : '', args[0] === 'room' ? String(args[1] || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 8) : '', args[0] === 'chat' ? String(args[1] || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 36) : ''); break;
       case 'tv': await channelsView(args[0], args[1], token); break;
-      case 'search': searchView(); break;
+      case 'search': searchView(args[0]); break;
       case 'library': await libraryView(args[0], token); break;
       case 'settings': settingsView(args[0] || ''); break;
       case 'remote': remoteView(); break;
@@ -1918,7 +1921,8 @@ function loadHP() {
   if (window.LumioHP) return Promise.resolve(window.LumioHP);
   return hpLoading || (hpLoading = new Promise((ok, fail) => {
     const s = document.createElement('script'), v = (document.querySelector('script[src*="app.js"]')?.src.match(/\?v=[^&]+/) || [''])[0];
-    s.src = 'hp.js' + v; s.onload = () => ok(window.LumioHP); s.onerror = () => { hpLoading = null; fail(); };
+    // beside app.js, wherever that is (the Samsung TV app's own page isn't where the site's files are)
+    s.src = (document.querySelector('script[src*="app.js"]')?.src || '').replace(/app\.js.*$/, '') + 'hp.js' + v; s.onload = () => ok(window.LumioHP); s.onerror = () => { hpLoading = null; fail(); };
     document.head.appendChild(s);
   }));
 }
@@ -2027,9 +2031,22 @@ async function homeView(token) {
 const SEARCH_TILES = [['services', 'apps', '#FFB547', 'Streaming Services', 'Browse every catalog'], ['discover', 'sparkle', '#FF5C9A', 'Discover', 'Curated lists, updated daily'],
   ['franchises', 'layers', '#A99CFF', 'Franchises', 'Every saga, film by film'], ['genres', 'movie', '#2EE6D6', 'Genres', 'Something for every mood'],
   ['studios', 'business', '#7FB2FF', 'Production Studios', 'Who made it'], ['decades', 'hourglass', '#FF8A5C', 'Decades', 'Every era']];
-function searchView() {
-  if (window.LumioTV && LumioTV.fastSearch && LumioTV.fastSearch()) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
-  view.innerHTML = `<div class="gutter pg-top"><h1 class="setb-title">${T('Search')}</h1><div class="lib-sync">${ic('search')}${T('Movies, series and actors')}</div></div><div class="search gutter"><form id="qf" role="search"><label>${ic('search')}<input id="q" type="search" placeholder="${T('Search movies & shows')}" autocomplete="off" enterkeyhint="search"></label></form></div><div id="results"></div>`;
+/** TV: a page in two columns (the apps' Search and Live TV on a TV); each is a column of its own for the remote (tv.js). */
+const tvCols = (left, right) => `<div class="tvh gutter"><div class="tvh-l">${left}</div><div class="tvh-r">${right}</div></div>`;
+const tvRow = (tag, attrs, icon, tint, name, sub) => `<${tag} class="nrow" ${attrs} style="--t:${tint}"><span class="tvh-ic">${ic(icon)}</span><span class="nt"><b>${esc(T(name))}</b><i>${esc(T(sub))}</i></span><span class="chev">${S.lang === 'ar' ? '‹' : '›'}</span></${tag}>`;
+/** TV: one of Search's Browse rows on a page of its own, every card as a grid (Back returns to Search). */
+function searchBrowseView([k, icon, c, name, sub]) {
+  view.innerHTML = `<div class="gutter pg-top"><div class="tvh-crumb">${T('Search')}</div><h1 class="setb-title">${esc(T(name))}</h1><div class="lib-sync" style="--t:${c}">${ic(icon)}${esc(T(sub))}</div></div>
+    <div class="tvh-grid">${discoverSections(k)}</div><p class="srch-hint gutter">${esc(T('Back returns to Search.'))}</p>`;
+  mountDiscover(view);
+}
+function searchView(only) {
+  const tv = onTV(), page = tv && SEARCH_TILES.find(x => x[0] === only);
+  if (page) return searchBrowseView(page);
+  const kindYear = x => esc(T(x.media_type === 'tv' ? 'Series' : 'Movie')) + (yearOf(x) ? ' · ' + yearOf(x) : '');
+  if (tv) view.innerHTML = tvCols(`<h1 class="setb-title">${T('Search')}</h1><div class="lib-sync">${ic('search')}${T('Movies, series and actors')}</div>
+    <div class="search"><form id="qf" role="search"><label>${ic('search')}<input id="q" type="search" placeholder="${T('Search movies & shows')}" autocomplete="off" enterkeyhint="search"></label></form></div><div id="tvh-a"></div>`, '<div id="tvh-b"></div>') + '<div id="results"></div>';
+  else view.innerHTML = `<div class="gutter pg-top"><h1 class="setb-title">${T('Search')}</h1><div class="lib-sync">${ic('search')}${T('Movies, series and actors')}</div></div><div class="search gutter"><form id="qf" role="search"><label>${ic('search')}<input id="q" type="search" placeholder="${T('Search movies & shows')}" autocomplete="off" enterkeyhint="search"></label></form></div><div id="results"></div>`;
   const input = $('#q'), out = $('#results');
   // Recent searches (spec: docs/superpowers/specs/2026-12-09-search-recent-and-trending-design.md): kept when you press
   // Enter / search or open a result; hold (or right-click) one for Remove / Clear all
@@ -2040,13 +2057,29 @@ function searchView() {
   const bindChips = (root) => root.querySelectorAll('.srch-chip').forEach((b) => tapOrHold(b, () => { input.value = b.dataset.q; keep(b.dataset.q); run(); },
     () => sheet(b.dataset.q, [{ t: 'Remove from recent', icon: 'close', fn: () => forget(b.dataset.q) }, { t: 'Clear all searches', icon: 'history', fn: forgetAll }])));
   let trendAll = false, browseOpen = null;
-  const trendHTML = (list) => list.length ? `<div class="gutter pg-sec">${libLab('Trending this week', '#FF5C9A', list.length > 5 ? `<button class="lib-all" type="button" id="strall" style="--t:#FF5C9A">${T(trendAll ? 'Show less' : 'Top 10')}</button>` : '')}
-    <div class="ngroup srch-rank">${list.slice(0, trendAll ? 10 : 5).map((x, i) =>
+  const trendRow = (x, i) =>
     `<a class="nrow srch-r" href="#/details/${x.media_type}/${x.id}" data-k="${x.media_type}-${x.id}" style="--t:#FF5C9A"><b class="${i < 3 ? 'top' : ''}">${i + 1}</b>${x.poster_path ? `<img src="${IMG}w92${x.poster_path}" alt="" loading="lazy" decoding="async">` : '<i></i>'}
-      <span class="nt"><b>${esc(titleOf(x))}</b><i>${esc(T(x.media_type === 'tv' ? 'Series' : 'Movie'))}${yearOf(x) ? ' · ' + yearOf(x) : ''}</i></span><span class="chev">${S.lang === 'ar' ? '‹' : '›'}</span></a>`).join('')}</div></div>` : '';
+      <span class="nt"><b>${esc(titleOf(x))}</b><i>${kindYear(x)}</i></span><span class="chev">${S.lang === 'ar' ? '‹' : '›'}</span></a>`;
+  const trendHTML = (list) => list.length ? `<div class="gutter pg-sec">${libLab('Trending this week', '#FF5C9A', list.length > 5 ? `<button class="lib-all" type="button" id="strall" style="--t:#FF5C9A">${T(trendAll ? 'Show less' : 'Top 10')}</button>` : '')}
+    <div class="ngroup srch-rank">${list.slice(0, trendAll ? 10 : 5).map(trendRow).join('')}</div></div>` : '';
   const bindTrend = () => { const b = $('#strall'); if (b) b.onclick = () => { trendAll = !trendAll; const box = $('#strend'); if (box) { box.innerHTML = trendHTML(searchTrending || []); bindTrend(); } }; };
+  // TV: Recent and this week's number one under the box; the rest of Trending and Browse beside them (the apps' TV search)
+  const tvEmpty = (recent) => {
+    const [top, ...more] = searchTrending || [], pic = top && (top.backdrop_path ? IMG + 'w780' + top.backdrop_path : top.poster_path && IMG + 'w500' + top.poster_path);
+    $('#tvh-a').innerHTML = (recent.length ? `${libLab('Recent', '#60A5FA')}<div class="rail tvh-chips">${chips(recent)}</div>` : '') + (top ? `${libLab('Trending this week', '#FF5C9A')}
+      <a class="tvh-lead tvh-one" href="#/details/${top.media_type}/${top.id}" style="--t:#FF5C9A">${pic ? `<img src="${pic}" alt="">` : ''}<i class="tvh-1" aria-hidden="true">1</i><span class="tvh-t"><b>${esc(titleOf(top))}</b><small>${kindYear(top)}</small></span></a>` : '');
+    $('#tvh-b').innerHTML = (more.length ? `${libLab('Also trending', '#FF5C9A')}<div class="ngroup">${more.slice(0, 5).map((x, i) => trendRow(x, i + 1)).join('')}</div>` : '')
+      + `${libLab('Browse', '#FBBF24')}<div class="ngroup">${SEARCH_TILES.map(([k, icon, c, name, sub]) => tvRow('a', `href="#/search/${k}"`, icon, c, name, sub)).join('')}</div>`;
+    out.innerHTML = ''; bindChips($('#tvh-a'));
+  };
   const empty = () => {
     const recent = searchShown(S.recentSearches);
+    if (!searchTrending) api.trending('all', 'week').then((r) => {
+      searchTrending = (r || []).filter((x) => x.media_type === 'movie' || x.media_type === 'tv').slice(0, 10);
+      if (!input.isConnected || input.value.trim()) return;
+      if (tv) tvEmpty(searchShown(S.recentSearches)); else { const box = $('#strend'); if (box) { box.innerHTML = trendHTML(searchTrending); bindTrend(); } }
+    }).catch(() => {});
+    if (tv) return tvEmpty(recent);
     out.innerHTML = (recent.length ? `<div class="gutter pg-sec">${libLab('Recent', '#60A5FA', `<button class="lib-all" type="button" id="sclear" style="--t:#60A5FA">${esc(T('Clear all'))}</button>`)}</div>
       <div class="srch-chips gutter">${chips(recent)}</div>` : '') + `<div id="strend">${trendHTML(searchTrending || [])}</div><div class="gutter pg-sec">${libLab('Browse', '#FBBF24')}</div>
       <div class="srch-tiles gutter">${SEARCH_TILES.map(([k, icon, c, name, sub]) => `<button class="srch-tile ${k === browseOpen ? 'on' : ''}" type="button" data-b="${k}" style="--c:${c}">${ic(icon)}<b>${esc(T(name))}</b><small>${esc(T(sub))}</small></button>`).join('')}</div>
@@ -2060,10 +2093,6 @@ function searchView() {
       if (browseOpen) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     $('#sclear')?.addEventListener('click', forgetAll);
-    if (!searchTrending) api.trending('all', 'week').then((r) => {
-      searchTrending = (r || []).filter((x) => x.media_type === 'movie' || x.media_type === 'tv').slice(0, 10);
-      const box = $('#strend'); if (box && box.isConnected && !input.value.trim()) { box.innerHTML = trendHTML(searchTrending); bindTrend(); }
-    }).catch(() => {});
   };
   // while typing: your matching past searches, then a few titles, then the posters
   const suggest = (q, res) => {
@@ -2077,9 +2106,10 @@ function searchView() {
   const run = () => {
     clearTimeout(t);
     const q = input.value.trim();
-    if (q.length < 2) { empty(); return; }
+    if (q.length < 2) { n++; empty(); return; }
     t = setTimeout(async () => {
       const my = ++n;
+      if (tv) $('#tvh-a').innerHTML = $('#tvh-b').innerHTML = '';   // the results take the whole page
       out.innerHTML = suggest(q, []) + `<div class="gutter" style="padding-top:12px"><div class="grid">${Array.from({ length: 9 }, () => '<div class="sk" style="aspect-ratio:2/3"></div>').join('')}</div></div>`;
       bindChips(out);
       const res = await api.search(q).catch(() => []);
@@ -2822,8 +2852,8 @@ function soccerView() {
  * playlist", then the free channels by country and by type. Each row: its picture on its colours, name and count.
  */
 async function liveTvView(token) {
-  if (window.LumioTV && LumioTV.fastLive && LumioTV.fastLive()) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
   if (needsHls('x.m3u8')) setTimeout(() => needLib('hls'), 1500);   // channels are HLS: have the player library ready before one is picked
+  if (onTV()) return liveTvHome(token);
   const favs = S.favs || [], recents = S.recents || [];
   const cols = [['#2563EB', '#0B1E45'], ['#9333EA', '#2A0B45'], ['#0D9488', '#052A26'], ['#EA580C', '#3A1505']];
   const row = (href, c1, c2, pic, label, count, extra = '') => `<a class="lt-row fly" href="${href}"><span class="lt-ic" style="--c1:${c1};--c2:${c2}">${pic}</span><b>${esc(label)}</b>${count != null ? `<span class="lt-n">${count}</span>` : ''}${extra}</a>`;
@@ -2847,7 +2877,21 @@ async function liveTvView(token) {
     ${libLab('Categories', '#FF5C9A')}<div class="lt-tiles gutter">${TV_CATS.map(c => tile(c, `#/tv/free/${c.key}`, T(c.name))).join('')}</div></div>
     <p class="gutter dim small-note">${T('Free channels come from iptv-org, an open list of streams the broadcasters publish themselves. Some may be offline or blocked outside their country.')}</p></div>`;
   view.querySelectorAll('.lt-row.fly').forEach((r, i) => r.style.animationDelay = Math.min(i, 14) * 25 + 'ms');
-  // Find a channel: across your favourites, recently watched and playlists (the ones this browser can read)
+  bindFindChannel();
+  $('#add-pl').onclick = () => addPlaylistSheet(false);
+  $('#add-xt').onclick = () => addPlaylistSheet(true);
+  view.querySelectorAll('[data-del]').forEach(x => x.onclick = e => { e.preventDefault(); e.stopPropagation(); removePlaylist(x.dataset.del, token); });
+}
+/** Takes a playlist out of your account, once you've said yes. */
+function removePlaylist(id, token) {
+  const p = (S.iptv || []).find(q => q.id === id), go = () => { S.iptv = S.iptv.filter(q => q.id !== id); saveSettings(); liveTvView(token); };
+  if (!p) return;
+  if (onTV()) return sheet('Remove this playlist from your account?', [{ t: 'Remove', s: p.name, icon: 'close', fn: go }]);
+  if (confirm(`${T('Remove this playlist from your account?')}\n${p.name}`)) go();
+}
+/** Live TV's "Find a channel": across your favourites, recently watched and playlists (the ones this browser can read). */
+function bindFindChannel() {
+  const favs = S.favs || [], recents = S.recents || [];
   let qt, run = 0;
   $('#lt-q').oninput = e => { clearTimeout(qt); qt = setTimeout(async () => {
     const q = e.target.value.trim().toLowerCase(), box = $('#lt-found'), me = ++run;
@@ -2859,11 +2903,41 @@ async function liveTvView(token) {
     box.innerHTML = hits.length ? hits.map((c, i) => chCard(c, i, favSet)).join('') : `<p class="dim">${T('Try a different name.')}</p>`;
     if (hits.length) bindChannels(box, hits);
   }, 200); };
+}
+
+/**
+ * Live TV on a TV, as the apps' (LiveTvHome.kt): the channel you watched last (what's on now when its guide says), your
+ * channels as tiles; beside them your playlists and the two ways to add one, then the free channels.
+ */
+function liveTvHome(token) {
+  const favs = S.favs || [], recents = S.recents || [], lists = S.iptv || [], last = recents[0] && savedToCh(recents[0]);
+  const name = last && chName(cleanName(last.name));
+  const tile = (attrs, icon, tint, n, label, sub) => `<a class="qs on" ${attrs} style="--t:${tint}"><span class="qs-top">${ic(icon)}<span class="tvh-n">${n}</span></span><b>${esc(T(label))}</b><small>${esc(T(sub))}</small></a>`;
+  const place = c => `<a class="lt-tile" href="#/tv/free/${c.key}" style="--c1:${c.c1};--c2:${c.c2}"><b>${esc(T(c.name))}</b><span class="lt-big">${c.emoji}</span></a>`;
+  view.innerHTML = tvCols(`<h1 class="setb-title">${T('Live TV')}</h1>
+    ${last ? `<button class="tvh-lead tvh-last" id="lt-last" type="button" aria-label="${esc(T('Watch again') + ' ' + name)}" style="--t:#2DD4BF"><i class="tvh-clock" aria-hidden="true"></i><span class="prev-chip" style="--accent:#FF4D5E"><i></i>${T('On now')}</span>
+      <span class="tvh-t"><span class="tvh-logo"><em>${esc(name.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase())}</em>${last.logo ? `<img src="${esc(last.logo)}" alt="" data-err="remove">` : ''}</span><span class="tvh-tt"><b id="lt-now">${esc(name)}</b><small id="lt-next">${T('Watch again')}</small></span></span>
+      <span class="lib-play">${ic('play')}</span><span class="tvh-prog" id="lt-prog" hidden><i></i></span></button>` : ''}
+    ${libLab('Your channels', '#FBBF24')}<div class="qsw tvh-3">${tile('href="#/tv/my/fav"', 'heart', '#FF5C9A', favs.length, 'Favourites', 'Hold OK to add')}${tile('href="#/tv/my/recent"', 'history', '#60A5FA', recents.length, 'Recently watched', 'Channels you watched')}${tile(lists.length ? `href="#/tv/src/${esc(lists[0].id)}"` : 'href="#" id="lt-pl"', 'livetv', '#A78BFA', lists.length, 'My playlists', lists.length ? 'Your TV subscription' : 'None yet')}</div>`,
+  `${favs.length || recents.length || lists.length ? `<label class="ch-search lt-find">${ic('search')}<input id="lt-q" type="search" placeholder="${esc(T('Find a channel'))}" autocomplete="off"></label><div class="ch-rows" id="lt-found"></div>` : ''}
+    ${libLab('My playlists', '#A78BFA')}<div class="ngroup">${lists.map(p => tvRow('a', `href="#/tv/src/${esc(p.id)}" data-pl="${esc(p.id)}"`, p.kind === 'xtream' ? 'lock' : 'link', '#A78BFA', p.name, p.kind === 'xtream' ? 'Login' : 'Playlist link')).join('')}
+      ${tvRow('button', 'type="button" id="add-pl"', 'link', '#A78BFA', 'Add a playlist link', 'A web address your provider sent (M3U)')}${tvRow('button', 'type="button" id="add-xt"', 'lock', '#A78BFA', 'Add a login', 'Server, username and password (Xtream Codes)')}</div>
+    <p class="srch-hint">${esc(T(lists.length ? 'Hold OK on a playlist to remove it.' : "Use a playlist or login from a provider you subscribe to. It's saved in your account, so it appears on all your devices."))}</p>
+    ${libLab('Countries', '#FF5C9A')}<div class="lt-tiles">${TV_COUNTRIES.map(place).join('')}</div>${libLab('Categories', '#FF5C9A')}<div class="lt-tiles">${TV_CATS.map(place).join('')}</div>
+    <p class="srch-hint">${T('Free channels come from iptv-org, an open list of streams the broadcasters publish themselves. Some may be offline or blocked outside their country.')}</p>`);
+  if ($('#lt-q')) bindFindChannel();
   $('#add-pl').onclick = () => addPlaylistSheet(false);
   $('#add-xt').onclick = () => addPlaylistSheet(true);
-  view.querySelectorAll('[data-del]').forEach(x => x.onclick = e => { e.preventDefault(); e.stopPropagation();
-    const p = (S.iptv || []).find(q => q.id === x.dataset.del); if (!p || !confirm(`${T('Remove this playlist from your account?')}\n${p.name}`)) return;
-    S.iptv = S.iptv.filter(q => q.id !== p.id); saveSettings(); liveTvView(token); });
+  if ($('#lt-pl')) $('#lt-pl').onclick = e => { e.preventDefault(); addPlaylistSheet(false); };
+  view.querySelectorAll('[data-pl]').forEach(x => x.oncontextmenu = e => { e.preventDefault(); removePlaylist(x.dataset.pl, token); });
+  if (!last) return;
+  $('#lt-last').onclick = () => playChannel(recents.map(savedToCh), 0);
+  xtGuide(last.url).then(g => {
+    const [now, next] = g || [], bar = $('#lt-prog');
+    if (!now || token !== routeToken || !bar) return;
+    $('#lt-now').textContent = now.title; $('#lt-next').textContent = name + (next ? ` · ${T('Next')}: ${next.title}` : '');
+    bar.hidden = false; bar.firstElementChild.style.width = Math.max(0, Math.min(1, (Date.now() - now.start) / (now.end - now.start))) * 100 + '%';
+  }).catch(() => {});
 }
 
 /** Favourites / Recently watched: one channel a row (logo, name, category), as in the phone app. Long-press = favourite. */
@@ -3251,6 +3325,7 @@ function minutesLeft(pos, dur) {
   if (!(dur > 0) || !(pos > 0) || pos >= dur) return null;
   return Math.ceil((dur - pos) / 60000);
 }
+const seasonsText = n => n === 1 ? T('1 Season') : `${n} ${T('Seasons')}`;
 /** Episode search: a number finds that episode; words find names that contain them (accents ignored). */
 function episodeMatches(q, number, name) {
   q = String(q || '').trim();
@@ -3295,7 +3370,7 @@ async function detailsView(type, id, token) {
   const trKey = bestTrailer(d.videos);
   const canCast = SESSION || /Chrome\//.test(navigator.userAgent);
   const meta = [yearsOf(d.release_date || d.first_air_date, type === 'tv' ? d.last_air_date : null, d.status === 'Ended' || d.status === 'Canceled'),
-    type === 'movie' && runtime ? `${Math.floor(runtime / 60) ? Math.floor(runtime / 60) + 'h ' : ''}${runtime % 60}m` : '', type === 'tv' ? `${seasons.length} ${T('Seasons')}` : ''].filter(Boolean);
+    type === 'movie' && runtime ? `${Math.floor(runtime / 60) ? Math.floor(runtime / 60) + 'h ' : ''}${runtime % 60}m` : '', type === 'tv' ? seasonsText(seasons.length) : ''].filter(Boolean);
   // sense: words with two meanings ("Cast" = send to a TV here, not the actors), as the apps' t(en, sense)
   const act = (key, icon, label, on, sense) => `<button class="tp-act ${on ? 'on' : ''}" id="${key}">${ic(icon)}<span>${esc(sense && S.lang === 'ar' && window.LUMIO_AR?.[label + '|' + sense] || T(label))}</span></button>`;
   view.innerHTML = `<div class="tp">
@@ -7182,7 +7257,7 @@ function dwRoomsSheet(redraw) {
   const friends = dwPeople(null);
   const draw = () => {
     const root = dwSheet(T('Your rooms'), `<h2 class="dws-h">${T('Your rooms')}</h2><p class="dim">${T('Each room is its own diwaniya: its people, its nights, its picks. A room sees only itself.')}</p>
-      ${(DW.asks || []).map((a, i) => { const r = (DW.rooms || []).find(x => x.id === a.room_id); return r ? `<div class="dw-ask">${dwFace(a.avatar, a.name, 36)}<b>${esc(T('%1 asks to join %2').replace('%1', a.name).replace('%2', r.name))}</b><button class="btn sm" data-no="${i}">${T('Not now')}</button><button class="btn dw-go sm" data-in="${i}">${T('Let in')}</button></div>` : ''; }).join('')}
+      ${(DW.asks || []).map((a, i) => { const r = (DW.rooms || []).find(x => x.id === a.room_id); return r ? `<div class="dw-askrow">${dwFace(a.avatar, a.name, 36)}<b>${esc(T('%1 asks to join %2').replace('%1', a.name).replace('%2', r.name))}</b><button class="btn sm" data-no="${i}">${T('Not now')}</button><button class="btn dw-go sm" data-in="${i}">${T('Let in')}</button></div>` : ''; }).join('')}
       ${(DW.rooms || []).map(r => { const p = dwPeople(r.id), m = dwMine(r.id), c = dwRoomColor(r.color);
         return `<button class="dw-roomrow" style="--c:${c}" data-open="${r.id}"><span class="dw-rl">${esc(r.name.slice(0, 1).toUpperCase())}</span><span><b>${esc(r.name)}</b><small class="dim">${esc(T('%d people').replace('%d', p.length + 1) + (m?.notify === 'off' ? ' · ' + T('muted') : m?.quiet ? ' · ' + T('quiet at night') : ''))}</small></span>${dwFaces(p, 26)}</button>`; }).join('')}
       <div class="dw-newroom"><b class="dws-h2">${T('New room')}</b><input class="field" id="dwrn" maxlength="30" placeholder="${esc(T('Family, Shabab, Cousins…'))}" value="${esc(st.name)}">
@@ -7190,7 +7265,7 @@ function dwRoomsSheet(redraw) {
         ${friends.length ? dwLab(T('Who from your people?')) + `<div class="rx-ppl">${friends.map((f, i) => `<button class="rx-p ${st.picked.has(f.user_id) ? 'on' : ''}" style="--c:${dwRoomColor(st.color)}" data-p="${i}" aria-pressed="${st.picked.has(f.user_id)}"><span>${dwFace(f.avatar, f.name, 46)}<i>${ic('check')}</i></span><b>${esc(f.name)}</b></button>`).join('')}</div>` : ''}
         <button class="btn rx-go" id="dwmk" style="--c:${dwRoomColor(st.color)};--ink:#0B0B0F" ${st.name.trim() ? '' : 'disabled'}>${ic('check')}${T('Make the room')}</button>
         <small class="dim">${T("Then send its invite link from the room. It works for 3 days; people who use it ask to join and someone in the room lets them in. They see the room's people and what's shared in it, nothing else. Anyone can leave quietly.")}</small></div>
-      <div class="dw-lock">${ic('lock')}<span>${T("Nobody sees who you follow. There's no friends list to look at: people only meet inside a room you both are in.")}</span></div>`);
+      <div class="dw-hush">${ic('lock')}<span>${T("Nobody sees who you follow. There's no friends list to look at: people only meet inside a room you both are in.")}</span></div>`);
     const n = $('#dwrn', root); n.oninput = () => { st.name = n.value; $('#dwmk', root).disabled = !st.name.trim(); };
     root.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { st.color = +b.dataset.c; draw(); $(`[data-c="${st.color}"]`)?.focus(); });
     root.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const id = friends[+b.dataset.p].user_id; st.picked.has(id) ? st.picked.delete(id) : st.picked.add(id); b.classList.toggle('on'); b.setAttribute('aria-pressed', st.picked.has(id)); });
@@ -7212,7 +7287,7 @@ function dwRoomSheet(id, redraw) {
     const r = (DW.rooms || []).find(x => x.id === id); if (!r) return closeSheet();
     const people = dwPeople(id), addable = dwPeople(null).filter(f => !(f.rooms || []).includes(id)), m = dwMine(id), c = dwRoomColor(r.color), tv = onTV();
     const series = r.series, options = [...new Map((DW.feed || []).filter(p => p.title && p.title.type === 'tv').map(p => [p.title.tmdbId, p.title])).values()].slice(0, 8);
-    const root = dwSheet(r.name, `<h2 class="dws-h"><i class="dw-dot" style="background:${c}"></i>${esc(r.name)}</h2><p class="dim">${esc(T('%d people').replace('%d', people.length + 1))}</p>
+    const root = dwSheet(r.name, `<h2 class="dws-h"><i class="dw-rdot" style="background:${c}"></i>${esc(r.name)}</h2><p class="dim">${esc(T('%d people').replace('%d', people.length + 1))}</p>
       <div class="dw-fr">${dwFace(dwMyPic() || DW.me.avatar, DW.me.name, 44)}${people.map(f => dwFace(f.avatar, f.name, 44, f.online)).join('')}</div>
       <button class="btn rx-go" id="dwinv" style="--c:#34D399;--ink:#04241A">${ic('send')}${T(tv ? 'Show the invite code' : 'Send the invite link')}</button>
       ${code ? `<div class="dw-codebox"><b>${esc(code.replace(/(.{4})/, '$1 '))}</b><small class="dim">${T('lumiotv.github.io → Diwaniya → Join a room. Works for 3 days.')}</small>${tv ? '' : `<a class="btn" href="${esc(dwWa(dwRoomInvite(r.name, code)))}" target="_blank" rel="noopener">${T('Send on WhatsApp')}</a><button class="btn" id="dwcp">${T('Copy the link')}</button>`}</div>` : ''}
@@ -7267,7 +7342,7 @@ function dwWhenHTML(w) {
   return dwLab(T('When?')) + `<div class="rx-days">${w.quick.map(([k, l, ms]) => `<button class="${w.key === k ? 'on' : ''}" data-wk="${k}"><b>${esc(T(l))}</b><small>${esc(k === 'now' ? T('Start together') : dwTime(ms))}</small></button>`).join('')}
     <button class="${w.key === 'pick' ? 'on' : ''}" data-wk="pick"><b>${T('Pick a time')}</b><small>${esc(w.key === 'pick' ? dwDay(w.at) + ' ' + dwTime(w.at) : T('Any day'))}</small></button></div>
     ${w.key === 'pick' ? `<div class="dw-week">${[0, 1, 2, 3, 4, 5, 6].map(d => { const ms = w.now + d * 864e5; return `<button class="${w.day === d ? 'on' : ''}" data-wd="${d}"><small>${esc(d === 0 ? T('Today') : dwDay(ms))}</small><b>${new Date(ms).getDate()}</b></button>`; }).join('')}</div>
-      <div class="dw-step"><button data-ws="-15" aria-label="${esc(T('15 minutes earlier'))}">−</button><b>${esc(dwTime(w.at))}</b><button data-ws="15" aria-label="${esc(T('15 minutes later'))}">+</button></div><small class="dim dw-c">${T('− and + move 15 minutes')}</small>` : ''}`;
+      <div class="dw-step"><button data-ws="-15" aria-label="${esc(T('15 minutes earlier'))}">−</button><b>${esc(dwTime(w.at))}</b><button data-ws="15" aria-label="${esc(T('15 minutes later'))}">+</button></div><small class="dim dw-under">${T('− and + move 15 minutes')}</small>` : ''}`;
 }
 function dwWhenWire(root, w, redraw) {
   root.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { w.key = b.dataset.wk; const q = w.quick.find(x => x[0] === w.key); w.at = q ? q[2] : dwWhenPick(w.now, w.day, w.mins); redraw(); root.querySelector(`[data-wk="${w.key}"]`)?.focus(); });
@@ -7276,7 +7351,7 @@ function dwWhenWire(root, w, redraw) {
 }
 /** Who it goes to: all your friends, or one of your rooms. */
 const dwRoomPickHTML = sel => (DW.rooms || []).length ? dwLab(T('Goes to')) + `<div class="rx-quick dw-rp">${[['', T('All my friends'), '#34D399'], ...(DW.rooms || []).map(r => [r.id, r.name, dwRoomColor(r.color)])]
-  .map(([id, n, c]) => `<button class="${(sel == null ? '' : sel) === id ? 'on' : ''}" style="--c:${c}" data-rp="${id}"><i class="dw-dot" style="background:${c}"></i>${esc(n)}</button>`).join('')}</div>` : '';
+  .map(([id, n, c]) => `<button class="${(sel == null ? '' : sel) === id ? 'on' : ''}" style="--c:${c}" data-rp="${id}"><i class="dw-rdot" style="background:${c}"></i>${esc(n)}</button>`).join('')}</div>` : '';
 
 /** Plan a night from the tab: what, when, who, and a reminder; Now starts it at once and rings everyone. */
 function dwPlan(room, preset = null, presetAt = null, redraw = () => {}) {
@@ -7295,7 +7370,7 @@ function dwPlan(room, preset = null, presetAt = null, redraw = () => {}) {
   const draw = () => {
     const people = dwPeople(st.room), shown = st.search && st.found.length ? st.found : list, r = st.room != null ? (DW.rooms || []).find(x => x.id === st.room) : null;
     const nowish = w.at - Date.now() < 120000;
-    const root = dwSheet(T('Plan a night'), `<h2 class="dws-h">${T('Plan a night')}</h2><p class="dim">${T('in')} <i class="dw-dot" style="background:${r ? dwRoomColor(r.color) : '#34D399'}"></i><b>${esc(r ? r.name : T('All my friends'))}</b></p>
+    const root = dwSheet(T('Plan a night'), `<h2 class="dws-h">${T('Plan a night')}</h2><p class="dim">${T('in')} <i class="dw-rdot" style="background:${r ? dwRoomColor(r.color) : '#34D399'}"></i><b>${esc(r ? r.name : T('All my friends'))}</b></p>
       ${dwLab(T('What are we watching?'), `<button class="rx-every" id="dwps">${ic('search')}${T('Search')}</button>`)}
       ${st.search ? `<input class="field" id="dwpq" placeholder="${esc(T('A film or series'))}" value="${esc(st.q)}">` : ''}
       <div class="dw-posters">${shown.length ? shown.map((t, i) => `<button class="${st.title && st.title.type + ':' + st.title.tmdbId === t.type + ':' + t.tmdbId ? 'on' : ''}" data-t="${i}" aria-label="${esc(t.title)}">${dwPoster(t.poster) ? `<img src="${esc(dwPoster(t.poster))}" alt="">` : `<span>${esc(t.title)}</span>`}<i>${ic('check')}</i></button>`).join('') : `<p class="dim">${T('Add something to your list, or search.')}</p>`}</div>
@@ -7305,7 +7380,7 @@ function dwPlan(room, preset = null, presetAt = null, redraw = () => {}) {
         : `<p class="dim">${T(st.room == null ? 'A night needs your people. Add someone first.' : 'Nobody else is in this room yet. Invite them first.')}</p>`}
       <div class="rx-priv"><span class="rx-pi">${ic('bell')}</span><div><b>${T('Remind everyone')}</b><small>${T('10 minutes before, and when the room opens')}</small></div>${dwSw('dwrm', st.remind)}</div>
       <button class="btn rx-go" id="dwpg" style="--c:#FF8A5C;--ink:#2A1206" ${st.title && guests.size ? '' : 'disabled'}>${ic(nowish ? 'play' : 'cal')}${esc(nowish ? T('Start now') : T('Plan %s').replace('%s', dwLong(w.at)))}</button>
-      <small class="dim dw-c">${T('With Now, everyone gets a ring and you start together.')}</small>`, 'dwplan');
+      <small class="dim dw-under">${T('With Now, everyone gets a ring and you start together.')}</small>`, 'dwplan');
     dwWhenWire(root, w, draw);
     $('#dwps', root).onclick = () => { st.search = !st.search; draw(); $('#dwpq')?.focus(); };
     const q = $('#dwpq', root);
@@ -7423,7 +7498,7 @@ async function dwFriendPage(f, redraw, chat = false) {
       ${posts == null ? '<div class="skel" style="height:177px;border-radius:12px"></div>' : picks.length ? `<div class="rail">${picks.map(p => `<a class="dw-pickp" href="#/details/${esc(p.title.type)}/${+p.title.tmdbId}"><span class="dw-pp">${dwPoster(p.title.poster) ? `<img src="${esc(dwPoster(p.title.poster).replace('/w185/', '/w342/'))}" alt="${esc(p.title.title)}" loading="lazy">` : ''}</span>${p.stars ? `<span class="dw-stars">${'★'.repeat(p.stars)}${'☆'.repeat(5 - p.stars)}</span>` : ''}<small>${esc(p.note ? '“' + p.note + '”' : p.title.title)}</small></a>`).join('')}</div>`
         : `<p class="dim">${T('No picks shared with you yet.')}</p>`}
       ${moments.length ? `<div class="nlab dw-lab" style="--t:#F472B6"><i></i>${T('Moments they left')}</div>${moments.map(ms => `<a class="dwp-mom" href="#/details/${esc(ms[0].title.type)}/${+ms[0].title.tmdbId}"><b>${esc(T('%d in %s').replace('%d', ms.length).replace('%s', dwLabel(ms[0].title)))}</b><small class="dim">${T('Hidden until you get there. No spoilers.')}</small>${ic('lock')}</a>`).join('')}` : ''}
-      <div class="dw-lock">${ic('lock')}<span>${esc(T('You see what %s shares. Their private titles, other rooms and who they know never show here.').replace('%s', f.name))}</span></div></div>`;
+      <div class="dw-hush">${ic('lock')}<span>${esc(T('You see what %s shares. Their private titles, other rooms and who they know never show here.').replace('%s', f.name))}</span></div></div>`;
   };
   const draw = () => {
     const keep = document.activeElement && el.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null;
@@ -8289,8 +8364,8 @@ function partySheet() {
       <button class="btn p-start" id="pcreate" ${can ? '' : 'disabled'}>${ic('group')}${T('Start a watch party')}</button>
       <b>${T('Join with a code')}</b><form id="pjoin" class="prow"><input class="field" id="pjc" placeholder="ABC123" maxlength="8" autocapitalize="characters" autocomplete="off"><button class="btn tonal">${T('Join')}</button></form></div>`
     : `<div class="pbody">
-      <div class="p-head"><h3 class="p-title">${T('Watch party')}</h3><span class="p-live ${PARTY.connected ? 'on' : ''}"><i></i>${esc((PARTY.connected ? T('Live') + ' · ' : '') + T('%d watching').replace('%d', PARTY.members.length))}</span></div>
-      <div class="p-strip"><div><small>${T('Party code')}</small><b>${esc(PARTY.code.replace(/(.{3})/, '$1 '))}</b></div><button class="p-qrb" id="pqrb" aria-label="${esc(T('Show the QR'))}">${ic('qr')}</button>${tv ? '' : `<button class="p-inv" id="pshare">${ic('send')}${T('Invite')}</button>`}
+      <div class="p-head"><h3 class="p-title">${T('Watch party')}</h3><span class="ps-live ${PARTY.connected ? 'on' : ''}"><i></i>${esc((PARTY.connected ? T('Live') + ' · ' : '') + T('%d watching').replace('%d', PARTY.members.length))}</span></div>
+      <div class="ps-code"><div><small>${T('Party code')}</small><b>${esc(PARTY.code.replace(/(.{3})/, '$1 '))}</b></div><button class="p-qrb" id="pqrb" aria-label="${esc(T('Show the QR'))}">${ic('qr')}</button>${tv ? '' : `<button class="p-inv" id="pshare">${ic('send')}${T('Invite')}</button>`}
         ${tv || PARTY.showQr ? `<div class="p-qrrow">${qr()}<small>${T('Scan with a phone\'s camera to join, or type the code in Lumio → Settings → Watch party.')}</small></div>` : ''}</div>
       ${seats}
       ${isHost() ? PARTY.requests.map(m => `<div class="preq">${esc(m.name)} ${T('asks for control')} <button data-give="${esc(m.id)}">${T('Allow')}</button></div>`).join('') : ''}

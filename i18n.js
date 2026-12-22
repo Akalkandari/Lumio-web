@@ -2132,6 +2132,8 @@ window.LUMIO_AR = {
 "Add a login": "أضف تسجيل دخول",
 "On now": "يُعرض الآن",
 "Watch again": "شاهد مجددًا",
+"Hold OK on a playlist to remove it.": "اضغط OK مطولًا على قائمة لإزالتها.",
+"1 Season": "موسم واحد",
 "Hold OK on a channel to add it to Favourites.": "اضغط OK مطولًا على قناة لإضافتها إلى المفضلة.",
 "Movies, series and actors": "أفلام ومسلسلات وممثلون",
 "Browse": "تصفّح",
