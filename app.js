@@ -1169,11 +1169,13 @@ function tmdbWith(key, path) {
   return cache.get(ck);
 }
 const typed = (list, type) => (list || []).map(x => Object.assign(x, { media_type: x.media_type || type })).filter(x => x.media_type === 'movie' || x.media_type === 'tv');
+/** The id addons are asked with: IMDb's, or "tmdb:N" when TMDB knows none (many new Arabic series; Aradeb takes both). Same as TmdbDetails.imdb in the app. */
+const addonId = d => d.imdb_id || d.external_ids?.imdb_id || `tmdb:${d.id}`;
 const api = {
   trending: (type = 'all', win = 'week', page = 1) => tmdb(`trending/${type}/${win}?page=${page}`).then(r => typed(r.results, type)),
   list: (type, kind, page = 1) => tmdb(`${type}/${kind}?page=${page}`).then(r => typed(r.results, type)),
   search: q => tmdb(`search/multi?query=${encodeURIComponent(q)}&include_adult=false`).then(r => typed(r.results)),
-  details: (type, id) => tmdb(`${type}/${id}?append_to_response=external_ids,credits,images,videos&include_image_language=ar,en,null&include_video_language=en,ar,null`),
+  details: (type, id) => tmdb(`${type}/${id}?append_to_response=external_ids,credits,images,videos&include_image_language=ar,en,null&include_video_language=en,ar,null`).then(d => { d.imdb_id = addonId(d); return d; }),
   person: id => tmdb(`person/${id}?append_to_response=combined_credits`),
   season: (id, n) => tmdb(`tv/${id}/season/${n}`).then(r => r.episodes || []),
   collection: id => tmdb(`collection/${id}`),
@@ -1533,18 +1535,34 @@ function srcNote(key, change) {
   if (typeof dispatchEvent === 'function') dispatchEvent(new CustomEvent('lumio:sources', { detail: key }));
 }
 const srcWords = p => p.answered < p.addons ? [true, 'Finding sources… {n} found'] : !p.found ? [false, 'No sources found'] : p.found === 1 ? [false, '1 source ready'] : [false, '{n} sources ready'];
+/**
+ * Why an add-on gave no copy: its own words (Aradeb and others answer with a line of text instead of a video when
+ * something is wrong), or that it was too slow (streams null). '' when it simply has none. Same as SourceSearch.note in the app.
+ */
+function srcWhy(addon, streams, arabic) {
+  if (!streams) return `${addon}: ${T('no answer in time. Try again in a moment.')}`;
+  const said = streams.find(x => !x.url && !x.infoHash); if (!said) return '';
+  const parts = String(said.title || said.description || said.name || '').split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+  const text = parts.find(p => /[\u0600-\u06FF]/.test(p) === arabic) || parts[0];
+  return text ? `${addon}: ${text.slice(0, 300)}` : '';
+}
 /* source-count helpers: end */
 async function getStreams(type, imdb, season, episode) {
   const st = type === 'tv' ? 'series' : 'movie';
   const id = season != null ? `${imdb}:${season}:${episode}` : imdb;
   const asked = S.addons.filter(a => supports(a, 'stream')), key = srcKey(type, imdb, season, episode);
-  srcNote(key, () => ({ addons: asked.length, answered: 0, found: 0 }));
+  srcNote(key, () => ({ addons: asked.length, answered: 0, found: 0, notes: [] }));
   const lists = await Promise.all(asked.map(a =>
-    getJSON(`${addonBase(a)}/stream/${st}/${id}.json`).then(r => (r.streams || []).filter(x => x.url).map(x => {
-      const label = (x.name || a.name).replace(/\n/g, ' '), details = [x.title, x.description].filter(Boolean).join('\n');
-      const all = label + ' ' + details;
-      return { addon: a.name, label, details, url: x.url, file: String(x.behaviorHints?.filename || ''), q: quality(all), h: hdr(all), a: audioTag(all), gb: sizeGb(all), imax: imax(all) };
-    })).catch(() => []).then(list => { srcNote(key, p => p && { ...p, answered: Math.min(p.addons, p.answered + 1), found: p.found + list.length }); return list; })));
+    getJSON(`${addonBase(a)}/stream/${st}/${id}.json`).then(r => r.streams || []).catch(e => e.name === 'AbortError' ? null : []).then(said => {
+      const list = (said || []).filter(x => x.url).map(x => {
+        const label = (x.name || a.name).replace(/\n/g, ' '), details = [x.title, x.description].filter(Boolean).join('\n');
+        const all = label + ' ' + details;
+        return { addon: a.name, label, details, url: x.url, file: String(x.behaviorHints?.filename || ''), q: quality(all), h: hdr(all), a: audioTag(all), gb: sizeGb(all), imax: imax(all) };
+      });
+      const why = srcWhy(a.name, said, S.lang === 'ar');
+      srcNote(key, p => p && { ...p, answered: Math.min(p.addons, p.answered + 1), found: p.found + list.length, notes: why ? [...p.notes, why] : p.notes });
+      return list;
+    })));
   // Best picture first, then the richest sound, then the biggest file (more bitrate at the same resolution)
   const rank = s => ({ '4K': 0, '1080p': 1, '720p': 2 }[s.q] ?? 3) * 100 + ({ 'Dolby Vision': 0, 'HDR10+': 1, HDR: 2 }[s.h] ?? 3) * 10 + (s.a ? AUDIO_RANK.indexOf(s.a) : 7);
   return lists.flat().sort((a, b) => rank(a) - rank(b) || b.gb - a.gb);
@@ -3824,7 +3842,6 @@ async function streamsView(type, id, season, episode, token) {
   artTint(d.poster_path).then(c => { const x = $('.srx'); if (c && x) x.style.setProperty('--pt', themed(c)); });
   const fail = (h, m, extra) => { cards.innerHTML = msg(h, m, extra); $('#xplay').disabled = true; };
   if (!S.addons.some(a => supports(a, 'stream'))) return fail('No sources installed yet', 'Add one in Settings → Sources.', `<a class="btn acc" href="#/settings/addons">${T('Check my sources')}</a>`);
-  if (!imdb) return fail('No streams', "This title has no IMDb id, so addons can't look it up.");
   // the live count while add-ons answer (the same look-up the title page started, when there was one)
   const key = srcKey(type, imdb, season, episode), drawSrc = () => { const box = $('#d-src'), p = SRC.get(key); if (box && p) box.innerHTML = srcLine(p); };
   const onSrc = ev => { if (ev.detail === key) drawSrc(); else if (!$('#d-src')) removeEventListener('lumio:sources', onSrc); };
@@ -3832,7 +3849,7 @@ async function streamsView(type, id, season, episode, token) {
   const streams = rankStreams(await getStreams(type, imdb, season, episode), d.original_language);
   removeEventListener('lumio:sources', onSrc);
   if (!cards.isConnected) return;
-  if (!streams.length) return fail('No copies yet', 'Your sources have nothing for this title right now. New releases often appear within a day or two.', `<div class="row-btns" style="justify-content:center"><button class="btn white" data-act="retry">${ic('replay')}${T('Try again')}</button><a class="btn tonal" href="#/settings/addons">${T('Check my sources')}</a></div>`);
+  if (!streams.length) return fail('No copies yet', SRC.get(key)?.notes.join('\n') || 'Your sources have nothing for this title right now. New releases often appear within a day or two.', `<div class="row-btns" style="justify-content:center"><button class="btn white" data-act="retry">${ic('replay')}${T('Try again')}</button><a class="btn tonal" href="#/settings/addons">${T('Check my sources')}</a></div>`);
   const versions = srxVersions(streams, scr);
   let sel = 0;
   const comma = S.lang === 'ar' ? '، ' : ', ';
