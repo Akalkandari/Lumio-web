@@ -470,11 +470,13 @@
   function heroStep(dir) {
     // Home's banner, or a streaming service's cards (svx-info / svx-track)
     const act = document.activeElement, info = act && act.closest('.hero-info, .svx-info');
-    const track = info && document.getElementById(info.classList.contains('svx-info') ? 'svx-track' : 'hero-track');
-    if (!info || !track) return false;
+    const go = info && info.svxGo;   // a service's banner moves on by itself (every style, not only the cards)
+    const track = info && !go && document.getElementById(info.classList.contains('svx-info') ? 'svx-track' : 'hero-track');
+    if (!info || (!go && !track)) return false;
     const btns = candidates(info), i = btns.indexOf(act), rtl = document.dir === 'rtl';
     const back = (dir === 'ArrowLeft') !== rtl;
     if (back ? i > 0 : i < btns.length - 1) return false;
+    if (go) { go(back ? -1 : 1); return true; }
     const c = track.children, n = c.length, w = c[1] ? Math.abs(c[1].offsetLeft - c[0].offsetLeft) : track.clientWidth, at = Math.round(Math.abs(track.scrollLeft) / w);
     const to = back ? (at - 1 + n) % n : (at + 1) % n;
     track.scrollTo({ left: (rtl ? -1 : 1) * to * w, behavior: 'smooth' });

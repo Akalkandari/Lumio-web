@@ -78,8 +78,8 @@ const SERVICES = [
   ['netflix', 'Netflix', ['netflix'], 8, '#E50914', '#5A0408', 'heartbeat'],
   ['disney', 'Disney+', ['disney plus', 'disney+'], 337, '#1B3FD1', '#0A1A5C', 'orbit'],
   ['prime', 'Prime Video', ['amazon prime video', 'prime video'], 9, '#00A8E1', '#0B2B45', 'shine'],
+  ['apple', 'Apple TV', ['apple tv', 'apple tv plus', 'apple tv+'], 350, '#8E8E93', '#1C1C1E', 'flip'],   // TMDB now says "Apple TV"
   ['shahid', 'Shahid', ['shahid vip', 'shahid'], 1715, '#00C29A', '#003A2E', 'swing'],
-  ['apple', 'Apple TV+', ['apple tv plus', 'apple tv+'], 350, '#8E8E93', '#1C1C1E', 'flip'],
   ['max', 'HBO Max', ['max', 'hbo max'], 1899, '#7B2FF7', '#1A0B4A', 'ripple'],
   ['hulu', 'Hulu', ['hulu'], 15, '#1CE783', '#0B4A2C', 'swing'],
   ['paramount', 'Paramount+', ['paramount plus', 'paramount+', 'paramount plus premium'], 531, '#0064FF', '#001E5C', 'tilt'],
@@ -1259,7 +1259,7 @@ function loadServices() {
     .then(([a, b]) => {
       const all = [...a, ...b];
       if (!all.length) return SERVICES;
-      const match = (s, list) => list.filter(p => s.aliases.includes(String(p.provider_name).trim().toLowerCase()));
+      const match = (s, list) => list.filter(p => s.aliases.includes(String(p.provider_name).trim().toLowerCase()) || s.ids.split('|').includes(String(p.provider_id)));   // by name or TMDB id (renames)
       // Regional services (Shahid, OSN+) are always shown: outside their home region, browse that region's catalog
       const homes = [...new Set(SERVICES.filter(s => s.home && !match(s, all).length).map(s => s.home))];
       return Promise.all(homes.map(r => Promise.all(['movie', 'tv'].map(t => tmdb(`watch/providers/${t}?watch_region=${r}`).then(x => x.results || []).catch(() => [])))
@@ -3085,12 +3085,12 @@ async function catalogView(kind, key, token) {
  *   rank: outline, badge, circle, arabic (Arabic digits), list (numbered list), slim, corner, box, deco (Roman numerals)
  */
 const SVC_LOOK = {
-  netflix:     { bg: ['#000000', '#000000'], acc: '#E50914', btn: '#FFFFFF', head: 'bebas', up: 1, r: 4, hero: 'billboard', rank: 'outline', wide: ['new-tv'] },
-  disney:      { bg: ['#14245E', '#040714'], acc: '#3D8BFF', btn: '#F9F9F9', head: 'nunito', r: 10, hero: 'carousel', rank: 'badge', wide: ['new-movie'], fx: 'stars' },
+  netflix:     { bg: ['#000000', '#000000'], acc: '#E50914', btn: '#E50914', head: 'bebas', up: 1, r: 4, hero: 'billboard', rank: 'outline', wide: ['new-tv'] },
+  disney:      { bg: ['#14245E', '#040714'], acc: '#3D8BFF', btn: '#0063E5', head: 'nunito', r: 10, hero: 'carousel', rank: 'badge', wide: ['new-movie'], fx: 'stars' },
   prime:       { bg: ['#0F171E', '#0F171E'], acc: '#00A8E1', btn: '#00A8E1', head: 'inter', r: 6, hero: 'split', rank: 'circle', wide: ['new-movie', 'new-tv'], fx: 'shine' },
   shahid:      { bg: ['#06281F', '#03110D'], acc: '#00C29A', btn: '#00C29A', head: 'kufi', r: 8, hero: 'billboard', rank: 'arabic', wide: ['pop-movie'], fx: 'lattice', gold: 1 },
   apple:       { bg: ['#000000', '#000000'], acc: '#F5F5F7', btn: '#F5F5F7', head: 'inter', r: 14, hero: 'minimal', rank: 'list', wide: ['new-tv', 'new-movie'] },
-  max:         { bg: ['#000000', '#0A1450'], acc: '#6F86FF', btn: '#FFFFFF', head: 'inter', up: 1, ls: .14, r: 4, hero: 'letterbox', rank: 'slim', wide: ['pop-tv'], fx: 'beam' },
+  max:         { bg: ['#000000', '#0A1450'], acc: '#6F86FF', btn: '#2547FF', head: 'inter', up: 1, ls: .14, r: 4, hero: 'letterbox', rank: 'slim', wide: ['pop-tv'], fx: 'beam' },
   hulu:        { bg: ['#0B0C0F', '#0B0C0F'], acc: '#1CE783', btn: '#1CE783', head: 'sora', low: 1, r: 16, hero: 'carousel', rank: 'corner', wide: ['new-tv'] },
   paramount:   { bg: ['#001E5C', '#00060F'], acc: '#4D8DFF', btn: '#0064FF', head: 'inter', r: 8, hero: 'split', rank: 'circle', wide: ['new-tv'], fx: 'horizon' },
   peacock:     { bg: ['#000000', '#000000'], acc: '#FFB800', btn: '#FFB800', head: 'sora', r: 10, hero: 'carousel', rank: 'badge', wide: ['pop-movie'], fx: 'halo' },
@@ -3161,16 +3161,33 @@ const hpSvc = {};
 function svcHero(s, L, picks) {
   const box = $('#svx-hero'); if (!box) return;
   if (!picks.length) { box.remove(); return; }
-  const many = L.hero === 'carousel' ? picks.slice(0, 6) : L.hero === 'panels' ? picks.slice(0, 3) : picks.slice(0, 1);
-  const wide = innerWidth >= 700 || document.documentElement.classList.contains('tv');
+  // every style goes round the Top 10 (films and series); on a TV each one is a full picture like Netflix's billboard
+  // (Prime's split keeps its own), so the whole banner is on screen from the start
+  const tvs = document.documentElement.classList.contains('tv'), hero = tvs && L.hero !== 'split' ? 'billboard' : L.hero;
+  if (hero !== L.hero) box.closest('.svx')?.classList.replace('svx-h-' + L.hero, 'svx-h-' + hero);
+  const many = picks.slice(0, 10), n = many.length;
+  const wide = innerWidth >= 700 || tvs;
   const pic = (x, i) => img(IMG + (wide ? 'w1280' : 'w780') + x.backdrop_path, titleOf(x), i === 0);
-  box.innerHTML = (L.hero === 'carousel' ? `<div class="svx-track" id="svx-track">${many.map((x, i) => `<div class="svx-slide">${pic(x, i)}</div>`).join('')}</div>`
-    : L.hero === 'panels' ? `<div class="svx-panels">${many.map((x, i) => `<div class="svx-pn">${pic(x, i)}</div>`).join('')}<div class="svx-pn svx-pnew" aria-hidden="true">${esc(T('New'))}</div></div>`
-    : `<div class="svx-art">${pic(many[0], 0)}<i class="svx-beam" aria-hidden="true"></i></div>`) + `<div class="svx-info" id="svx-info"></div>`;
-  const info = $('#svx-info', box);
-  let at = -1;
+  box.innerHTML = (hero === 'carousel' ? `<div class="svx-track" id="svx-track">${many.map((x, i) => `<div class="svx-slide">${pic(x, i)}</div>`).join('')}</div>`
+    : hero === 'panels' ? `<div class="svx-panels">${[0, 1, 2].map(k => `<div class="svx-pn"><span class="svx-ly">${pic(many[k % n], k)}</span></div>`).join('')}<div class="svx-pn svx-pnew" aria-hidden="true">${esc(T('New'))}</div></div>`
+    : `<div class="svx-art"><span class="svx-ly">${pic(many[0], 0)}</span><i class="svx-beam" aria-hidden="true"></i></div>`) + `<div class="svx-info" id="svx-info"></div>`;
+  const info = $('#svx-info', box), track = $('#svx-track', box);
+  // a new picture fades in over the old one, which then goes
+  const swap = (el, x) => {
+    const old = el.querySelectorAll('.svx-ly'), ly = document.createElement('span'); ly.className = 'svx-ly in'; ly.innerHTML = pic(x, 1);
+    const beam = $('.svx-beam', el); beam ? el.insertBefore(ly, beam) : el.appendChild(ly);
+    setTimeout(() => old.forEach(o => o.remove()), 700);
+  };
+  let at = -1, timer = 0;
   const show = i => {
-    if (i === at || !many[i] || !info.isConnected) return; at = i; const x = many[i];
+    if (i === at || !many[i] || !info.isConnected) return;
+    const first = at < 0; at = i; const x = many[i];
+    if (!first && !track) {
+      if (hero === 'panels') box.querySelectorAll('.svx-pn:not(.svx-pnew)').forEach((el, k) => swap(el, many[(i + k) % n]));
+      else { const art = $('.svx-art', box); if (art) swap(art, x); }
+    }
+    // the remote stays on the same button while the words change under it
+    const keep = info.contains(document.activeElement) ? [...info.querySelectorAll('button, a')].indexOf(document.activeElement) : -1;
     const hb = heroButtons(x, { tint: L.btn, cls: 'svx-pp' });
     const rank = picks.indexOf(x) + 1;
     info.innerHTML = `<span class="svx-tag">${esc(`${s.name} · ${T(x.media_type === 'tv' ? 'Series' : 'Movie')}`)}${rank ? ` · #${rank}` : ''}</span>
@@ -3178,21 +3195,25 @@ function svcHero(s, L, picks) {
       <div class="meta svx-meta">${scoreSlot(x.media_type, x.id, 'hero-sc')}<span>${esc(metaLine(x))}</span></div>
       ${x.overview ? `<p class="svx-ov">${esc(x.overview)}</p>` : ''}
       <div class="row-btns hb-btns">${hb.html}</div>
-      ${many.length > 1 && L.hero === 'carousel' ? `<div class="dots">${many.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>` : ''}`;
+      ${n > 1 ? `<div class="dots" aria-hidden="true">${many.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>` : ''}`;
     hb.bind(info);
+    if (keep >= 0) { const b = info.querySelectorAll('button, a')[keep]; try { b && b.focus({ preventScroll: true }); } catch (e) { /* gone */ } }
     hpEnchant(hpSvc, x.media_type, x.id, box, $('.hb-play', info));
     logoPath(x.media_type, x.id).then(path => { const t = $('#svx-tl', info); if (path && t && at === i) t.innerHTML = titleArt(path, titleOf(x)); }).catch(() => {});
+    arm();
   };
-  show(0);
-  const track = $('#svx-track', box);
-  if (!track) return;
+  // on to the next one every 7 s (counted again after each change, and not while the page is out of sight)
+  const arm = () => { clearTimeout(timer); if (n > 1) timer = setTimeout(() => { if (!box.isConnected) return; if (document.hidden) return arm(); go(1); }, 7000); };
   const step = () => { const c = track.children; return c[1] ? Math.abs(c[1].offsetLeft - c[0].offsetLeft) : track.clientWidth; };   // a card and the gap after it
-  track.addEventListener('scroll', () => show(Math.round(Math.abs(track.scrollLeft) / step())), { passive: true });
-  const timer = setInterval(() => {
-    if (!track.isConnected) return clearInterval(timer);
-    if (document.hidden || box.contains(document.activeElement)) return;   // not while you're on its buttons
-    track.scrollTo({ left: (document.dir === 'rtl' ? -1 : 1) * ((at + 1) % many.length) * step(), behavior: 'smooth' });
-  }, 7000);
+  // one more or one fewer: the carousel scrolls (its scroll picks the words), the rest change in place
+  const go = d => {
+    const to = (at + d + n) % n;
+    if (track) track.scrollTo({ left: (document.dir === 'rtl' ? -1 : 1) * to * step(), behavior: 'smooth' });
+    else show(to);
+  };
+  info.svxGo = go;   // the TV remote's Left / Right on the banner's first / last button (tv.js heroStep)
+  show(0);
+  if (track) track.addEventListener('scroll', () => show(Math.round(Math.abs(track.scrollLeft) / step())), { passive: true });
 }
 async function forYou() {
   const seeds = LIB.slice().sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6);
@@ -4631,6 +4652,7 @@ function saveProgress() {
 // ---- Handoff: pause on one device, and the next one you open offers "Continue from 42:13". Same rules as the apps
 // (data/Handoff.kt): a Continue Watching place that changed on another device in the last 6 hours, offered once.
 const HO_KEY = 'lumio.handoff1', hoShown = new Set();
+let hoOffered = false;   // one card per opening of Lumio: a newer place waits for the next visit
 const hoGet = () => { try { return JSON.parse(localStorage.getItem(HO_KEY)) || {}; } catch (e) { return {}; } };
 const hoPut = h => { try { localStorage.setItem(HO_KEY, JSON.stringify(h)); } catch (e) { /* full */ } };
 const hoKey = e => `${e.type}-${e.id}@${e.updatedAt}`;
@@ -4659,8 +4681,8 @@ function handoffDone(e) { const h = hoGet(); h.dismissed = [...(h.dismissed || [
 /** On Home: "Continue from 42:13 — from another device" with Resume (the remote starts on it) and Not now. */
 function handoffOffer() {
   if (!/^(#\/?(home)?)?$/.test(location.hash) || PLAYER.v || document.querySelector('.pop-bg, .sheet, .welcome, .player, .profiles')) return;
-  const e = handoffCandidate(); if (!e) return;
-  hoShown.add(hoKey(e));
+  const e = hoOffered ? null : handoffCandidate(); if (!e) return;
+  hoShown.add(hoKey(e)); hoOffered = true;
   const clock = ms => { const s = Math.floor(ms / 1000); return s >= 3600 ? `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   const pic = e.backdrop || e.poster, ep = e.season != null && e.episode != null ? `S${e.season} • E${e.episode}  ·  ` : '';
   const bg = document.createElement('div'); bg.className = 'pop-bg';
