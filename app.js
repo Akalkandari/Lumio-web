@@ -104,6 +104,62 @@ const WORLD = [
   ['egyptian_movies', 'Egyptian Movies', '🏜️', 'eg', '#B45309', '#2E1505', 'with_origin_country=EG', null],
   ['turkish_movies', 'Turkish Movies', '🎞️', 'tr', '#B91C1C', '#2A0606', 'with_original_language=tr', null],
 ].map(([key, name, emoji, scene, c1, c2, mq, tq]) => ({ key, name, emoji, scene, c1, c2, mq, tq }));
+/**
+ * The Arabic and Turkish pages (two cards in Discover). lists: [label, type, TMDB filter, order, the addon list holding
+ * the same thing]; an installed addon with that list (Aradeb) comes first, then TMDB's. rows: the lists shown on "All",
+ * wide or numbered; chips: the filter buttons and the lists each one shows. The same table is in the apps
+ * (data/Regions.kt): change both together.
+ */
+const ARAB_GULF = 'with_original_language=ar&with_origin_country=KW|SA|AE|QA|BH|OM', ARAB = ARAB_GULF + '|EG|SY|LB|IQ|JO|PS|YE|MA|TN|DZ|LY|SD';
+const SHAHID_TV = 'with_original_language=ar&with_networks=3626';   // MBC Shahid: the where-to-watch data misses most of its newest series
+const KNOWN = '&vote_count.gte=3';   // TMDB's newest without it are mostly mislabelled or empty entries
+const RAMADAN = 'first_air_date.gte=2026-02-10&first_air_date.lte=2026-03-25';   // shortcut: this year's dates (and "Ramadan 2026" names), change both for Ramadan 2027
+const REGIONS = {
+  arabic: {
+    lists: {
+      'new-tv': ['Newest Arabic series', 'tv', ARAB + KNOWN, 'new', 'series/latest_arabic_series'],
+      'pop-tv': ['Popular Arabic series', 'tv', ARAB, 'popular', ''],
+      'ramadan-tv': ['Ramadan 2026', 'tv', 'with_original_language=ar&' + RAMADAN, 'popular', 'series/ramadan_series'],
+      'gulf-tv': ['Gulf series', 'tv', ARAB_GULF, 'popular', 'series/gulf_series'],
+      'shahid-tv': ['On Shahid', 'tv', SHAHID_TV, 'new', ''],
+      'new-movie': ['Newest Arabic movies', 'movie', ARAB + KNOWN, 'new', 'movie/latest_arabic_movies'],
+      'egypt-tv': ['Egyptian series', 'tv', 'with_original_language=ar&with_origin_country=EG', 'popular', 'series/egyptian_series'],
+      'egypt-movie': ['Egyptian movies', 'movie', 'with_original_language=ar&with_origin_country=EG', 'popular', 'movie/egyptian_movies'],
+      'gulf-movie': ['Gulf movies', 'movie', ARAB_GULF, 'popular', 'movie/gulf_movies'],
+      'syria-tv': ['Syrian series', 'tv', 'with_original_language=ar&with_origin_country=SY', 'popular', 'series/syrian_series'],
+      'syria-movie': ['Syrian movies', 'movie', 'with_original_language=ar&with_origin_country=SY', 'popular', 'movie/syrian_movies'],
+      'lebanon-tv': ['Lebanese series', 'tv', 'with_original_language=ar&with_origin_country=LB', 'popular', 'series/lebanese_series'],
+      'lebanon-movie': ['Lebanese movies', 'movie', 'with_original_language=ar&with_origin_country=LB', 'popular', 'movie/lebanese_movies'],
+      'shahid-movie': ['Movies on Shahid', 'movie', 'with_original_language=ar&with_watch_providers=1715&with_watch_monetization_types=flatrate&watch_region=SA', 'new', ''],
+      'theatre-movie': ['Arabic theatre', 'movie', '', 'popular', 'movie/arabic_theatre'],
+      'dubbed-movie': ['Dubbed in Arabic', 'movie', '', 'popular', 'movie/arabic_dubbed_movies'],
+      'top-movie': ['All-time favourites', 'movie', ARAB + '&vote_count.gte=20', 'top', ''],
+    },
+    rows: ['new-tv', 'pop-tv', 'ramadan-tv', 'gulf-tv', 'shahid-tv', 'new-movie', 'egypt-tv', 'egypt-movie', 'gulf-movie', 'syria-tv', 'lebanon-tv', 'theatre-movie', 'dubbed-movie', 'top-movie'],
+    chips: { 'Series': ['new-tv', 'pop-tv'], 'Movies': ['new-movie', 'top-movie'], 'Ramadan 2026': ['ramadan-tv'], 'Gulf': ['gulf-tv', 'gulf-movie'], 'Egyptian': ['egypt-tv', 'egypt-movie'],
+      'Syrian': ['syria-tv', 'syria-movie'], 'Lebanese': ['lebanon-tv', 'lebanon-movie'], 'On Shahid': ['shahid-tv', 'shahid-movie'], 'Theatre': ['theatre-movie'], 'Dubbed': ['dubbed-movie'] },
+  },
+  turkish: {
+    lists: {
+      'new-tv': ['Newest Turkish series', 'tv', 'with_original_language=tr' + KNOWN, 'new', 'series/turkish_series'],
+      'pop-tv': ['Popular Turkish series', 'tv', 'with_original_language=tr', 'popular', ''],
+      'new-movie': ['Newest Turkish movies', 'movie', 'with_original_language=tr' + KNOWN, 'new', 'movie/turkish_movies'],
+      'pop-movie': ['Popular Turkish movies', 'movie', 'with_original_language=tr', 'popular', ''],
+      'top-tv': ['Top rated Turkish series', 'tv', 'with_original_language=tr&vote_count.gte=20', 'top', ''],
+      'top-movie': ['Top rated Turkish movies', 'movie', 'with_original_language=tr&vote_count.gte=20', 'top', ''],
+    },
+    rows: ['new-tv', 'pop-tv', 'new-movie', 'pop-movie', 'top-tv'],
+    chips: { 'Series': ['new-tv', 'pop-tv'], 'Movies': ['new-movie', 'pop-movie'], 'Newest': ['new-tv', 'new-movie'], 'Most popular': ['pop-tv', 'pop-movie'], 'Top rated': ['top-tv', 'top-movie'] },
+  },
+};
+/** Shahid's page: its Arabic rows, under the banner (the service's name follows each label). */
+const SHAHID_ROWS = {
+  'ar-new': ['New Arabic series on', 'tv', SHAHID_TV, 'new', ''],
+  'ar-ramadan': ['Ramadan 2026 on', 'tv', SHAHID_TV + '&' + RAMADAN, 'popular', ''],
+  'ar-gulf': ['Gulf series on', 'tv', SHAHID_TV + '&with_origin_country=KW|SA|AE|QA|BH|OM', 'popular', ''],
+  'ar-levant': ['Syrian and Lebanese series on', 'tv', SHAHID_TV + '&with_origin_country=SY|LB', 'popular', ''],
+  'ar-egypt': ['Egyptian series on', 'tv', SHAHID_TV + '&with_origin_country=EG', 'popular', ''],
+};
 /** Each genre's emoji (its card's badge), same as the apps. */
 const GENRE_EMOJI = { action: '💥', adventure: '🧭', comedy: '😂', drama: '🎭', scifi: '🚀', horror: '👻', thriller: '🔪', anime: '🌸', bollywood: '💃', animation: '🎨',
   family: '👨‍👩‍👧', romance: '💕', crime: '🕵️', mystery: '🔍', fantasy: '🐉', documentary: '🌍', war: '🎖️', history: '🏛️', western: '🤠', music: '🎵', reality: '📺', kids: '🧸' };
@@ -213,6 +269,8 @@ const DECADES = [
 ].map(([key, label, from, c1, c2]) => ({ key, label, from, c1, c2 }));
 const DISCOVER = [
   { key: 'foryou', name: 'For You', sub: 'Picked from what you watch', emoji: '✨', c1: '#7C5CFF', c2: '#241466' },
+  { key: 'arabic', name: 'Arabic', sub: 'Gulf, Egypt, the Levant', emoji: '🐪', c1: '#E0A93B', c2: '#2A1A08' },
+  { key: 'turkish', name: 'Turkish', sub: 'Series and films from Turkey', emoji: '🌙', c1: '#E5343F', c2: '#3A0507' },
   { key: 'trending', name: 'Trending', sub: 'Hot this week', emoji: '🔥', c1: '#FF6B35', c2: '#5C1A00' },
   { key: 'popular', name: 'Most Popular', sub: "What everyone's watching", emoji: '⭐', c1: '#FFC300', c2: '#5C4600' },
   { key: 'top_rated', name: 'Top Rated', sub: 'All-time best', emoji: '🏆', c1: '#2EC4B6', c2: '#0A403B' },
@@ -346,13 +404,14 @@ const decadeLabel = (d, big) => `<span class="dlbl ${d.key}${big ? ' big' : ''}"
 /** Discover / Genres / Decades tiles: the category's most iconic film (most-voted on TMDB, or today's #1), never twice in a row. */
 const GENRE_FX = { action: 'ember', adventure: 'dust', comedy: 'bubbles', drama: 'candle', scifi: 'hyperspace', horror: 'fog', thriller: 'spotlight', anime: 'petals', animation: 'arc', family: 'stars',
   romance: 'hearts', crime: 'siren', mystery: 'mist', fantasy: 'magic', documentary: 'globe', war: 'searchlights', history: 'grain', western: 'sand', music: 'music', reality: 'flash', kids: 'bubbles' };
-const DISCOVER_FX = { foryou: 'magic', trending: 'ember', popular: 'flash', top_rated: 'rays' };
+const DISCOVER_FX = { foryou: 'magic', arabic: 'dust', turkish: 'dust', trending: 'ember', popular: 'flash', top_rated: 'rays' };
 const ROWART = {};
 function rowArt(row) {
   const all = raw.get('row_art', {}), c = all[row], ttl = row === 'discover' ? 12 * 3600e3 : 14 * 86400e3;
-  if (c && Date.now() - c.at < ttl) return Promise.resolve(c.map);
+  if (c && Date.now() - c.at < ttl && (row !== 'discover' || c.map.arabic)) return Promise.resolve(c.map);   // (kept before Arabic and Turkish had cards: asked again)
   return ROWART[row] || (ROWART[row] = (async () => {
     const picks = row === 'discover' ? [['foryou', async () => { const s = LIB.slice().sort((a, b) => b.updatedAt - a.updatedAt)[0]; return [...(s ? await api.recs(s.type, s.id) : []), ...await api.trending('all', 'day')]; }],
+        ...['arabic', 'turkish'].map(k => [k, () => api.discover('tv', REGIONS[k].lists['pop-tv'][2], 'popularity.desc', 1)]),
         ['trending', () => api.trending('all', 'week')], ['popular', () => api.list('movie', 'popular')], ['top_rated', () => api.list('movie', 'top_rated')]]
       : row === 'genres' ? GENRES.map(g => [g.key, () => api.discover(g.mq != null ? 'movie' : 'tv', (g.mq != null ? g.mq : g.tq) || '', 'vote_count.desc', 1)])
       : DECADES.map(d => [d.key, () => api.discover('movie', decadeQuery(d), 'vote_count.desc', 1)]);
@@ -2331,7 +2390,9 @@ async function upcomingView(token) {
 
 // ============================================================================ catalog
 function catalogInfo(kind, key) {
-  if (kind === 'discover') { const d = DISCOVER.find(x => x.key === key); return d && { title: d.name, sub: d.sub, emoji: d.emoji, row: 'discover', scene: 'fx_' + DISCOVER_FX[key], c1: d.c1, c2: d.c2, mq: '', tq: key === 'foryou' ? null : '', sortable: false }; }
+  if (kind === 'discover') { const d = DISCOVER.find(x => x.key === key), r = REGIONS[key];
+    if (d && r) return { title: d.name, sub: d.sub, emoji: d.emoji, row: 'discover', scene: 'fx_' + DISCOVER_FX[key], c1: d.c1, c2: d.c2, mq: r.lists['pop-tv'][2], tq: r.lists['pop-tv'][2], sortable: false };
+    return d && { title: d.name, sub: d.sub, emoji: d.emoji, row: 'discover', scene: 'fx_' + DISCOVER_FX[key], c1: d.c1, c2: d.c2, mq: '', tq: key === 'foryou' ? null : '', sortable: false }; }
   if (kind === 'service') { const s = SERVICES.find(x => x.key === key); return s && { title: s.name, sub: `Streaming now on ${s.name}`, service: s, c1: s.c1, c2: s.c2, sortable: true }; }
   if (kind === 'world') { const w = WORLD.find(x => x.key === key); return w && { title: w.name, sub: w.tq ? 'Series everyone is watching' : 'The best films', scene: 'tv_' + w.scene, c1: w.c1, c2: w.c2, mq: w.mq, tq: w.tq, sortable: true }; }
   if (kind === 'franchise') { const f = FRANCHISES.find(x => x.key === key); return f && { title: f.name, sub: 'Every film, in release order', franchise: f, scene: 'fx_' + f.fx, c1: f.c1, c2: f.c2, mq: franchiseQuery(f), tq: null, sortable: true, sorts: [ORDER_SORT, ...SORTS] }; }
@@ -3066,7 +3127,8 @@ async function catalogPage(kind, key, info, sorts, myType, mySort, page) {
   let res = [];
   try {
     const sort = sorts.find(s => s[0] === mySort);
-    if (sagaParts(info.franchise)) {
+    if (kind === 'discover' && REGIONS[key]) res = await api.discover(myType, info.tq, 'popularity.desc', page);
+    else if (sagaParts(info.franchise)) {
       if (page === 1) {
         const all = await api.parts(info.franchise.cols, info.franchise.movies), by = {
           order: (a, b) => a.release_date.localeCompare(b.release_date), new: (a, b) => b.release_date.localeCompare(a.release_date),
@@ -3085,6 +3147,7 @@ async function catalogPage(kind, key, info, sorts, myType, mySort, page) {
   return res;
 }
 async function catalogView(kind, key, token) {
+  if (kind === 'discover' && REGIONS[key]) return regionView(key, token);
   if (window.LumioTV && LumioTV.fastCatalog && LumioTV.fastCatalog(kind, key)) { view.innerHTML = ''; return; }   // Samsung TV: drawn with Lightning
   const info = catalogInfo(kind, key);
   if (!info) { location.replace('#/home'); return; }
@@ -3162,7 +3225,7 @@ const SVC_LOOK = {
   netflix:     { bg: ['#000000', '#000000'], acc: '#E50914', btn: '#E50914', head: 'bebas', up: 1, r: 4, hero: 'billboard', rank: 'outline', wide: ['new-tv'] },
   disney:      { bg: ['#14245E', '#040714'], acc: '#3D8BFF', btn: '#0063E5', head: 'nunito', r: 10, hero: 'carousel', rank: 'badge', wide: ['new-movie'], fx: 'stars' },
   prime:       { bg: ['#0F171E', '#0F171E'], acc: '#00A8E1', btn: '#00A8E1', head: 'inter', r: 6, hero: 'split', rank: 'circle', wide: ['new-movie', 'new-tv'], fx: 'shine' },
-  shahid:      { bg: ['#06281F', '#03110D'], acc: '#00C29A', btn: '#00C29A', head: 'kufi', r: 8, hero: 'billboard', rank: 'arabic', wide: ['pop-movie'], fx: 'lattice', gold: 1 },
+  shahid:      { bg: ['#06281F', '#03110D'], acc: '#00C29A', btn: '#00C29A', head: 'kufi', r: 8, hero: 'billboard', rank: 'arabic', wide: ['ar-new', 'pop-movie'], fx: 'lattice', gold: 1 },
   apple:       { bg: ['#000000', '#000000'], acc: '#F5F5F7', btn: '#F5F5F7', head: 'inter', r: 14, hero: 'minimal', rank: 'list', wide: ['new-tv', 'new-movie'] },
   max:         { bg: ['#000000', '#0A1450'], acc: '#6F86FF', btn: '#2547FF', head: 'inter', up: 1, ls: .14, r: 4, hero: 'letterbox', rank: 'slim', wide: ['pop-tv'], fx: 'beam' },
   hulu:        { bg: ['#0B0C0F', '#0B0C0F'], acc: '#1CE783', btn: '#1CE783', head: 'sora', low: 1, r: 16, hero: 'carousel', rank: 'corner', wide: ['new-tv'] },
@@ -3174,6 +3237,9 @@ const SVC_LOOK = {
   mgm:         { bg: ['#0A0805', '#0A0805'], acc: '#C8A24B', btn: '#C8A24B', head: 'playfair', up: 1, ls: .06, r: 0, hero: 'letterbox', rank: 'deco', wide: ['new-tv'], fx: 'sunburst' },
   discovery:   { bg: ['#051C40', '#020814'], acc: '#5AA0FF', btn: '#1A73E8', head: 'atkinson', r: 12, hero: 'split', rank: 'badge', wide: ['new-tv', 'pop-tv'], fx: 'contour' },
   osn:         { bg: ['#2A0018', '#0D0008'], acc: '#FF3D9E', btn: '#E2007A', head: 'inter', r: 6, hero: 'billboard', rank: 'box', wide: ['pop-movie'], fx: 'glow' },
+  // not services: the Arabic and Turkish pages (REGIONS), laid out the same way
+  arabic:      { bg: ['#2B1B09', '#0B0703'], acc: '#E8B54A', btn: '#E8B54A', head: 'playfair', r: 12, hero: 'billboard', rank: 'arabic', wide: ['new-tv', 'new-movie'], fx: 'lattice' },
+  turkish:     { bg: ['#3B070C', '#0E0204'], acc: '#FF5A62', btn: '#E5343F', head: 'playfair', r: 12, hero: 'billboard', rank: 'outline', wide: ['new-tv'], fx: 'glow' },
 };
 const svcLook = key => SVC_LOOK[key] || { bg: ['#0B0B0F', '#0B0B0F'], acc: '#FFFFFF', btn: null, head: 'inter', r: 12, hero: 'billboard', rank: 'outline', wide: [] };
 /** A Top 10 number in a service's style: Arabic digits, Roman numerals or plain. */
@@ -3185,23 +3251,36 @@ function wideCard(x, i = 0) {
     <div class="art">${img(IMG + 'w780' + x.backdrop_path, titleOf(x))}<span class="badges">${badgesHTML(libEntry(t, x.id))}</span><b class="svx-wt">${esc(titleOf(x))}</b></div>
     <div class="t">${esc(titleOf(x))}</div><div class="y">${esc(metaLine(x))}</div></a>`;
 }
+/** A row still loading, on a service's page. */
+const SVC_SK = `<div class="rail-title gutter"><span class="sk sk-t"></span></div><div class="rail gutter">${'<div class="sk sk-p"></div>'.repeat(6)}</div>`;
+/** The start of a page in a look (SVC_LOOK): its colours, type and background touch, and Back. */
+function svcOpen(key, L) {
+  const font = `'Lumio F ${L.head}', ${L.head === 'kufi' ? "'Lumio F inter', " : ''}var(--display)`;   // (single quotes: it goes in a style attribute)
+  const vars = `--sx-bg1:${L.bg[0]};--sx-bg2:${L.bg[1]};--sx-acc:${L.acc};--sx-r:${L.r}px;--sx-head:${font};--sx-ls:${L.ls || 0}em;--sx-tt:${L.up ? 'uppercase' : L.low ? 'lowercase' : 'none'};--c1:${L.acc}`;
+  return `<div class="svx svx-${esc(key)} svx-h-${L.hero} svx-k-${L.rank}${L.fx ? ' svx-fx-' + L.fx : ''}" style="${vars}">
+    <i class="svx-deco" aria-hidden="true"></i>
+    <a class="icon-btn back" href="#" data-act="back" aria-label="${esc(T('Back'))}">${ic('back')}</a>`;
+}
+/** One row in a look: numbered ('rank', its first ten), wide pictures ('wide') or posters. */
+function svcRow(title, items, L, how) {
+  const top = items.slice(0, 10);
+  return how !== 'rank' ? `${title}<div class="rail gutter${how === 'wide' ? ' svx-wide' : ''}">${items.map((x, i) => how === 'wide' ? wideCard(x, i) : posterCard(x, i)).join('')}</div>`
+    : L.rank === 'list' ? `${title}<div class="svx-list gutter">${top.filter(x => x.backdrop_path).map((x, i) => `<a class="poster svx-rl" href="#/details/${x.media_type}/${x.id}" data-k="${x.media_type}-${x.id}" data-type="${x.media_type}" data-id="${x.id}" data-title="${esc(titleOf(x))}" data-poster="${esc(x.poster_path || '')}">
+            <span class="svx-rn" aria-hidden="true">${i + 1}</span><div class="art">${img(IMG + 'w780' + x.backdrop_path, titleOf(x))}</div><span class="svx-rt"><b>${esc(titleOf(x))}</b><i>${esc(metaLine(x))}</i></span></a>`).join('')}</div>`
+    : `${title}<div class="rail gutter ranked">${top.map((x, i) => `<div class="rank-item"><span class="rank-n" aria-hidden="true">${svcRankNum(L.rank, i)}</span>${posterCard(x, i)}</div>`).join('')}</div>`;
+}
 /**
  * A streaming service's page, in the service's own look (SVC_LOOK): its banner shows its number one title (Play, My List,
  * Details work as on Home), then its Top 10 movies and series, then the newest and the most popular on it. Rows fill in
  * as they arrive; a row with nothing in it is left out.
  */
 function serviceRows(info, head, token) {
-  const s = info.service, q = serviceQuery(s), L = svcLook(s.key);
-  const rows = [['top', 'movie'], ['top', 'tv'], ['new', 'movie'], ['new', 'tv'], ['pop', 'movie'], ['pop', 'tv']];
-  const sk = `<div class="rail-title gutter"><span class="sk sk-t"></span></div><div class="rail gutter">${'<div class="sk sk-p"></div>'.repeat(6)}</div>`;
-  const font = `'Lumio F ${L.head}', ${L.head === 'kufi' ? "'Lumio F inter', " : ''}var(--display)`;   // (single quotes: it goes in a style attribute)
-  const vars = `--sx-bg1:${L.bg[0]};--sx-bg2:${L.bg[1]};--sx-acc:${L.acc};--sx-r:${L.r}px;--sx-head:${font};--sx-ls:${L.ls || 0}em;--sx-tt:${L.up ? 'uppercase' : L.low ? 'lowercase' : 'none'};--c1:${L.acc}`;
-  view.innerHTML = `<div class="svx svx-${esc(s.key)} svx-h-${L.hero} svx-k-${L.rank}${L.fx ? ' svx-fx-' + L.fx : ''}" style="${vars}">
-    <i class="svx-deco" aria-hidden="true"></i>
-    <a class="icon-btn back" href="#" data-act="back" aria-label="${esc(T('Back'))}">${ic('back')}</a>
+  const s = info.service, q = serviceQuery(s), L = svcLook(s.key), arab = s.key === 'shahid' ? Object.entries(SHAHID_ROWS) : [];
+  const rows = [...arab.map(([id]) => id.split('-')), ['top', 'movie'], ['top', 'tv'], ['new', 'movie'], ['new', 'tv'], ['pop', 'movie'], ['pop', 'tv']];
+  view.innerHTML = `${svcOpen(s.key, L)}
     <div class="svx-top gutter">${s.logo ? `<img class="svx-logo" src="${IMG}w154${s.logo}" alt="">` : ''}<h1 class="svx-name">${esc(s.name)}</h1></div>
     <section class="svx-hero" id="svx-hero" aria-label="${esc(s.name)}"><div class="sk svx-hsk"></div></section>
-    ${rows.map(([r, k]) => `<section class="svc-row" id="sr-${r}-${k}">${sk}</section>`).join('')}<div id="svc-none" hidden></div></div>`;
+    ${rows.map(([r, k]) => `<section class="svc-row" id="sr-${r}-${k}">${SVC_SK}</section>`).join('')}<div id="svc-none" hidden></div></div>`;
   let pending = rows.length, shown = 0;
   const fill = (id, label, items, ranked) => {
     const el = $('#sr-' + id); pending--;
@@ -3212,11 +3291,7 @@ function serviceRows(info, head, token) {
     if (!items.length) el.remove();
     else {
       shown++;
-      const top = items.slice(0, 10);
-      el.innerHTML = !ranked ? `${title}<div class="rail gutter${wide ? ' svx-wide' : ''}">${items.map((x, i) => wide ? wideCard(x, i) : posterCard(x, i)).join('')}</div>`
-        : L.rank === 'list' ? `${title}<div class="svx-list gutter">${top.filter(x => x.backdrop_path).map((x, i) => `<a class="poster svx-rl" href="#/details/${x.media_type}/${x.id}" data-k="${x.media_type}-${x.id}" data-type="${x.media_type}" data-id="${x.id}" data-title="${esc(titleOf(x))}" data-poster="${esc(x.poster_path || '')}">
-            <span class="svx-rn" aria-hidden="true">${i + 1}</span><div class="art">${img(IMG + 'w780' + x.backdrop_path, titleOf(x))}</div><span class="svx-rt"><b>${esc(titleOf(x))}</b><i>${esc(metaLine(x))}</i></span></a>`).join('')}</div>`
-        : `${title}<div class="rail gutter ranked">${top.map((x, i) => `<div class="rank-item"><span class="rank-n" aria-hidden="true">${svcRankNum(L.rank, i)}</span>${posterCard(x, i)}</div>`).join('')}</div>`;
+      el.innerHTML = svcRow(title, items, L, ranked ? 'rank' : wide ? 'wide' : '');
     }
     if (!pending && !shown) { const n = $('#svc-none'); n.hidden = false; n.innerHTML = `<div class="gutter">${msg('Nothing here', 'Try another region (Settings → Region).')}</div>`; }
   };
@@ -3224,6 +3299,7 @@ function serviceRows(info, head, token) {
     ['movie', 'tv'].forEach(k => fill('top-' + k, top10Label(k, t[k].source), t[k].items, true));
     if (token === routeToken) svcHero(s, L, showcaseMix(t.tv.items, t.movie.items).filter(x => x.backdrop_path));
   });
+  for (const [id, l] of arab) regionPage(l, 1).then(items => fill(id, l[0], items, false));
   const sorts = { new: SORTS.find(x => x[0] === 'new'), pop: SORTS.find(x => x[0] === 'popular') };
   const label = { new: { movie: 'Newest movies on', tv: 'Newest series on' }, pop: { movie: 'Popular movies on', tv: 'Popular series on' } };
   for (const r of ['new', 'pop']) for (const k of ['movie', 'tv'])
@@ -3264,7 +3340,7 @@ function svcHero(s, L, picks) {
     const keep = info.contains(document.activeElement) ? [...info.querySelectorAll('button, a')].indexOf(document.activeElement) : -1;
     const hb = heroButtons(x, { tint: L.btn, cls: 'svx-pp' });
     const rank = picks.indexOf(x) + 1;
-    info.innerHTML = `<span class="svx-tag">${esc(`${s.name} · ${T(x.media_type === 'tv' ? 'Series' : 'Movie')}`)}${rank ? ` · #${rank}` : ''}</span>
+    info.innerHTML = `<span class="svx-tag">${esc(`${s.name} · ${T(x.media_type === 'tv' ? 'Series' : 'Movie')}`)}${rank && !REGIONS[s.key] ? ` · #${rank}` : ''}</span>
       <div class="svx-tl" id="svx-tl"><h2 class="svx-ttl">${esc(titleOf(x))}</h2></div>
       <div class="meta svx-meta">${scoreSlot(x.media_type, x.id, 'hero-sc')}<span>${esc(metaLine(x))}</span></div>
       ${x.overview ? `<p class="svx-ov">${esc(x.overview)}</p>` : ''}
@@ -3288,6 +3364,118 @@ function svcHero(s, L, picks) {
   info.svxGo = go;   // the TV remote's Left / Right on the banner's first / last button (tv.js heroStep)
   show(0);
   if (track) track.addEventListener('scroll', () => show(Math.round(Math.abs(track.scrollLeft) / step())), { passive: true });
+}
+
+// ============================================================================ Arabic and Turkish
+/** The addon lists the pages know (REGIONS), of those in this addon's manifest: { 'series/gulf_series': has more pages }. */
+function regionLists(manifest) {
+  const known = new Set(Object.values(REGIONS).flatMap(r => Object.values(r.lists).map(l => l[4])).filter(Boolean)), out = {};
+  for (const c of (manifest && manifest.catalogs) || []) { const k = `${c.type}/${c.id}`; if (known.has(k)) out[k] = (c.extra || []).some(e => e && e.name === 'skip'); }
+  return out;
+}
+/** An addon's titles as TMDB's: those it gives a TMDB number for, with its own name and pictures until TMDB's are in. */
+function addonTitles(answer, type) {
+  const pic = u => (String(u || '').match(/^https:\/\/image\.tmdb\.org\/t\/p\/\w+(\/[\w.-]+)$/) || [])[1] || null;
+  return ((answer && answer.metas) || []).map(m => {
+    const id = Number(m._tmdbId || (String(m.id || '').match(/^tmdb:(\d+)$/) || [])[1]);
+    return id > 0 ? { id, media_type: type, [type === 'tv' ? 'name' : 'title']: String(m.name || ''), poster_path: pic(m.poster), backdrop_path: pic(m.background), overview: String(m.description || ''),
+      [type === 'tv' ? 'first_air_date' : 'release_date']: String(m.released || m.year || '').slice(0, 10) } : null;
+  }).filter(Boolean);
+}
+/** Lists taking turns, each title once, only those with a poster. */
+function takeTurns(lists) {
+  const out = [], seen = new Set();
+  for (let i = 0; i < Math.max(0, ...lists.map(l => l.length)); i++) for (const l of lists) { const x = l[i], k = x && x.media_type + x.id; if (x && x.poster_path && !seen.has(k)) { seen.add(k); out.push(x); } }
+  return out;
+}
+const REGION_ADDON = { key: null, p: null };
+/** The installed addon that holds Arabic or Turkish lists: its address (it can carry a debrid key: never shown or logged) and which lists. */
+function regionAddon() {
+  const asked = S.addons.filter(a => !a.builtIn && supports(a, 'catalog')), key = asked.map(a => a.url).join('|');
+  if (REGION_ADDON.key === key) return REGION_ADDON.p;
+  let missed = false;
+  REGION_ADDON.key = key;
+  return REGION_ADDON.p = Promise.all(asked.map(a => getJSON(a.url, 8000).then(m => ({ base: addonBase(a), has: regionLists(m) })).catch(() => { missed = true; return null; }))).then(l => {
+    const got = l.find(x => x && Object.keys(x.has).length) || null;
+    if (!got && missed && REGION_ADDON.key === key) REGION_ADDON.key = null;   // it didn't answer: asked again next time
+    return got;
+  });
+}
+let titleSlots = 8; const titleWait = [];
+/** A title's own card (name, pictures, score) from TMDB by its number, eight at a time. An addon's name is in Arabic; Lumio's are in English. */
+async function tmdbCard(x) {
+  if (titleSlots > 0) titleSlots--; else await new Promise(r => titleWait.push(r));
+  try { const d = await tmdb(`${x.media_type}/${x.id}`); return Object.assign({}, d, { media_type: x.media_type, genre_ids: (d.genres || []).map(g => g.id), poster_path: d.poster_path || x.poster_path, backdrop_path: d.backdrop_path || x.backdrop_path, overview: d.overview || x.overview }); }
+  catch (e) { return e.message === 'HTTP 404' ? null : x; }
+  finally { const n = titleWait.shift(); if (n) n(); else titleSlots++; }
+}
+/** One page of a list of REGIONS: the addon's titles first, then TMDB's, each once. */
+async function regionPage([, type, q, sort, from], page) {
+  const by = SORTS.find(x => x[0] === sort)[type === 'movie' ? 2 : 3];
+  const tmdbs = q ? api.discover(type, q, by, page).catch(() => []) : Promise.resolve([]);
+  const theirs = async () => {
+    const a = from && await regionAddon();
+    if (!a || !(from in a.has) || (page > 1 && !a.has[from])) return [];
+    const r = await getJSON(`${a.base}/catalog/${from}${page > 1 ? `/skip=${(page - 1) * 20}` : ''}.json`, 8000);
+    const known = new Map((await tmdbs).map(x => [x.id, x]));   // already in TMDB's page: no asking for those
+    return (await Promise.all(addonTitles(r, type).map(x => known.get(x.id) || tmdbCard(x)))).filter(Boolean);
+  };
+  const [own, ours] = await Promise.all([theirs().catch(() => []), tmdbs]);
+  return takeTurns([[...own, ...ours]]);
+}
+/** The Arabic or Turkish page: laid out like a service's, with filter buttons; a filter shows one long grid in place of the rows. */
+function regionView(key, token) {
+  const r = REGIONS[key], L = svcLook(key), name = T(DISCOVER.find(d => d.key === key).name);
+  view.innerHTML = `${svcOpen(key, L)}
+    <div class="svx-top gutter"><img class="rg-mk" src="${SITE_BASE}marks/${key}.webp" alt=""><h1 class="svx-name">${esc(name)}</h1></div>
+    <section class="svx-hero" id="svx-hero" aria-label="${esc(name)}"><div class="sk svx-hsk"></div></section>
+    <div class="chips gutter rg-chips" role="group" aria-label="${esc(T('Filter'))}">${['All', ...Object.keys(r.chips)].map(c => `<button class="chip" data-chip="${esc(c)}">${esc(T(c))}</button>`).join('')}</div>
+    <div id="rg-rows">${r.rows.map(id => `<section class="svc-row" id="sr-${id}">${SVC_SK}</section>`).join('')}</div>
+    <div class="gutter" id="rg-list" hidden><div class="grid g3" id="rg-grid"></div><div id="rg-more" style="height:1px"></div></div></div>`;
+  // a filter only the addon can fill (Theatre, Dubbed) waits until it's known to have it
+  const chips = [...view.querySelectorAll('.rg-chips .chip')];
+  const addonOnly = c => (r.chips[c.dataset.chip] || []).length && r.chips[c.dataset.chip].every(id => !r.lists[id][2]);
+  chips.filter(addonOnly).forEach(c => { c.hidden = true; regionAddon().then(a => { c.hidden = !(a && r.chips[c.dataset.chip].some(id => r.lists[id][4] in a.has)); }); });
+  // the rows: each is asked for as it comes near the screen (the banner's two at once), as an addon's titles are looked up one by one
+  let pending = r.rows.length, shown = 0; const got = {}, asked = new Set();
+  const row = id => asked.has(id) || asked.add(id) && regionPage(r.lists[id], 1).then(items => {
+    const el = $('#sr-' + id); if (token !== routeToken || !el) return;
+    got[id] = items; pending--;
+    const how = L.wide.includes(id) ? 'wide' : id === 'pop-tv' ? 'rank' : '', list = how === 'wide' ? items.filter(x => x.backdrop_path) : items;
+    if (list.length) { shown++; el.innerHTML = svcRow(`<div class="rail-title gutter">${esc(T(r.lists[id][0]))}</div>`, list.slice(0, 40), L, how); } else el.remove();
+    if (got['new-tv'] && got['new-movie'] && !got.hero) { got.hero = true; svcHero({ key, name }, L, showcaseMix(got['new-tv'], got['new-movie'], 10)); }
+    if (!pending && !shown) $('#rg-rows').innerHTML = msg("Couldn't load this page", 'Check your connection, then try again.', `<button class="btn acc" data-act="retry">${ic('replay')}${esc(T('Try again'))}</button>`);
+  });
+  ['new-tv', 'new-movie'].forEach(row);
+  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { near.unobserve(e.target); row(e.target.id.slice(3)); } }), { rootMargin: '600px 0px' });
+  r.rows.forEach(id => near.observe($('#sr-' + id)));
+  // a filter
+  const grid = $('#rg-grid'), st = { chip: 'All', pick: 0, page: 0, busy: false, end: false, seen: new Set() };
+  const more = async () => {
+    if (st.chip === 'All' || st.busy || st.end) return;
+    const chip = st.chip, run = st.pick, page = st.page + 1; st.busy = true;
+    if (page === 1) grid.innerHTML = '<div class="sk" style="aspect-ratio:2/3"></div>'.repeat(12);
+    const res = takeTurns(await Promise.all(r.chips[chip].map(id => regionPage(r.lists[id], page))));
+    if (run !== st.pick || !grid.isConnected) return;   // another filter since
+    const fresh = res.filter(x => !st.seen.has(x.media_type + x.id) && st.seen.add(x.media_type + x.id));
+    if (page === 1) grid.innerHTML = '';
+    grid.insertAdjacentHTML('beforeend', fresh.map((x, i) => posterCard(x, i)).join(''));
+    st.page = page; st.busy = false; st.end = !res.length || page >= 40;
+    if (st.end && !st.seen.size) grid.innerHTML = `<div style="grid-column:1/-1">${msg("Couldn't load this page", 'Check your connection, then try again.', `<button class="btn acc" data-act="retry">${ic('replay')}${esc(T('Try again'))}</button>`)}</div>`;   // (every filter has titles)
+    else if (!st.end && $('#rg-more').getBoundingClientRect().top < innerHeight + 900) more();
+  };
+  const pick = chip => {
+    Object.assign(st, { chip, pick: st.pick + 1, page: 0, busy: false, end: false, seen: new Set() });
+    chips.forEach(c => { const on = c.dataset.chip === chip; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
+    $('#rg-rows').hidden = chip !== 'All'; $('#rg-list').hidden = chip === 'All'; grid.innerHTML = '';
+    more();
+  };
+  chips.forEach(c => c.onclick = () => {
+    pick(c.dataset.chip); c.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    history.replaceState(Object.assign({}, history.state, { chip: c.dataset.chip }), '');   // Back from a title: the same filter
+  });
+  const was = history.state && history.state.chip; pick(r.chips[was] ? was : 'All');
+  new IntersectionObserver(es => es[0].isIntersecting && more(), { rootMargin: '900px' }).observe($('#rg-more'));
 }
 async function forYou() {
   const seeds = LIB.slice().sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 6);

@@ -1523,7 +1523,7 @@
     return fastLoad(() => { if (at.test(location.hash)) show(fromMenu); });
   }
   // the pages Lightning draws; it makes way for every other one (left out of here, it stayed on top and nothing seemed to open)
-  const fastPage = () => atTop() || /^#\/(catalog\/(?!service\/)|details\/|soccer|library\/.|settings\/?$)/.test(location.hash);
+  const fastPage = () => atTop() || /^#\/(catalog\/(?!service\/|discover\/(?:arabic|turkish))|details\/|soccer|library\/.|settings\/?$)/.test(location.hash);
   addEventListener('hashchange', () => { if (window.LumioFast && window.LumioFast.active && !fastPage()) window.LumioFast.hide(); });
   /** Back in the regular app on a menu tab (from the fast home's menu): its tab highlighted, as if you'd moved there. */
   function focusTab(k) { const it = document.querySelector('#nav .nav-item[data-k="' + k + '"]'); if (it) focus(it, true); }

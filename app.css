@@ -1407,7 +1407,7 @@ html.amoled .nav-lamp::after { display: none; }
 .svx-fx-shine .svx-art::before { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.26) 50%, transparent 60%); transform: translateX(-120%); animation: svxSweep 1.6s .5s ease-out forwards; pointer-events: none; }
 .svx-fx-lattice .svx-deco { background: repeating-linear-gradient(45deg, transparent 0 18px, rgba(0,194,154,.06) 18px 19px), repeating-linear-gradient(-45deg, transparent 0 18px, rgba(0,194,154,.06) 18px 19px);
   -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent); }
-.svx-shahid .svx-ttl { color: #F3D58A; line-height: 1.15; }
+.svx-shahid .svx-ttl, .svx-arabic .svx-ttl { color: #F3D58A; line-height: 1.15; }
 .svx-shahid .svx-info { animation-name: svxSwing; }
 .svx-apple .svx-ttl { letter-spacing: -.03em; }
 .svx-apple .svx-tag { color: rgba(255,255,255,.7); letter-spacing: .02em; text-transform: none; font-size: 13px; }
@@ -1436,6 +1436,21 @@ html.amoled .nav-lamp::after { display: none; }
 .svx-fx-contour .svx-deco { background: repeating-radial-gradient(ellipse at 70% 20%, transparent 0 22px, rgba(120,180,255,.09) 22px 23px);
   -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent); }
 .svx-fx-glow .svx-info::before { content: ""; position: absolute; z-index: -1; left: -80px; bottom: -60px; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle, rgba(226,0,122,.35), transparent 65%); pointer-events: none; }
+/* the Arabic and Turkish pages (REGIONS): their mark by the name, italic serif headings, the banner melting into the page, filter buttons */
+.rg-mk { width: 52px; height: 52px; margin: -8px -4px; flex: none; }
+.svx-arabic .svx-name, .svx-turkish .svx-name { font-style: italic; font-size: 28px; }
+.svx-arabic .rail-title, .svx-turkish .rail-title { font-style: italic; }
+[dir=rtl] .svx-arabic .svx-name, [dir=rtl] .svx-turkish .svx-name, [dir=rtl] .svx-arabic .rail-title, [dir=rtl] .svx-turkish .rail-title { font-style: normal; }   /* Arabic letters have no italic */
+.svx-arabic .svx-deco { background: repeating-linear-gradient(45deg, transparent 0 18px, rgba(232,181,74,.075) 18px 19px), repeating-linear-gradient(-45deg, transparent 0 18px, rgba(232,181,74,.075) 18px 19px); }
+.svx-turkish .svx-info::before { background: radial-gradient(circle, rgba(229,52,63,.38), transparent 65%); }
+.svx-arabic .svx-art, .svx-turkish .svx-art { background: none; }
+.svx-arabic .svx-art::after, .svx-turkish .svx-art::after { background: linear-gradient(90deg, color-mix(in srgb, var(--sx-bg1) 72%, transparent), transparent 64%); }
+[dir=rtl] .svx-arabic .svx-art::after, [dir=rtl] .svx-turkish .svx-art::after { background: linear-gradient(270deg, color-mix(in srgb, var(--sx-bg1) 72%, transparent), transparent 64%); }
+.rg-chips { padding-top: 18px; }
+.rg-chips .chip[hidden] { display: none; }
+.rg-chips .chip { height: 40px; border-radius: 20px; background: rgba(255,255,255,.07); }
+.rg-chips .chip.on { background: color-mix(in srgb, var(--sx-acc) 18%, transparent); box-shadow: inset 0 0 0 1.5px var(--sx-acc); color: #fff; }
+#rg-list { padding-top: 14px; }
 @keyframes svxUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes svxSwing { 0% { opacity: 0; transform: rotate(-2deg) translateY(12px); } 60% { transform: rotate(1deg); } 100% { opacity: 1; transform: none; } }
 @keyframes svxSpaced { from { opacity: 0; letter-spacing: .3em; } to { opacity: 1; } }
