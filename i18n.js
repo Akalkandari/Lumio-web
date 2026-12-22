@@ -119,6 +119,7 @@ window.LUMIO_AR = {
 "Reality": "واقعي",
 "Kids": "أطفال",
 "no answer in time. Try again in a moment.": "ما رد بالوقت. جرّب مرة ثانية بعد شوي.",
+"gave an error. Try again in a moment.": "رجّع خطأ. جرّب مرة ثانية بعد شوي.",
 "Play link": "تشغيل رابط",
 "Local file": "ملف محلي",
 "Play a link": "تشغيل رابط",

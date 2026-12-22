@@ -1172,11 +1172,17 @@ function tmdbWith(key, path) {
 const typed = (list, type) => (list || []).map(x => Object.assign(x, { media_type: x.media_type || type })).filter(x => x.media_type === 'movie' || x.media_type === 'tv');
 /** The id addons are asked with: IMDb's, or "tmdb:N" when TMDB knows none (many new Arabic series; Aradeb takes both). Same as TmdbDetails.imdb in the app. */
 const addonId = d => d.imdb_id || d.external_ids?.imdb_id || `tmdb:${d.id}`;
+/** Arabic and Turkish titles opened so far, by the id add-ons are asked with: what getStreams needs besides that id. */
+const REGIONAL = new Map();
 const api = {
   trending: (type = 'all', win = 'week', page = 1) => tmdb(`trending/${type}/${win}?page=${page}`).then(r => typed(r.results, type)),
   list: (type, kind, page = 1) => tmdb(`${type}/${kind}?page=${page}`).then(r => typed(r.results, type)),
   search: q => tmdb(`search/multi?query=${encodeURIComponent(q)}&include_adult=false`).then(r => typed(r.results)),
-  details: (type, id) => tmdb(`${type}/${id}?append_to_response=external_ids,credits,images,videos&include_image_language=ar,en,null&include_video_language=en,ar,null`).then(d => { d.imdb_id = addonId(d); return d; }),
+  details: (type, id) => tmdb(`${type}/${id}?append_to_response=external_ids,credits,images,videos&include_image_language=ar,en,null&include_video_language=en,ar,null`).then(d => {
+    d.imdb_id = addonId(d);
+    if (d.original_language === 'ar' || d.original_language === 'tr') REGIONAL.set(d.imdb_id, { tmdb: d.id, turkish: d.original_language === 'tr', seasons: d.seasons || [] });
+    return d;
+  }),
   person: id => tmdb(`person/${id}?append_to_response=combined_credits`),
   season: (id, n) => tmdb(`tv/${id}/season/${n}`).then(r => r.episodes || []),
   collection: id => tmdb(`collection/${id}`),
@@ -1547,20 +1553,73 @@ function srcWhy(addon, streams, arabic) {
   const text = parts.find(p => /[\u0600-\u06FF]/.test(p) === arabic) || parts[0];
   return text ? `${addon}: ${text.slice(0, 300)}` : '';
 }
+/** An add-on answered with an error ("HTTP 500") or not at all; '' for "I don't know this title" (404 and the like). Same as SourceSearch.failed in the app. */
+function srcFailed(addon, message) {
+  const code = +(/^HTTP (\d+)$/.exec(message || '') || [])[1] || 0;
+  if (code >= 400 && code < 500 && ![401, 403, 429].includes(code)) return '';
+  return `${addon}: ${T('gave an error. Try again in a moment.')}${code ? ` (${code})` : ''}`;
+}
+/**
+ * An add-on with its own episode list (Aradeb) can number a Turkish series its own way, and then looks episodes up by
+ * those numbers. Lumio's are TMDB's, so an episode is found in the add-on's list first. Same as AddonEpisodes in the app.
+ */
+const epList = r => (r?.meta?.videos || []).map(v => { const m = /:(\d+):(\d+)$/.exec(v.id || ''); return m && { s: +m[1], e: +m[2], date: String(v.released || '').slice(0, 10) }; })
+  .filter(x => x && x.s > 0).sort((a, b) => a.s - b.s || a.e - b.e);
+/** The one shown the same day, else the same place in the whole series when both have as many episodes; null when it can't be told. ours: that season's episodes. */
+function epMatch(theirs, ours, seasons, season, episode) {
+  const order = [...ours].sort((a, b) => a.episode_number - b.episode_number), me = order.find(x => x.episode_number === episode);
+  if (!me) return null;
+  const day = Date.parse(me.air_date || '');
+  if (day) for (const shift of [0, -1, 1]) {   // a day off: the add-on's times are in another time zone
+    const d = new Date(day + shift * 864e5).toISOString().slice(0, 10);
+    if (shift && order.some(x => x.air_date === d)) continue;
+    const same = order.filter(x => x.air_date === me.air_date), there = theirs.filter(x => x.date === d);
+    // shortcut: an episode the add-on splits into parts gives the first part, until its real lists have been seen
+    const hit = there.length === same.length ? there[same.indexOf(me)] : same.length === 1 ? there[0] : null;
+    if (hit) return [hit.s, hit.e];
+  }
+  const main = seasons.filter(x => x.season_number > 0), sum = l => l.reduce((n, x) => n + (x.episode_count || 0), 0);
+  if (!theirs.length || sum(main) !== theirs.length) return null;
+  const x = theirs[sum(main.filter(x => x.season_number < season)) + order.indexOf(me)];
+  return x ? [x.s, x.e] : null;
+}
 /* source-count helpers: end */
+const EPLISTS = new Map();
+/** A Turkish episode in add-on a's own numbers, when it has an episode list and the episode is surely in it. */
+async function numberedBy(a, title, imdb, season, episode) {
+  const key = addonBase(a) + '|' + imdb;
+  try {
+    const theirs = EPLISTS.get(key) || epList(await getJSON(`${addonBase(a)}/meta/series/${imdb}.json`, 5000));
+    if (!theirs.length) return null;
+    EPLISTS.set(key, theirs);
+    return epMatch(theirs, await api.season(title.tmdb, season), title.seasons, season, episode);
+  } catch { return null; }
+}
+/** One add-on's answer for a title: its streams (null: too slow) and, when it failed, why. */
+async function askStreams(a, type, imdb, season, episode) {
+  const title = REGIONAL.get(imdb), st = type === 'tv' ? 'series' : 'movie';
+  const ep = season == null ? null : (title?.turkish && !a.builtIn && supports(a, 'meta') && await numberedBy(a, title, imdb, season, episode)) || [season, episode];
+  const ask = (id, wait) => getJSON(`${addonBase(a)}/stream/${st}/${[id, ...(ep || [])].join(':')}.json`, wait).then(r => r.streams || []);
+  let error = '', said;
+  try { said = await ask(imdb); } catch (e) { if (e.name === 'AbortError') return { said: null }; error = srcFailed(a.name, e.message); said = []; }
+  // an Arabic or Turkish title with none under its IMDb number: asked once more with TMDB's
+  if (title && String(imdb).startsWith('tt') && !said.some(x => x.url)) {
+    const again = await ask('tmdb:' + title.tmdb, 6000).catch(() => []);
+    if (again.some(x => x.url)) said = again;
+  }
+  return { said, error };
+}
 async function getStreams(type, imdb, season, episode) {
-  const st = type === 'tv' ? 'series' : 'movie';
-  const id = season != null ? `${imdb}:${season}:${episode}` : imdb;
   const asked = S.addons.filter(a => supports(a, 'stream')), key = srcKey(type, imdb, season, episode);
   srcNote(key, () => ({ addons: asked.length, answered: 0, found: 0, notes: [] }));
   const lists = await Promise.all(asked.map(a =>
-    getJSON(`${addonBase(a)}/stream/${st}/${id}.json`).then(r => r.streams || []).catch(e => e.name === 'AbortError' ? null : []).then(said => {
+    askStreams(a, type, imdb, season, episode).then(({ said, error }) => {
       const list = (said || []).filter(x => x.url).map(x => {
         const label = (x.name || a.name).replace(/\n/g, ' '), details = [x.title, x.description].filter(Boolean).join('\n');
         const all = label + ' ' + details;
         return { addon: a.name, label, details, url: x.url, file: String(x.behaviorHints?.filename || ''), q: quality(all), h: hdr(all), a: audioTag(all), gb: sizeGb(all), imax: imax(all) };
       });
-      const why = srcWhy(a.name, said, S.lang === 'ar');
+      const why = srcWhy(a.name, said, S.lang === 'ar') || error;
       srcNote(key, p => p && { ...p, answered: Math.min(p.addons, p.answered + 1), found: p.found + list.length, notes: why ? [...p.notes, why] : p.notes });
       return list;
     })));
@@ -8461,8 +8520,7 @@ async function pOpenTitle(t) {
   if (isCtl() || PARTY.opening === pKey(t)) return;
   PARTY.opening = pKey(t);
   try {
-    let imdb = t.imdbId;
-    if (!imdb) { const d = await api.details(t.type, t.tmdbId).catch(() => null); imdb = d && (d.imdb_id || d.external_ids?.imdb_id); }
+    const d = await api.details(t.type, t.tmdbId).catch(() => null), imdb = t.imdbId || d?.imdb_id;
     const streams = imdb ? await getStreams(t.type, imdb, t.season ?? undefined, t.episode ?? undefined).catch(() => []) : [];
     const pick = streams.find(s => s.addon === t.addon) || streams[0];
     if (pKey(PARTY.title) !== pKey(t) || !PARTY.code) return;
