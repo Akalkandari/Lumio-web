@@ -352,7 +352,12 @@ function whiteInk(url) {
 // few per frame — restarting a whole screenful mid-flick (new GPU layers, pictures re-drawn) was a visible hitch.
 let lastScroll = 0, wakeT = 0;
 const waking = new Set();
-addEventListener('scroll', () => { lastScroll = performance.now(); }, { capture: true, passive: true });
+let scrollEnd = 0;
+addEventListener('scroll', () => {
+  lastScroll = performance.now();
+  const c = document.documentElement.classList; if (!scrollEnd) c.add('scrolling');   // the cards' moving pictures wait (app.css)
+  clearTimeout(scrollEnd); scrollEnd = setTimeout(() => { scrollEnd = 0; c.remove('scrolling'); }, 160);
+}, { capture: true, passive: true });
 function wake() {
   wakeT = 0;
   const idle = performance.now() - lastScroll;
@@ -711,8 +716,8 @@ let BASE = null, PULLED = false, syncChain = Promise.resolve();
 const baseKey = () => 'lumio.base.' + (SESSION?.uid || '');
 const pushedKey = () => 'lumio.pushed.' + (SESSION?.uid || '');
 function loadSyncState() { BASE = raw.get(baseKey(), null); lastPushed = raw.get(pushedKey(), ''); PULLED = false; }
-function rememberSynced(at, data) {
-  BASE = at; lastPushed = JSON.stringify(data);
+function rememberSynced(at, data, json = JSON.stringify(data)) {
+  BASE = at; lastPushed = json;
   raw.set(baseKey(), BASE); raw.set(pushedKey(), lastPushed); raw.set('lumio.lastSync', Date.now());
 }
 const serial = fn => { const run = () => fn(); const p = syncChain.then(run, run); syncChain = p.catch(() => {}); return p; };
@@ -842,7 +847,7 @@ async function fetchRow() {
   return { data, at: row.updated_at };
 }
 async function upload(data, at) {
-  const t = await sbToken();
+  const t = await sbToken(), sent = JSON.stringify(data);   // [data] may change while it's on its way
   const payload = { data, updated_at: new Date().toISOString() };
   if (!at) payload.user_id = SESSION.uid;
   const body = JSON.stringify(payload);
@@ -854,7 +859,7 @@ async function upload(data, at) {
   if (!r.ok) throw new Error('Sync failed');
   const j = await r.json();
   if (!j.length) return false;           // another device wrote first
-  rememberSynced(j[0].updated_at, data);
+  rememberSynced(j[0].updated_at, data, sent);
   return true;
 }
 /** Returns true when the account has data (callers then refresh the screen). */
@@ -1500,13 +1505,13 @@ globalThis.lumioTvBadCopy = c => {
 const tvBad = (s, bad) => globalThis.LumioTV && s.url && bad[s.url.slice(0, 400)] ? -5000 : 0;
 // Samsung: the copies a title starts with, best first, with each one's score (names, never links): once per title and
 // launch, so a TV that picks an odd copy shows why
-const tvPicked = new Set();
+const tvPicked = new Set(), noHalf = s => s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, '');   // a cut through an emoji leaves half of it, and the server refuses that
 function tvPickReport(ranked, orig, what) {
   if (!globalThis.LumioTV || tvPicked.has(what)) return; tvPicked.add(what);
   const m = raw.get(PLAYS_KEY, {}), bad = raw.get(TV_BAD_KEY, {});
   const rows = ranked.slice(0, 6).map((s, i) => `${i + 1}) ${Math.round(streamScore(s, orig))}${playBonus(s, m) ? ' learnt ' + playBonus(s, m) : ''}${tvBad(s, bad) ? ' FROZE' : ''} · ${s.q || '?'} ${s.h || 'SDR'} ${s.a || ''} ${s.gb ? s.gb + ' GB' : ''} · ${(s.label || '').replace(/\s+/g, ' ').slice(0, 40)} · ${(s.details || '').replace(/\s+/g, ' ').slice(0, 110)}`);
   fetch(`${SB_URL}/rest/v1/crash_reports`, { method: 'POST', headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-    body: JSON.stringify({ platform: 'tv', device: 'Samsung TV', message: `PICK · ${what} · ${ranked.length} copies · first: ${rows[0] || 'none'}`.slice(0, 500), stack: rows.join('\n').slice(0, 4000) }) }).catch(() => {});
+    body: JSON.stringify({ platform: 'tv', device: 'Samsung TV', message: noHalf(`PICK · ${what} · ${ranked.length} copies · first: ${rows[0] || 'none'}`.slice(0, 500)), stack: noHalf(rows.join('\n').slice(0, 4000)) }) }).catch(() => {});
 }
 const rankStreams = (list, orig) => { const m = raw.get(PLAYS_KEY, {}), bad = globalThis.LumioTV ? raw.get(TV_BAD_KEY, {}) : {}; return list.map(s => [s, streamScore(s, orig) + playBonus(s, m) + tvBad(s, bad)]).sort((a, b) => b[1] - a[1]).map(x => x[0]); };
 const AUDIO_RANK = ['Dolby Atmos', 'Dolby TrueHD', 'DTS:X', 'DTS-HD MA', 'Dolby Digital+', 'Dolby Digital'];
@@ -3597,6 +3602,8 @@ function minutesLeft(pos, dur) {
   if (!(dur > 0) || !(pos > 0) || pos >= dur) return null;
   return Math.ceil((dur - pos) / 60000);
 }
+/** "Classroom of the Elite 5th Season" → "5th Season" on that show's own page; other names stay as they are. */
+const seasonName = (name, show) => { const n = String(name || ''), t = String(show || ''), rest = n.slice(t.length).replace(/^[\s:–—-]+/, ''); return t && rest && n.toLowerCase().startsWith(t.toLowerCase()) && /^[\s:–—-]/.test(n.slice(t.length)) ? rest : n; };
 const seasonsText = n => n === 1 ? T('1 Season') : `${n} ${T('Seasons')}`;
 /** Episode search: a number finds that episode; words find names that contain them (accents ignored). */
 function episodeMatches(q, number, name) {
@@ -3664,7 +3671,7 @@ async function detailsView(type, id, token) {
     <div class="tp-acts">${act('wl', e?.watch ? 'bookmark' : 'bookmarkO', e?.watch ? 'In My List' : 'My List', e?.watch)}${trKey ? act('d-tr', 'smartDisplay', 'Trailer') : ''}${canCast ? act('d-tv', 'cast', 'Cast', false, 'to TV') : ''}${act('d-dl', 'download', 'Download')}${SESSION && S.diwaniyaTab !== false ? act('d-dw', 'group', 'Diwaniya') : ''}${act('d-share', 'share', 'Share')}</div>
     <div class="tp-story">${d.overview ? `<h2 class="tp-h">${esc(T('Story'))}</h2><p class="tp-ov" id="tp-ov">${esc(d.overview)}</p><button class="tp-more" id="tp-more" hidden>${esc(T('More'))}</button>` : ''}</div>
     <div id="tp-parts"></div>
-    ${type === 'tv' ? `<h2 class="tp-h tp-eph">${esc(T('Episodes'))}</h2>${seasons.length > 1 ? `<div class="tp-seasons" id="seasons">${seasons.map(s => `<button class="tp-pill ${s.season_number === season ? 'on' : ''}" data-n="${s.season_number}">${esc(s.name)}</button>`).join('')}</div>` : ''}
+    ${type === 'tv' ? `<h2 class="tp-h tp-eph">${esc(T('Episodes'))}</h2>${seasons.length > 1 ? `<div class="tp-seasons" id="seasons">${seasons.map(s => `<button class="tp-pill ${s.season_number === season ? 'on' : ''}" data-n="${s.season_number}">${esc(seasonName(s.name, titleOf(d)))}</button>`).join('')}</div>` : ''}
       <div class="tp-search" id="tp-search" hidden><input type="search" id="tp-q" placeholder="${esc(T('Search episodes'))}" autocomplete="off">${ic('search')}</div><div class="tp-eps" id="eps"></div>` : ''}
     ${(d.credits?.cast || []).length ? `<h2 class="tp-h">${esc(T('Cast'))}</h2><div class="rail tp-cast">${d.credits.cast.slice(0, 20).map(c => `<div class="cast" role="link" tabindex="0" data-href="#/person/${c.id}">${c.profile_path ? `<img src="${IMG}w185${esc(c.profile_path)}" alt="" loading="lazy">` : '<div class="ph"></div>'}<span>${esc(c.name)}</span><span class="dim">${esc(c.character || '')}</span></div>`).join('')}</div>` : ''}
   </div>`;
@@ -4201,7 +4208,7 @@ async function downloadSheet(type, id, startSeason) {
   const draw = async () => {
     const eps = cache[season] || (cache[season] = await api.season(id, season).catch(() => []));
     const sel = chosen.get(season) || new Set(), total = [...chosen.values()].reduce((n, s) => n + s.size, 0), all = eps.length && eps.every(e => sel.has(e.episode_number));
-    frame(`<div class="chips dl-seasons">${seasons.map(s => { const c = chosen.get(s.season_number)?.size; return `<button class="chip ${s.season_number === season ? 'on' : ''}" data-n="${s.season_number}">${esc(s.name)}${c ? ' · ' + c : ''}</button>`; }).join('')}</div>
+    frame(`<div class="chips dl-seasons">${seasons.map(s => { const c = chosen.get(s.season_number)?.size; return `<button class="chip ${s.season_number === season ? 'on' : ''}" data-n="${s.season_number}"><span class="dl-sn">${esc(seasonName(s.name, titleOf(d)))}</span>${c ? ' · ' + c : ''}</button>`; }).join('')}</div>
       <div class="dl-bar"><span>${sel.size} ${T('of')} ${eps.length} ${T('selected')}</span>${eps.length ? `<button class="btn acc sm" id="dl-all">${T(all ? 'Clear' : 'Select all')}</button>` : ''}</div>
       <div class="dl-eps">${eps.map(e => `<button class="dl-ep ${sel.has(e.episode_number) ? 'on' : ''}" data-e="${e.episode_number}">
         <span class="st">${e.still_path ? `<img src="${IMG}w300${e.still_path}" alt="" loading="lazy">` : ''}<i>${e.episode_number}</i></span>
@@ -4215,6 +4222,8 @@ async function downloadSheet(type, id, startSeason) {
   };
   draw();
 }
+/** The next-best copies of the same film or episode, for when [best] won't play. */
+const otherCopies = (ranked, best) => [...new Map(ranked.filter(x => x.url !== best.url && !((isIOS() || SAFARI) && containerOf(x) === 'mkv')).map(x => [x.url, { url: x.url, addon: x.addon, traits: playTraits(x), tags: streamTags(x) }])).values()].slice(0, 3);
 async function quickPlay(type, id, season, episode) {
   const my = ++QP;
   document.querySelector('.qp')?.remove();
@@ -4236,7 +4245,7 @@ async function quickPlay(type, id, season, episode) {
     done();
     startPlayer({ url: best.url, title: titleOf(d), subtitle: season != null ? `S${season} • E${episode}` : yearOf(d), type, id, imdb, season, episode, poster: d.poster_path, backdrop: d.backdrop_path, addon: best.addon,
       traits: playTraits(best), tags: streamTags(best),
-      alts: [...new Map(ranked.filter(x => x.url !== best.url && !((isIOS() || SAFARI) && containerOf(x) === 'mkv')).map(x => [x.url, { url: x.url, addon: x.addon, traits: playTraits(x), tags: streamTags(x) }])).values()].slice(0, 3) });
+      alts: otherCopies(ranked, best) });
   } catch { manual(); }
 }
 /** The line under Play: a dot (looking / ready / none), the count, and a thin bar while add-ons are still answering. */
@@ -5390,7 +5399,9 @@ function openPlayer() {
 
   if (needsHls(r.url)) needLib('hls').then(ok => {
     if (PLAYER.v !== v) return;
-    if (ok && window.Hls && Hls.isSupported()) { PLAYER.hls = new Hls(); PLAYER.hls.loadSource(r.url); PLAYER.hls.attachMedia(v); } else v.src = r.url;
+    if (ok && window.Hls && Hls.isSupported()) { PLAYER.hls = new Hls(); PLAYER.hls.loadSource(r.url); PLAYER.hls.attachMedia(v);
+      PLAYER.hls.on(Hls.Events.ERROR, (_, x) => { if (x.fatal && PLAYER.v === v) v.dispatchEvent(new Event('error')); });   // a dead stream: hls.js tells only itself
+    } else v.src = r.url;
     v.play().catch(() => { /* user taps play */ });
   });
   else v.src = r.url;
@@ -5425,7 +5436,7 @@ function openPlayer() {
   showUI();
   const setPP = () => { $('#ppp', el).innerHTML = ic(v.paused ? 'play' : 'pause'); };
   v.addEventListener('play', () => { setPP(); showUI(); pLocal('play'); });
-  v.addEventListener('pause', () => { setPP(); ui.classList.remove('off'); saveProgress(); pLocal('pause'); });
+  v.addEventListener('pause', () => { setPP(); ui.classList.remove('off'); if (PLAYER.req === r) saveProgress(); pLocal('pause'); });   // (Samsung says "paused" while the next episode is already taking over: that isn't its progress)
   v.addEventListener('seeked', () => pLocal('seek'));
   v.addEventListener('waiting', () => { PLAYER.waitingSince = performance.now(); if (isCtl()) setTimeout(() => { if (PLAYER.waitingSince && PLAYER.v === v) pPublish(); }, 1100); });
   v.addEventListener('playing', () => { const was = PLAYER.waitingSince; PLAYER.waitingSince = 0; if (was && isCtl()) pPublish(); });
@@ -5734,15 +5745,19 @@ function openPlayer() {
     if (up.closed && up.next) return closePlayer();                   // you closed the card: no auto-play
     if (r.type === 'tv' && S.autoNext && r.imdb && r.season != null) playNext(up.next); else closePlayer();
   }
+  let goingNext = false;
   async function playNext(target) {
+    if (goingNext) return; goingNext = true;                          // pressed, and the episode ended meanwhile: once
     toast('Loading next episode…');
     const season = target?.season ?? r.season, next = target?.episode ?? r.episode + 1;
     const orig = (await api.details('tv', r.id).catch(() => ({}))).original_language;
     const streams = rankStreams(await getStreams('tv', r.imdb, season, next).catch(() => []), orig);
+    if (PLAYER.el !== el) return;                                     // closed while looking
     const pick = streams.slice(0, 3).find(s => s.addon === r.addon) || streams[0];
     if (!pick) { toast('No stream found for the next episode'); return closePlayer(); }
     saveProgress();
-    PLAYER.req = Object.assign({}, r, { url: pick.url, addon: pick.addon, season, episode: next, subtitle: `S${season} • E${next}`, start: 0 });
+    PLAYER.req = Object.assign({}, r, { url: pick.url, addon: pick.addon, season, episode: next, subtitle: `S${season} • E${next}`, start: 0, resumeAt: undefined,
+      traits: playTraits(pick), tags: streamTags(pick), alts: otherCopies(streams, pick) });
     openPlayer();
   }
 
@@ -5764,9 +5779,10 @@ function openPlayer() {
     if (d && endsEl) { const txt = T('Ends at {time}').replace('{time}', clockText(Date.now() + (d - v.currentTime) * 1000 / (v.playbackRate || 1), { hour: 'numeric', minute: '2-digit' }));
       if (endsEl.textContent !== txt) endsEl.textContent = txt; }
     if (d && v.buffered.length) sbuf.style.width = (v.buffered.end(v.buffered.length - 1) / d) * 100 + '%';
-    requestAnimationFrame(tick);
+    again();
   };
-  requestAnimationFrame(tick);
+  const again = () => window.LumioTV ? setTimeout(tick, 250) : requestAnimationFrame(tick);   // a TV: four times a second is plenty, the film needs the rest
+  again();
   const fracAt = e => { const b = seek.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)); };
   // picture strip while dragging (or pointing with a mouse): the spot, a little before and after, the time and the jump
   const strip = $('#pstrip', el), [sPrev, sMid, sNext] = strip.querySelectorAll('canvas'), sTime = $('b', strip), sJump = $('small', strip);
@@ -7243,7 +7259,7 @@ const PARTY = {
   id: Array.from({ length: 10 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join(''),
   code: null, ws: null, joined: false, connected: false, ref: 0, joinRef: null, hb: null, retry: 0, closed: true,
   members: [], presence: {}, hostId: null, controllerId: null, title: null, remote: null, chat: [], unread: 0,
-  requests: [], detached: false, asked: false, shareStream: true, opening: null, applyUntil: 0, joinedAt: 0, ticker: null, hostCheck: null,
+  requests: [], detached: false, asked: false, shareStream: false, opening: null, applyUntil: 0, joinedAt: 0, ticker: null, hostCheck: null,
   // the host's rules (who can pause and skip: me | ask | anyone; wait for everyone; 3-2-1), who's behind, reactions on the timeline
   rules: { who: 'ask', wait: true, countdown: true }, behind: {}, marks: [], countdownEnd: 0, autoPaused: false, iBehind: false, statusAt: 0,
 };
@@ -7296,7 +7312,7 @@ function partyCreate() {
   if (!r || !r.id || !r.type || r.local || r.live) return toast('Watch parties work with movies and series from your add-ons');
   partyStart(Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join(''));
   PARTY.hostId = PARTY.controllerId = PARTY.id;
-  PARTY.rules = { who: S.partyWho || 'ask', wait: S.partyWait !== false, countdown: S.partyCountdown !== false }; PARTY.shareStream = S.partyShare !== false;
+  PARTY.rules = { who: S.partyWho || 'ask', wait: S.partyWait !== false, countdown: S.partyCountdown !== false }; PARTY.shareStream = S.partyShare === true;
   pPublish(); pRender();
 }
 // ---------------------------------------------------------------------------- Diwaniya (friends and family)
@@ -8783,12 +8799,12 @@ const pSeatColor = id => P_SEAT[[...String(id)].reduce((a, c) => (a * 31 + c.cha
 function pOptionsHTML(defaults) {
   const host = !defaults && isHost(), can = defaults || host;
   const who = defaults ? S.partyWho || 'ask' : PARTY.rules.who, wait = defaults ? S.partyWait !== false : PARTY.rules.wait, count = defaults ? S.partyCountdown !== false : PARTY.rules.countdown;
-  const share = defaults ? S.partyShare !== false : PARTY.shareStream, dip = S.partyDip !== false;
+  const share = defaults ? S.partyShare === true : PARTY.shareStream, dip = S.partyDip !== false;
   const row = (id, t, sub, on, ok) => `<div class="po-row ${ok ? '' : 'off'}"><div><b>${T(t)}</b><small>${T(sub)}</small></div><button class="switch amber ${on ? 'on' : ''}" data-po="${id}" role="switch" aria-checked="${on}" ${ok ? '' : 'disabled'}><i></i></button></div>`;
   return `<div class="po">${can ? '' : `<small class="dim">${T('The host sets these.')}</small>`}<small class="po-lab">${T('Who can pause and skip')}</small>
     <div class="po-seg">${[['me', 'Only me'], ['ask', 'Ask me'], ['anyone', 'Anyone']].map(([k, l]) => `<button class="${who === k ? 'on' : ''}" data-who="${k}" ${can ? '' : 'disabled'}>${T(l)}</button>`).join('')}</div>
     ${row('wait', 'Wait for everyone', 'Pauses when someone falls behind, plays when all are back', wait, can)}${row('count', '3, 2, 1 when we start', 'A countdown on every screen before play', count, can)}
-    ${row('share', 'Share my stream as a backup', "For friends whose add-ons can't find this title", share, can)}${row('dip', 'Dip the film when someone talks', 'Their voice comes through clearly', dip, true)}</div>`;
+    ${row('share', 'Share my stream as a backup', "For friends whose add-ons can't find this title. The link can use your account, so only with people you trust.", share, can)}${row('dip', 'Dip the film when someone talks', 'Their voice comes through clearly', dip, true)}</div>`;
 }
 function pOptionsWire(root, defaults, redraw) {
   root.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { if (defaults) { S.partyWho = b.dataset.who; saveSettings(); } else pSetRules({ who: b.dataset.who }); redraw(); $(`[data-who="${b.dataset.who}"]`)?.focus(); });
@@ -8830,7 +8846,7 @@ function partySheet() {
       ${isHost() && m.id !== PARTY.id ? `<button data-give="${esc(m.id === PARTY.controllerId ? PARTY.id : m.id)}">${T(m.id === PARTY.controllerId ? 'Take back' : 'Give control')}</button>` : ''}</div>`).join('')}
     ${!isCtl() && PARTY.rules.who === 'ask' ? `<button class="btn outline" id="pask" ${PARTY.asked ? 'disabled' : ''}>${T(PARTY.asked ? 'Asked the host…' : 'Ask for control')}</button>` : ''}`;
   const body = !PARTY.code ? `<div class="pbody">
-      <p class="dim">${T("Watch together in sync. Everyone plays from their own add-ons; the host's stream is shared as a backup.")}</p>
+      <p class="dim">${T("Watch together in sync. Everyone plays from their own add-ons; the host can share their stream as a backup.")}</p>
       <button class="btn p-start" id="pcreate" ${can ? '' : 'disabled'}>${ic('group')}${T('Start a watch party')}</button>
       <b>${T('Join with a code')}</b><form id="pjoin" class="prow"><input class="field" id="pjc" placeholder="ABC123" maxlength="8" autocapitalize="characters" autocomplete="off"><button class="btn tonal">${T('Join')}</button></form></div>`
     : `<div class="pbody">

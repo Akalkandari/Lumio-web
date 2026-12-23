@@ -132,9 +132,11 @@ h1, h2, h3 { margin: 0; text-wrap: balance; font-family: var(--display); }
 /* ---------------- Sections & rails */
 .section-h { display: flex; align-items: flex-end; justify-content: space-between; padding-top: 26px; padding-bottom: 10px; }
 .section-h h2 { font-size: 22px; font-weight: 700; }
-.section-h .bar { width: 36px; height: 3px; border-radius: 2px; margin-top: 5px; background: linear-gradient(90deg, var(--accent), #FF70A6, var(--accent)); background-size: 200% 100%; animation: slide 3s linear infinite; }
+.section-h .bar { width: 36px; height: 3px; border-radius: 2px; margin-top: 5px; overflow: hidden; }
+/* the colours slide as one strip (a moved background repaints the page every frame, all the time) */
+.section-h .bar::before { content: ''; display: block; width: 400%; height: 100%; background: linear-gradient(90deg, var(--accent), #FF70A6, var(--accent)) 0 0 / 50% 100%; animation: slide 3s linear infinite; }
 .section-h p { margin: 4px 0 0; font-size: 12px; color: var(--dim); }
-@keyframes slide { to { background-position: -200% 0; } }
+@keyframes slide { from { transform: translateX(-50%); } to { transform: none; } }
 .rail-title { font-size: 17px; font-weight: 600; padding-top: 22px; padding-bottom: 8px; }
 .rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-top: 4px; padding-bottom: 6px; }
 .rail::-webkit-scrollbar { display: none; }
@@ -1161,7 +1163,7 @@ html.amoled .nav-lamp::after { display: none; }
 .dl-top::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent, #121218); }
 .dl-top div { position: relative; z-index: 1; text-align: center; padding-bottom: 10px; }
 .dl-top b { display: block; font-size: 20px; } .dl-top small { color: rgba(255,255,255,.75); }
-.dl-seasons { padding: 8px 14px; } .dl-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px; color: var(--dim, #a0a0b0); font-size: 13px; }
+.dl-seasons { padding: 8px 14px; } .dl-sn { display: inline-block; max-width: min(240px, 66vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; } .dl-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px; color: var(--dim, #a0a0b0); font-size: 13px; }
 .btn.sm { padding: 6px 14px; min-height: 0; font-size: 13px; }
 .dl-eps { padding: 6px 12px; display: grid; gap: 8px; }
 .dl-ep { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid transparent; color: #fff; text-align: start; }
@@ -1286,6 +1288,8 @@ html.amoled .nav-lamp::after { display: none; }
 .show-line i { display: block; height: 100%; background: #fff; transform-origin: left; transform: scaleX(0); }
 .show-line.go i { animation: showLine 4.2s linear forwards; }
 @keyframes showLine { to { transform: scaleX(1); } }
+/* while the page moves, the pictures in it hold still: smooth scrolling comes first (app.js) */
+.scrolling .show-pics img, .scrolling .show-line i, .scrolling .av-anim, .scrolling .m-fly i, .scrolling .section-h .bar::before, .scrolling .banner { animation-play-state: paused !important; }
 @media (min-width: 700px) { .tile.service.show { width: 300px; height: 169px; } }
 @media (prefers-reduced-motion: reduce) { .show-pics img { transition: none; } .tile.show .show-pics img.on { animation: none; } }
 
@@ -1589,7 +1593,7 @@ html.amoled .nav-lamp::after { display: none; }
 .tp-h { font-size: 17px; font-weight: 700; padding: 22px max(16px, var(--safe-r)) 10px max(16px, var(--safe-l)); max-width: 900px; margin: 0 auto; }
 .tp-seasons, .tp-search, .tp-eps, .tp-cast, .tp-parts { max-width: 900px; margin: 0 auto; }
 .tp-seasons { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 6px max(16px, var(--safe-r)) 6px max(16px, var(--safe-l)); }
-.tp-pill { flex: none; height: 36px; padding: 0 16px; border-radius: 18px; background: var(--s1); border: 1px solid rgba(255,255,255,.08); color: rgba(255,255,255,.7); font-size: 14px; font-weight: 500; transition: background .2s; }
+.tp-pill { flex: none; max-width: min(260px, 72vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: 36px; padding: 0 16px; border-radius: 18px; background: var(--s1); border: 1px solid rgba(255,255,255,.08); color: rgba(255,255,255,.7); font-size: 14px; font-weight: 500; transition: background .2s; }
 .tp-pill.on { background: var(--accent); border-color: transparent; color: var(--on-accent, #fff); font-weight: 700; }
 .tp-search { display: flex; align-items: center; gap: 6px; margin: 8px auto; width: calc(100% - 32px); max-width: 868px; height: 44px; padding: 0 14px; border-radius: 14px; background: var(--s1); border: 1px solid rgba(255,255,255,.06); }
 .tp-search[hidden] { display: none; }

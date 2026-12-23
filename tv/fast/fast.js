@@ -11878,10 +11878,13 @@ async function yf(e, t) {
 			progress: i && J.resuming(i) && i.dur ? Math.min(1, i.pos / i.dur) : 0
 		},
 		posterPath: n.poster_path || "",
-		seasons: a.map((e) => ({
-			n: e.season_number,
-			name: e.name
-		})),
+		seasons: a.map((e) => {
+			let t = J.seasonName(e.name, J.titleOf(n));
+			return {
+				n: e.season_number,
+				name: t.length > 30 ? t.slice(0, 29).trim() + "…" : t
+			};
+		}),
 		season: o,
 		cast: (n.credits && n.credits.cast || []).slice(0, 20).map((e) => ({
 			id: e.id,

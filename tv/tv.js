@@ -182,6 +182,7 @@
   // the Lightning page has the remote; while a film plays, only while its Lightning controls show
   const fastOn = () => { const F = window.LumioFast; return !!F && (F.playing ? F.ctl && !document.querySelector(PANELS) : F.active && !document.querySelector('.player, ' + PANELS)); };
   const fastFront = () => fastOn() && !window.LumioFast.menu;
+  let backUsed = null;                            // the last Back the page itself acted on (a panel closed…)
   addEventListener('keydown', e => {
     if (e.lumioTv) return;                       // our own copy of a key, for the page
     if (fastFront()) return;                     // the Lightning page has the keys
@@ -195,7 +196,7 @@
     if (k === 'Back') {
       e.preventDefault(); e.stopPropagation();
       if (typing) { act.blur(); return; }
-      if (fire('Escape')) return;                // a window, a pop-up or the player closed
+      if (fire('Escape')) { backUsed = e; return; }   // a window, a pop-up or the player closed
       // Settings: Back from a page goes to the list first (as on Android TV)
       const row = act && act.closest && act.closest('.tvset-pane') && document.querySelector('.tvset-row.on');
       if (row) { focus(row, true); return; }
@@ -661,7 +662,9 @@
     if (avCur && /^Arrow(Left|Right)$/.test(e.key) && PLAYER.thumbs && PLAYER.v && !PLAYER.v.paused) PLAYER.thumbs.hold(20000);
     if (!avCur || keyOf(e) !== 'Back') return;
     const F = window.LumioFast, ctl = !!(F && F.ctl), el = PLAYER.el, choosing = () => !!(F && F.player && F.player.scrubTo != null), was = choosing();
-    step('Back' + (ctl ? ' (controls on)' : '') + (was ? ' (choosing a spot)' : ''));
+    const used = backUsed === e;
+    step('Back' + (used ? ' (used)' : '') + (ctl ? ' (controls on)' : '') + (was ? ' (choosing a spot)' : ''));
+    if (used) return;                             // the page closed something: the film stays
     setTimeout(() => {
       if (!el || PLAYER.el !== el || (F && !!F.ctl !== ctl) || choosing() !== was) return;   // something reacted
       step('Back: nothing reacted, closing');
