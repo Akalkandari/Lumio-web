@@ -647,7 +647,12 @@ const saveSettings = () => {
   CD[kS(PROFILE_ID)] = JSON.stringify(next);
   dataChanged(); applyTheme(); applyLang();
 };
-const saveLib = () => { CD[kL(PROFILE_ID)] = JSON.stringify([...LIB, ...GONE].slice(0, 500).map(toEntry)); dataChanged(); };
+/* library limit: begin */
+/** The library as it's kept (newest first; the apps' LibraryRules.keep): 1000 titles. Past the newest 100 a title lets go of
+ *  its last stream link (long, and dead by then), so three full profiles still fit in the 2 MB an account can hold. */
+const keepLib = list => list.slice(0, 1000).map((e, i) => i < 100 || !e.lastStreamUrl ? e : Object.assign({}, e, { lastStreamUrl: null }));
+/* library limit: end */
+const saveLib = () => { CD[kL(PROFILE_ID)] = JSON.stringify(keepLib([...LIB, ...GONE].map(toEntry))); dataChanged(); };
 // Scene filters (only thing still read through `store`)
 const store = {
   get(k, d) {
@@ -805,6 +810,18 @@ function mergeSettings(r, l, agreed) {
   }
   return out;
 }
+/** Profiles, one by one and field by field (a new name here and a new picture there both stay); same rules as settings, and
+ *  as the apps' SyncMerge.profiles. Nothing agreed yet: the cloud's, plus the ones only this browser has. */
+function mergeProfiles(r, l, agreed) {
+  const by = x => new Map((x || []).map(p => [p.id, p])), ri = by(r), li = by(l), ai = agreed && by(agreed), out = [];
+  if (!ai) return r.concat(l.filter(p => !ri.has(p.id)));
+  for (const [id, x] of ri) {
+    const y = li.get(id), z = ai.get(id);
+    if (y) out.push(z ? pickSetting('profile', x, y, z) : x);
+    else if (!z) out.push(x);                                  // new on the other device (else: deleted here)
+  }
+  return out.concat(l.filter(p => !ri.has(p.id) && !ai.has(p.id)));   // new here
+}
 function mergeCD(remote, local, agreed) {
   const out = Object.assign({}, remote);
   for (const [k, lv] of Object.entries(local)) {
@@ -812,14 +829,15 @@ function mergeCD(remote, local, agreed) {
     if (rv == null) { out[k] = lv; continue; }
     try {
       if (k === 'profiles') {
-        const r = JSON.parse(rv), l = JSON.parse(lv);
-        out[k] = JSON.stringify(r.concat(l.filter(p => !r.some(x => x.id === p.id))));
+        let base = null;
+        try { if (agreed && agreed[k]) base = JSON.parse(agreed[k]); } catch { /* no usable agreed copy */ }
+        out[k] = JSON.stringify(mergeProfiles(JSON.parse(rv), JSON.parse(lv), base));
       } else if (k.startsWith('library')) {
         const m = new Map();
         const eps = new Map();
         for (const e of JSON.parse(rv).concat(JSON.parse(lv))) { const id = e.type + '-' + e.tmdbId, c = m.get(id); eps.set(id, [...new Set([...(eps.get(id) || []), ...(e.watchedEps || [])])]); if (!c || (e.updatedAt || 0) > (c.updatedAt || 0)) m.set(id, e); }
         for (const [id, e] of m) if ((eps.get(id) || []).length) e.watchedEps = eps.get(id);
-        out[k] = JSON.stringify([...m.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 500));
+        out[k] = JSON.stringify(keepLib([...m.values()].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))));
       } else if (k.startsWith('scene_filters')) {
         const r = JSON.parse(rv), l = JSON.parse(lv), o = {};
         for (const key of new Set(Object.keys(r).concat(Object.keys(l)))) {
@@ -1107,6 +1125,8 @@ async function getJSON(url, timeout = 15000) {
   }
 }
 const cache = new Map();
+/** Remembers v under k and lets go of the oldest past `max`: nothing kept for speed grows for as long as Lumio stays open. */
+function keepNew(map, k, v, max) { map.delete(k); map.set(k, v); while (map.size > max) map.delete(map.keys().next().value); return v; }
 /** Arabic: the story, tagline and biography in Arabic wherever TMDB has them (titles stay English, like the apps). */
 const AR_FIELDS = ['overview', 'tagline', 'biography'], NO_TEXT = /\/(images|videos|release_dates|content_ratings|keywords|external_ids|watch\/providers)/;
 function arText(en, ar) {
@@ -1172,10 +1192,11 @@ const tmdbUrl = (key, path) => key ? `https://api.themoviedb.org/3/${path}${path
 function tmdbWith(key, path) {
   const url = `${tmdbUrl(key, path)}&language=en-US`;
   const ar = S.lang === 'ar' && !NO_TEXT.test(path), ck = ar ? url + '#ar' : url;
-  if (!cache.has(ck)) cache.set(ck, (ar
+  if (cache.has(ck)) return keepNew(cache, ck, cache.get(ck), 120);   // used again: now the newest
+  const p = (ar
     ? Promise.all([getJSON(url), getJSON(url.replace('language=en-US', 'language=ar')).catch(() => null)]).then(([e, a]) => a ? arText(e, a) : e)
-    : getJSON(url)).catch(e => { cache.delete(ck); throw e; }));
-  return cache.get(ck);
+    : getJSON(url)).catch(e => { if (cache.get(ck) === p) cache.delete(ck); throw e; });
+  return keepNew(cache, ck, p, 120);
 }
 const typed = (list, type) => (list || []).map(x => Object.assign(x, { media_type: x.media_type || type })).filter(x => x.media_type === 'movie' || x.media_type === 'tv');
 /** The id addons are asked with: IMDb's, or "tmdb:N" when TMDB knows none (many new Arabic series; Aradeb takes both). Same as TmdbDetails.imdb in the app. */
@@ -1545,8 +1566,7 @@ const SRC = new Map();
 const srcKey = (type, imdb, season, episode) => [type, imdb, season ?? '', episode ?? ''].join(':');
 function srcNote(key, change) {
   const p = change(SRC.get(key)); if (!p) return;
-  SRC.delete(key); SRC.set(key, p);
-  while (SRC.size > 20) SRC.delete(SRC.keys().next().value);
+  keepNew(SRC, key, p, 20);
   if (typeof dispatchEvent === 'function') dispatchEvent(new CustomEvent('lumio:sources', { detail: key }));
 }
 const srcWords = p => p.answered < p.addons ? [true, 'Finding sources… {n} found'] : !p.found ? [false, 'No sources found'] : p.found === 1 ? [false, '1 source ready'] : [false, '{n} sources ready'];
@@ -1599,7 +1619,7 @@ async function numberedBy(a, title, imdb, season, episode) {
   try {
     const theirs = EPLISTS.get(key) || epList(await getJSON(`${addonBase(a)}/meta/series/${imdb}.json`, 5000));
     if (!theirs.length) return null;
-    EPLISTS.set(key, theirs);
+    keepNew(EPLISTS, key, theirs, 20);
     return epMatch(theirs, await api.season(title.tmdb, season), title.seasons, season, episode);
   } catch { return null; }
 }
@@ -1996,12 +2016,14 @@ function placeLamp(nav, instant) {
 }
 addEventListener('resize', () => { const n = $('#nav'); if (n) placeLamp(n, true); });
 let lastHash = '';
+let PAGE_OLD = false;   // this page was drawn before the last change from another device (see showChanges)
 async function route() {
   // lumiotv.github.io/#/privacy and #/terms: the policies over whatever's open (links on Google's sign-in screen)
   const doc = (location.hash.match(/^#\/(privacy|terms)\/?$/) || [])[1];
   if (doc) { history.replaceState(null, '', location.pathname + (lastHash && !/privacy|terms/.test(lastHash) ? lastHash : '#/home')); docSheet(doc); return; }
   if (!SESSION) { loginView(); return; }
   if (!PROFILE_CHOSEN) { profilesView(); return; }
+  PAGE_OLD = false;
   const hash = location.hash || '#/home';
   scrollMemo[lastHash] = scrollY; lastHash = hash;
   const [, name = 'home', ...args] = hash.slice(1).split('/');
@@ -4700,6 +4722,20 @@ function castDisconnect() {
   Object.assign(CAST, { kind: null, tv: null, np: null, tracks: false, cc: null });
 }
 
+/* cast place: begin */
+/** Your place in title [t] while it plays on a Chromecast, told its position (ms) every second: saved every 10 s, and once
+ *  more when it stops (a length of 0). Nothing in the first 10 s: the Chromecast may still be moving to where you were. */
+function castPlace(t, save, now = Date.now) {
+  const start = now(); let last = null, saved = 0, at = start;
+  return (pos, dur) => {
+    if (now() - start < 10000) return;
+    const on = dur > 0 && pos > 0; if (on) last = { pos, dur };
+    if (!last || (on && now() - at < 10000)) return;
+    if (last.pos !== saved) save(t, last.pos, last.dur, t.next);
+    saved = last.pos; at = now();
+  };
+}
+/* cast place: end */
 // ---- Chromecast from the website (Chrome only): Chrome's own device list, Google's player on the TV
 const CAST_SDK = 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';
 function castSdk() {
@@ -4718,26 +4754,33 @@ async function chromecastPlay(want) {
   ctx.setOptions({ receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID, autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED });
   try { await ctx.requestSession(); } catch { return; }          // the list was closed
   const session = ctx.getCurrentSession(); if (!session) return;
-  Object.assign(CAST, { kind: 'chromecast', tv: { id: 'chromecast', name: session.getCastDevice()?.friendlyName || 'Chromecast' }, np: null, tracks: false });
+  Object.assign(CAST, { kind: 'chromecast', tv: { id: 'chromecast', name: session.getCastDevice()?.friendlyName || 'Chromecast' }, np: null, tracks: false, cc: null });
   castOpen();
   try {
     const d = await api.details(want.type, want.id), imdb = d.imdb_id || d.external_ids?.imdb_id;
     const copies = imdb ? castCandidates(rankStreams(await getStreams(want.type, imdb, want.season, want.episode), d.original_language)) : [];
     if (!copies.length) { closeSheet(); return toast(T('No copy of this title can play on a Chromecast')); }
     const e = libEntry(want.type, want.id), at = e && e.season == want.season && e.episode == want.episode && isContinue(e) ? e.pos / 1000 : 0;
-    let played = false;
+    let played = null;
     for (const best of copies) {                       // if a copy won't play there, the next best one
       const info = new chrome.cast.media.MediaInfo(best.url, /\.m3u8(\?|$)/i.test(best.url) ? 'application/x-mpegURL' : 'video/mp4');
       info.metadata = new chrome.cast.media.MovieMediaMetadata();
       info.metadata.title = titleOf(d); info.metadata.subtitle = want.season != null ? `S${want.season} • E${want.episode}` : yearOf(d);
       if (d.backdrop_path) info.metadata.images = [new chrome.cast.Image(IMG + 'w1280' + d.backdrop_path)];
       const req = new chrome.cast.media.LoadRequest(info); req.currentTime = at;
-      try { await session.loadMedia(req); played = true; break; } catch { /* next copy */ }
+      try { await session.loadMedia(req); played = best.url; break; } catch { /* next copy */ }
     }
     if (!played) throw new Error('no copy played');
     const player = new cast.framework.RemotePlayer(), ctl = new cast.framework.RemotePlayerController(player);
     CAST.cc = { player, ctl, title: titleOf(d), subtitle: want.season != null ? `S${want.season} • E${want.episode}` : yearOf(d), backdrop: d.backdrop_path, poster: d.poster_path };
+    const t = { type: want.type, id: want.id, season: want.season ?? null, episode: want.episode ?? null, title: titleOf(d), poster: d.poster_path, backdrop: d.backdrop_path, imdb };
+    if (t.type === 'tv' && t.season != null) nextEpisode(t.id, t.season, t.episode).then(n => { t.next = n; });
+    const who = PROFILE_ID, place = castPlace(t, (...a) => { if (PROFILE_ID === who) savePlace(...a); });   // (another profile opened meanwhile: not its film)
     const report = () => {
+      // the TV moved on to something else, or this cast is over: only your last place is kept
+      const ours = CAST.cc?.player === player && (!player.mediaInfo || player.mediaInfo.contentId === played);
+      place(ours ? (player.currentTime || 0) * 1000 : 0, ours ? (player.duration || 0) * 1000 : 0);
+      if (CAST.cc?.player !== player) return;
       const m = session.getMediaSession?.(), tracks = (m?.media?.tracks || []).filter(t => t.type === 'AUDIO');
       const active = new Set(m?.activeTrackIds || []);
       CAST.np = { from: 'chromecast', title: CAST.cc.title, subtitle: CAST.cc.subtitle, poster: CAST.cc.poster, backdrop: CAST.cc.backdrop,
@@ -4763,7 +4806,7 @@ function chromecastCtl(a, v) {
 }
 
 // ============================================================================ player
-const PLAYER = { req: null, el: null, v: null };
+const PLAYER = { req: null, el: null, v: null, subUrls: [] };
 /* mkv: begin */
 /** An MKV film's own index: its key pictures (the TV's seek previews) and when its own subtitles have their lines. */
 const MkvIndex = (() => {
@@ -5176,7 +5219,7 @@ function streamsFor(type, id, season, episode) {
     if (!imdb || !S.addons.some(a => supports(a, 'stream'))) return { d, imdb, ranked: [] };
     return { d, imdb, ranked: rankStreams(await getStreams(type, imdb, season, episode), d.original_language) };
   })();
-  STREAMS.set(key, { t: Date.now(), p });
+  keepNew(STREAMS, key, { t: Date.now(), p }, 20);
   p.then(v => { if (!v.ranked.length) STREAMS.delete(key); }, () => STREAMS.delete(key));
   return p;
 }
@@ -5215,6 +5258,7 @@ function closePlayer(fromRoute, skipSave) {
   try { PLAYER.hls?.destroy(); PLAYER.hls = null; PLAYER.v.pause(); PLAYER.v.removeAttribute('src'); PLAYER.v.load(); } catch { /* ignore */ }
   if (PLAYER.panelOff) closeSheet();
   PLAYER.thumbs?.close(); PLAYER.thumbs = undefined;
+  PLAYER.subUrls.splice(0).forEach(u => URL.revokeObjectURL(u));   // its subtitle files leave the memory
   clearInterval(PLAYER.saveT); clearInterval(PLAYER.partyT);
   PLAYER.el.remove(); PLAYER.el = null; PLAYER.v = null;
   if (isCtl()) pPublish();   // host closed the player → party pauses
@@ -5222,19 +5266,35 @@ function closePlayer(fromRoute, skipSave) {
   document.body.style.overflow = '';
   if (!fromRoute && location.hash === '#/play') history.back();
 }
-function saveProgress() {
-  const r = PLAYER.req, v = PLAYER.v; if (!r || !v || !r.id || r.local || !isFinite(v.duration) || !v.duration) return;
-  const done = v.currentTime / v.duration >= .92;   // into the credits → watched
-  updateLib(r.type, r.id, cur => {
-    const e = Object.assign(cur || { type: r.type, id: r.id, title: r.title, poster: r.poster, backdrop: r.backdrop }, { pos: v.currentTime * 1000, dur: v.duration * 1000, season: r.season, episode: r.episode, url: r.url, imdb: r.imdb || (cur && cur.imdb), addon: r.addon || (cur && cur.addon) });
-    if (done && r.type === 'movie') e.watched = true;
-    if (done && r.season != null) e.eps = [...new Set([...(e.eps || []), `${r.season}:${r.episode}`])];
+/** The episode after this one (this season's, or the next season's first) and whether it's out; null: there is none. */
+async function nextEpisode(id, season, episode) {
+  const today = new Date().toISOString().slice(0, 10);
+  const cur = await api.season(id, season).catch(() => []);
+  const ep = cur.find(x => x.episode_number === episode + 1) || (await api.season(id, season + 1).catch(() => [])).sort((a, b) => a.episode_number - b.episode_number)[0];
+  return ep ? { season: ep.season_number, episode: ep.episode_number, name: ep.name || `${T('Episode')} ${ep.episode_number}`, still: ep.still_path, air: ep.air_date || null,
+    runtime: ep.runtime, released: !ep.air_date || ep.air_date <= today } : null;
+}
+/* save place: begin */
+/** Where you are in a title (ms), from the player or a Chromecast: [t] says which title; next: the episode after this one. */
+function savePlace(t, pos, dur, next) {
+  const done = pos / dur >= .92;   // into the credits → watched
+  updateLib(t.type, t.id, cur => {
+    const same = cur && cur.season == t.season && cur.episode == t.episode;
+    const e = Object.assign(cur || { type: t.type, id: t.id, title: t.title, poster: t.poster, backdrop: t.backdrop }, { pos, dur, season: t.season, episode: t.episode, url: t.url || (same && cur.url) || null, imdb: t.imdb || (cur && cur.imdb), addon: t.addon || (cur && cur.addon) });
+    if (done && t.type === 'movie') { e.watched = true; e.pos = dur; }   // a finished film leaves Continue Watching, on every device
+    if (done && t.season != null) e.eps = [...new Set([...(e.eps || []), `${t.season}:${t.episode}`])];
     e.newEp = false;
     // finished an episode: Continue Watching moves on to the next one (when it's out), from its start
-    return onToNext(e, done && r.type === 'tv' ? PLAYER.upNext : null);
+    return onToNext(e, done && t.type === 'tv' ? next : null);
   });
-  savedHere(r.type, r.id, r.season, r.episode, v.currentTime * 1000);
-  dwLandedTick(dwWatching(), v.currentTime * 1000, done);
+  savedHere(t.type, t.id, t.season, t.episode, pos);
+  return done;
+}
+/* save place: end */
+function saveProgress() {
+  const r = PLAYER.req, v = PLAYER.v; if (!r || !v || !r.id || r.local || !isFinite(v.duration) || !v.duration) return;
+  const pos = v.currentTime * 1000, done = savePlace(r, pos, v.duration * 1000, PLAYER.upNext);
+  dwLandedTick(dwWatching(), pos, done);
 }
 
 // ---- Handoff: pause on one device, and the next one you open offers "Continue from 42:13". Same rules as the apps
@@ -5589,7 +5649,7 @@ function openPlayer() {
   /** [raw]: its lines as the file has them; [tm]: the timing they show with; [exact]: lined up with the film's own lines. */
   function addTrack(vttText, label, lang, { raw = null, tm = { off: 0, scale: 1 }, exact = false, url: from = '', quiet = false } = {}) {
     if (!PLAYER.el || PLAYER.el !== el) return;
-    const url = URL.createObjectURL(new Blob([vttText], { type: 'text/vtt' }));
+    const url = URL.createObjectURL(new Blob([vttText], { type: 'text/vtt' })); PLAYER.subUrls.push(url);
     const tr = document.createElement('track'); tr.kind = 'subtitles'; tr.label = label; tr.srclang = lang || 'und'; tr.src = url;
     if (exact) tr.track.exact = true;                                    // lined up with the film's own lines: the TV needn't check it
     v.appendChild(tr);
@@ -5601,7 +5661,7 @@ function openPlayer() {
   /** The same subtitle with another timing, in place of the one showing. */
   function retime(track, tm, exact) {
     const s = SUBS.get(track); if (!s?.raw) return;
-    try { v.removeChild(s.el); } catch { /* gone */ }
+    try { v.removeChild(s.el); URL.revokeObjectURL(s.el.src); } catch { /* gone */ }
     addTrack(subVtt(subShown(s.raw), tm), s.label, s.lang, { raw: s.raw, tm, exact, url: s.url, quiet: true });
   }
   /** The TV's player moved a subtitle by itself (the film's own as the ruler): the panels and the timing bar go by its new times. */
@@ -5695,11 +5755,7 @@ function openPlayer() {
   async function findNext() {
     if (up.next !== undefined || r.type !== 'tv' || r.season == null || !r.id) return;
     up.next = null;
-    const today = new Date().toISOString().slice(0, 10);
-    const cur = await api.season(r.id, r.season).catch(() => []);
-    const ep = cur.find(x => x.episode_number === r.episode + 1) || (await api.season(r.id, r.season + 1).catch(() => [])).sort((a, b) => a.episode_number - b.episode_number)[0];
-    if (ep) up.next = { season: ep.season_number, episode: ep.episode_number, name: ep.name || `${T('Episode')} ${ep.episode_number}`, still: ep.still_path, air: ep.air_date || null,
-      runtime: ep.runtime, released: !ep.air_date || ep.air_date <= today };
+    up.next = await nextEpisode(r.id, r.season, r.episode);
     if (PLAYER.req === r) PLAYER.upNext = up.next;     // saveProgress moves Continue Watching on to it once this one's finished
   }
   const shortDate = iso => { if (!iso) return ''; const d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString(S.lang === 'ar' ? 'ar' : undefined, d.getFullYear() === new Date().getFullYear() ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }); };
@@ -6358,6 +6414,7 @@ function emailForm(w, { onBack, go, forgot = true, prefill = '' }) {
 }
 /** Sign in or create an account with email + password → the session (or null when the email must be confirmed first). */
 async function emailSession(mode, email, pw) {
+  if (mode === 'up') raw.set('lumio.madeHere', email);   // its "confirm your email" link needs no question here
   const j = mode === 'up' ? await authCall('signup?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email, password: pw })
                           : await authCall('token?grant_type=password', { email, password: pw });
   return j.access_token ? j : null;
@@ -6499,15 +6556,37 @@ function confirmLink() {
     return { access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: +h.get('expires_in') || 3600 };
   return null;
 }
+/** Whose sign-in a link carries. */
+async function linkUser(access) {
+  const r = await fetch(`${SB_URL}/auth/v1/user`, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + access } });
+  if (!r.ok) throw new Error('expired');
+  return r.json();
+}
+/* confirm link: begin */
+/** The link is surely yours: it's the account that's signed in here, or the one this browser just made. Anything else asks
+ *  first: a link someone sent you must not quietly put you in their account. */
+const linkIsMine = (user, session, madeHere) => session ? session.uid === user.id : !!madeHere && normEmail(user.email) === normEmail(madeHere);
+/* confirm link: end */
 async function signInFromConfirm(t) {
   history.replaceState(null, '', location.pathname + location.search + '#/home');   // the sign-in leaves the address bar at once
-  try {
-    const r = await fetch(`${SB_URL}/auth/v1/user`, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + t.access_token } });
-    if (!r.ok) throw new Error('expired');
-    saveSession(Object.assign({}, t, { user: await r.json() }));
-    await afterSignIn();
-    toast(T("Email confirmed. You're signed in."));
-  } catch { loginView(); toast(T('This link has expired. Sign in with your email and password.')); }
+  const stay = () => { if (!SESSION) return loginView(); profilesView(); refreshFromCloud(); };
+  let user;
+  try { user = await linkUser(t.access_token); } catch { stay(); return toast(T(SESSION ? 'This link has expired.' : 'This link has expired. Sign in with your email and password.')); }
+  const go = async () => {
+    try { saveSession(Object.assign({}, t, { user })); raw.del('lumio.madeHere'); await afterSignIn(); toast(T("Email confirmed. You're signed in.")); }
+    catch { stay(); toast(T('Network error')); }
+  };
+  if (linkIsMine(user, SESSION, raw.get('lumio.madeHere', ''))) return go();
+  renderNav(null); view.innerHTML = ''; document.querySelectorAll('.welcome').forEach(x => x.remove());
+  const w = document.createElement('div'); w.className = 'welcome';
+  w.innerHTML = `<div class="wall"></div><div class="wshade"></div><div class="wbox">${lumioLogo()}
+    <h1>${T('Is this your account?')}</h1>
+    <p class="dim">${T('This link signs you in to:')}<br><b dir="ltr">${esc(user.email || '')}</b></p>
+    <p class="dim">${T('Continue only if this is your email. If someone sent you this link, choose Not me.')}</p>
+    <button class="btn wgo olive" id="clyes">${T('Continue')}</button><button class="btn tonal wgo" id="clno">${T('Not me')}</button></div>`;
+  document.body.appendChild(w);
+  $('#clyes', w).onclick = () => { w.remove(); go(); };
+  $('#clno', w).onclick = () => { w.remove(); stay(); };
 }
 function newPasswordView(link) {
   history.replaceState(null, '', location.pathname + location.search + '#/home');
@@ -6516,7 +6595,7 @@ function newPasswordView(link) {
   w.innerHTML = `<div class="wall"></div><div class="wshade"></div><div class="wbox">${lumioLogo()}
     <h1>${T(link.error ? 'This reset link has expired' : 'Choose a new password')}</h1>
     <p class="dim">${T(link.error ? 'Reset links work once and for one hour. Ask for a new one from the sign-in page.' : 'You will stay signed in here and be signed out on your other devices.')}</p>
-    ${link.error ? `<button class="btn wgo olive" id="npback">${T('Sign in')}</button>` : `<form id="npf" novalidate>
+    ${link.error ? `<button class="btn wgo olive" id="npback">${T('Sign in')}</button>` : `<p class="dim"><b id="npwho" dir="ltr"></b></p><form id="npf" novalidate>
       <input class="field" id="np1" type="password" autocomplete="new-password" placeholder="${T('New password')}" aria-label="${T('New password')}">
       <input class="field" id="np2" type="password" autocomplete="new-password" placeholder="${T('Repeat the new password')}" aria-label="${T('Repeat the new password')}">
       <div class="werr" id="nperr"></div>
@@ -6525,6 +6604,7 @@ function newPasswordView(link) {
   document.body.appendChild(w);
   const back = () => { w.remove(); loginView(); };
   if (link.error) { $('#npback', w).onclick = back; return; }
+  linkUser(link.access).then(u => { $('#npwho', w).textContent = u.email || ''; }).catch(() => { /* saving says so */ });   // whose password this is
   const err = $('#nperr', w);
   $('#npf', w).onsubmit = async e => {
     e.preventDefault();
@@ -8986,14 +9066,23 @@ function playIntro() {
 async function refreshFromCloud() {
   const before = JSON.stringify(CD);
   try { await cloudPull(); } catch { return; }
-  if (JSON.stringify(CD) !== before) applyCloudChanges();
+  if (JSON.stringify(CD) !== before) applyCloudChanges(); else if (PAGE_OLD) showChanges();
 }
+const shownData = () => JSON.stringify([S, LIB, profiles(), PROFILE_ID, PROFILE_CHOSEN]);
 function applyCloudChanges() {
   setTimeout(handoffOffer, 400);   // a place reached on another device just came in
+  const was = shownData(), lang = S.lang;
   if (!profiles().some(p => p.id === PROFILE_ID)) { PROFILE_ID = MAIN; if (PROFILE_CHOSEN) PROFILE_CHOSEN = false; }
   loadProfileData(); applyTheme(); applyLang();
-  if (!PROFILE_CHOSEN) { if (document.querySelector('.welcome.profiles')) profilesView(); }
-  else if (!PLAYER.el && !document.querySelector('.pop-bg, .sheet-bg, .welcome')) route();
+  if (shownData() !== was) showChanges(S.lang !== lang);   // (another profile's film moving on changes nothing here)
+}
+/** Draws the page again with the new data, unless you're part-way down it or typing: then it keeps its place, and shows the
+ *  changes once you're back at its top or open any other page. */
+function showChanges(now) {
+  if (!PROFILE_CHOSEN) { if (document.querySelector('.welcome.profiles')) profilesView(); return; }
+  if (PLAYER.el || document.querySelector('.pop-bg, .sheet-bg, .welcome')) { PAGE_OLD = true; return; }
+  if (!now && (scrollY > 60 || (document.activeElement && document.activeElement.matches('input, textarea')))) { PAGE_OLD = true; return; }
+  route();
 }
 // While the site is open, check for changes from other devices every minute
 setInterval(() => { if (SESSION && !document.hidden && !PLAYER.el) refreshFromCloud(); }, 30000);   // always in sync — no "Sync now"
