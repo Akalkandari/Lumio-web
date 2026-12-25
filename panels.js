@@ -1,7 +1,7 @@
 /*
- * The player's Sources and Subtitles panels and the subtitle timing bar (website and Samsung TV). Loaded by the player
+ * The player's Sources, Episodes and Subtitles panels and the subtitle timing bar (website and Samsung TV). Loaded by the player
  * (app.js, loadPanels) the first time a film opens. The film moves beside its panel (above it on an upright phone), so
- * nothing covers it; the timing bar sits over the whole film. The apps' own: player/SourcesPanel.kt, SubtitlesPanel.kt.
+ * nothing covers it; the timing bar sits over the whole film. The apps' own: player/SourcesPanel.kt, EpisodesPanel.kt, SubtitlesPanel.kt.
  */
 /* picks: begin */
 /**
@@ -58,14 +58,17 @@ window.LumioPanels = ctx => {
   let view = '', box = null, amb = null, k = 1, side = 'tv', tick = 0, raf = 0, dead = false;
   // sources
   let list = null, all = false, q = 'All', ad = '', peek = null;
+  // episodes: the seasons, each one read when it's opened (false: couldn't be), the one shown, the one looked at, the open story
+  let seasons = null, es = r.season, seenAt = null, story = 0;
+  const read = new Map();
   // subtitles: every file found, by language; the ones opened so far (address → {cues, fit, exact})
   let lang = '', langs = false, more = false, lastOn = null, hear = null;
   const opened = new Map();
 
-  // ---- the window: [view] is 'src', 'sub' or 'time'
+  // ---- the window: [view] is 'src', 'eps', 'sub' or 'time'
   function open(to, key) {
     if (dead) return;
-    const was = view; view = to; if (to === 'src') { all = false; q = 'All'; ad = ''; peek = null; }
+    const was = view; view = to; if (to === 'src') { all = false; q = 'All'; ad = ''; peek = null; } if (to === 'eps') { es = r.season; seenAt = null; story = 0; }
     if (!box || !box.isConnected) {
       closeSheet();
       box = document.createElement('div'); box.className = 'sheet ppx'; box.setAttribute('role', 'dialog'); box.tabIndex = -1;
@@ -81,7 +84,7 @@ window.LumioPanels = ctx => {
     }
     if (was !== to) { box.classList.add('enter'); setTimeout(() => box && box.classList.remove('enter'), 400); }
     place(); render(key);
-    if (to === 'src') loadSources(); else if (to === 'sub') loadSubs(false, key); else draw();
+    if (to === 'src') loadSources(); else if (to === 'eps') loadEpisodes(false, true); else if (to === 'sub') loadSubs(false, key); else draw();
     if (!TV && was !== to) box.focus({ preventScroll: true });
   }
   /** The film back to the whole screen (closeSheet calls it: Back, a tap on the film, another menu, the player closing). */
@@ -186,6 +189,53 @@ window.LumioPanels = ctx => {
     const from = v.currentTime || (r.start ? r.start / 1000 : undefined); close();
     toast('Switching, from the same moment');
     startPlayer(Object.assign({}, r, { url: x.url, addon: x.addon, traits: playTraits(x), tags: streamTags(x), alts: [], resumeAt: from }));
+  }
+
+  // ---- episodes
+  async function loadEpisodes(again, fresh) {
+    if (again) read.delete(es);
+    const n = es;
+    if (!seasons) seasons = await api.details('tv', r.id).then(d => (d.seasons || []).filter(s => s.season_number > 0 || s.season_number === r.season).sort((a, b) => a.season_number - b.season_number), () => null);
+    if (!read.get(n)) read.set(n, await api.season(r.id, n).then(l => seasonEps(l, new Date().toISOString().slice(0, 10)), () => false));
+    if (view === 'eps' && es === n) render(again ? 'ref' : fresh ? FIRST : '');
+  }
+  const entry = () => libEntry('tv', r.id), saw = n => (entry()?.eps || []).includes(`${es}:${n}`), playingEp = n => es === r.season && n === r.episode;
+  const secret = n => S.antiSpoiler && !saw(n) && !playingEp(n);                // Anti Spoiler: not watched yet → no picture, no story
+  const still = (e, x = '') => `<span class="st">${secret(e.episode_number) ? ic('eyeoff') : e.still_path ? `<img src="${IMG}w300${esc(e.still_path)}" alt="" loading="lazy" decoding="async">` : ''}${x}</span>`;
+  const epName = (e, n = '') => `<bdi>${n}${esc(e.name || `${T('Episode')} ${e.episode_number}`)}</bdi>`, mins = m => `${m} ${T('min')}`, outOn = (e, day) => e.air_date ? T('Out %s').replace('%s', epDay(e.air_date, day)) : T('No release date yet');
+  function epRow(e) {
+    const n = e.episode_number, at = `data-n="${n}"`, w = saw(n);
+    if (playingEp(n)) { const f = v.duration ? Math.min(1, v.currentTime / v.duration) : 0, left = v.duration ? Math.max(1, Math.round((v.duration - v.currentTime) / 60)) : 0;
+      return btn('ep', 'e' + n, `${still(e, EQ)}<span><span class="lf">${T('Playing now')}</span><span class="tt">${epName(e, n + '. ')}</span>${left ? `<small>${left} ${T('min left')}</small>` : ''}<span class="br" style="--at:${(f * 100).toFixed(1)}%"></span></span>`, at, 'nowc'); }
+    const sub = [w && i('okc') + T('Watched'), e.runtime && mins(e.runtime)].filter(Boolean).join(' · ');
+    return `<div class="wrap">${btn('ep', 'e' + n, `${still(e)}<span><b><span class="n">${n}</span>${epName(e)}</b>${sub ? `<small>${sub}</small>` : ''}</span>`, at, 'row er' + (w ? ' seen' : ''))}${side === 'phone' && e.overview ? btn('exp', 'x' + n, i('down'), `${at} aria-label="${T('Story')}: ${n}" aria-expanded="${story === n}"`, 'exp') + (story === n ? `<p class="sty" dir="auto">${secret(n) ? T("Hidden until you've watched it") : esc(e.overview)}</p>` : '') : ''}</div>`;
+  }
+  function episodes() {
+    const l = read.get(es), here = seasons?.find(s => s.season_number === es), own = here && ownSeasonName(here.name, r.title), out = (l || []).filter(e => e.out), later = (l || []).filter(e => !e.out);
+    const say = !l ? '' : later.length ? T('%s of %s are out').replace('%s', out.length).replace('%s', l.length) : l.length && l.every(e => saw(e.episode_number)) ? T('All watched') : T('%s episodes').replace('%s', l.length);
+    const grp = a => a.length ? `<div class="grp">${a.map(epRow).join('')}</div>` : '', at = out.findIndex(e => playingEp(e.episode_number)), w = later[0], bell = reminds(entry());
+    return head('Episodes', 'eps', `<span class="stt">${say}</span>`)
+      + (seasons?.length > 1 ? `<div class="sea" role="group" aria-label="${T('Season')}"><span>${T('Season')}</span>${seasons.map(s => btn('sea', 's' + s.season_number, s.season_number, `data-n="${s.season_number}" aria-label="${T('Season')} ${s.season_number}" aria-pressed="${s.season_number === es}"`)).join('')}</div>` : '') + (own ? `<p class="snm">${esc(own)}</p>` : '')
+      + `<div class="scroll"${l == null ? ' aria-busy="true"' : ''}>${l == null ? wait : l === false ? `<p class="none">${T("Couldn't load this. Check your connection.")}</p>${btn('eref', 'ref', i('sync') + T('Try again'), '', 'lnk')}` : !l.length ? `<p class="none">${T('No episodes found')}</p>`
+        : (at < 0 ? grp(out) : grp(out.slice(0, at)) + epRow(out[at]) + grp(out.slice(at + 1)))
+        + (w ? `<div class="grp">${btn('bell', 'bell', `<span class="st">${i('bell')}</span><span><b><span class="n">${w.episode_number}</span>${epName(w)}</b><small>${outOn(w, true)}</small></span><span class="rem">${bell ? i('okc') + T('On') : T('Remind me')}</span>`, `data-n="${w.episode_number}" aria-pressed="${bell}"`, 'row er wait')}${later.length > 1 ? `<p class="more">${T('%s more after it, the last on %s').replace('%s', later.length - 1).replace('%s', epDay(later[later.length - 1].air_date) || '–')}</p>` : ''}</div>` : '')}</div>`;
+  }
+  /** Under the film: the episode you're looking at. */
+  function about() {
+    const u = $('.under', box), l = read.get(es); if (!u || view !== 'eps') return;
+    const e = l && (l.find(x => x.episode_number === seenAt) || l.find(x => playingEp(x.episode_number)) || l[0]); if (!e) { u.innerHTML = ''; return; }
+    const star = e.out && e.vote_average > 0 && e.vote_average.toFixed(1);
+    u.innerHTML = `<h3>${e.episode_number}. ${epName(e)}</h3><div class="epm">${[e.runtime && mins(e.runtime), e.out ? epDay(e.air_date) : outOn(e, true), star && ic('star', 'class="i"') + star].filter(Boolean).map(x => `<span>${x}</span>`).join('')}</div><p dir="auto">${secret(e.episode_number) && e.overview ? T("Hidden until you've watched it") : esc(e.overview || (e.out ? '' : T('The story comes when the episode is out.')))}</p>`;
+  }
+  function pickEpisode(n) {
+    if (playingEp(n)) return close();
+    const e = read.get(es)?.find(x => x.episode_number === n); if (e) ctx.playEpisode(e);
+  }
+  /** "Remind me when it's out": the news your Library gives of a show, on or off for this one. */
+  function remind() {
+    const on = !reminds(entry());
+    updateLib('tv', r.id, cur => Object.assign(cur || { type: 'tv', id: r.id, title: r.title, poster: r.poster, backdrop: r.backdrop }, on ? { watch: true, noUp: false } : { noUp: true }));
+    toast(T(on ? "We'll let you know when it's out" : 'Reminder is off')); render('bell');
   }
 
   // ---- subtitles
@@ -335,21 +385,23 @@ window.LumioPanels = ctx => {
 
   // ---- drawing and pressing
   let was = '';
+  const CLS = { sub: 's', eps: 'e' };
   const FIRST = '*';                                                         // the TV's highlight on the panel's main card
   function render(key) {
     if (!box) return;
     const s = box.firstChild, act = document.activeElement, keep = key === FIRST ? null : key || (box.contains(act) && act.dataset ? act.dataset.k : null), sc = $('.scroll', s), top = was === view && sc ? sc.scrollTop : 0;
     const title = view === 'time' ? '' : `<div class="top">${TV ? `<span class="ri" data-act="x">${ic('back')}</span>` : btn('x', 'x', ic('back'), `aria-label="${T('Back')}"`, 'ri')}<div><h1>${esc(r.title || '')}</h1><small>${esc(r.subtitle || '')}</small></div></div>`;
-    s.innerHTML = view === 'time' ? timing() : `${title}<section class="panel ${view === 'sub' ? 's' : ''}" dir="${AR ? 'rtl' : 'ltr'}" aria-label="${T(view === 'src' ? 'Sources' : 'Subtitles')}">${view === 'src' ? sources() : subs()}</section>${side === 'phone' ? '' : `<div class="under ${view === 'sub' ? 's' : ''}" dir="${AR ? 'rtl' : 'ltr'}">${view === 'sub' ? look() : ''}</div>`}`;
+    s.innerHTML = view === 'time' ? timing() : `${title}<section class="panel ${CLS[view] || ''}" dir="${AR ? 'rtl' : 'ltr'}" aria-label="${T({ src: 'Sources', eps: 'Episodes' }[view] || 'Subtitles')}">${view === 'src' ? sources() : view === 'eps' ? episodes() : subs()}</section>${side === 'phone' ? '' : `<div class="under ${CLS[view] || ''}" dir="${AR ? 'rtl' : 'ltr'}">${view === 'sub' ? look() : ''}</div>`}`;
     const n = $('.scroll', s); if (n) n.scrollTop = top; was = view;
-    if (view === 'src') compare(); if (view === 'time') { val(); drag(); }
+    if (view === 'src') compare(); if (view === 'eps') about(); if (view === 'time') { val(); drag(); }
+    if (view === 'eps' && key === FIRST && n) { const c = $('.nowc', n); if (c) n.scrollTop += (c.getBoundingClientRect().top - n.getBoundingClientRect().top) / k - (side === 'side' ? 12 : 40); }   // opens on the one playing
     lines();
     const find = x => x && [...s.querySelectorAll('[data-k]')].find(b => b.dataset.k === x);
-    const to = find(keep) || (TV && (view === 'time' ? $('.tb', s) : view === 'src' ? $('.best', s) || find('ref') : $('.ln[aria-pressed=true]', s) || $('.ln', s) || $('.chip', s)));
+    const to = find(keep) || (TV && (view === 'time' ? $('.tb', s) : view === 'src' ? $('.best', s) || find('ref') : view === 'eps' ? $('.nowc', s) || $('.er', s) || find('s' + es) : $('.ln[aria-pressed=true]', s) || $('.ln', s) || $('.chip', s)));
     if (to && (keep || TV)) { to.focus({ preventScroll: true }); if (TV && !keep && view === 'sub') to.scrollIntoView({ block: 'nearest' }); }
     else if (keep && !TV) box.focus({ preventScroll: true });
   }
-  function onFocus(e) { const b = e.target.closest?.('[data-i]'); if (b && view === 'src' && peek !== +b.dataset.i) { peek = +b.dataset.i; compare(); } }
+  function onFocus(e) { const x = view === 'eps' && e.target.closest?.('.er, .nowc'); if (x && seenAt !== +x.dataset.n) { seenAt = +x.dataset.n; about(); } const b = e.target.closest?.('[data-i]'); if (b && view === 'src' && peek !== +b.dataset.i) { peek = +b.dataset.i; compare(); } }
   function onKey(e) {
     const K = e.key, arrows = { ArrowLeft: () => press('b-'), ArrowRight: () => press('b+'), ArrowUp: byItself, ArrowDown: () => shift(0, true), Enter: () => $('canvas', box) && ACT.hear() };
     if (K === 'Escape' || K === 'GoBack' || K === 'BrowserBack') { e.preventDefault(); e.stopPropagation(); return view === 'time' ? open('sub', 't+') : close(); }
@@ -368,6 +420,8 @@ window.LumioPanels = ctx => {
     mine: () => window.pickFile('.srt,.vtt,.ass,.ssa,.txt,text/*', f => f.text().then(t => ctx.addFromText(t, f.name, 'und')).then(() => setTimeout(() => { lang = 'und'; render(); }, 90))),
     link: () => promptSheet('Subtitle URL', 'https://…/subtitle.srt', u => fetch(u).then(x => x.text()).then(t => ctx.addFromText(t, u.split('/').pop().split('?')[0] || 'Subtitle', 'und')).catch(() => toast("Couldn't load that subtitle (the site may block it)"))),
     t(d) { if (!onTrack()) { if (lastOn && ix(lastOn) >= 0) ctx.selectText(ix(lastOn)); else return toast('Turn subtitles on first'); } if (view !== 'time') { shift(250 * d.v); open('time'); } else press(d.v < 0 ? 'b-' : 'b+'); },
+    ep: d => pickEpisode(+d.n), bell: remind, eref: () => loadEpisodes(true), exp(d) { story = story === +d.n ? 0 : +d.n; render(); },
+    sea(d) { if (es === +d.n) return; es = +d.n; seenAt = null; story = 0; render('s' + d.n); const c = $('.scroll', box); if (c) c.scrollTop = 0; if (!read.get(es)) loadEpisodes(); },
     auto: byItself, zero: () => shift(0, true),
     hear() { const c = target(); if (!c) return; shift(Math.round((now() - 150 - c.s) / 50) * 50, true); hear = null; lines(); },
   };
@@ -375,5 +429,5 @@ window.LumioPanels = ctx => {
     const b = e.target.closest('[data-act]'); if (b) return ACT[b.dataset.act](b.dataset);
     if (!e.target.closest('.panel, .tb, .under')) view === 'time' ? open('sub', 't+') : close();      // the film itself
   }
-  return { sources: () => open('src'), subtitles: () => open('sub'), destroy() { dead = true; if (box) close(); } };
+  return { sources: () => open('src'), episodes: () => open('eps'), subtitles: () => open('sub'), destroy() { dead = true; if (box) close(); } };
 };

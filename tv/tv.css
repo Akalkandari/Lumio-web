@@ -21,8 +21,8 @@ html.tv #view { padding-top: 76px; }
 
 /* The highlight: a clear white ring on whatever the remote is on; posters and profiles grow a little */
 html.tv :focus { outline: 4px solid #fff; outline-offset: 3px; }
-html.tv .poster:focus, html.tv .ptile:focus { outline: none; transform: scale(1.07); transition: transform .06s; }
-html.tv .poster:focus img, html.tv .ptile:focus .pav { box-shadow: 0 0 0 4px #fff, 0 10px 30px rgba(0, 0, 0, .6); }
+html.tv .poster:focus { outline: none; transform: scale(1.07); transition: transform .06s; }
+html.tv .poster:focus img { box-shadow: 0 0 0 4px #fff, 0 10px 30px rgba(0, 0, 0, .6); }
 html.tv .btn:focus, html.tv .chip:focus, html.tv .sbtn:focus { outline-offset: 4px; }
 
 /* The player: Samsung's player draws the picture behind the page, so the player and the page around it are see-through,
@@ -65,7 +65,7 @@ html.tv .glass-nav .nav-item:focus { outline: none; background: none; box-shadow
 
 /* ── Cards in rows (services, discover, franchises, posters, cast, episodes): the highlight is drawn inside the card,
    so the row's edges never cut it off ── */
-html.tv .tile:focus, html.tv .cast:focus, html.tv .ep:focus, html.tv .card:focus, html.tv .hub-card:focus { outline: 4px solid #fff; outline-offset: -4px; }
+html.tv .tile:focus, html.tv .who:focus, html.tv .kn:focus, html.tv .ep:focus, html.tv .card:focus, html.tv .hub-card:focus { outline: 4px solid #fff; outline-offset: -4px; }
 html.tv .tile:focus { transform: scale(1.03); transition: transform .06s; }
 
 /* ── Home: the banner fills most of the screen, the picture sharp and the whole width ── */
@@ -222,9 +222,7 @@ html.tv .p-btns button:focus { background: #fff; color: #000; outline: none; }
 html.tv .p-clock { font-size: 18px; } html.tv .p-ends { font-size: 14px; }
 html.tv .p-ic.big { width: 64px; height: 64px; }
 html.tv .p-pwrap, html.tv .p-play { width: 88px; height: 88px; }
-html.tv .p-play { border: 0; box-shadow: none; background: rgba(0, 0, 0, .45); }
-html.tv .p-play svg { width: 48px !important; height: 48px !important; }
-html.tv .p-ic:focus, html.tv .p-play:focus { outline: none; background: #fff; color: #000; transform: scale(1.08); }
+html.tv .p-ic:focus { outline: none; background: #fff; color: #000; transform: scale(1.08); }
 html.tv .p-ui :focus { outline: none; }
 html.tv .skip-pill { right: 64px; bottom: 48px; height: 52px; font-size: 18px; }
 html.tv .page-title { padding-inline-start: var(--pad) !important; }
@@ -254,7 +252,7 @@ html.tv .poster:focus .art { transform: scale(1.06); box-shadow: 0 14px 34px rgb
 html.tv .poster:focus .art::after { content: ""; position: absolute; inset: 0; z-index: 9; border-radius: inherit; box-shadow: inset 0 0 0 4px #fff; pointer-events: none; }
 html.tv .poster:focus .t { color: #fff; font-weight: 700; }
 html.tv .rail { padding-top: 18px; padding-bottom: 18px; }
-html.tv .cast:focus, html.tv .ep:focus, html.tv .card:focus, html.tv .hub-card:focus { outline: 4px solid #fff; outline-offset: 2px; }
+html.tv .who:focus, html.tv .kn:focus, html.tv .ep:focus, html.tv .card:focus, html.tv .hub-card:focus { outline: 4px solid #fff; outline-offset: 2px; }
 
 /* ── Smooth on the TV: nothing frosted (blur is the most expensive thing a TV draws), no background repainted on every
    scroll, no entrance animations (the category cards keep all their motion) ── */
@@ -306,15 +304,6 @@ html.tv .section-h p { font-size: 15px; color: var(--dim); }
 html.tv .hero-info p.dim { font-size: 17px; line-height: 26px; color: rgba(255, 255, 255, .88); }
 html.tv .hero-info { inset-inline-start: 0; max-width: 600px; }
 
-/* ── Who's watching: one frame, round the picture you're on (it grows); the name turns bold ── */
-html.tv .ptile { width: 150px; }
-html.tv .ptile .av { width: 150px !important; height: 150px !important; }
-html.tv .ptile:focus { outline: none; box-shadow: none; transform: none; }
-html.tv .ptile:focus .pav { transform: scale(1.08); box-shadow: none; }
-html.tv .ptile:focus .pav .av { box-shadow: 0 0 0 4px #fff, 0 12px 30px rgba(0, 0, 0, .6); }
-html.tv .ptile b, html.tv .ptile span { font-size: 19px; }
-html.tv .ptile:focus b, html.tv .ptile:focus span { color: #fff; font-weight: 700; }
-
 /* ── Sheets: the line you're on is white with black writing (its details dark grey), nothing pale on white ── */
 html.tv .sheet .opt:focus, html.tv .sheet .opt:focus > div { background: #fff; color: #000 !important; }
 html.tv .sheet .opt:focus small { color: #3A3A44 !important; }
@@ -327,7 +316,7 @@ html.tv [data-tvrow="1"] { border-radius: 16px; cursor: default; }
 html.tv [data-tvrow="1"]:focus { outline: none; background: #fff; color: #000; }
 html.tv [data-tvrow="1"]:focus small, html.tv [data-tvrow="1"]:focus .dim { color: #3A3A44; }
 html.tv [data-tvrow="1"]:focus .switch:not(.on) { background: #9A9AA6; }
-html.tv .set-row .chip:focus, html.tv .erow .chip:focus { background: #fff; color: #000; }
+html.tv .set-row .chip:focus { background: #fff; color: #000; }
 /* the Appearance page (and other pages opened from Settings) use the whole screen too */
 html.tv .set-page { max-width: none; padding-inline: 48px; }
 /* Settings' list stays on screen while its page scrolls (the menu steps away then) */
@@ -480,10 +469,10 @@ html.tv .hero-info .pp { height: 46px; }
    pixels out and a soft pool of that light under it; the Play pill's ring is in the title's own colour. Pure black
    keeps the ring without the pool. */
 html.tv { --lamp: var(--accent); --lamp-gap: var(--bg, #0B0B0F); }
-html.tv .poster:focus .art, html.tv .tile:focus, html.tv .cast:focus, html.tv .ep:focus, html.tv .card:focus, html.tv .hub-card:focus,
+html.tv .poster:focus .art, html.tv .tile:focus, html.tv .who:focus, html.tv .kn:focus, html.tv .ep:focus, html.tv .card:focus, html.tv .hub-card:focus,
 html.tv .btn:focus, html.tv .icon-btn:focus, html.tv .source:focus, html.tv .pp:focus, html.tv .tvd-info .tp-act:focus, html.tv .srx-card:focus {
   outline: none; box-shadow: 0 0 0 3px var(--lamp-gap), 0 0 0 5.5px var(--lamp), 0 22px 34px -14px color-mix(in srgb, var(--lamp) 60%, transparent); }
-html.tv.amoled .poster:focus .art, html.tv.amoled .tile:focus, html.tv.amoled .cast:focus, html.tv.amoled .ep:focus, html.tv.amoled .card:focus, html.tv.amoled .hub-card:focus,
+html.tv.amoled .poster:focus .art, html.tv.amoled .tile:focus, html.tv.amoled .who:focus, html.tv.amoled .kn:focus, html.tv.amoled .ep:focus, html.tv.amoled .card:focus, html.tv.amoled .hub-card:focus,
 html.tv.amoled .btn:focus, html.tv.amoled .icon-btn:focus, html.tv.amoled .source:focus, html.tv.amoled .pp:focus, html.tv.amoled .tvd-info .tp-act:focus, html.tv.amoled .srx-card:focus {
   box-shadow: 0 0 0 3px #000, 0 0 0 5.5px var(--lamp); }
 html.tv .pp { --lamp: var(--pt, var(--accent)); }
@@ -625,3 +614,11 @@ html.tv .tvh-grid .section-h { display: none; }
 html.tv .tvh-grid .rail { flex-wrap: wrap; gap: 20px; overflow: visible; }
 html.tv .tvh-grid .rail::after { display: none; }
 html.tv .tvh-grid .rail > * { flex: none; width: calc((100% - 60px) / 4); }
+
+/* ── The cast and an actor's page, at the sofa's size ── */
+html.tv .who { --w: 168px; } html.tv .who-t { inset-inline: 14px 12px; bottom: 14px; } html.tv .who-t b { font-size: 18.5px; } html.tv .who-t small { font-size: 16px; } html.tv .who-p > svg { width: 72px; height: 72px; }
+html.tv .who:focus, html.tv .kn:focus { transform: scale(1.05); z-index: 2; }
+html.tv .also { display: flex; max-width: none; height: 77px; gap: 29px; margin-bottom: 34px; padding: 0 calc(5 * var(--vw)); } html.tv .also > span { width: 172px; font-size: 18.5px; } html.tv .also > div { flex-basis: 296px; gap: 14px; } html.tv .also img { width: 122px; height: 69px; } html.tv .also div b { font-size: 18px; } html.tv .also small { font-size: 16px; }
+html.tv .apg { --k: 1.333; --side: calc(5 * var(--vw)); } html.tv .apg-pic { width: 573px; height: 690px; } html.tv .apg-inf { padding-top: 92px; width: 62%; }
+html.tv .apg-flt { gap: 11px; padding-top: 12px; } html.tv .apg-flt button { height: 52px; padding: 0 20px; border-radius: 26px; } html.tv .apg-flt button:focus, html.tv .apg-more:focus { outline: none; box-shadow: 0 0 0 3px #fff; } html.tv .apg-more { min-height: 46px; }
+html.tv .apg .grid { grid-template-columns: repeat(7, 1fr); gap: 26px 19px; }

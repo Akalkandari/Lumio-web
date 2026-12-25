@@ -101,8 +101,8 @@
     // Row by row (and column by column): the nearest line that way wins, then the one closest across it, so ↓ from
     // a chip on the left still reaches a switch on the right of the next line instead of skipping past it
     const better = (k, b) => !b || k[0] < b[0] || (k[0] === b[0] && (k[1] < b[1] || (k[1] === b[1] && k[2] < b[2])));
-    // a column of its own (Settings' list, Settings' page): up and down stay inside it while there's more that way
-    const grp = vert && cur.closest('.tvset-nav, .tvset-pane, .tvh-l, .tvh-r');
+    // a column of its own (Settings' list, Settings' page, the profile editor's): up and down stay inside it while there's more that way
+    const grp = vert && cur.closest('.tvset-nav, .tvset-pane, .tvh-l, .tvh-r, .wh-cols > .a, .wh-cols > .b');
     const pass = (near, inGroup) => {
       for (const el of els) {
         if (el === cur || cur.contains(el) || el.contains(cur)) continue;
@@ -133,8 +133,9 @@
     }
     if (!best) pass(true); if (!best) pass(false);
     // past either end of a row the highlight stays: quick presses never throw it into another row
-    if (best && !vert && bestKey[1] && cur.closest('.rail.gutter, .lib-rail')) return true;
+    if (best && !vert && bestKey[1] && cur.closest('.rail.gutter, .lib-rail, .apg-kn, .apg-flt')) return true;
     if (best && best.closest('#nav') && !cur.closest('#nav') && scrollY > 4 && !player()) { scrollTo(0, 0); return true; }
+    const row = vert && best && best.closest('.sea'); if (row && !row.contains(cur)) best = row.querySelector('[aria-pressed=true]') || best;   // the seasons: on the one you're looking at
     if (best) { focus(best); tabFollow(best); return true; }
     if (dir === 'ArrowUp' && !player()) { scrollTo(0, 0); return true; }   // nothing above: show the top of the page
     return false;
@@ -156,7 +157,7 @@
     try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
     const now = Date.now(), quick = instant || now - lastMoveAt < 220; lastMoveAt = now;
     const behavior = quick ? 'auto' : 'smooth';
-    if (el.closest('.tvd-info, .tvh-l')) { scrollTo({ top: 0, behavior }); return; }   // the title page's Play area, Search's and Live TV's own column: the page stays at its top
+    if (el.closest('.tvd-info, .tvh-l, .apg-inf, .apg-kn')) { const row = el.closest('.apg-kn'); if (row) row.scrollTo({ left: el.offsetLeft + el.offsetWidth / 2 - row.clientWidth / 2, behavior }); scrollTo({ top: 0, behavior }); return; }   // the title page's Play area, an actor's name and story, Search's and Live TV's own column: the page stays at its top
     const r = el.getBoundingClientRect(), h = screenH();
     const page = !player() && scope() === document.body && !el.closest('#nav');
     const centre = page && (r.top < h * 0.18 || r.bottom > h * 0.88);
@@ -346,7 +347,7 @@
       if (playBtn && visible(playBtn) && !(act && tp.contains(act))) { focus(playBtn); scrollTo(0, 0); return; }   // a title page opened: Play
       if (act && act !== document.body && root.contains(act) && visible(act)) return;
       if (regain(memo[location.hash])) return;
-      const play = root.querySelector('#d-play, .tvset-row.on, .tvh-lead');   // a title page: Play / Resume; Settings: the open page; Search, Live TV: the big card
+      const play = root.querySelector('#d-play, .kn, .tvset-row.on, .tvh-lead');   // a title page: Play / Resume; an actor: what you know them from; Settings: the open page; Search, Live TV: the big card
       const first = (play && visible(play) && play) || candidates(root).find(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < screenH() && !el.closest('#nav, .tv-corner'); }) || candidates(root)[0];
       if (first) focus(first);
     }, 450);
@@ -407,7 +408,7 @@
    * up and OK flips its switch, as on Android TV, instead of a small switch at the far edge of the screen.
    */
   function switchRows() {
-    document.querySelectorAll('.set-row:not([data-tvrow]), .erow:not([data-tvrow])').forEach(row => {
+    document.querySelectorAll('.set-row:not([data-tvrow])').forEach(row => {
       const ctl = row.querySelectorAll(FOCUSABLE);
       if (ctl.length !== 1 || !ctl[0].classList.contains('switch')) { row.dataset.tvrow = '0'; return; }
       row.dataset.tvrow = '1'; row.tabIndex = 0; ctl[0].tabIndex = -1;

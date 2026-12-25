@@ -438,6 +438,7 @@ function fillRowArt(root) {
 
 // ============================================================================ icons
 const P = {
+  eps: 'M5 10h10c.55 0 1 .45 1 1s-.45 1-1 1H5c-.55 0-1-.45-1-1s.45-1 1-1zm0-4h10c.55 0 1 .45 1 1s-.45 1-1 1H5c-.55 0-1-.45-1-1s.45-1 1-1zm0 8h6c.55 0 1 .45 1 1s-.45 1-1 1H5c-.55 0-1-.45-1-1s.45-1 1-1zm9 .88v4.23c0 .39.42.63.76.43l3.53-2.12c.32-.19.32-.66 0-.86l-3.53-2.12c-.34-.19-.76.05-.76.44z',
   more: 'M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z',
   pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
   crown: 'M5 16 3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z',
@@ -527,6 +528,9 @@ const P = {
   lang: 'M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z',
 };
 const ic = (name, extra = '') => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" ${extra}><path d="${P[name]}"/></svg>`;
+/** Play and pause in the middle of the player: the six diamonds of Lumio's mark, which line up as the two bars of pause. */
+const PLAY_SIGN = [[12.5, 12.5, 16.6, 15], [12.5, 24, 16.6, 24], [12.5, 35.5, 16.6, 33], [24, 18.25, 31.4, 15], [24, 29.75, 31.4, 33], [35.5, 24, 31.4, 24]];   // each square's place as play (x, y), then as pause
+const playSign = () => `<svg class="p-sign" viewBox="0 0 48 48" aria-hidden="true">${PLAY_SIGN.map(([dx, dy, bx, by], i) => `<rect x="-3.9" y="-3.9" width="7.8" height="7.8" rx=".9" style="--dx:${dx}px;--dy:${dy}px;--bx:${bx}px;--by:${by}px;--n:${i}"/>`).join('')}</svg>`;
 const ic10 = name => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${P[name]}"/><text x="12" y="16.3" text-anchor="middle" font-size="6.5" font-weight="700" fill="currentColor">10</text></svg>`;
 
 // ============================================================================ storage
@@ -1213,6 +1217,7 @@ const api = {
     return d;
   }),
   person: id => tmdb(`person/${id}?append_to_response=combined_credits`),
+  everyone: id => tmdb(`tv/${id}/aggregate_credits`),   // a series' whole cast, the guests too
   season: (id, n) => tmdb(`tv/${id}/season/${n}`).then(r => r.episodes || []),
   collection: id => tmdb(`collection/${id}`),
   company: id => tmdb(`company/${id}`),
@@ -1704,8 +1709,8 @@ function posterCard(x, i = 0, prog, cont, from = '') {
       <span class="badges">${badgesHTML(e)}</span>
       ${prog && cont && e && !e.newEp ? (l => l ? `<span class="cont-label">${esc(l)}</span>` : '')(contLabel(t, e.season, e.episode, e.pos, e.dur)) : ''}
       ${cont && e && e.next && !e.newEp && !resuming(e) ? `<span class="cont-label">${esc(T('Next episode'))} · S${e.season} E${e.episode}</span>` : ''}
-      ${prog ? `<span class="prog"><i style="width:${prog * 100}%"></i></span>` : ''}</div>
-    <div class="t">${esc(titleOf(x))}</div>${yearOf(x) ? `<div class="y">${yearOf(x)}</div>` : ''}</a>`;
+      ${prog ? `<span class="prog"><i style="width:${prog * 100}%"></i></span>` : ''}${x.mark || ''}</div>
+    <div class="t">${esc(titleOf(x))}</div>${x.line || yearOf(x) ? `<div class="y">${esc(x.line || yearOf(x))}</div>` : ''}</a>`;
 }
 /* series helpers: begin */
 // A film's other parts for the row under its buttons: its TMDB collection's films that are out, oldest first, each
@@ -2511,36 +2516,101 @@ function catalogInfo(kind, key) {
   if (kind === 'decade') { const d = DECADES.find(x => x.key === key); return d && { title: d.label, decade: d, row: 'decades', scene: 'dec_' + d.key, c1: d.c1, c2: d.c2, mq: decadeQuery(d), tq: null, sortable: true }; }
   const g = GENRES.find(x => x.key === key); return g && { title: g.name, sub: `The best ${g.name.toLowerCase()} titles`, genre: g.key, row: 'genres', scene: 'fx_' + (GENRE_FX[g.key] || 'sheen'), c1: g.c1, c2: g.c2, mq: g.mq, tq: g.tq, sortable: true };
 }
-/** Actor / director page: photo, bio and every movie & series they're in. */
+/* cast: begin */
+// What a cast row and an actor's page show, from TMDB's lists. Same rules as the apps' CastPicks (data/Credits.kt).
+/** A series' cast, those in most episodes first (as TMDB orders them when it's the same number), each with the role they had most. */
+const seriesCast = (c, max = 30) => [...new Map((c.cast || []).filter(a => a.name).map(a => [a.id, a])).values()]
+  .sort((a, b) => (b.total_episode_count || 0) - (a.total_episode_count || 0) || (a.order ?? 999) - (b.order ?? 999)).slice(0, max)
+  .map(a => ({ id: a.id, name: a.name, profile_path: a.profile_path, episodes: a.total_episode_count || 0, character: [...(a.roles || [])].sort((x, y) => (y.episode_count || 0) - (x.episode_count || 0))[0]?.character || '' }));
+const SELF_GENRES = [10767, 10763, 10764];   // talk shows, news and reality: people are in them as themselves
+const isSelf = c => !c.job && ((c.genre_ids || []).some(g => SELF_GENRES.includes(g)) || /\b(self|himself|herself|themselves|themself)\b|^(guest|host|presenter)\b|archive footage/i.test(c.character || '') || (!(c.character || '').trim() && (c.genre_ids || []).includes(99)));
+/** "Mabel Mora / Mabel" → Mabel Mora; "Mavis (voice)" → "Mavis, voice". */
+const roleName = c => String(c || '').split(' / ')[0].trim().replace(' (voice)', ', voice');
+/** Every film and series someone is in that has a poster, each once, what's most popular first. [job]: what they did when they aren't in front of the camera. */
+function castWorks(credits) {
+  const groups = new Map();
+  for (const c of [...(credits?.cast || []), ...(credits?.crew || []).filter(c => c.job === 'Director' || c.job === 'Creator')]) {
+    if (!c.poster_path || (c.media_type !== 'movie' && c.media_type !== 'tv')) continue;
+    const k = `${c.media_type}-${c.id}`; groups.has(k) ? groups.get(k).push(c) : groups.set(k, [c]);
+  }
+  return [...groups].map(([key, g]) => {
+    const acted = g.filter(c => !c.job), real = acted.filter(c => !isSelf(c)), named = (real.length ? real : acted).find(c => (c.character || '').trim());
+    return { key, x: g[0], role: roleName(named?.character), job: acted.length ? '' : g[0].job, self: acted.length > 0 && !real.length && acted.length === g.length,
+      episodes: acted.reduce((n, c) => n + (c.episode_count || 0), 0), order: Math.min(99, ...acted.map(c => c.order ?? 99)), date: g[0].release_date || g[0].first_air_date || '' };
+  }).sort((a, b) => (b.x.popularity || 0) * .6 + (b.x.vote_count || 0) / 400 - (a.x.popularity || 0) * .6 - (a.x.vote_count || 0) / 400);
+}
+/** What people know them from: titles many have seen, where they had more than a passing part; not [except] (the title you came from); the sequels of one that's there come after the others. [jobs]: a director's films count. */
+function knownFor(works, max, except = '', jobs = false) {
+  const part = w => w.job ? 1.4 : w.x.media_type === 'tv' ? Math.min(1, w.episodes / 10) : w.order < 3 ? 1.4 : w.order < 7 ? .9 : .35, score = w => Math.sqrt(w.x.vote_count || 0) * part(w);
+  const l = works.filter(w => !w.self && (jobs || !w.job) && w.x.backdrop_path && w.key !== except).sort((a, b) => score(b) - score(a));
+  const name = w => String(w.x.title || w.x.name || '').split(': ')[0].replace(/\s+(\d+|[IVX]+)$/, ''), seen = new Set(), first = l.filter(w => !seen.has(name(w)) && seen.add(name(w)));
+  return [...first, ...l.filter(w => !first.includes(w))].slice(0, max);
+}
+/** The works behind a filter; "all" leaves out what they did as themselves, which has its own. */
+const worksOf = (works, show, mine) => works.filter(w => show === 'yours' ? mine(w.key) : show === 'self' ? w.self : !w.self && (show === 'all' || w.x.media_type === show));
+/** Whole years from [born] to [until] ("yyyy-MM-dd"); null when either isn't a full date. */
+function ageAt(born, until) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(born || '') || !/^\d{4}-\d{2}-\d{2}$/.test(until || '')) return null;
+  const n = until.slice(0, 4) - born.slice(0, 4) - (until.slice(5) < born.slice(5) ? 1 : 0);
+  return n >= 0 && n <= 130 ? n : null;
+}
+/* cast: end */
+let CAST_FROM = null;   // the card you pressed: who they play in the title you came from, for their page
+const castFrom = (c, type, id, title) => { CAST_FROM = { person: c.id, character: roleName(c.character), episodes: c.episodes || 0, title, key: `${type}-${id}` }; };
+/** The titles someone "is also in", for the line under a cast row. */
+const alsoIn = async (id, type, title) => knownFor(castWorks((await api.person(id)).combined_credits), 3, `${type}-${title}`).map(w => w.x);
+/** The cast under a title: the names on the photos. A series brings its guests a moment later; on a wide screen a line says where else you know the one you're on from. */
+function castRow(type, d) {
+  const box = $('#tp-cast'); if (!box) return;
+  const row = $('.rail', box), line = $('.also', box), page = routeToken; let list = [], timer = null, on = 0, want = 0;
+  const put = l => { list = l; box.hidden = !l.length; row.innerHTML = l.map(c => `<a class="who" href="#/person/${c.id}" data-who="${c.id}"><span class="who-p">${c.profile_path ? img(IMG + 'w342' + c.profile_path, '') : ic('user')}</span><span class="who-t"><b><bdi>${esc(c.name)}</bdi></b><small><bdi>${esc(roleName(c.character))}</bdi></small></span></a>`).join(''); };
+  put((d.credits?.cast || []).slice(0, 30));
+  if (type === 'tv') api.everyone(d.id).then(c => { const l = seriesCast(c); if (page === routeToken && l.length && !row.contains(document.activeElement) && !row.scrollLeft) put(l); }).catch(() => {});
+  const at = e => { const a = e.target.closest?.('[data-who]'); return a && list.find(c => c.id === +a.dataset.who); };
+  row.addEventListener('click', e => { const c = at(e); if (c) castFrom(c, type, d.id, titleOf(d)); });
+  const look = e => {
+    const c = at(e); if (!c || !line.offsetHeight) return; clearTimeout(timer); want = c.id; if (c.id === on) return;
+    timer = setTimeout(async () => {
+      const l = await alsoIn(c.id, type, d.id).catch(() => []); if (page !== routeToken || !line.isConnected || want !== c.id) return;
+      on = c.id; line.innerHTML = l.length ? `<span><b><bdi>${esc(c.name)}</bdi></b>${T('is also in')}</span>${l.map(x => `<div><img src="${IMG}w300${esc(x.backdrop_path)}" alt=""><span><b><bdi>${esc(titleOf(x))}</bdi></b><small>${yearOf(x)}</small></span></div>`).join('')}` : '';
+    }, 400);
+  };
+  row.addEventListener('focusin', look); row.addEventListener('mouseover', look);
+}
+/** Actor / director page: who they are, what you know them from, and every film and series they're in. */
 async function personView(id, token) {
   view.innerHTML = `<div class="gutter" style="padding-top:80px">${'<div class="sk" style="height:140px;border-radius:20px"></div>'}</div>`;
   const p = await api.person(id);
   if (token !== routeToken) return;
-  const seen = new Map();
-  [...(p.combined_credits?.cast || []), ...(p.combined_credits?.crew || []).filter(c => c.job === 'Director' || c.job === 'Creator')]
-    .filter(c => c.poster_path && (c.media_type === 'movie' || c.media_type === 'tv'))
-    .forEach(c => { const k = c.media_type + '-' + c.id; const role = c.character || c.job || ''; const cur = seen.get(k);
-      if (cur) { if (role && !cur.role.includes(role)) cur.role += ' / ' + role; } else seen.set(k, Object.assign({}, c, { role })); });
-  const all = [...seen.values()].sort((a, b) => (b.popularity * 0.6 + (b.vote_count || 0) / 400) - (a.popularity * 0.6 + (a.vote_count || 0) / 400));
-  const movies = all.filter(c => c.media_type === 'movie').length, shows = all.length - movies;
-  let filter = 'all';
-  const facts = [p.known_for_department === 'Acting' ? T('Actor') : p.known_for_department, p.birthday ? (p.deathday ? `${p.birthday.slice(0, 4)} – ${p.deathday.slice(0, 4)}` : `${T('Born')} ${p.birthday.slice(0, 4)}`) : '', p.place_of_birth].filter(Boolean);
-  const draw = () => {
-    const list = filter === 'all' ? all : all.filter(c => c.media_type === filter);
-    view.innerHTML = `<a class="icon-btn back" href="#" data-act="back" aria-label="Back">${ic('back')}</a>
-      <div class="gutter person-head">
-        <div class="person-ph">${p.profile_path ? `<img src="${IMG}h632${esc(p.profile_path)}" alt="">` : ''}</div>
-        <div><h1>${esc(p.name)}</h1>${facts.length ? `<p class="dim">${esc(facts.join('  ·  '))}</p>` : ''}
-          <p class="acc-t">${movies} ${T('Movies')}  ·  ${shows} ${T('Shows')}</p>
-          ${p.biography ? `<p class="dim bio">${esc(p.biography)}</p>` : ''}</div>
-      </div>
-      <div class="gutter chips" style="margin:14px 0">${[['all', T('All') + ' ' + all.length], ['movie', T('Movies') + ' ' + movies], ['tv', T('Shows') + ' ' + shows]]
-        .filter(([k]) => k === 'all' || (k === 'movie' ? movies : shows)).map(([k, l]) => `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${l}</button>`).join('')}</div>
-      <div class="gutter"><div class="grid">${list.map((c, i) => posterCard(c, i)).join('')}</div></div>`;
-    view.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; draw(); });
-    view.querySelector('.bio')?.addEventListener('click', e => e.currentTarget.classList.toggle('open'));
+  const from = CAST_FROM?.person === id ? CAST_FROM : null, today = new Date().toISOString().slice(0, 10);
+  const works = castWorks(p.combined_credits), known = knownFor(works, 6, from?.key, p.known_for_department !== 'Acting');
+  const inLib = k => { const [t, n] = k.split('-'); return libEntry(t, +n); }, mine = k => { const e = inLib(k); return !!e && (e.watched || (e.eps || []).length > 0 || !!isContinue(e)); };
+  const says = w => w.self ? '' : w.job ? T(w.job) : w.role ? T('as %s').replace('%s', w.role) : '';
+  const mark = k => { if (!mine(k)) return ''; const e = inLib(k), on = isContinue(e); return `<span class="apg-mk">${ic(on ? 'play' : 'check')}${on ? (e.type === 'tv' ? `S${e.season} E${e.episode}` : `${Math.round(progressOf(e) * 100)}%`) : T('Watched')}</span>`; };
+  const shows = [['all', 'All'], ['yours', 'Yours'], ['movie', 'Movies'], ['tv', 'Shows'], ['self', 'As themselves']].map(([k, name]) => [k, name, worksOf(works, k, mine).length]).filter(x => x[2]);
+  let show = shows[0]?.[0] === 'yours' ? shows.find(x => x[0] !== 'yours')?.[0] || 'yours' : shows[0]?.[0], newest = false;   // someone who is only ever themselves: that's what shows
+  const age = p.deathday ? (p.birthday ? `${p.birthday.slice(0, 4)} – ${p.deathday.slice(0, 4)}` : '') : (n => n == null ? '' : T('%s years old').replace('%s', n))(ageAt(p.birthday, today));
+  const facts = [p.known_for_department === 'Acting' ? T('Actor') : p.known_for_department && T(p.known_for_department), age, (p.place_of_birth || '').split(',').map(x => x.trim()).filter(Boolean).slice(0, 2).join(S.lang === 'ar' ? '، ' : ', ')].filter(Boolean);
+  const as = from?.character && [`<b><bdi>${esc(from.character)}</bdi></b>`, `<bdi>${esc(from.title)}</bdi>`, from.episodes].reduce((t, x) => t.replace('%s', () => x), T(from.episodes ? '%s in %s, %s episodes' : '%s in %s'));
+  view.innerHTML = `<div class="apg">
+    <div class="apg-pic">${p.profile_path ? `<img src="${IMG}h632${esc(p.profile_path)}" alt="">` : ''}</div>
+    <a class="icon-btn back" href="#" data-act="back" aria-label="${T('Back')}">${ic('back')}</a>
+    <div class="apg-inf"><h1><bdi>${esc(p.name)}</bdi></h1>${facts.length ? `<p class="apg-f">${esc(facts.join(' · '))}</p>` : ''}${as ? `<p class="apg-as">${as}</p>` : ''}
+      ${p.biography ? `<p class="apg-bio" dir="auto">${esc(p.biography)}</p><button class="apg-more" aria-expanded="false" hidden>${T('Read more')}</button>` : ''}</div>
+    ${known.length ? `<h2 class="tp-h apg-h">${T('You know them from')}</h2><div class="rail apg-kn">${known.map(w => `<a class="kn" href="#/details/${w.x.media_type}/${w.x.id}">${img(IMG + 'w780' + w.x.backdrop_path, '')}<span><b><bdi>${esc(titleOf(w.x))}</bdi></b><small><bdi>${esc(says(w))}</bdi></small></span></a>`).join('')}</div>` : ''}
+    ${shows.length ? `<div class="apg-flt" role="group" aria-label="${T('Filter')}">${shows.map(([k, name, n]) => `<button data-f="${k}" aria-pressed="${k === show}">${T(name)} <small>${n}</small></button>`).join('')}<button data-sort>${ic('unfold')}<span></span></button></div>` : ''}
+    <div class="gutter"><div class="grid apg-g"></div></div></div>`;
+  const list = () => {
+    let l = worksOf(works, show, mine); if (newest) l = [...l].sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+    $('.apg-g', view).innerHTML = l.map((w, i) => posterCard({ ...w.x, line: says(w), mark: mark(w.key) }, i)).join('');
+    const s = $('[data-sort]', view); if (s) { s.hidden = l.length < 2; $('span', s).textContent = T(newest ? 'Newest first' : 'Most popular first'); }
+    view.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === show));
   };
-  draw();
+  list();
+  view.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { show = b.dataset.f; list(); });
+  if ($('[data-sort]', view)) $('[data-sort]', view).onclick = () => { newest = !newest; list(); };
+  const bio = $('.apg-bio', view), more = $('.apg-more', view);
+  if (more) { more.hidden = bio.scrollHeight <= bio.clientHeight + 2; more.onclick = () => { const o = bio.classList.toggle('open'); more.textContent = T(o ? 'Show less' : 'Read more'); more.setAttribute('aria-expanded', o); }; }
 }
 
 
@@ -3695,8 +3765,9 @@ async function detailsView(type, id, token) {
     <div id="tp-parts"></div>
     ${type === 'tv' ? `<h2 class="tp-h tp-eph">${esc(T('Episodes'))}</h2>${seasons.length > 1 ? `<div class="tp-seasons" id="seasons">${seasons.map(s => `<button class="tp-pill ${s.season_number === season ? 'on' : ''}" data-n="${s.season_number}">${esc(seasonName(s.name, titleOf(d)))}</button>`).join('')}</div>` : ''}
       <div class="tp-search" id="tp-search" hidden><input type="search" id="tp-q" placeholder="${esc(T('Search episodes'))}" autocomplete="off">${ic('search')}</div><div class="tp-eps" id="eps"></div>` : ''}
-    ${(d.credits?.cast || []).length ? `<h2 class="tp-h">${esc(T('Cast'))}</h2><div class="rail tp-cast">${d.credits.cast.slice(0, 20).map(c => `<div class="cast" role="link" tabindex="0" data-href="#/person/${c.id}">${c.profile_path ? `<img src="${IMG}w185${esc(c.profile_path)}" alt="" loading="lazy">` : '<div class="ph"></div>'}<span>${esc(c.name)}</span><span class="dim">${esc(c.character || '')}</span></div>`).join('')}</div>` : ''}
+    <div id="tp-cast" hidden><h2 class="tp-h">${esc(T('Cast'))}</h2><div class="rail tp-cast"></div><div class="also" aria-live="polite"></div></div>
   </div>`;
+  castRow(type, d);
   // The film's other parts (its series), under the buttons: only films in a series ask for it
   if (type === 'movie' && d.belongs_to_collection) api.collection(d.belongs_to_collection.id).then(c => {
     const box = $('#tp-parts'), parts = seriesParts(c.parts, new Date().toISOString().slice(0, 10), d.id);
@@ -5274,6 +5345,32 @@ async function nextEpisode(id, season, episode) {
   return ep ? { season: ep.season_number, episode: ep.episode_number, name: ep.name || `${T('Episode')} ${ep.episode_number}`, still: ep.still_path, air: ep.air_date || null,
     runtime: ep.runtime, released: !ep.air_date || ep.air_date <= today } : null;
 }
+/* episodes: begin */
+// The episodes the player lists and steps through. Same rules as the apps' EpisodeSteps (data/EpisodeSteps.kt).
+/** A season in order, each with [out]: it has been shown. One without a date is out like the rest, unless one before it isn't. */
+function seasonEps(list, today) {
+  let waiting = false;
+  return [...list].sort((a, b) => a.episode_number - b.episode_number).map(e => { if (e.air_date) waiting = e.air_date > today; return { ...e, out: !waiting }; });
+}
+/** The episode before (-1) or after (1) this one, over the ends of a season; the specials stay among themselves. Null: there's none. */
+async function episodeBeside(id, season, episode, dir) {
+  const read = async n => seasonEps(await api.season(id, n).catch(() => []), new Date().toISOString().slice(0, 10)), end = l => (dir > 0 ? l[0] : l[l.length - 1]) || null;
+  const here = await read(season), hit = end(here.filter(e => dir > 0 ? e.episode_number > episode : e.episode_number < episode));
+  if (hit || !here.length || season < 1) return hit;
+  const all = ((await api.details('tv', id).catch(() => ({}))).seasons || []).map(s => s.season_number).filter(n => n > 0 && (dir > 0 ? n > season : n < season)).sort((a, b) => a - b), n = end(all);
+  return n ? end(await read(n)) : null;
+}
+/** A season's own name, when it has one ("Season 6" says nothing its number doesn't). */
+const ownSeasonName = (name, show) => { const n = seasonName(name || '', show).trim(); return /^(season|series|الموسم)\s*\d+$/i.test(n) ? '' : n; };
+/** "Reminder" is on for this show: it's in your library and you haven't turned its news off. */
+const reminds = e => !!(e && e.watch && !e.noUp);
+/* episodes: end */
+/** "3 Nov", with the year when it isn't this one; [day]: "Tue, 3 Nov". */
+function epDay(iso, day) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) return '';
+  const d = new Date(iso + 'T12:00:00'), y = d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' };
+  return d.toLocaleDateString(S.lang === 'ar' ? 'ar' : 'en-GB', { ...(day ? { weekday: 'short' } : {}), day: 'numeric', month: 'short', ...y });
+}
 /* save place: begin */
 /** Where you are in a title (ms), from the player or a Chromecast: [t] says which title; next: the episode after this one. */
 function savePlace(t, pos, dur, next) {
@@ -5423,6 +5520,7 @@ function openPlayer() {
   const el = document.createElement('div'); el.className = 'player';
   const live = r.type === 'live';
   const zap = live && PLAYER.channels && PLAYER.channels.length > 1;
+  const series = r.type === 'tv' && r.id && r.imdb && r.season != null && r.episode != null && !r.local;   // its other episodes can be opened from here
   // Clean, Nuvio-style: back on the left and a few icons on the right; a small smoked-glass play button in the
   // middle (a light ring turns around it while loading); title, guide line, seek bar and buttons along the bottom.
   el.innerHTML = `<video playsinline webkit-playsinline preload="auto" x-webkit-airplay="allow"></video>
@@ -5431,13 +5529,13 @@ function openPlayer() {
       <div class="p-top"><button class="p-ic" id="pclose" aria-label="${T('Back')}">${ic('back')}</button>
         <div class="p-head"><div class="p-title">${live ? `<span class="p-live">${T('LIVE')}</span>` : ''}<b>${esc(r.title)}</b></div><div class="p-meta" id="pmeta">${esc(r.subtitle || '')}</div></div><span class="p-sp"></span>${live ? '' : '<div class="p-tags" id="ptags"></div>'}
         ${r.id && !r.local && !live ? `<button class="p-ic pparty" id="pparty" aria-label="${T('Watch party')}">${ic('group')}</button>` : ''}${r.id && !r.local && !live && SESSION && S.diwaniyaTab !== false && DW.me ? `<button class="p-ic" id="pmoment" aria-label="${T('Leave a moment')}">${ic('heart')}</button>` : ''}<button class="p-ic" id="pair" aria-label="AirPlay">${ic('airplay')}</button><button class="p-ic" id="ppip" aria-label="Picture in picture">${ic('pip')}</button></div>
-      <div class="p-mid">${zap ? `<button class="p-ic big" id="prew" aria-label="${T('Previous channel')}">${ic('prevT')}</button>` : live ? '<span class="p-gap"></span>' : `<button class="p-ic big" id="prew" aria-label="Back 10 seconds">${ic10('rew')}</button>`}
-        <div class="p-pwrap"><button class="p-play" id="ppp" aria-label="Play or pause">${ic('play')}</button><i class="p-ring" id="pring"></i></div>
-        ${zap ? `<button class="p-ic big" id="pfwd" aria-label="${T('Next channel')}">${ic('next')}</button>` : live ? '<span class="p-gap"></span>' : `<button class="p-ic big" id="pfwd" aria-label="Forward 10 seconds">${ic10('fwd')}</button>`}</div>
+      <div class="p-mid">${series ? `<button class="p-ic big step" id="pprev" aria-label="${T('Previous episode')}">${ic('prevT')}</button>` : ''}${zap ? `<button class="p-ic big" id="prew" aria-label="${T('Previous channel')}">${ic('prevT')}</button>` : live ? '<span class="p-gap"></span>' : `<button class="p-ic big" id="prew" aria-label="Back 10 seconds">${ic10('rew')}</button>`}
+        <div class="p-pwrap"><button class="p-play" id="ppp" aria-label="Play or pause">${playSign()}</button></div>
+        ${zap ? `<button class="p-ic big" id="pfwd" aria-label="${T('Next channel')}">${ic('next')}</button>` : live ? '<span class="p-gap"></span>' : `<button class="p-ic big" id="pfwd" aria-label="Forward 10 seconds">${ic10('fwd')}</button>`}${series ? `<button class="p-ic big step" id="pnexte" aria-label="${T('Next episode')}">${ic('next')}</button>` : ''}</div>
       <div class="p-bot">
         <div class="p-next" id="pnext"></div>
         ${live ? '<div class="p-prog" id="pprog" hidden><i></i></div>' : `<div class="p-seek" id="seek"><div class="p-strip" id="pstrip" hidden><canvas width="320" height="180"></canvas><div class="mid"><canvas width="320" height="180"></canvas><b></b><small></small></div><canvas width="320" height="180"></canvas></div><div class="tr"><div class="buf" id="sbuf"></div><div class="cur" id="scur"></div></div><div class="th" id="sth"></div></div>`}
-        <div class="p-row"><div class="p-btns">${r.id && !r.local && !live ? `<button id="bsrc">${ic('srcs')}<span>${T("Sources")}</span></button>` : ''}<button id="bsub">${ic('subs')}<span>${T("Subtitles")}</span></button><button id="baud">${ic('audio')}<span>${T("Audio")}</span></button>${live ? '' : `<button id="bspd">${ic('speed')}<span>${T("Speed")}</span></button>`}
+        <div class="p-row"><div class="p-btns">${r.id && !r.local && !live ? `<button id="bsrc">${ic('srcs')}<span>${T("Sources")}</span></button>` : ''}${series ? `<button id="beps">${ic('eps')}<span>${T('Episodes')}</span><small>S${r.season} E${r.episode}</small></button>` : ''}<button id="bsub">${ic('subs')}<span>${T("Subtitles")}</span></button><button id="baud">${ic('audio')}<span>${T("Audio")}</span></button>${live ? '' : `<button id="bspd">${ic('speed')}<span>${T("Speed")}</span></button>`}
           <button id="bsize">${ic('aspect')}<span>${T("Size")}</span></button>${live ? '' : `<button id="bscn">${ic('eyeOff')}<span>${T("Scenes")}</span></button>`}<button id="bopen">${ic('open')}<span>${T("Open in…")}</span></button><button id="bfull">${ic('full')}<span>${T("Full screen")}</span></button></div>
           <span class="p-clocks"><span class="p-clock" id="ptime">${live ? '' : '0:00 / 0:00'}</span>${live ? '' : '<small class="p-ends" id="pends"></small>'}</span></div></div>
     </div>`;
@@ -5494,7 +5592,8 @@ function openPlayer() {
   let hideT;
   const showUI = () => { ui.classList.remove('off'); clearTimeout(hideT); hideT = setTimeout(() => { if (!v.paused && !$('.sheet')) ui.classList.add('off'); }, 3800); };
   showUI();
-  const setPP = () => { $('#ppp', el).innerHTML = ic(v.paused ? 'play' : 'pause'); };
+  const setPP = () => { el.classList.toggle('paused', v.paused); $('#ppp', el).setAttribute('aria-label', T(v.paused ? 'Play' : 'Pause')); };
+  setPP();
   v.addEventListener('play', () => { setPP(); showUI(); pLocal('play'); });
   v.addEventListener('pause', () => { setPP(); ui.classList.remove('off'); if (PLAYER.req === r) saveProgress(); pLocal('pause'); });   // (Samsung says "paused" while the next episode is already taking over: that isn't its progress)
   v.addEventListener('seeked', () => pLocal('seek'));
@@ -5565,6 +5664,12 @@ function openPlayer() {
   const zapBy = n => { const list = PLAYER.channels, i = (PLAYER.chIndex + n + list.length) % list.length; playChannel(list, i); };
   $('#prew', el) && ($('#prew', el).onclick = e => { e.stopPropagation(); zap ? zapBy(-1) : seekBy(-10); });
   $('#pfwd', el) && ($('#pfwd', el).onclick = e => { e.stopPropagation(); zap ? zapBy(1) : seekBy(10); });
+  // a series: the episode before and after, faint when there's none or it isn't out yet
+  if (series) [['#pprev', -1, 'Previous episode'], ['#pnexte', 1, 'Next episode']].forEach(([id, dir, name]) => {
+    const b = $(id, el), beside = episodeBeside(r.id, r.season, r.episode, dir);
+    beside.then(e => { b.classList.toggle('off', !e || !e.out); b.disabled = !e; if (e) b.setAttribute('aria-label', `${T(name)}: ${e.name || e.episode_number}`); });
+    b.onclick = ev => { ev.stopPropagation(); showUI(); beside.then(e => e && playEpisode(e)); };
+  });
   $('#pair', el).onclick = () => v.webkitShowPlaybackTargetPicker ? v.webkitShowPlaybackTargetPicker() : toast('AirPlay is available in Safari on iPhone');
   $('#ppip', el).onclick = async () => {
     try { if (v.webkitSupportsPresentationMode && v.webkitSupportsPresentationMode('picture-in-picture')) v.webkitSetPresentationMode(v.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture'); else if (document.pictureInPictureEnabled) await v.requestPictureInPicture(); else toast('Picture in Picture is not available here'); } catch { toast('Picture in Picture is not available here'); }
@@ -5579,9 +5684,10 @@ function openPlayer() {
   };
   // Sources and Subtitles: their own panels (panels.js), with the film beside them
   let panels = null;
-  const withPanels = fn => loadPanels().then(make => { if (PLAYER.el === el) fn(panels = panels || make({ el, v, r, st, SUBS, showUI, selectText, alignSubs, retime, showCues, addFromText, online, filmLines })); }, () => toast("Couldn't load this. Check your connection."));
+  const withPanels = fn => loadPanels().then(make => { if (PLAYER.el === el) fn(panels = panels || make({ el, v, r, st, SUBS, showUI, selectText, alignSubs, retime, showCues, addFromText, online, filmLines, playEpisode })); }, () => toast("Couldn't load this. Check your connection."));
   const sourcesSheet = () => withPanels(p => p.sources());
   $('#bsub', el).onclick = () => withPanels(p => p.subtitles());
+  if (series) $('#beps', el).onclick = () => withPanels(p => p.episodes());
   $('#bsrc', el) && ($('#bsrc', el).onclick = sourcesSheet);
   loadPanels().catch(() => {});
 
@@ -5781,7 +5887,7 @@ function openPlayer() {
       card.innerHTML = `<span class="ny-ic">${ic('cal')}</span><b>${T("The next episode isn't out yet")}</b><small>S${n.season} • E${n.episode}${n.name ? '  ·  ' + esc(n.name) : ''}</small>
         <em>${n.air ? `${T('Comes out')} ${shortDate(n.air)}` : T('No release date yet')}</em>
         <div class="row-btns"><button class="btn acc" id="ny-r">${T('Remind me')}</button><button class="btn tonal" id="ny-x">${T('Not now')}</button></div>`;
-      $('#ny-r', card).onclick = e => { e.stopPropagation(); updateLib(r.type, r.id, cur => Object.assign(cur || { type: r.type, id: r.id, title: r.title, poster: r.poster, backdrop: r.backdrop }, { watch: true })); toast("Added to your Library — the Lumio app will let you know when it's out"); up.closed = true; card.remove(); };
+      $('#ny-r', card).onclick = e => { e.stopPropagation(); updateLib(r.type, r.id, cur => Object.assign(cur || { type: r.type, id: r.id, title: r.title, poster: r.poster, backdrop: r.backdrop }, { watch: true, noUp: false })); toast("Added to your Library — the Lumio app will let you know when it's out"); up.closed = true; card.remove(); };
       $('#ny-x', card).onclick = e => { e.stopPropagation(); up.closed = true; card.remove(); if (v.ended) closePlayer(); };
     }
     card.addEventListener('click', e => e.stopPropagation());
@@ -5797,24 +5903,35 @@ function openPlayer() {
   });
   async function onEnded() {
     saveProgress();
+    if (going) return;                                               // one is being looked for already
     if (up.next && !up.next.released && !up.closed) return;          // "not out yet" card stays until closed
     if (up.closed && up.next) return closePlayer();                   // you closed the card: no auto-play
     if (r.type === 'tv' && S.autoNext && r.imdb && r.season != null) playNext(up.next); else closePlayer();
   }
-  let goingNext = false;
-  async function playNext(target) {
-    if (goingNext) return; goingNext = true;                          // pressed, and the episode ended meanwhile: once
-    toast('Loading next episode…');
+  let going = 0, runs = 0;   // the look-up under way (0: none)
+  /** The next episode, or one you [picked]: the best copy of it, found as Play does, in this same player. */
+  async function playNext(target, picked) {
+    if (going && !picked) return;                                     // pressed, and the episode ended meanwhile: once
+    const run = going = ++runs;                                       // one you pick takes over from the one being looked for
+    toast(picked ? T('Starting %s').replace('%s', `${target.episode}. ${target.name}`) : 'Loading next episode…');
+    if (picked) loading(true);
     const season = target?.season ?? r.season, next = target?.episode ?? r.episode + 1;
     const orig = (await api.details('tv', r.id).catch(() => ({}))).original_language;
     const streams = rankStreams(await getStreams('tv', r.imdb, season, next).catch(() => []), orig);
-    if (PLAYER.el !== el) return;                                     // closed while looking
+    if (PLAYER.el !== el || run !== going) return;                    // closed, or another one picked, while looking
     const pick = streams.slice(0, 3).find(s => s.addon === r.addon) || streams[0];
+    if (!pick && picked) { going = 0; loading(false); toast('No sources found'); if (v.ended) onEnded(); return; }   // the one playing goes on
     if (!pick) { toast('No stream found for the next episode'); return closePlayer(); }
     saveProgress();
     PLAYER.req = Object.assign({}, r, { url: pick.url, addon: pick.addon, season, episode: next, subtitle: `S${season} • E${next}`, start: 0, resumeAt: undefined,
       traits: playTraits(pick), tags: streamTags(pick), alts: otherCopies(streams, pick) });
     openPlayer();
+  }
+
+  function playEpisode(e) {
+    if (PARTY.code && !isCtl()) return toast(pName(PARTY.controllerId) + ' ' + T('is in control'));   // the party would take you back
+    if (!e.out) return toast(T('Episode %s is out %s').replace('%s', e.episode_number).replace('%s', epDay(e.air_date, true)));
+    playNext({ season: e.season_number, episode: e.episode_number, name: e.name || `${T('Episode')} ${e.episode_number}` }, true);
   }
 
   // ---- seek bar
@@ -6742,44 +6859,379 @@ function sentryEnvelope({ message, stack, name, version, origin, now, id }) {
   addEventListener('unhandledrejection', e => { send(e.reason?.message || e.reason, e.reason?.stack, e.reason?.name); toSentry(e.reason?.message || e.reason, e.reason?.stack, e.reason?.name); });
 })();
 
-// ---- Who's watching? / Manage Profiles
+// ---- Who's watching? / Manage Profiles / edit a profile: one page (its styles: .wh in app.css). Phone: the last person
+// large, low near the thumb. Computer and TV: tall cards. Pixie dust drifts round the glowing ring of the one it's on.
+/** Each avatar's own colour (its ring, glow and dust); the older emoji ones have theirs in AVATAR_MAP. */
+const AV_COL = { '3d-glasses': '#F46777', 'al-hamra': '#678CF4', 'blanket-fort': '#6783F4', camel: '#E79BC9', 'cat-nap': '#FFA25C', clapper: '#AFC1DE', cocoa: '#5FD3D6', cosmic: '#C067F4',
+  dallah: '#EBC062', dhow: '#678DF4', falcon: '#F0B35E', 'film-reel': '#D9C7A8', fire: '#FF9440', fireplace: '#F4A367', gargeean: '#F58BC0', 'gold-falcon': '#F2C84E', 'golden-ticket': '#F5CC55',
+  ice: '#8FD6F5', knitting: '#F2A06A', 'kuwait-towers': '#FFA06B', 'liberation-tower': '#678FF4', lightning: '#6794F4', marquee: '#FF9A66', misbaha: '#C78BF0', nature: '#67F482', oud: '#D99A63',
+  pearls: '#DADAE6', perfume: '#EE9C62', popcorn: '#FF7D78', 'private-jet': '#FFA58F', projector: '#6794F4', 'rainy-window': '#F4A167', 'reading-nook': '#F48C67', 'red-seats': '#F46770',
+  shadow: '#A167F4', 'snow-window': '#679EF4', speedster: '#F46777', supercar: '#F46771', tech: '#67EDF4', yacht: '#FF9C7A' };
+/* who: begin */
+const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgbHex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+/** The colour of a photo ([d]: its RGBA bytes): its average, made lively and light enough to glow on black. */
+function photoColour(d) {
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i + 2 < d.length; i += 332) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+  if (!n) return '#A99CFF';
+  const m = (r + g + b) / 3, up = [r, g, b].map(v => Math.max(0, m + (v - m) * 2.6)), k = 255 / Math.max(...up, 1);
+  return rgbHex(up.map(v => v * k * .72 + 66));
+}
+/** The quiet picture behind [entries]' owner: the newest title with a wide picture; never a locked or removed one. */
+const quietPicture = entries => entries.filter(e => e && e.backdropPath && !e.pinHash && !e.removed && ((e.positionMs || 0) > 0 || e.watched || e.upNext))
+  .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0]?.backdropPath || null;
+/** The point [o] px outside a rounded square [x, y, w, h, radius], [u] of the way round it (0 to 1, from its top left). */
+function onRing([x, y, w, h, r], u, o) {
+  const a = w - 2 * r, c = h - 2 * r, k = Math.PI * r / 2; let s = ((u % 1) + 1) % 1 * (2 * (a + c) + 4 * k);
+  const arc = (cx, cy, from) => { const t = from + s / r; return [cx + Math.cos(t) * (r + o), cy + Math.sin(t) * (r + o)]; };
+  if (s < a) return [x + r + s, y - o]; s -= a;
+  if (s < k) return arc(x + w - r, y + r, -Math.PI / 2); s -= k;
+  if (s < c) return [x + w + o, y + r + s]; s -= c;
+  if (s < k) return arc(x + w - r, y + h - r, 0); s -= k;
+  if (s < a) return [x + w - r - s, y + h + o]; s -= a;
+  if (s < k) return arc(x + r, y + h - r, Math.PI / 2); s -= k;
+  if (s < c) return [x - o, y + h - r - s]; s -= c;
+  return arc(x + r, y + r, Math.PI);
+}
+/* who: end */
+const PHOTO_COL = new Map();   // own photo → its colour, once read
+function profileColour(p, then) {
+  if (!p.avatarUrl) return (p.avatar.startsWith('l:') && AV_COL[p.avatar.slice(2)]) || '#A99CFF';   // (the older emoji pictures: Lumio's lilac, as in the apps)
+  if (!p.avatarUrl.startsWith('data:')) return '#A99CFF';
+  if (PHOTO_COL.has(p.avatarUrl)) return PHOTO_COL.get(p.avatarUrl);
+  const im = new Image();
+  im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.drawImage(im, 0, 0, 64, 64); PHOTO_COL.set(p.avatarUrl, photoColour(g.getImageData(0, 0, 64, 64).data)); then && then(); };
+  im.src = p.avatarUrl;
+  return '#A99CFF';
+}
+/** --c the colour, --rgb the same for see-through mixes (older TVs have no color-mix), --cl a lighter one. */
+const tone = hex => { const c = hexRGB(hex); return `--c:${hex};--rgb:${c.join(',')};--cl:${rgbHex(c.map(v => v * .78 + 56))}`; };
+
+/** Pixie dust round a ring: it follows the ring from one person to the next, and never stops drifting (30 pictures a second). */
+function pixieDust(cv) {
+  const g = cv.getContext('2d'), off = matchMedia('(prefers-reduced-motion: reduce)').matches, tints = {};
+  let W = 0, H = 0, q = 1, raf = 0, last = 0, now = 0, to = null, from = null, t0 = -9, col = '#ffffff', leaving = false, gone = 0;
+  const rnd = Math.random, grains = Array.from({ length: 96 }, (_, i) => ({ u: rnd(), o: 3 + rnd() ** 2.2 * 46, size: .5 + rnd() ** 2.4 * 1.7, wait: rnd() * .34, time: .62 + rnd() * .42, arch: -30 - rnd() * 70, k: rnd() * 6.28,
+    v: (rnd() < .5 ? -1 : 1) * (.002 + rnd() * .006), keep: i % 5 < 3, star: i % 11 === 0, white: rnd() < .42 }));
+  const sprite = f => { const s = document.createElement('canvas'); s.width = s.height = 48; f(s.getContext('2d')); return s; };
+  const glow = (a, b) => sprite(x => { const e = x.createRadialGradient(24, 24, 0, 24, 24, 24); [[0, '#fff'], [.12, a], [.34, b], [1, 'rgba(0,0,0,0)']].forEach(s => e.addColorStop(...s)); x.fillStyle = e; x.fillRect(0, 0, 48, 48); });
+  const sprites = c => tints[c] || (tints[c] = (() => { const t = hexRGB(c).join(','); return [glow(rgbHex(hexRGB(c).map(v => v * .7 + 76)), `rgba(${t},.38)`), glow('#fff6e4', `rgba(${t},.26)`), sprite(x => {
+    x.globalCompositeOperation = 'lighter';
+    for (const up of [0, 1]) { const e = up ? x.createLinearGradient(0, 0, 0, 48) : x.createLinearGradient(0, 0, 48, 0); e.addColorStop(0, 'rgba(255,255,255,0)'); e.addColorStop(.5, '#fff'); e.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = e; up ? x.fillRect(23.2, 0, 1.6, 48) : x.fillRect(0, 23.2, 48, 1.6); }
+    const e = x.createRadialGradient(24, 24, 0, 24, 24, 11); e.addColorStop(0, '#fff'); e.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = e; x.fillRect(0, 0, 48, 48);
+  })]; })());
+  const paint = () => {
+    g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, W, H);
+    if (!to) return;
+    g.globalCompositeOperation = 'lighter';
+    const pics = sprites(col), big = W > 700;
+    for (const p of grains) {
+      const f = Math.max(0, Math.min(1, (now - t0 - p.wait) / p.time)), e = f < .5 ? 4 * f * f * f : 1 - (-2 * f + 2) ** 3 / 2;
+      let [x, y] = onRing(to, p.u + p.v * now - (1 - e) * .16, p.o + Math.sin(now * .7 + p.k) * 2.5);
+      if (f < 1) {
+        const s = from ? onRing(from, p.u, p.o) : [W / 2 + (p.u - .5) * W * 1.1, H + 20 + p.o];
+        x = s[0] + (x - s[0]) * e; y = s[1] + (y - s[1]) * e + p.arch * Math.sin(Math.PI * e) * (from ? 1 : .4);
+      }
+      const fly = Math.sin(Math.PI * f), rest = p.keep || big ? (.3 + .6 * (.55 + .45 * Math.sin(now * 1.5 + p.k * 3))) * (1 - p.o / 64) : 0;
+      const a = (f <= 0 ? (from ? rest * .8 : 0) : f < 1 ? Math.max(fly * .95, rest * e) : rest) * (1 - gone);
+      if (a < .015) continue;
+      const z = p.size * (p.star ? 13 : 7.5) * (1 + fly * .35) * (big ? 1.6 : 1);
+      g.globalAlpha = Math.min(1, a); g.drawImage(pics[p.star ? 2 : p.white ? 1 : 0], x - z / 2, y - z / 2, z, z);
+    }
+  };
+  const step = t => {
+    raf = 0; if (!cv.isConnected) return;
+    if (t - last < 28 && now - t0 > 1.7) { raf = requestAnimationFrame(step); return; }
+    const dt = Math.min(.05, (t - last) / 1000); last = t; now += dt;
+    if (leaving) gone = Math.min(1, gone + dt * 1.6);
+    paint(); if (to && gone < 1) raf = requestAnimationFrame(step);
+  };
+  /** [b]: the ring as [x, y, w, h, radius]. fresh: the dust rises from below; jump: it's simply there; out: it fades on its way. */
+  return (b, c, { fresh, jump, out } = {}) => {
+    if (off) return;
+    const w = cv.clientWidth, h = cv.clientHeight, k = w * h > 1.2e6 ? 1 : Math.min(2, devicePixelRatio || 1);
+    if (w !== W || h !== H || k !== q) { W = w; H = h; q = k; cv.width = W * q; cv.height = H * q; }
+    gone = 0; leaving = !!out; if (!b) { to = null; paint(); return; }
+    col = c;
+    if (jump) { from = to = b; t0 = now - 9; } else if (fresh) { from = null; to = b; t0 = now; }
+    else if (out || !to || Math.hypot(b[0] - to[0], b[1] - to[1]) > 4) { from = to; to = b; t0 = now; } else to = b;
+    if (!raf) { last = performance.now() - 16; raf = requestAnimationFrame(step); }
+  };
+}
+
+const WH_IC = { pen: 'M3 17.46v3.04c0 .28.22.5.5.5h3.04c.13 0 .26-.05.35-.15L17.81 9.94l-3.75-3.75L3.15 17.1c-.1.1-.15.22-.15.36zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+  img: 'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.9 13.98l2.1 2.53 3.1-3.99c.2-.26.6-.26.8.01l3.51 4.68a.5.5 0 0 1-.4.8H6.02c-.42 0-.65-.48-.39-.81L8.12 14c.19-.26.57-.27.78-.02z',
+  src: 'M20 13H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zM7 19c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM20 3H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1zM7 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z' };
+const whIc = n => WH_IC[n] ? `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${WH_IC[n]}"/></svg>` : ic(n);
+let WHO = null;   // the open page: { redraw() }
+
 function profilesView(managing = false) {
   renderNav(null); closePop();
-  const again = !!document.querySelector('.welcome.profiles:not(.editor)');   // Manage ↔ Done: the phone panel stays put
   document.querySelectorAll('.welcome').forEach(x => x.remove());
-  const list = profiles();
-  const w = document.createElement('div'); w.className = 'welcome profiles' + (again ? ' again' : '');
-  // On phones the logo sits at the top and the rest in a panel docked at the bottom, like the sign-in screen
-  w.innerHTML = `<div class="pbox"><div class="ptop">${lumioLogo()}</div><div class="ppanel">
-    <h1 class="who">${managing ? '' : '<span class="who-eyes" aria-hidden="true">👀</span>'}<span>${T(managing ? 'Manage Profiles' : "Who's watching?")}</span></h1>
-    <div class="pgrid">${list.map((p, i) => `<button class="ptile ${managing ? 'managing' : ''}" data-id="${esc(p.id)}" style="animation-delay:${i * 70}ms">
-        <span class="pav">${avatarHTML(p.avatar, p.avatarUrl, 96)}${p.pinHash && !managing ? `<span class="plock">${ic('lock')}</span>` : ''}${managing ? '<span class="pen">✏️</span>' : ''}</span>
-        <span class="pname">${esc(p.name || T('Profile'))}</span></button>`).join('')}
-      ${managing && list.length < 8 ? `<button class="ptile add" id="padd" style="animation-delay:${list.length * 70}ms"><span class="pav"><span class="addbox">+</span></span><span class="pname dim">${T('Add Profile')}</span></button>` : ''}</div>
-    <button class="btn outline" id="pmanage">${ic(managing ? 'check' : 'settings')}${T(managing ? 'Done' : 'Manage Profiles')}</button>
-    ${managing ? '' : `<button class="linkbtn" id="psignout">${T('Sign out')} · ${esc(SESSION?.email || '')}</button>`}</div></div>`;
+  const w = document.createElement('div'); w.className = 'welcome profiles wh';
+  w.innerHTML = '<div class="wh-pg"></div><canvas class="wh-fx" aria-hidden="true"></canvas>';
   document.body.appendChild(w);
-  w.querySelectorAll('.ptile[data-id]').forEach(b => b.onclick = async () => {
-    const p = profiles().find(x => x.id === b.dataset.id);
-    if (managing) return profileEditor(p, false);
-    if (p.pinHash) {
-      const ok = await pinPad({ title: p.name, avatar: avatarHTML(p.avatar, p.avatarUrl, 76, true), check: async pin => (await profilePinHash(p.id, pin)) === p.pinHash });
-      if (!ok) return;
+  const pg = w.firstChild, dust = pixieDust(w.lastChild), tv = !!window.LumioTV, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wide = () => innerWidth > 700 && innerHeight > 520;
+  let list = profiles(), at = managing ? 'manage' : 'who', hi = list.some(p => p.id === PROFILE_ID) ? PROFILE_ID : list[0].id, order = null, pin = null, busy = false, edit = null, lastWide = wide();
+  const by = id => list.find(p => p.id === id) || list[0], name = p => p.name || T('Profile'), colour = p => profileColour(p, light);
+  const RING = '<span class="wh-rg" aria-hidden="true"><i></i><svg><rect class="b" pathLength="100"/><rect class="w" pathLength="100"/></svg></span>';
+  const lock = p => p.pinHash ? `<span class="wh-lk">${ic('lock')}</span>` : '';
+  const pic = (p, moves, size) => avatarHTML(p.avatar, p.avatarUrl, size, !moves);
+  const face = (p, on, size) => `<span class="wh-face" data-face="${esc(p.id)}">${RING}${pic(p, on, size)}${pin != null ? '' : lock(p)}</span>`;
+  const logo = () => `<div class="wh-logo"><img class="lmark" src="${iconURL((S && S.iconColor) || 'midnight', 64)}" alt=""><b>LUMIO</b></div>`;
+  const long = p => name(p).length > 12 ? ' lg' : '';
+  const facts = p => [p.id === MAIN ? T('Main profile') : '', p.pinHash ? T('PIN on') : '', p.id === MAIN ? '' : T(p.shareAddons ? 'Uses the main sources' : 'Own sources')].filter(Boolean).join(' · ');
+  const feet = () => `<div class="wh-end"><button class="wh-btn quiet" id="pmanage" data-f="man">${whIc('pen')}${T('Manage Profiles')}</button><button class="wh-btn dim" id="psignout" data-f="out"><span>${T('Sign out')} · <bdi>${esc(SESSION?.email || '')}</bdi></span></button></div>`;
+
+  // ------------------------------------------------------------------ who's watching
+  function who() {
+    const h = by(hi), many = list.length > 4 ? ' many' : '', others = list.filter(p => p.id !== hi).map(p => p.id);
+    if (!order || order.length !== others.length || !others.every(id => order.includes(id))) order = others;
+    if (pin != null) return `<div class="wh-1 pin"><div class="wh-bg"></div><div class="wh-lit"></div><div class="wh-p">${logo()}<div class="wh-hero hi" style="--n:0">${face(h, true, 232)}<h1>${T('Hi %s').replace('%s', `<bdi>${esc(name(h))}</bdi>`)}</h1><p class="wh-say" role="status">${T('Enter your PIN')}</p></div>
+      <div class="wh-pad" dir="ltr">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}" data-f="d${d}">${d}</button>`).join('')}<button class="t" data-d="cancel" data-f="dc">${T('Cancel')}</button><button data-d="0" data-f="d0">0</button><button class="t" data-d="del" data-f="dx" aria-label="${T('Delete a digit')}">${ic('backspace')}</button></div></div></div>`;
+    if (wide()) return `<div class="wh-2"><div class="wh-lit"></div><div class="wh-p${many}">${logo()}<h1 class="q">${T("Who's watching?")}</h1><div class="wh-cards${many}">${list.map(p => `<button class="ptile wh-card" data-id="${esc(p.id)}" data-f="p${esc(p.id)}" style="${tone(colour(p))}">${RING}<span class="cc">${pic(p, p.id === hi, 240)}${lock(p)}<b class="${long(p)}" dir="auto">${esc(name(p))}</b></span></button>`).join('')}</div>${feet()}</div></div>`;
+    return `<div class="wh-1"><div class="wh-bg"></div><div class="wh-lit"></div><div class="wh-p${many}">${logo()}<div class="wh-hero hi"><button class="ptile" data-id="${esc(h.id)}" aria-label="${esc(name(h))}">${face(h, true, 164)}</button><h1 class="${long(h)}" dir="auto">${esc(name(h))}</h1><button class="wh-btn main" id="pgo" data-f="go">${ic(h.pinHash ? 'lock' : 'play')}${T(h.pinHash ? 'Enter PIN' : 'Start watching')}</button></div>
+      ${others.length ? `<p class="wh-els">${T('Someone else?')}</p>` : ''}<div class="wh-oth">${order.map(by).map(p => `<button class="ptile" data-id="${esc(p.id)}" style="${tone(colour(p))}"><span class="wh-face" data-face="${esc(p.id)}">${pic(p, false, 68)}${lock(p)}</span><span class="n" dir="auto">${esc(name(p))}</span></button>`).join('')}</div>${feet()}</div></div>`;
+  }
+  // ------------------------------------------------------------------ manage
+  const side = p => `${pic(p, true, 232)}<h2 dir="auto">${esc(name(p))}</h2><p class="dim">${facts(p)}</p>`;
+  function manage() {
+    const rows = `<div class="wh-rows${list.length > 5 ? ' many' : ''}">${list.map(p => `<button class="wh-row ptile" data-id="${esc(p.id)}" data-f="p${esc(p.id)}" style="${tone(colour(p))}" aria-label="${T('Edit Profile')}: ${esc(name(p))}">${pic(p, false, 64)}<span class="t"><b class="nn" dir="auto">${esc(name(p))}</b><small>${facts(p)}</small></span>${whIc('pen')}</button>`).join('')}
+      ${list.length < 8 ? `<button class="wh-row add" id="padd" data-f="add"><span class="pl">${ic('plus')}</span><span class="t"><b class="nn">${T('Add Profile')}</b><small>${T('%s of %s used').replace('%s', list.length).replace('%s', 8)}</small></span></button>` : ''}</div>`;
+    const head = `<div class="wh-hd">${wide() ? '' : `<button class="wh-ib" data-back aria-label="${T('Back')}">${ic('back')}</button>`}<h1>${T('Manage Profiles')}</h1><button class="wh-btn quiet" data-back data-f="done">${T('Done')}</button></div>`;
+    return `<div class="wh-m"><div class="wh-lit"></div>${wide() ? `<div class="wh-cols"><div class="a">${side(by(hi))}</div><div class="b">${head}${rows}</div></div>` : `<div class="wh-p">${head}${rows}</div>`}</div>`;
+  }
+  // ------------------------------------------------------------------ add / edit one
+  function editor() {
+    const { d, isNew } = edit, link = edit.set === 'link', photo = !!d.avatarUrl && d.avatarUrl.startsWith('data:');
+    const own = tv ? `<div class="wh-tip">${whIc('img')}<p><b>${T(photo ? 'Your own photo is on' : 'Want your own photo here?')}</b><span>${T(photo ? 'Change it on your phone, or pick an avatar.' : 'Add it from your phone and it shows here by itself.')}</span></p></div>`
+      : `<div class="wh-tip"><button class="wh-btn pri" id="ephoto" data-f="photo">${whIc('img')}${T(photo ? 'Change photo' : wide() ? 'Choose a photo' : 'Photo from gallery')}</button></div>`;
+    const top = `${pic(d, true, 232)}<label class="wh-nm"><input id="ename" data-f="name" class="${d.name.length > 12 ? 'lg' : ''}" maxlength="20" value="${esc(d.name)}" placeholder="${T('Name')}" aria-label="${T('Profile name')}" autocomplete="off" dir="auto">${whIc('pen')}</label>`;
+    const chip = (k, label) => `<button class="wh-chip" data-set="${k}" data-f="s${k}" aria-pressed="${edit.set === k}">${esc(label)}</button>`;
+    const pick = link ? `<div class="wh-url"><input id="eurl" type="url" data-f="url" value="${esc(photo ? '' : d.avatarUrl || '')}" placeholder="https://…/avatar.gif" aria-label="${T('Custom avatar URL')}"><p class="dim">${T('Paste a link to a picture or a moving GIF. Leave it empty to use an avatar.')}</p></div>`
+      : `<div class="wh-avs">${(AV_SETS.find(s => s[0] === edit.set) || AV_SETS[0])[1].map(n => { const id = 'l:' + n, on = !d.avatarUrl && d.avatar === id; return `<button class="wh-av" data-av="${id}" data-f="a${n}" aria-pressed="${on}" aria-label="${esc(n.replace(/-/g, ' '))}" style="${tone(AV_COL[n])}">${avatarHTML(id, null, 96, true)}${on ? `<span class="tick">${ic('check')}</span>` : ''}</button>`; }).join('')}</div>`;
+    const row = (id, icon, b, s, on) => `<button class="wh-row" id="${id}" data-f="${id}" role="switch" aria-checked="${!!on}">${whIc(icon)}<span class="t"><b>${T(b)}</b><small>${T(s)}</small></span><i class="tg"></i></button>`;
+    const opts = `<div class="wh-opts">${row('epin', 'lock', 'Profile PIN', d.pinHash ? 'This profile needs a 4-digit PIN to open' : 'Anyone can open this profile', d.pinHash)}${d.id === MAIN ? '' : row('eshare', 'src', 'Use primary addons', "Share the main profile's addon setup instead of managing a separate list", d.shareAddons)}</div>
+      ${d.id === MAIN || isNew ? '' : `<button class="wh-del${edit.sure ? ' sure' : ''}" id="edel" data-f="del">${T(edit.sure ? 'Tap again to delete this profile' : 'Delete profile')}</button>`}`;
+    const save = `<button class="wh-btn main" id="esave" data-f="save">${T(isNew ? 'Add Profile' : 'Save changes')}</button>`, back = `<button class="wh-ib" id="eback" data-f="back" aria-label="${T('Back')}">${ic('back')}</button>`;
+    const chips = `<div class="wh-chips">${AV_SETS.map(([n]) => chip(n, S.lang === 'ar' ? T(n + '|avatars') : n)).join('')}${chip('link', T('GIF or link'))}</div>`;
+    return `<div class="wh-e"><div class="wh-lit"></div>${wide() ? `<div class="wh-cols"><div class="a">${back}${top}${save}</div><div class="b">${own}${chips}${pick}${opts}</div></div>`
+      : `<div class="wh-p"><div class="wh-hd">${back}</div><div class="top">${top}</div>${own}${chips}${pick}${opts}<div class="wh-save">${save}</div></div>`}</div>`;
+  }
+
+  // ------------------------------------------------------------------ drawing
+  /** Where [e] will rest, in page pixels (moving parts are measured where they end). */
+  const box = e => { let x = 0, y = 0, n = e; const sc = pg.querySelector('.wh-p'); while (n && n !== w) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return [x, y - (sc ? sc.scrollTop : 0), e.offsetWidth, e.offsetHeight]; };
+  const chosen = () => pg.querySelector('.wh-hero .wh-face, .wh-card.hi');
+  function sprinkle(o) {
+    const e = at === 'who' && chosen(); if (!e) return dust(null);
+    const card = e.matches('.wh-card'), k = card ? 1.06 : 1, [x, y, bw, bh] = box(e), W = bw * k, H = bh * k;
+    dust([x - (W - bw) / 2 - 8, y - (H - bh) / 2 - 8, W + 16, H + 16, (card ? 28 * k : W * .24) + 8], colour(by(hi)), o);
+  }
+  /** The page takes the colour of the one it's on; behind them, quietly, what they watched last (never with a PIN). */
+  function light() {
+    const p = at === 'edit' ? edit.d : by(hi), bg = pg.querySelector('.wh-bg');
+    w.style.cssText = tone(colour(p));
+    if (!bg) return;
+    const path = p.pinHash ? null : quietPicture(jparse(CD[kL(p.id)], [])), src = path ? `${IMG}w780${path}` : '';
+    if ((bg.dataset.src || '') === src) return;
+    bg.dataset.src = src; [...bg.children].forEach(x => { x.classList.remove('on'); setTimeout(() => x.remove(), 600); });
+    if (!src) return;
+    const im = new Image(); im.alt = ''; im.onload = () => { if (bg.dataset.src === src) { bg.appendChild(im); void im.offsetWidth; im.classList.add('on'); } }; im.src = src;
+  }
+  function draw(how) {
+    const old = pg.querySelector('.wh-cols .b, .wh-p'), top = old && how !== 'new' ? old.scrollTop : 0, cx = pg.querySelector('.wh-chips')?.scrollLeft || 0, f = document.activeElement?.dataset?.f;
+    const was = at === 'who' && how !== 'new' && !wide() ? spots() : null, bg = how !== 'new' && pg.querySelector('.wh-bg');
+    w.classList.toggle('first', how === 'new' && at === 'who' && !still); w.classList.toggle('editor', at === 'edit'); w.classList.toggle('wide', wide());
+    pg.innerHTML = at === 'who' ? who() : at === 'manage' ? manage() : editor();
+    const nb = pg.querySelector('.wh-bg'); if (bg && nb) nb.replaceWith(bg);   // the same picture stays while the rest changes
+    const now = pg.querySelector('.wh-cols .b, .wh-p'); if (now) now.scrollTop = top;
+    const ch = pg.querySelector('.wh-chips'); if (ch) ch.scrollLeft = cx;
+    mark(); light(); wire();
+    if (was) fly(was);
+    const el = (how !== 'new' && f && pg.querySelector(`[data-f="${CSS.escape(f)}"]`)) || pg.querySelector(pin != null ? '[data-d="1"]' : at === 'who' ? '.wh-card.hi, #pgo' : at === 'manage' ? `[data-id="${CSS.escape(hi)}"]` : '[aria-pressed="true"]') || pg.querySelector('button');
+    if (tv || wide()) el?.focus({ preventScroll: how !== 'new' });
+    sprinkle(how === 'new' ? { fresh: true } : how === 'jump' ? { jump: true } : undefined);
+  }
+  const mark = () => pg.querySelectorAll('.wh-card').forEach(c => c.classList.toggle('hi', c.dataset.id === hi));
+  const spots = () => { const o = {}; pg.querySelectorAll('[data-face]').forEach(e => { o[e.dataset.face] = box(e); }); return o; };
+  /** Phone: the picture you tap flies up, and the one that was there takes its place. */
+  function fly(was) {
+    if (still) return;
+    pg.querySelectorAll('[data-face]').forEach(e => {
+      const a = was[e.dataset.face], b = box(e);
+      if (!a || (Math.abs(a[0] - b[0]) < 2 && Math.abs(a[1] - b[1]) < 2 && a[2] === b[2])) return;
+      const up = b[2] > a[2]; e.style.zIndex = up ? 3 : 1;
+      e.animate([{ transform: `translate(${a[0] + a[2] / 2 - b[0] - b[2] / 2}px,${a[1] + a[3] / 2 - b[1] - b[3] / 2}px) scale(${a[2] / b[2]})` }, { transform: 'none' }], { duration: up ? 720 : 560, easing: 'cubic-bezier(.3,.75,.15,1)' });
+      if (up && a[2] < b[2] - 40) pg.querySelectorAll('.wh-hero h1, .wh-hero .main, .wh-say').forEach(x => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: 320, fill: 'backwards' }));
+    });
+  }
+  /** Computer and TV: the remote (or the mouse) is on [id]. */
+  function over(id) {
+    if (busy || id === hi || !list.some(p => p.id === id)) return;
+    const was = hi; hi = id;
+    if (at === 'manage') { const s = pg.querySelector('.wh-cols .a'); if (s) s.innerHTML = side(by(id)); light(); return; }
+    [was, id].forEach(x => { const im = pg.querySelector(`.wh-card[data-id="${CSS.escape(x)}"] .cc .av img`), s = im && !by(x).avatarUrl && avatarSrc(by(x).avatar, x === id ? 'svg' : 'png'); if (s) im.src = s; });   // the one you're on moves
+    mark(); light(); sprinkle();
+  }
+
+  // ------------------------------------------------------------------ what the buttons do
+  const go = to => { at = to; pin = null; list = profiles(); if (to !== 'edit') edit = null; draw('new'); };
+  function choose(id) {
+    if (busy) return;
+    const p = by(id), old = hi;
+    if (wide()) { over(id); return ask(p); }
+    if (id === old) return ask(p);
+    hi = id; order = order.map(x => x === id ? old : x); busy = true; draw();
+    setTimeout(() => { busy = false; if (w.isConnected) ask(p); }, still ? 0 : p.pinHash ? 620 : 820);
+  }
+  function ask(p) { if (!p.pinHash) return leave(p); pin = ''; draw(); }
+  function leave(p) { busy = true; const e = chosen(), b = e && e.getBoundingClientRect(); enterProfile(p.id, () => outTo(p, b)); }
+  /** The page opens into Home: it fades, and the picture goes to its place in the menu with the dust behind it. */
+  function outTo(p, b) {
+    if (still || !b) return;
+    w.className = 'wh wh-go' + (wide() ? ' wide' : ''); w.setAttribute('aria-hidden', 'true'); w.inert = true; document.body.appendChild(w);
+    setTimeout(() => {
+      const t = $('#tvme .av, .nav-me .av'), r = t && t.getBoundingClientRect();
+      if (r && r.width) {
+        const a = document.createElement('span'), s = r.width, side = Math.min(b.width, b.height); a.className = 'wh-fl'; a.innerHTML = pic(p, true, Math.round(s)); w.appendChild(a);
+        a.style.cssText = `width:${s}px;height:${s}px`;
+        a.animate([{ transform: `translate(${b.left + b.width / 2 - s / 2}px,${b.top + side / 2 - s / 2}px) scale(${side / s})` }, { transform: `translate(${r.left}px,${r.top}px)` }], { duration: 900, easing: 'cubic-bezier(.6,0,.12,1)', fill: 'both' });
+        dust([r.left - 5, r.top - 5, s + 10, s + 10, s * .24 + 5], colour(p), { out: true });
+      }
+      w.classList.add('go');
+    }, 30);
+    setTimeout(() => w.remove(), 1250);
+  }
+  const say = t => { const e = pg.querySelector('.wh-say'); if (e) e.textContent = t; };
+  function digit(k) {
+    if (pin == null || busy) return;
+    if (k === 'cancel') { pin = null; list = profiles(); if (!list.some(p => p.id === hi)) hi = list[0].id; draw(); if (tv || wide()) pg.querySelector('.wh-card.hi')?.focus(); return; }
+    if (k === 'del') { if (pin) haptic('del'); pin = pin.slice(0, -1); } else if (pin.length < 4) { haptic('tap'); pin += k; }
+    const hero = pg.querySelector('.wh-hero'), fill = () => { hero.style.setProperty('--n', pin.length * 25); pg.querySelector('.wh-say').setAttribute('aria-label', `${pin.length} / 4`); };
+    fill(); if (pin.length < 4) return;
+    busy = true; const p = by(hi), typed = pin;
+    profilePinHash(p.id, typed).then(h => {
+      if (!w.isConnected) return;
+      if (h === p.pinHash) { haptic('ok'); say(T('Welcome')); setTimeout(() => leave(p), still ? 0 : 480); return; }
+      haptic('error'); say(T('Wrong PIN')); hero.classList.remove('no'); void hero.offsetWidth; hero.classList.add('no');
+      setTimeout(() => { busy = false; pin = ''; if (w.isConnected) fill(); }, 650);
+    });
+  }
+  function open(p, isNew) { edit = { d: Object.assign({}, p), orig: p, isNew, sure: false, set: p.avatarUrl && !p.avatarUrl.startsWith('data:') ? 'link' : (AV_SETS.find(s => s[1].includes(p.avatar.slice(2))) || AV_SETS[0])[0] }; at = 'edit'; draw('new'); }
+  function wire() {
+    const on = (sel, fn) => pg.querySelectorAll(sel).forEach(b => { b.onclick = () => fn(b); });
+    if (at === 'who') {
+      on('.ptile', b => choose(b.dataset.id)); on('#pgo', () => choose(hi)); on('#pmanage', () => go('manage')); on('#psignout', signOut); on('[data-d]', b => digit(b.dataset.d));
+      pg.querySelectorAll('.wh-card').forEach(b => { b.onfocus = () => over(b.dataset.id); b.onpointerenter = e => { if (e.pointerType === 'mouse') over(b.dataset.id); }; });
+      return;
     }
-    enterProfile(p.id);
-  });
-  $('#padd', w)?.addEventListener('click', () => {
-    const n = profiles().length;
-    profileEditor({ id: 'p' + Date.now().toString(36), name: '', avatar: AVATARS_LUMIO[(n * 9) % AVATARS_LUMIO.length], avatarUrl: null, pinHash: null, shareAddons: true }, true);
-  });
-  $('#pmanage', w).onclick = () => profilesView(!managing);
-  $('#psignout', w)?.addEventListener('click', signOut);
+    if (at === 'manage') {
+      on('.ptile', b => { hi = b.dataset.id; open(by(hi), false); }); on('[data-back]', () => go('who'));
+      pg.querySelectorAll('.wh-row.ptile').forEach(b => { b.onfocus = () => over(b.dataset.id); });
+      on('#padd', () => open({ id: 'p' + Date.now().toString(36), name: '', avatar: AVATARS_LUMIO[(list.length * 9) % AVATARS_LUMIO.length], avatarUrl: null, pinHash: null, shareAddons: true }, true));
+      return;
+    }
+    const { d, orig, isNew } = edit, nm = $('#ename', w), url = $('#eurl', w);
+    const fit = () => { nm.classList.toggle('lg', nm.value.length > 12); nm.style.width = '4ch'; nm.style.width = Math.max(nm.scrollWidth + 8, 70) + 'px'; };   // the pencil sits right after the name
+    nm.oninput = () => { d.name = nm.value; fit(); };
+    fit();
+    nm.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); nm.blur(); } };
+    if (url) url.onchange = () => { d.avatarUrl = url.value.trim() || null; pg.querySelector('.wh-e .a > .av, .wh-e .top > .av').outerHTML = pic(d, true, 232); light(); };   // (only the picture: the tap that ended the typing may be on Save)
+    on('#eback', () => go('manage')); on('[data-set]', b => { edit.set = b.dataset.set; draw(); });
+    on('.wh-av', b => { d.avatar = b.dataset.av; d.avatarUrl = null; draw(); });
+    on('#ephoto', () => pickFile('image/*', f => photoCrop(f, w, src => { if (!edit) return; d.avatarUrl = src; if (edit.set === 'link') edit.set = AV_SETS[0][0]; draw(); })));
+    on('#eshare', () => { d.shareAddons = !d.shareAddons; draw(); });
+    on('#epin', async () => {
+      const av = avatarHTML(d.avatar, d.avatarUrl, 76, true);
+      if (!d.pinHash) { const p = await pinPad({ title: d.name || T('Profile'), setNew: true, avatar: av }); if (p) d.pinHash = await profilePinHash(d.id, p); }
+      else if (!orig.pinHash) d.pinHash = null;
+      else if (await pinPad({ title: d.name, avatar: av, check: async p => (await profilePinHash(d.id, p)) === orig.pinHash })) d.pinHash = null;
+      if (edit && w.isConnected) { draw(); if (tv) $('#epin', w)?.focus(); }
+    });
+    on('#esave', () => {
+      const now = profiles(), p = { id: d.id, name: d.name.trim() || T('Profile'), avatar: d.avatar, avatarUrl: d.avatarUrl, pinHash: d.pinHash, shareAddons: d.shareAddons };
+      const i = now.findIndex(x => x.id === p.id); if (i >= 0) now[i] = p; else now.push(p);
+      saveProfiles(now); hi = p.id; go('manage');
+    });
+    on('#edel', () => {
+      if (isNew) return;
+      if (!edit.sure) { edit.sure = true; draw(); return; }
+      saveProfiles(profiles().filter(x => x.id !== d.id));
+      delete CD[kS(d.id)]; delete CD[kL(d.id)]; delete CD[kF(d.id)]; dataChanged();
+      hi = MAIN; go('manage');
+    });
+  }
+  const key = e => {
+    if (!w.isConnected || w.inert) { document.removeEventListener('keydown', key); return; }
+    if (document.querySelector('.pop-bg')) return;   // the PIN box of the editor has the keys
+    const crop = $('.wh-crop', w);
+    if (e.key === 'Escape') {
+      if (crop) { e.preventDefault(); $('#cno', w).click(); } else if (pin != null) { e.preventDefault(); digit('cancel'); }
+      else if (at !== 'who') { e.preventDefault(); go(at === 'edit' ? 'manage' : 'who'); }
+      return;
+    }
+    if (crop || pin == null) return;
+    if (/^\d$/.test(e.key)) digit(e.key); else if (e.key === 'Backspace') { e.preventDefault(); digit('del'); }
+  };
+  document.addEventListener('keydown', key);
+  const resized = () => {
+    if (!w.isConnected || w.inert) { removeEventListener('resize', resized); return; }
+    if (wide() !== lastWide && document.activeElement?.tagName !== 'INPUT') { lastWide = wide(); draw('jump'); } else sprinkle({ jump: true });
+  };
+  addEventListener('resize', resized);
+  pg.addEventListener('scroll', () => sprinkle({ jump: true }), { capture: true, passive: true });
+  // changes from another device: shown at once, but never in the middle of a PIN or an edit
+  WHO = { redraw() { if (!w.isConnected || busy || pin != null || at === 'edit') return; const was = JSON.stringify(list); list = profiles(); if (JSON.stringify(list) === was) return; if (!list.some(p => p.id === hi)) hi = list[0].id; draw('jump'); } };
+  draw('new');
 }
-function enterProfile(id) {
+/** Your own photo: move it and zoom it in the square, kept as a small picture (256 px) inside the profile itself. */
+function photoCrop(file, w, done) {
+  const u = URL.createObjectURL(file), im = new Image(), bad = () => { URL.revokeObjectURL(u); toast(T("That photo didn't open. Try another one.")); };
+  im.onerror = bad;
+  im.onload = () => {
+    if (!im.naturalWidth || !w.isConnected) return bad();
+    let x = 0, y = 0, z = 1, gap = 0; const pt = new Map();
+    const el = document.createElement('div'); el.className = 'wh-crop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T('Your photo'));
+    el.innerHTML = `<h2>${T('Your photo')}</h2><p class="dim">${T('Drag to move it')}</p><div class="sq"><canvas width="640" height="640"></canvas></div>
+      <div class="zm">${whIc('img')}<input type="range" min="1" max="4" step=".01" value="1" aria-label="${T('Zoom')}">${whIc('img')}</div>
+      <div class="two"><button class="wh-btn quiet" id="cno">${T('Cancel')}</button><button class="wh-btn pri" id="cok">${T('Use photo')}</button></div>`;
+    w.appendChild(el);
+    const cv = $('canvas', el), sq = $('.sq', el), range = $('input', el);
+    const paint = c => {
+      const n = c.width, g = c.getContext('2d'), s = Math.max(n / im.naturalWidth, n / im.naturalHeight) * z, iw = im.naturalWidth * s, ih = im.naturalHeight * s, mx = (iw - n) / 2 / n, my = (ih - n) / 2 / n;
+      x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y));
+      g.imageSmoothingQuality = 'high'; g.fillStyle = '#15151C'; g.fillRect(0, 0, n, n); g.drawImage(im, (n - iw) / 2 + x * n, (n - ih) / 2 + y * n, iw, ih);
+    };
+    const zoom = v => { z = Math.max(1, Math.min(4, v)); range.value = z; paint(cv); }, end = () => { el.remove(); URL.revokeObjectURL(u); };
+    paint(cv);
+    sq.onpointerdown = e => { sq.setPointerCapture(e.pointerId); pt.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; };
+    sq.onpointerup = sq.onpointercancel = e => { pt.delete(e.pointerId); gap = 0; };
+    sq.onpointermove = e => {
+      const o = pt.get(e.pointerId); if (!o) return; pt.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pt.size > 1) { const [a, b] = [...pt.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(z * d / gap); gap = d; }
+      else { const n = sq.getBoundingClientRect().width; x += (e.clientX - o[0]) / n; y += (e.clientY - o[1]) / n; paint(cv); }
+    };
+    range.oninput = () => zoom(+range.value); sq.onwheel = e => { e.preventDefault(); zoom(z * (e.deltaY < 0 ? 1.08 : .93)); };
+    $('#cno', el).onclick = end;
+    $('#cok', el).onclick = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 256; paint(c);
+      let out = ''; for (const v of [.86, .74, .6, .45, .3]) { out = c.toDataURL('image/jpeg', v); if (out.length < 40000) break; }
+      end(); done(out);
+    };
+    $('#cok', el).focus({ preventScroll: true });
+  };
+  im.src = u;
+}
+/** [then]: what the profiles page does as it goes (its way into Home). */
+function enterProfile(id, then) {
   PROFILE_ID = id; raw.set('lumio.activeProfile.' + SESSION.uid, id);
   unlocked.clear(); loadProfileData(); applyTheme(); applyLang();
-  PROFILE_CHOSEN = true;
+  PROFILE_CHOSEN = true; WHO = null;
   document.querySelectorAll('.welcome').forEach(x => x.remove());
+  if (then) setTimeout(then, 0);
   // the same hash fires no hashchange, so route it here (the page stayed empty)
   if (PENDING_LINK) { const h = PENDING_LINK; PENDING_LINK = null; if (location.hash === h) route(); else location.hash = h; return; }
   if (location.hash !== '#/home') location.hash = '#/home'; else route();
@@ -6820,61 +7272,6 @@ function welcomeOnce() {
   draw();
   document.body.appendChild(w);
   setTimeout(() => $('.wx-go', w)?.focus(), 50);
-}
-
-// ---- Edit / add profile
-function profileEditor(orig, isNew) {
-  document.querySelectorAll('.welcome').forEach(x => x.remove());
-  const d = Object.assign({}, orig);
-  let confirmDelete = false;
-  const w = document.createElement('div'); w.className = 'welcome profiles editor';
-  // stills (forty moving pictures at once would keep the page busy); the one you pick moves
-  const grid = (list) => list.map(n => { const id = 'l:' + n, on = !d.avatarUrl && d.avatar === id;
-    return `<button class="avpick ${on ? 'on' : ''}" data-av="${id}" aria-label="${esc(n.replace(/-/g, ' '))}" aria-pressed="${on}">${avatarHTML(id, null, 60, !on)}</button>`; }).join('');
-  const draw = () => {
-    w.innerHTML = `<div class="ebox">
-      <div class="etop"><button class="icon-btn" id="eback" aria-label="${T('Back')}">${ic('back')}</button><b>${T(isNew ? 'Add Profile' : 'Edit Profile')}</b></div>
-      <div class="epreview">${avatarHTML(d.avatar, d.avatarUrl, 120)}</div>
-      <label class="elabel" for="ename">${T('Name')}</label>
-      <input class="field" id="ename" maxlength="20" value="${esc(d.name)}" placeholder="${T('Profile name')}">
-      ${d.id !== MAIN ? `<div class="card erow"><div><b>${T('Use primary addons')}</b><small>${T("Share the main profile's addon setup instead of managing a separate list")}</small></div><button class="switch ${d.shareAddons ? 'on' : ''}" id="eshare" role="switch" aria-checked="${d.shareAddons}"></button></div>` : ''}
-      <label class="elabel" for="eurl">${T('Custom avatar URL')}</label>
-      <input class="field" id="eurl" type="url" value="${esc(d.avatarUrl || '')}" placeholder="https://…/avatar.gif">
-      <small class="dim">${T('Image or animated GIF link. Leave empty to use an avatar below.')}</small>
-      <div class="elabel">${T('Choose an avatar')}</div>
-      ${AV_SETS.map(([name, list]) => `<small class="dim">${esc(S.lang === 'ar' ? T(name + '|avatars') : name)}</small><div class="avgrid">${grid(list)}</div>`).join('')}
-      <div class="elabel">${T('Security')}</div>
-      <div class="card erow"><span class="pin-ic">${ic('lock')}</span><div><b>${T('Profile PIN')}</b><small>${T(d.pinHash ? 'This profile needs a 4-digit PIN to open' : 'Anyone can open this profile')}</small></div><button class="switch ${d.pinHash ? 'on' : ''}" id="epin" role="switch" aria-checked="${!!d.pinHash}"></button></div>
-      <button class="btn wgo olive" id="esave">${T('Save changes')}</button>
-      ${d.id !== MAIN && !isNew ? `<button class="linkbtn danger" id="edel">${T(confirmDelete ? 'Tap again to delete this profile' : 'Delete profile')}</button>` : ''}
-    </div>`;
-    const keep = () => { d.name = $('#ename', w).value; d.avatarUrl = $('#eurl', w).value.trim() || null; };
-    $('#eback', w).onclick = () => { w.remove(); profilesView(true); };
-    $('#eurl', w).onchange = () => { keep(); draw(); };
-    w.querySelectorAll('.avpick').forEach(b => b.onclick = () => { keep(); d.avatar = b.dataset.av; d.avatarUrl = null; draw(); });
-    $('#eshare', w)?.addEventListener('click', () => { keep(); d.shareAddons = !d.shareAddons; draw(); });
-    $('#epin', w).onclick = async () => {
-      keep();
-      if (!d.pinHash) { const pin = await pinPad({ title: d.name || T('Profile'), setNew: true, avatar: avatarHTML(d.avatar, d.avatarUrl, 76, true) }); if (pin) d.pinHash = await profilePinHash(d.id, pin); }
-      else if (!orig.pinHash) d.pinHash = null;
-      else if (await pinPad({ title: d.name, avatar: avatarHTML(d.avatar, d.avatarUrl, 76, true), check: async p => (await profilePinHash(d.id, p)) === orig.pinHash })) d.pinHash = null;
-      draw();
-    };
-    $('#esave', w).onclick = () => {
-      keep();
-      const list = profiles(); const p = { id: d.id, name: d.name.trim() || T('Profile'), avatar: d.avatar, avatarUrl: d.avatarUrl, pinHash: d.pinHash, shareAddons: d.shareAddons };
-      const i = list.findIndex(x => x.id === p.id); if (i >= 0) list[i] = p; else list.push(p);
-      saveProfiles(list); w.remove(); profilesView(true);
-    };
-    $('#edel', w)?.addEventListener('click', () => {
-      keep();
-      if (!confirmDelete) { confirmDelete = true; draw(); return; }
-      saveProfiles(profiles().filter(x => x.id !== d.id));
-      delete CD[kS(d.id)]; delete CD[kL(d.id)]; delete CD[kF(d.id)]; dataChanged();
-      w.remove(); profilesView(true);
-    });
-  };
-  document.body.appendChild(w); draw();
 }
 
 // ============================================================================ settings
@@ -9079,7 +9476,7 @@ function applyCloudChanges() {
 /** Draws the page again with the new data, unless you're part-way down it or typing: then it keeps its place, and shows the
  *  changes once you're back at its top or open any other page. */
 function showChanges(now) {
-  if (!PROFILE_CHOSEN) { if (document.querySelector('.welcome.profiles')) profilesView(); return; }
+  if (!PROFILE_CHOSEN) { WHO?.redraw(); return; }
   if (PLAYER.el || document.querySelector('.pop-bg, .sheet-bg, .welcome')) { PAGE_OLD = true; return; }
   if (!now && (scrollY > 60 || (document.activeElement && document.activeElement.matches('input, textarea')))) { PAGE_OLD = true; return; }
   route();
